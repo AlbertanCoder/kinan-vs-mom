@@ -114,9 +114,9 @@ test('Settings > Picture: the size and the lighter look of the buttons are kept,
   const settings = async () => { await page.locator('#menuBtn').click(); await page.locator('#settingsBtn').click(); await page.locator('.settab[data-tab="picture"]').click(); };
   const now = await wide(); expect(now.min).toBeGreaterThanOrEqual(44); expect(now.op).toBe(1);
   await settings(); const size = page.locator('#padSizeBtn'), light = page.locator('#padLightBtn');
-  await expect(size).toHaveText(/NORMAL/); await expect(light).toHaveText(/OFF/);
-  await size.click(); await expect(size).toHaveText(/LARGE/); const large = await wide(); expect(large.jump).toBeGreaterThan(now.jump * 1.1); expect(large.left).toBeGreaterThan(now.left * 1.1);
-  await settings(); await size.click(); await expect(size).toHaveText(/SMALL/); await light.click(); await expect(light).toHaveText(/ON/);
+  await expect(size).toHaveText(/Normal/); await expect(light).toHaveText(/OFF/);
+  await size.click(); await expect(size).toHaveText(/Large/); const large = await wide(); expect(large.jump).toBeGreaterThan(now.jump * 1.1); expect(large.left).toBeGreaterThan(now.left * 1.1);
+  await settings(); await size.click(); await expect(size).toHaveText(/Small/); await light.click(); await expect(light).toHaveText(/ON/);
   const small = await wide(); expect(small.jump).toBeLessThan(now.jump * 0.9); expect(small.op).toBeLessThan(0.7); expect(small.min).toBeGreaterThanOrEqual(44);
   for (const lv of ['13-1', '15-fort', 'xmas-1']) expect(await run<number>(page, `await go('${lv}'); return Math.min(...pads().map((p) => Math.min(p.r - p.l, p.b - p.t)));`), lv).toBeGreaterThanOrEqual(44);
   await page.reload(); await page.waitForFunction(() => !!(window as Win).__k11 && !!(window as Win).KinanLevels?.ready);

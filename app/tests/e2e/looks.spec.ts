@@ -18,10 +18,10 @@ test('the new look from the start; the button in Settings brings the original ba
   const asked: string[] = []; page.on('request', (r) => { if (/\/looks\//.test(r.url())) asked.push(r.url()); });
   const errors = await open(page); await play(page, '1-1'); await expect.poll(() => now(page)).toBe('1-1');
   const press = () => page.evaluate(() => (document.querySelector('#lookSet [aria-checked="false"]') as HTMLButtonElement).click()), chosen = page.locator('#lookSet [aria-checked="true"]');
-  await expect(chosen).toHaveText('NEW LOOK'); await press(); await expect(chosen).toHaveText('ORIGINAL'); expect(await now(page)).toBeNull();
+  await expect(chosen).toHaveText('New'); await press(); await expect(chosen).toHaveText('Original'); expect(await now(page)).toBeNull();
   await press(); expect(await now(page)).toBe('1-1'); await press(); expect(await now(page)).toBeNull();
   asked.length = 0; await page.reload(); await page.waitForFunction(() => !!(window as unknown as Win).__k11 && !!(window as unknown as Win).KinanLevels?.ready);
-  await play(page, '2-1'); await page.waitForTimeout(700); expect(await now(page)).toBeNull(); await expect(chosen).toHaveText('ORIGINAL'); expect(asked, 'the original fetches no paintings').toEqual([]);
+  await play(page, '2-1'); await page.waitForTimeout(700); expect(await now(page)).toBeNull(); await expect(chosen).toHaveText('Original'); expect(asked, 'the original fetches no paintings').toEqual([]);
   await press(); await expect.poll(() => now(page)).toBe('2-1'); expect(asked.length).toBe(3); expect(errors).toEqual([]);
 });
 

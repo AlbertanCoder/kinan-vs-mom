@@ -23,9 +23,9 @@ test('the shop opened in a level: its things on the first page, only Back on top
   }
 });
 
-test('the same four places in a level, a race and a fight; pets say where they are changed', async ({ page }) => {
+test('the same four places in a level, a race and a fight; only what can be done there is offered', async ({ page }) => {
   await boot(page); await level(page); await page.keyboard.press('Escape'); expect(await big(page)).toEqual(['resumeBtn', 'mapBtnP', 'shopBtn', 'restartBtn']);
-  await expect(page.locator('#petsBtnP')).toHaveText('Pets: on the map'); await page.locator('#petsBtnP').click(); await expect(page.locator('#toast')).toContainText('Pets can be changed'); expect(await page.evaluate(() => { const r = document.querySelector('#toast')!.getBoundingClientRect(); return !!document.elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2).length && Number(getComputedStyle(document.querySelector('#toast')!).zIndex) > Number(getComputedStyle(document.querySelector('#menu')!).zIndex); }), 'the words are in front of the menu').toBe(true); await page.keyboard.press('Escape');
+  await expect(page.locator('#petsBtnP')).toBeHidden(); await expect(page.locator('#padBtnP')).toBeHidden(); expect(await page.evaluate(() => [...document.querySelectorAll('#menuMore .mitem')].filter((e) => e.getBoundingClientRect().width > 1).map((e) => e.id))).toEqual(['jumpBtnP', 'settingsBtn', 'howBtn', 'titleBtnP']);   /* (only what can be done here) */ await page.keyboard.press('Escape');
   await page.evaluate(() => (window as any).__k11.kart.start({ track: 'bedroom', players: [{ who: 'kinan' }] })); await page.waitForTimeout(5500);   /* (after the countdown: before it nothing is lost, so nothing asks) */ await page.locator('#menuBtn').click();
   expect(await big(page)).toEqual(['resumeBtn', 'mapBtnP', 'resetKartBtn', 'restartBtn']); await expect(page.locator('#petsBtnP')).toBeHidden(); await expect(page.locator('#jumpBtnP')).toBeHidden(); expect(await page.locator('#mapBtnP').getAttribute('data-sub')).toBe('Another ride, another track');
   await page.locator('#titleBtnP').click(); await expect(page.locator('#titleBtnP')).toHaveText('Sure? Tap again'); await page.waitForTimeout(400); await page.locator('#titleBtnP').click(); await expect(page.locator('.homescr')).toBeVisible();
@@ -134,4 +134,54 @@ test('closed stages and tracks say their name and what opens them, and beating l
   await boot(page); const pick = async (g: string, go: string) => { await page.evaluate((q) => (window as any).__k11[q].menu(), g); await page.locator(go).click(); }; await pick('smash', '#smCpu');
   await expect(page.locator('[data-arena="3"]')).toBeEnabled(); await expect(page.locator('[data-arena="4"]')).toBeDisabled(); await expect(page.locator('[data-arena="4"] .plock')).toContainText('6 levels'); await expect(page.locator('.pgnew .phead', { hasText: 'Beat levels in Kinan vs. Mom' })).toHaveCount(1);
   await pick('kart', '#kRace'); await expect(page.locator('[data-track="3"]')).toBeDisabled(); await expect(page.locator('[data-track="3"] .pn')).toHaveText('Saskatoon Snow Run'); await expect(page.locator('.pgnew .phead', { hasText: 'Finish Bricktown Loop' })).toHaveCount(1);
+});
+
+test('somebody new in the shop: every thing of a shelf on one page, no empty second one, and how candles are earned beside the name', async ({ browser }) => {
+  for (const [w, h] of [[1366, 768], [844, 390], [667, 375], [390, 844], [393, 852], [360, 640]]) {
+    const c = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: w < 1000, isMobile: w < 1000 }), page = await c.newPage(); await page.addInitScript(() => localStorage.setItem('kinan-remaster-v1', JSON.stringify({ unlocked: 1, beaten: [], introSeen: true, portraitOk: true, toughSet: true, wallet: 0, muted: true }))); await page.goto(URL); await page.waitForFunction(() => !!(window as any).__k11 && (window as any).KinanLevels.ready);
+    await page.locator('#navShop').click(); await expect(page.locator('.scrhead .earn')).toContainText('candles');
+    for (const k of ['outfit', 'hat', 'trail', 'costume']) { await page.locator(`.shoptabs [data-shop=${k}]`).click(); await expect.poll(() => page.evaluate(() => (document.querySelector('#screen .scrv') as any)._pager.starts.length), { message: `${w}x${h} ${k}: one page` }).toBe(1); await expect(page.locator('.pager')).toHaveCount(0); }
+    /* a message of the shop does not stand on the next page */
+    await page.locator('.shoptabs [data-shop=outfit]').click(); await page.locator('.shopcard').first().click(); await expect(page.locator('#toast')).toContainText('Need'); expect(await page.locator('#toast').evaluate((e) => parseFloat(getComputedStyle(e).fontSize))).toBeGreaterThanOrEqual(15); await page.locator('#navPets').click(); await expect(page.locator('#toast')).toBeHidden(); await c.close();
+  }
+});
+
+test('MENU while he builds a level: Resume and My levels, which leads to his levels, with this one among them', async ({ browser }) => {
+  for (const [w, h] of [[844, 390], [390, 844], [1366, 768]]) { const { c, page } = await phone(browser, w, h); await page.evaluate(() => { (window as any).__k11.builder.make('short'); }); await expect(page.locator('#btools')).toBeVisible(); await page.keyboard.press('Escape');
+    expect(await big(page)).toEqual(['resumeBtn', 'mapBtnP']); await expect(page.locator('#mapBtnP')).toHaveText('My levels'); await page.locator('#resumeBtn').click(); await expect(page.locator('#btools')).toBeVisible(); await page.keyboard.press('Escape'); await page.locator('#mapBtnP').click();
+    await expect(page.locator('.bcard')).toHaveCount(1); await expect(page.locator('#menu')).toBeHidden(); await expect(page.locator('#btools')).toBeHidden(); await page.locator('#navGames').click(); await expect(page.locator('.homescr')).toBeVisible();
+    /* and afterwards the map's menu and a level's are their usual selves */
+    await level(page); await page.locator('#menuBtn').click(); expect(await big(page)).toEqual(['resumeBtn', 'mapBtnP', 'shopBtn', 'restartBtn']); await expect(page.locator('#mapBtnP')).toHaveText('World map'); await c.close(); }
+});
+
+test('the moving pictures on the shelf: nobody loses his head, whoever jumps', async ({ browser }) => {
+  for (const [w, h, d] of [[844, 390, 1], [844, 390, 2], [390, 844, 2], [1366, 768, 1]]) {
+    const c = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: d }), page = await c.newPage(); await page.addInitScript((s) => localStorage.setItem('kinan-remaster-v1', s), JSON.stringify(SEED)); await page.goto(URL); await page.waitForFunction(() => !!(window as any).__k11 && !!document.querySelector('.hcard'));
+    for (const g of ['cardMom', 'titleBuild', 'titleBrawl']) { if (g !== 'cardMom') await page.locator('#' + g).click(); await page.waitForTimeout(200);   /* (a tap on the chosen card would play it) */
+      /* the hair of Kinan and Mom in the topmost row of the picture: a head that goes out of it */
+      const n = await page.evaluate(async (id) => { const cv = document.querySelector(`#${id} canvas`) as HTMLCanvasElement; let cut = 0; for (let i = 0; i < 45; i++) { await new Promise((r) => setTimeout(r, 60)); const p = cv.getContext('2d')!.getImageData(0, 0, cv.width, 1).data; for (let x = 0; x < p.length; x += 4) if (p[x] + p[x + 1] + p[x + 2] < 150 && p[x + 2] < 60) { cut++; break; } } return cut; }, g);
+      expect(n, `${w}x${h}@${d} ${g}`).toBe(0); } await c.close(); }
+});
+
+test('one world open: Levels shows its levels at once, and Back is one step', async ({ page }) => {
+  await boot(page); await level(page); await page.keyboard.press('Escape'); await page.locator('#jumpBtnP').click(); await expect(page.locator('.jlevel')).toHaveCount(4); await page.locator('#jumpBack').click(); await expect(page.locator('#resumeBtn')).toBeVisible();
+});
+
+test('a pet he has not found yet: a tap says where it hides', async ({ page }) => {
+  await boot(page, 667, 375); await page.locator('#navPets').click(); const lock = page.locator('.petcard.locked').first(); await lock.click(); await expect(page.locator('#toast')).toContainText(/hides in World/); await expect(page.locator('.petcard.on')).toHaveCount(2);
+  expect(await page.locator('.petcard.locked em').first().evaluate((e) => /World\u00a0\d/.test(e.textContent || ''))).toBe(true);
+});
+
+test('held upright: MENU stands in one line with the map\'s name, and lies on no fighter\'s bar', async ({ browser }) => {
+  for (const [w, h] of [[390, 844], [360, 640]]) { const { c, page } = await phone(browser, w, h); await page.evaluate(() => (window as any).__k11.worldMap()); await page.waitForFunction(() => { const s = (window as any).__k11.mapState(); return s.mounted && !s.busy; });
+    const r = await page.evaluate(() => { const a = document.querySelector('.hud .hud-l')!.getBoundingClientRect(), b = document.querySelector('#menuBtn')!.getBoundingClientRect(); return { line: Math.abs(a.top + a.height / 2 - b.top - b.height / 2), beside: b.left - a.right }; }); expect(r.line).toBeLessThan(12); expect(r.beside).toBeGreaterThanOrEqual(0);
+    await page.evaluate(() => (window as any).__k11.smash.start({ arena: 0, players: [{ who: 'kinan' }, { who: 'mom', cpu: true }, { who: 'shad', cpu: true }] })); await page.waitForTimeout(900);
+    const bar = await page.evaluate(() => ({ menu: document.querySelector('#menuBtn')!.getBoundingClientRect().bottom, under: parseFloat(getComputedStyle(document.querySelector('#stage')!).getPropertyValue('--partytop')) + document.querySelector('#stage')!.getBoundingClientRect().top, scale: document.querySelector('#stage')!.clientWidth })); expect(bar.under).toBeGreaterThan(bar.menu + 20); await c.close(); }
+});
+
+test('the fight\'s stages stand on the page of the fighters where there is room, as the race\'s tracks do; the smallest words on the cards are 12 px', async ({ browser }) => {
+  for (const [w, h] of [[1366, 768], [1440, 900], [1180, 820], [820, 1180]]) { const { c, page } = await phone(browser, w, h);
+    for (const [g, go, n] of [['smash', '#smCpu', 16], ['kart', '#kRace', 17]] as [string, string, number][]) { await page.evaluate((q: string) => (window as any).__k11[q].menu(), g); await page.locator(go).click(); await page.waitForTimeout(350); await expect(page.locator('.ptab'), `${w}x${h} ${g}`).toHaveCount(0); expect(await page.evaluate(() => [...document.querySelectorAll('.arenarow .picbtn')].filter((e) => { const r = e.getBoundingClientRect(); return r.height >= 44 && r.top >= 0 && r.bottom <= innerHeight; }).length), `${w}x${h} ${g}`).toBeGreaterThanOrEqual(n - 1); } await c.close(); }
+  for (const [w, h] of [[844, 390], [667, 375], [390, 844], [360, 640]]) { const { c, page } = await phone(browser, w, h); for (const [g, go] of [['smash', '#smCpu'], ['kart', '#kRace']]) { await page.evaluate((q: string) => (window as any).__k11[q].menu(), g); await page.locator(go).click(); await page.waitForTimeout(300);
+    expect(await page.evaluate(() => [...document.querySelectorAll('.pickbtn i:not(.ep),.pickbtn b,.pickbtn small')].filter((e) => e.getBoundingClientRect().width > 1 && [...e.childNodes].some((q) => q.nodeType === 3 && q.textContent!.trim())).map((e) => [parseFloat(getComputedStyle(e).fontSize), e.textContent!.trim()] as [number, string]).filter((q) => q[0] > 0 && q[0] < 12)), `${w}x${h} ${g}`).toEqual([]); } await c.close(); }
 });

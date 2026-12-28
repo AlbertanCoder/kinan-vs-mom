@@ -1924,6 +1924,40 @@ html .hud .stat.nextup{overflow:visible}html .screen .bfolders .bktab.bktab{min-
 html .hud:has(~.screen:is(.mapmode,.owmode):not([hidden])){position:relative;z-index:6}
 /* The 2026 Original's map on a short phone held upright: the world is named on its tab, the stages are under Stages */
 @media (orientation:portrait) and (max-width:640px) and (max-height:760px){html .mapscr :is(.maphead,.lvchips){display:none}html .mapscr.mapscr{grid-template-areas:"top top top" "can can can" "info info info" "prev play next" ". . ." "tools tools tools"}html .mapscr .worldtab .wtp{display:none}html .mapscr #wmPlay{font-size:18px;white-space:nowrap;padding-inline:8px}html .mapscr.mapscr{grid-template-columns:50px minmax(0,1fr) 50px}}
+/* 2026-12-28, the fourth blind review */
+html .screen .scrhead h1 .earn{color:#ffd873}
+html .menu.building .mbig.mbig{grid-template-columns:repeat(2,minmax(0,1fr));height:auto;min-height:min(210px,46vh)}
+@media (orientation:portrait) and (max-width:640px){html .menu.building .mbig.mbig{flex:none;height:210px}html .menu.building .sheet{height:auto}}
+/* a message over a menu page: words like the page's own */
+html .toast.menutoast{font:700 16px/1.3 var(--read);letter-spacing:0;padding:11px 18px;border:0;border-radius:16px;background:#fff;color:#14173a;box-shadow:0 10px 34px rgba(5,6,24,.6)}html .toast.menutoast b{color:#7a4300}
+/* what a tap changes to the next one: a small sign says so */
+html .mitem.mcycle::after{content:'Change';flex:none;margin:0 0 0 auto;padding:4px 10px 5px;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font:700 12.5px/1.2 var(--read);letter-spacing:0}
+html .menu .mitem.mcycle{padding-right:10px}
+/* one card for the World Builder's lists is never smaller than a thumb, and the page is never made smaller to fit */
+@media (orientation:portrait) and (max-width:640px) and (max-height:760px){html .screen .scrc:has(.bfolders) .bempty{padding:6px 12px;font-size:15px}html .screen:has(.bfolders) .scrhead h1 small{display:none}html .screen:has(.bfolders) .scrhead h1{font-size:22px;white-space:nowrap}
+html .screen .bnew:not(.bnewt):has([data-new]){gap:8px}html .screen .bnew:not(.bnewt) [data-new]{min-height:52px;padding:7px 12px 9px;gap:5px;font-size:15.5px}html .screen .bfolders.bktabs{gap:6px}html .screen .bnew.bcopy>b{font-size:15px}html .screen .bnew.bcopy{gap:7px}html .screen .bnew.bcopy select{flex:1 1 150px;min-width:0}}
+html .screen .bfolders .bktab b{font-size:14px}
+@media (orientation:landscape) and (max-height:500px){html .screen .bfolders .bktab.bktab{min-height:44px}html .screen .bfolders .bktab b{font-size:13.5px}}
+/* the words on the cards of the rides and the fighters: 12 px at least */
+html .screen .pickbtn .kstat.kstat{font-size:12px;line-height:1.15;letter-spacing:0}html .screen .pickbtn .kstat.kstat i{letter-spacing:-.01em}
+@media (min-width:641px) and (min-height:501px){html .screen .pickbtn .kstat.kstat{font-size:13px}}
+@media (min-width:1000px) and (min-height:600px){html .screen .pickbtn .kstat.kstat{font-size:15px}}
+html .screen .pickbtn .pstats:not(.kstat){font-size:12.5px;letter-spacing:-.01em}@media (min-width:1000px) and (min-height:600px){html .screen .pickbtn .pstats:not(.kstat){font-size:14.5px}}
+/* the bar over a map: one line, also held upright; what he saves for is a button and looks like one */
+html .hud:has(~.screen.owmode:not([hidden])){flex-wrap:nowrap;align-items:center!important}html .hud:has(~.screen.owmode:not([hidden])) .hud-l{flex:1 1 0;min-width:0;justify-content:flex-start;gap:10px}html .hud:has(~.screen.owmode:not([hidden])) .hud-r{flex:0 0 auto}
+html .hud .stat.nextup.nextup{margin-top:0;padding:7px 14px 8px;border-radius:999px;background:rgba(9,11,32,.86);font-size:14.5px}html .hud .stat.nextup.can{color:#ffd873}
+/* a pet he has not found yet shakes its head */
+html .petcard.nope{animation:nope .32s}@keyframes nope{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}@media (prefers-reduced-motion:reduce){html .petcard.nope{animation:none}}
+html .petcard.locked{cursor:pointer}
+/* two or three worlds open: in the middle, not in a corner */
+html .menu .jworlds.few{grid-template-columns:repeat(var(--n),minmax(0,250px));justify-content:center}
+/* the stages of a fight under the fighters */
+html .screen .allin .arenarow.pics.pics{grid-template-columns:repeat(var(--oc),minmax(0,1fr));gap:8px}html .screen .allin .arenarow.pics .picbtn.picbtn{height:var(--oh);min-height:0;padding:0;margin:0}html .screen .allin .picbtn .pn{font-size:12.5px;line-height:1.1;padding:3px 6px 4px}
+html .menu .jlevels.few{margin:0;flex:none;max-height:none;grid-auto-rows:minmax(84px,auto)}
+html .screen .allin.snug{gap:9px}html .screen .allin.snug .phead{margin:0}html .screen .allin.snug .brawlpick .pickbtn{padding-block:7px 8px}html .screen .allin.snug .brawlpick .pickbtn img{height:66px;width:auto}
+html .menu.building #menuMain{justify-content:flex-start}
+@media (orientation:landscape) and (min-height:501px){html .menu .mcol .lookrow{grid-template-columns:repeat(2,minmax(0,1fr))}html .menu .mcol .lookrow .toughq{grid-column:1/-1;width:auto}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:760px){html .screen:has(.bfolders) .scrhead h1.title.title :is(.t2,span){font-size:19px;white-space:nowrap}}
 /* ==== HOME CSS END ==== */
 </style>
 </head>
@@ -2110,10 +2144,10 @@ html .hud:has(~.screen:is(.mapmode,.owmode):not([hidden])){position:relative;z-i
         <section class="mcol setgrp" data-grp="picture" aria-label="Picture">
           <h3 class="setsign">Screen and buttons</h3>
           <button class="mitem" id="fullBtn" type="button">⛶ Fullscreen</button>
-          <button class="mitem mtoggle" id="fxBtn" type="button">Effects: Auto</button>
+          <button class="mitem mcycle" id="fxBtn" type="button">Effects: Auto</button>
           <button class="mitem mtoggle" id="buzzBtn" type="button" hidden>Vibration: ON</button>
-          <button class="mitem" id="padSizeBtn" type="button" title="The buttons in the levels, with the phone or tablet held sideways, and in Family Brawl" hidden>Button size: NORMAL</button>
-          <button class="mitem" id="padUpBtn" type="button" title="How high the buttons of the levels are, with the phone held sideways" hidden>Button place: LOW</button>
+          <button class="mitem mcycle" id="padSizeBtn" type="button" title="The buttons in the levels, with the phone or tablet held sideways, and in Family Brawl" hidden>Button size: Normal</button>
+          <button class="mitem mcycle" id="padUpBtn" type="button" title="How high the buttons of the levels are, with the phone held sideways" hidden>Button place: Low</button>
           <button class="mitem mtoggle" id="padLightBtn" type="button" title="See more of the game through the buttons, with the phone or tablet held sideways" hidden>Lighter buttons: OFF</button>
           <p class="tiny" id="padHint" hidden>Buttons: the ones in the levels, when you hold it sideways. Their size counts in Family Brawl too.</p>
         </section>
@@ -11873,9 +11907,8 @@ function hudGold(menu, x) {
 }
 /* how a new player fills the wallet — shown in the shop until candles arrive (round-2 P2) */
 function earnHintHTML(x) {
-  if (x) return (progress.wallet || 0) < 40 ? '<p class="tiny">💰 <b>How to earn candy canes:</b> grab them in the levels: clear a level and they are yours · every one of the four presents has 100 more inside.</p>' : '';
-  return ((progress.wallet || 0) < 40 && !(progress.owned || []).length)
-    ? '<p class="tiny">💰 <b>How to earn candles:</b> Story stages pay every run · Family Brawl and Family Kart pay after every match · each Builder level pays its candles the first time you beat it.</p>' : '';
+  /* (2026-12-28: beside the shop's name; a line under the shelf was a whole second page with nothing else on it) */
+  return (progress.wallet || 0) >= 40 || !x && (progress.owned || []).length ? '' : '<small class="earn">' + (x ? 'Candy canes are in every Christmas level' : 'Every level, race and fight pays candles') + '</small>';
 }
 /* ============================================================
    DIALOGUE · TOASTS · PAUSE
@@ -12205,6 +12238,7 @@ $('#menu').addEventListener('click', (e) => {
 }, true);
 $('#mapBtnP').addEventListener('click', () => {
   SFX.click();
+  if (builder) { menuShow(false); const d = $('#bDone'); if (d) d.click(); else builderMenu(); return; }   /* (2026-12-28: "World map" put him into another game) */
   if (!inGame()) { if (owOn && !owXmas && !owNye) menuShow(false); else worldMapScreen(); return; }   /* THE MENU outside a game: the map (already there: just close) */
   if (L && L.explorer) { setPaused(false); return; }   /* already on the world map: close the pause (round-2 M1) */
   setPaused(false); running = false; Music.stop();
@@ -12284,6 +12318,7 @@ const menuEl = $('#menu');
    game's own sprites, never emoji (those look different on every phone). UI_ART: 16 x 16, [colour, x, y, w, h], outlined by uiPic.
    A switch's lit candle means ON. The family stands on top of the board (menuArt), with toques in the Christmas season. ---- */
 const UI_ART = {
+  btns: [['#1b1220', 1, 6, 7, 7], ['#e8364b', 2, 7, 5, 5], ['#ff7a8a', 3, 7, 3, 1], ['#1b1220', 8, 3, 7, 7], ['#f6c445', 9, 4, 5, 5], ['#fff3b0', 10, 4, 3, 1]],
   story: [['#8f9aa8', 2, 1, 4, 5], ['#c9d2dd', 3, 1, 2, 2], ['#1b1220', 3, 0, 2, 2], ['#8f9aa8', 4, 5, 3, 3], ['#aeb8c6', 6, 7, 3, 3], ['#8f9aa8', 8, 9, 3, 3], ['#c9d2dd', 10, 11, 5, 4], ['#8f9aa8', 10, 14, 5, 1], ['#f6c445', 10, 2, 4, 4], ['#fff3c4', 11, 3, 2, 2]],   /* a wrench and a headlight */
   map: [['#f0dfb0', 1, 3, 14, 10], ['#d8bf80', 5, 3, 1, 10], ['#d8bf80', 10, 3, 1, 10], ['#6cc644', 2, 4, 3, 3], ['#4a8fe0', 7, 9, 3, 3], ['#c2323e', 2, 10, 2, 1], ['#c2323e', 5, 8, 2, 1], ['#c2323e', 8, 6, 1, 1], ['#e8364b', 11, 4, 1, 1], ['#e8364b', 13, 4, 1, 1], ['#e8364b', 12, 5, 1, 1], ['#e8364b', 11, 6, 1, 1], ['#e8364b', 13, 6, 1, 1]],
   jump: [['#8a5a34', 7, 1, 2, 14], ['#f6c445', 3, 3, 10, 4], ['#f6c445', 13, 4, 1, 2], ['#6fc8ff', 3, 8, 10, 4], ['#6fc8ff', 2, 9, 1, 2], ['#fff3b0', 3, 3, 10, 1], ['#cfeeff', 3, 8, 10, 1], ['#7a4a12', 5, 5, 6, 1], ['#1f5f96', 5, 10, 6, 1]],
@@ -12417,9 +12452,9 @@ new MutationObserver((L0) => { for (const r of L0) { if (r.type === 'characterDa
 new MutationObserver((L0) => { for (const r of L0) if (r.type === 'characterData') emoPics(r.target, true); else r.addedNodes.forEach((n) => emoPics(n, true)); }).observe($('#btools'), { childList: true, subtree: true, characterData: true });
 function uiIco(q, url) { const e = typeof q === 'string' ? $(q) : q; if (e) { e.style.setProperty('--ico', 'url(' + url + ')'); e.classList.add('pi'); } }
 /* the pictures that never change */
-Object.entries({ jumpBtnP: 'jump', bookBtn: 'book', settingsBtn: 'gear', howBtn: 'how', introBtn: 'film', endingBtn: 'star', finaleBtn: 'globe', galleryBtn: 'gift', partyBtn: 'pad', titleBtnP: 'home', restartBtn: 'again', movesBtn: 'spark', s2QuitBtn: 'flag', resetKartBtn: 'road',
+Object.entries({ jumpBtnP: 'jump', bookBtn: 'book', settingsBtn: 'gear', howBtn: 'how', introBtn: 'film', endingBtn: 'star', finaleBtn: 'globe', galleryBtn: 'gift', partyBtn: 'pad', titleBtnP: 'pad', restartBtn: 'again', movesBtn: 'spark', s2QuitBtn: 'flag', resetKartBtn: 'road',
   mapBtnP: 'map', shopBtn: 'bag', roomBtn: 'bed', xmasMenuBtn: 'tree', nyeMenuBtn: 'spark', smashBtn: 'glove', kartBtn: 'kart', buildBtn: 'brick', classicBtn: 'stick', autoRunBtn: 'shoe', tiltBtnP: 'kart', snd: 'sound', voicesBtn: 'talk', subsBtn: 'words',
-  fxBtn: 'spark', buzzBtn: 'buzz', padSizeBtn: 'pad', padLightBtn: 'pad', padUpBtn: 'pad', padBtnP: 'pad', moveSaveBtn: 'box', moveCopy: 'copy', moveEnter: 'pen', installBtnP: 'phone' }).forEach(([id, pic]) => uiIco('#' + id, uiPic(pic)));
+  fxBtn: 'spark', buzzBtn: 'buzz', padSizeBtn: 'btns', padLightBtn: 'btns', padUpBtn: 'btns', padBtnP: 'btns', moveSaveBtn: 'box', moveCopy: 'copy', moveEnter: 'pen', installBtnP: 'phone' }).forEach(([id, pic]) => uiIco('#' + id, uiPic(pic)));
 document.documentElement.style.setProperty('--lit', 'url(' + uiPic('candle') + ')'); document.documentElement.style.setProperty('--unlit', 'url(' + uiPic('out') + ')');
 /* the pictures and small lines that follow the save: his outfit, the pet beside him, the world he is in, his candles */
 function uiDress(g) {
@@ -12428,8 +12463,8 @@ function uiDress(g) {
   uiIco('#resumeBtn', (UI_URL['k' + progress.outfit] = UI_URL['k' + progress.outfit] || kinanSprites(progress.outfit).kStand.toDataURL()));
   uiIco('#petsBtnP', (UI_URL['p' + eq[0]] = UI_URL['p' + eq[0]] || PET_SPRITES[eq[0] || 'cat1'].toDataURL()));
   const wm = progress.wmap, cm = progress.wallet || 0;
-  $('#resumeBtn').dataset.sub = g ? 'Keep playing' : menuFrom === 'map' ? 'Back to the map' : 'Close the menu';
-  $('#mapBtnP').dataset.sub = g && smash ? 'Somebody else, another stage' : g && kart ? 'Another ride, another track' : g && !(L && L.authored && !L.mine) ? '' : g && !L.cleared ? flagKept() ? 'Your flag is kept' : 'This level starts over' : 'World ' + (wm ? wm.w : 1);   /* (2026-12-26: leaving before the first flag lost everything without a word) */
+  $('#resumeBtn').dataset.sub = builder ? 'Keep building' : g ? 'Keep playing' : menuFrom === 'map' ? 'Back to the map' : 'Close the menu';
+  $('#mapBtnP').dataset.sub = builder ? 'This one is saved' : g && smash ? 'Somebody else, another stage' : g && kart ? 'Another ride, another track' : g && !(L && L.authored && !L.mine) ? '' : g && !L.cleared ? flagKept() ? 'Your flag is kept' : 'This level starts over' : 'World ' + (wm ? wm.w : 1);   /* (2026-12-26: leaving before the first flag lost everything without a word) */
   $('#petsBtnP').dataset.sub = eq.length ? eq.map((id) => petName(id)).join(' + ') : 'Pick a cat and a dog';
   { const n = nextBuy(); $('#shopBtn').dataset.sub = caneShop(cm + (cm === 1 ? ' candle' : ' candles') + ' to spend'); $('#roomBtn').classList.toggle('can', !!n && n.room && !n.left); }
   const n = $$('#menuMore .mitem').filter((b) => !b.hidden).length;
@@ -12588,7 +12623,7 @@ function menuPlaces(kind) {   /* 'level', 'race', 'fight' or '' (the map) */
   if (!shop.parentNode || !top.includes(shop)) shop.hidden = true; else shop.hidden = false;
   for (const b of top) big.appendChild(b);
   R.dataset.sub = 'From the start'; M.dataset.sub = 'What every button does'; K.dataset.sub = 'Stuck? This helps';
-  const pets = kind !== 'level' || petsHere(); P1.classList.toggle('off', !pets); P1.textContent = pets ? 'Pets' : 'Pets: on the map'; P1.title = pets ? 'Pets follow Kinan' : 'Pets can be changed on the world map, or after a flag';
+  if (kind === 'level' && !petsHere()) P1.hidden = true;   /* (pets are changed on the map, or after a flag: a gray button that said so was a riddle, 2026-12-28) */
 }
 /* the menu opened on the map: "World map" would only close it again, as Resume does. Its big place is the Levels button's then */
 function menuOnMap(on) {
@@ -12601,8 +12636,8 @@ function menuRefresh() {
   const g = inGame();
   $('#restartBtn').hidden = !g || !!((smash && smash.online && smash.online.role === 'client') || (kart && kart.online && kart.online.role === 'client'));   /* a joined online player can't restart for the room */
   $('#resetKartBtn').hidden = !(g && kart && !smash); $('#movesBtn').hidden = !(g && smash); menuEl.classList.toggle('racing', !!(g && kart)); menuPlaces(!g ? '' : smash ? 'fight' : kart ? 'race' : 'level'); ['#restartBtn', ...CUP_WAYS].forEach((q) => sureOff($(q)));
-  $('#padBtnP').hidden = !(g && !kart && !smash && touchFirst()); $('#introBtn').hidden = !$('#padBtnP').hidden || !!(g && smash);   /* in a level, on a phone or a tablet: how big his buttons are (the intro is on the title's menu and the map's) */
-  const mb = $('#mapBtnP'); mb.textContent = g ? mb.textContent.replace(/^[^A-Za-z]+/, '') : 'World map';   /* (its picture is on the button: uiDress) */
+  $('#padBtnP').hidden = true;   /* in a level, on a phone or a tablet: how big his buttons are (the intro is on the title's menu and the map's) */
+  const way1 = $('#mapBtnP'), mb = way1; mb.textContent = g ? mb.textContent.replace(/^[^A-Za-z]+/, '') : 'World map';   /* (its picture is on the button: uiDress) */
   $('#jumpBtnP').hidden = !jumpAllowed(); menuOnMap(!g && menuFrom === 'map' && jumpAllowed()); $('#bookBtn').hidden = !(jumpXmas() || xmasDone() || xjN()) || !xmasOpen();
   $('#nyeMenuBtn').hidden = !nyeOpen();
   $('#xmasMenuBtn').dataset.sub = xmasOpen() ? 'Four snowy mysteries' : 'Still wrapped. No peeking!';
@@ -12610,7 +12645,7 @@ function menuRefresh() {
   const br = beltRank();   /* taekwondo: the belt he has earned (block "BELTS") */
   $('#menuBelt').innerHTML = beltIconSvg(br) + '<span>' + escAttr(beltLabel(br)) + '</span>';
   for (const q of ['#partyBtn', '#introBtn', '#endingBtn', '#finaleBtn']) $(q).hidden = true;   /* (the films are under More on the home screen, the games are the home screen) */
-  $('#howBtn').hidden = !!builder; if (builder) for (const q of ['#petsBtnP', '#shopBtn', '#jumpBtnP', '#bookBtn']) $(q).hidden = true;   /* (building a level: pages with no way back to it are not offered) */
+  menuEl.classList.toggle('building', !!builder); $('#howBtn').hidden = !!builder; if (builder) { mb.textContent = 'My levels'; way1.hidden = false; } if (builder) for (const q of ['#petsBtnP', '#shopBtn', '#jumpBtnP', '#bookBtn']) $(q).hidden = true;   /* (building a level: pages with no way back to it are not offered) */
   uiDress(g);
 }
 /* the Settings page shows the saved values and the switches this device has */
@@ -12676,19 +12711,20 @@ function jumpRefresh() {
 function jumpDraw() {
   const box = $('#jumpBody'), list = jumpWorlds(), here = (jumpNye() ? { w: 1, at: (progress.nye || {}).at | 0 } : jumpXmas() ? progress.xmap : progress.wmap) || {};
   if (jumpNye()) jumpWorld = 1;
+  if (!jumpWorld && list.length === 1) jumpWorld = list[0].w.n;   /* (one card alone in the middle of an empty page) */
   const pick = jumpWorld ? list.find((o) => o.w.n === jumpWorld) : null;
   if (!pick) {
     jumpWorld = 0;
     $('#jumpTitle').textContent = 'Jump to a world';
     box.innerHTML = '<p class="tiny jtip">Pick a world, then a level. You can go to any level you have beaten or opened.</p>' +
-      '<div class="mgrid jgrid jworlds' + (list.length > 8 ? ' many' : '') + '">' + list.map((o) => {
+      '<div class="mgrid jgrid jworlds' + (list.length > 8 ? ' many' : list.length < 4 ? ' few' : '') + '" style="--n:' + list.length + '">' + list.map((o) => {
         const beat = o.all.filter((q) => q.s.state === 'beaten').length;
         return '<button class="mitem jworld' + (o.w.n === here.w ? ' here' : '') + (beat === o.all.length ? ' beat' : '') + '" type="button" data-w="' + o.w.n + '"><i class="jview" aria-hidden="true">' + worldPic(o.w.n, jumpXmas()) + '</i>' +
           '<b>' + (jumpXmas() ? 'Christmas ' : 'World ') + o.w.n + '</b><span>' + escAttr(jumpWorldName(o.w)) + '</span><small>' + (o.w.n === here.w ? (list.length > 8 ? '📍 ' : '📍 here<em> ·</em> ') : '') + (beat === o.all.length ? '✓ all ' + beat : beat + ' of ' + o.all.length) + '<em> beaten</em></small></button>';
       }).join('') + '</div>';
   } else {
     $('#jumpTitle').textContent = jumpNye() ? "Past Mom's Bedtime" : (jumpXmas() ? 'Christmas ' : 'World ') + pick.w.n + ' · ' + jumpWorldName(pick.w);
-    box.innerHTML = '<div class="mgrid jgrid jlevels">' + pick.stops.map((o) => {
+    box.innerHTML = '<div class="mgrid jgrid jlevels' + (pick.stops.length < 9 ? ' few' : '') + '">' + pick.stops.map((o) => {
       const beat = o.s.state === 'beaten', isHere = here.w === pick.w.n && here.at === o.i;
       return '<button class="mitem jlevel k-' + o.k + ' ' + (beat ? 'beat' : 'open') + (isHere ? ' here' : '') + '" type="button" data-w="' + pick.w.n + '" data-at="' + o.i + '">' +
         '<b>' + escAttr(jumpCode(o)) + '</b><span>' + escAttr(jumpName(o)) + '</span><small>' + (beat ? '✓ beaten' : '★ next up') + (isHere ? ' · 📍 here' : '') + '</small></button>';
@@ -12752,7 +12788,7 @@ $('#jumpBody').addEventListener('click', (e) => {
 $('#movesBtn').addEventListener('click', () => { SFX.click(); const f = myFighter(); movesWho = f ? f.who : 'kinan'; menuGo('moves'); });
 $('#movesBack').addEventListener('click', () => { SFX.click(); if (inGame()) menuGo('main'); else menuShow(false); });
 $('#movesTry').addEventListener('click', () => { SFX.click(); practiceStart(movesWho); });
-$('#jumpBack').addEventListener('click', () => { SFX.click(); if (jumpWorld) { jumpWorld = 0; jumpDraw(); } else menuGo('main'); });
+$('#jumpBack').addEventListener('click', () => { SFX.click(); if (jumpWorld && jumpWorlds().length > 1) { jumpWorld = 0; jumpDraw(); } else { jumpWorld = 0; menuGo('main'); } });
 /* All games: Family Brawl, Family Kart, World Builder, and the classic stages for a save that has some */
 function partyRefresh() {
   const rs = progress.resume && LV[progress.resume.i] ? progress.resume : null;
@@ -29134,7 +29170,7 @@ let PX = 0, PY = 0, PT = 0, PL = 0, PR = 0, PB = 30, KZ = 1, PDECK = 1, fitFor =
 const partyNow = () => (kart ? 'kart' : smash ? 'smash' : '');
 function fitParty() {
   navPaint();   /* (the menu bar goes and the top bar of the game comes before anything is measured: the race's little map stood outside the picture) */
-  const st = el.stage, a = st.clientWidth, b = st.clientHeight, hud = $('.hud'), beside = !!smash && document.documentElement.classList.contains('sideways'), top = beside ? hud.offsetTop : hud.offsetTop + hud.offsetHeight + 2;   /* beside: the fighters' bars stand beside MENU, not under it */
+  const st = el.stage, a = st.clientWidth, b = st.clientHeight, hud = $('.hud'), beside = !!smash && document.documentElement.classList.contains('sideways'), mbtn = $('#menuBtn').getBoundingClientRect(), top = beside ? hud.offsetTop : Math.max(hud.offsetTop + hud.offsetHeight + 2, mbtn.width ? Math.round(mbtn.bottom - st.getBoundingClientRect().top) + 4 : 0);   /* beside: the fighters' bars stand beside MENU, not under it */
   if (!(a > 0 && b > top + 40)) return [GW, GH];
   const de = document.documentElement.classList, up = de.contains('uprightplay'), solid = !el.pad.hidden && !de.contains('sideways') ? el.pad.offsetHeight : 0;   /* solid: buttons one can't see through; the old picture stays above them */
   PDECK = solid ? 1 - (solid + 12) / b : 1;   /* where solid buttons begin, as a part of the screen: with LARGE ones the floor has to be higher */
@@ -29540,11 +29576,26 @@ function pagerFit(P) {
   for (let z = 0.96; z > 0.57; z -= 0.04) { c.style.zoom = z.toFixed(2); if (ok()) return true; }
   c.style.zoom = ''; c.classList.remove('tight'); return false;
 }
+/* Family Brawl's stages under the fighters and the rules, in small pictures, if they fit there whole (2026-12-28: the race had its tracks on the page, the fight had its stages behind a tab) */
+function arenasIn(c, part, H) {
+  const row = $('.pgnew:not(.keep) .arenarow.pics', c), keep = $('.pgnew.keep', c); c.classList.remove('allin', 'snug'); if (!row || H < 460 || c.clientWidth < 740) return;
+  part.style.zoom = ''; if (keep) keep.style.zoom = ''; c.classList.add('allin');
+  const n = row.children.length, cols = c.clientWidth >= 940 ? 8 : 5, rows = Math.ceil(n / cols); row.style.setProperty('--oc', cols); row.style.setProperty('--oh', '0px');
+  const high = () => Math.floor((H - c.scrollHeight - 6) / rows); let h = high(); if (h < 60) { c.classList.add('snug'); h = high(); } if (h < 50) { c.classList.remove('allin', 'snug'); return; }
+  row.style.setProperty('--oh', Math.min(h, 118) + 'px');
+}
+/* once there were pages, their buttons took the room that would have made them needless (2026-12-28: "Page 1 / 2" in the shop, and everything fits on one) */
+function pagerBare(P) {
+  const c = P.content, box = P.view.parentNode, b = P.bar && P.foot && P.foot.children.length === 1 ? P.foot : P.bar; if (!P.bar || !box) return;   /* (an empty foot has a margin of its own: it goes too) */
+  const was = ['pages', 'named'].filter((k) => box.classList.contains(k)), part = c.querySelector('.pgpart'), z = part && part.style.zoom; b.style.display = 'none'; box.classList.remove('pages', 'named'); c.classList.remove('split'); if (z) part.style.zoom = '';
+  const H = P.view.clientHeight; if (part && part.matches('.brawlpick')) arenasIn(c, part, H);
+  if (H > 40 && c.scrollHeight <= H + 1) { P.bar.remove(); P.bar = null; P.barKey = ''; b.style.display = ''; } else { b.style.display = ''; box.classList.add(...was); if (z) part.style.zoom = z; }
+}
 function pagerLayout(P) {
   const c = P.content; if (!c) return;
-  c.style.paddingBottom = '';   /* measured without the room added at the end for the last page */
+  c.style.paddingBottom = ''; pagerBare(P);   /* measured without the room added at the end for the last page */
   const fits = pagerFit(P);
-  const H = P.view.clientHeight, pic = c.querySelector('.xpcanvas'), part = c.querySelector('.pgpart'); c.classList.remove('split'); let total = c.scrollHeight; const starts = [0]; P.heads = [];
+  const H = P.view.clientHeight, pic = c.querySelector('.xpcanvas'), part = c.querySelector('.pgpart'); c.classList.remove('split'); if (part && part.matches('.brawlpick')) arenasIn(c, part, H); let total = c.scrollHeight; const starts = [0]; P.heads = [];
   const box = P.view.parentNode, news = box && box.querySelector(':scope > .scrhead h1.title') ? $$('.pgnew', c) : [];   /* (an online room has no title to change: there it is a heading and its cards like any other) */
   if (news.length && H > 40 && total > H + 1) { c.classList.add('split'); total = c.scrollHeight; }   /* its page has its name on top: no second one over the cards */
   if (part) {   /* what belongs on one page (a ride and how to race) is one page: a little too tall, it gets a little smaller (2026-12-25: a page with one row of cards, half of it empty) */
@@ -45431,15 +45482,15 @@ const GAME_PICS = (() => {
   const POW = (g, x, y, n) => { for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + 0.3; for (let q = 3; q < n; q += 1) box(g, i % 2 ? '#ffffff' : '#ffe45c', x + Math.cos(a) * q - 0.5, y + Math.sin(a) * q - 0.5, 2, 2); } box(g, '#ffffff', x - 2, y - 2, 4, 4); };
   return {
     mom(g, W1, H1, t) {
-      const f = H1 - 9, sc = t * 0.042, run = Math.floor(t / 70) % 8, gapAt = W1 + 34; sky(g, W1, H1, ['#4aa3e8', '#5fb4f0', '#7cc7f6', '#a3dcf8', '#c8ecfa']);
+      const low = H1 < 46, f = H1 - (low ? 6 : 9), sc = t * 0.042, run = Math.floor(t / 70) % 8, gapAt = W1 + 34, tall = 25, up = clamp(f - tall - 1, 5, 17); sky(g, W1, H1, ['#4aa3e8', '#5fb4f0', '#7cc7f6', '#a3dcf8', '#c8ecfa']);
       box(g, '#fff3b0', W1 - 17, 5, 8, 8); box(g, '#ffe45c', W1 - 16, 6, 6, 6);
       for (let i = 0; i < 3; i++) cloud(g, wrap(i * 47 - t * 0.006, W1 + 20) - 15, 7 + (i % 2) * 6);
       hill(g, W1, H1, '#7cc48a', f - 9, 5, 15, sc * 0.2); hill(g, W1, H1, '#4d9e5c', f - 3, 4, 11, sc * 0.45);
       for (let x = -wrap(sc, 8); x < W1; x += 8) GRASS(g, x, f); box(g, '#6f4520', 0, f + 8, Math.ceil(W1), 4);
       /* a gift comes along every little while; each of them jumps over it in turn */
-      const o = W1 + 8 - wrap(sc, gapAt), hop = (x) => { const e = (o + 4 - x) / 19; return Math.abs(e) < 1 ? clamp(H1 - 30, 10, 17) * (1 - e * e) : 0; };
+      const o = W1 + 8 - wrap(sc, gapAt), hop = (x) => { const e = (o + 4 - x) / 19; return Math.abs(e) < 1 ? up * (1 - e * e) : 0; };
       for (let i = 0; i < 4; i++) { const x = wrap(i * 13 + 20 - sc, gapAt * 1) - 6; if (Math.abs(x - o) > 18) g.drawImage(SP.candle, Math.round(x), f - 14 + Math.round(Math.sin(t / 260 + i))); }
-      GIFT(g, Math.round(o), f - 8);
+      if (low) { box(g, '#8a5a10', Math.round(o), f - 5, 9, 5); box(g, '#f6c445', Math.round(o) + 1, f - 4, 7, 4); box(g, '#e8364b', Math.round(o) + 4, f - 5, 2, 5); } else GIFT(g, Math.round(o), f - 8);   /* (a low picture: a flat present, and a low hop over it) */
       const kx = Math.min(W1 - 22, W1 * 0.62), mx = Math.max(15, W1 * 0.25), kh = hop(kx), mh = hop(mx);
       man(g, 'mom', SP.mStand, mh > 2 ? 'leap' : 'run' + run, mx, f - mh, 1); man(g, 'kinan', me(), kh > 2 ? 'leap' : 'run' + (run + 3) % 8, kx, f - kh, 1);
     },
@@ -45463,19 +45514,20 @@ const GAME_PICS = (() => {
       const turn = Math.floor(t / 1500) % 2, q = t % 1500, hit = q > 420 && q < 980, e = clamp((q - 420) / 560, 0, 1), up = hit ? Math.sin(e * Math.PI) : 0, step = q < 420 ? q / 420 : q > 1100 ? 1 - (q - 1100) / 400 : 1;
       const K = me(), side = turn ? 1 : -1, ax = c + side * (17 - 8 * step), bx = c - side * (11 + 15 * (hit ? e : q >= 980 ? 1 - Math.min(1, (q - 980) / 520) : 0)), who = turn ? ['mom', SP.mStand, 'kinan', K] : ['kinan', K, 'mom', SP.mStand];
       const pose = q < 300 ? 'run' + Math.floor(q / 60) % 8 : q < 420 ? (turn ? 'broom_a' : 'jab3_a') : q < 760 ? (turn ? 'broom_b' : 'jab3_b') : 'guard';
-      man(g, who[2], who[3], hit ? 'hurt' : 'guard', bx, f - up * 13, side, hit ? -side * up * 0.5 : 0); man(g, who[0], who[1], pose, ax, f, -side);
+      man(g, who[2], who[3], hit ? 'hurt' : 'guard', bx, f - up * clamp(f - 25, 3, 13), side, hit ? -side * up * 0.5 : 0); man(g, who[0], who[1], pose, ax, f, -side);
       if (q > 420 && q < 640) POW(g, c - side * 6, f - 12, 6 + (q - 420) / 55);
     },
     build(g, W1, H1, t, k, big) {
-      const f = Math.floor((H1 - 3) / 8) * 8 - 5, n = Math.floor(W1 / 8), x0 = Math.round((W1 - n * 8) / 2), q = t % 7600; box(g, '#1d3f7a', 0, 0, Math.ceil(W1), Math.ceil(H1));
+      const low = !big && H1 < 56, f = low ? H1 - 7 : Math.floor((H1 - 3) / 8) * 8 - 5, n = Math.floor(W1 / 8), x0 = Math.round((W1 - n * 8) / 2), q = t % 7600; box(g, '#1d3f7a', 0, 0, Math.ceil(W1), Math.ceil(H1));
       for (let x = x0; x <= W1; x += 8) box(g, 'rgba(143,190,255,.28)', x, 0, 1, Math.ceil(H1)); for (let y = f % 8; y < H1; y += 8) box(g, 'rgba(143,190,255,.28)', 0, y, Math.ceil(W1), 1);
       const m = big === 2 ? n - 5 : Math.floor(n / 2), list = []; for (let i = 0; i < n; i++) list.push([GRASS, i, 0]);
-      list.push([BRICK, m - 2, 1], [BRICK, m - 1, 1], [BRICK, m - 1, 2], [GIFT, m + 1, 4], [SPRING, m + 2, 1], ['candle', m - 1, 3], ['candle', m + 1, 1], ['flag', n - 2, 1]);
+      if (low) list.push([BRICK, m - 2, 1], [BRICK, m - 1, 1], [BRICK, m, 1], [GIFT, m - 1, 3], ['candle', m + 2, 1], ['flag', n - 2, 1]);
+      else list.push([BRICK, m - 2, 1], [BRICK, m - 1, 1], [BRICK, m - 1, 2], [GIFT, m + 1, 4], [SPRING, m + 2, 1], ['candle', m - 1, 3], ['candle', m + 1, 1], ['flag', n - 2, 1]);
       const per = 2600 / list.length, on = q > 7000 ? list.length * (1 - (q - 7000) / 600) : Math.min(list.length, q / per); let last = null;
       list.forEach(([b, i, r], j) => { if (j >= on) return; const x = x0 + i * 8, y = f - r * 8, fresh = q < 7000 && on - j < 1.6 && on < list.length; last = [x, y]; if (b === 'candle') g.drawImage(SP.candle, x + 1, y - 1); else if (b === 'flag') g.drawImage(SP.flag, x, y + 8 - SP.flag.height); else b(g, x, y); if (fresh) box(g, 'rgba(255,255,255,.55)', x, y, 8, 8); });
       if (q < 2700 && last) { const [x, y] = [last[0] + 5, last[1] + 5]; [1, 2, 3, 4, 5, 6, 7, 4].forEach((n, i) => box(g, '#1b1220', x - 1, y - 1 + i, n + 2, 3)); box(g, '#1b1220', x + 2, y + 5, 5, 6); [1, 2, 3, 4, 5, 6, 3].forEach((n, i) => box(g, '#ffffff', x, y + i, n, 1)); box(g, '#ffffff', x + 3, y + 7, 2, 2); }
       else if (q < 7000) {   /* and he tries it at once */
-        const p = (q - 2700) / 4300, xs = big === 2 ? x0 + (m - 5) * 8 : -8, x = xs + p * (x0 + (n - 1) * 8 - 4 - xs), i = (x - x0) / 8, high = i > m - 2.4 && i < m - 1.2 ? 8 : i >= m - 1.2 && i < m + 0.3 ? 16 : 0, jump = i >= m + 0.3 && i < m + 3.4 ? Math.sin((i - m - 0.3) / 3.1 * Math.PI) * 15 + 6 * (1 - (i - m - 0.3) / 3.1) : 0;
+        const p = (q - 2700) / 4300, xs = big === 2 ? x0 + (m - 5) * 8 : -8, x = xs + p * (x0 + (n - 1) * 8 - 4 - xs), i = (x - x0) / 8, high = low ? (i > m - 2.6 && i < m + 1 ? Math.min(8, H1 - 7 - 25) : 0) : i > m - 2.4 && i < m - 1.2 ? 8 : i >= m - 1.2 && i < m + 0.3 ? 16 : 0, jump = !low && i >= m + 0.3 && i < m + 3.4 ? Math.sin((i - m - 0.3) / 3.1 * Math.PI) * 15 + 6 * (1 - (i - m - 0.3) / 3.1) : 0;
         man(g, 'kinan', me(), jump > 3 ? 'leap' : 'run' + Math.floor(t / 70) % 8, x, f - high - jump, 1);
       }
     }
@@ -45601,7 +45653,7 @@ function homeLive() {
 }
 function homeCard(c, t) {
   const w = c.clientWidth, h = c.clientHeight; if (!w || !h) return; const d = Math.min(2, window.devicePixelRatio || 1), W1 = Math.round(w * d), H1 = Math.round(h * d); if (c.width !== W1 || c.height !== H1) { c.width = W1; c.height = H1; }
-  const k = Math.max(1, Math.round(H1 / 40)), g = c.getContext('2d'); g.setTransform(k, 0, 0, k, 0, 0); g.imageSmoothingEnabled = false; GAME_PICS[c.dataset.game](g, W1 / k, H1 / k, t, k);
+  const k = Math.max(1, Math.floor(H1 / 36)), g = c.getContext('2d'); g.setTransform(k, 0, 0, k, 0, 0); g.imageSmoothingEnabled = false; GAME_PICS[c.dataset.game](g, W1 / k, H1 / k, t, k);
 }
 const homeInk = [0, 1].map(() => document.createElement('canvas'));
 function homeCast(cv, t) {
@@ -45891,10 +45943,10 @@ function backpackScreen(from) {
   };
   const cats = [['outfit', 'Outfits'], ['hat', 'Hats'], ['mine', progress.friendsUnlocked.length ? 'My hats, friends' : 'My hats'], ['trail', 'Sparkles'], ['costume', 'For the Brawl']]; if (!cats.some((c) => c[0] === shopCat)) shopCat = 'outfit';
   const part = (id, html) => id === shopCat ? html : '<section class="shoppart" data-cat="' + id + '" hidden>' + html + '</section>';   /* (2026-12-28: one shelf at a time, with big pictures, like the tabs of How to play; it was two or three pages of small cards) */
-  const cards = (c) => { const l = SHOP.filter((it) => it.cat === c[0]); return part(c[0], '<div class="shopgrid" data-n="' + l.length + '">' + l.map(card).join('') + '</div>' + (c[0] === 'outfit' ? earnHintHTML(shopX()) : '')); };
+  const cards = (c) => { const l = SHOP.filter((it) => it.cat === c[0]); return part(c[0], '<div class="shopgrid" data-n="' + l.length + '">' + l.map(card).join('') + '</div>' ); };
   const sx = shopX(), showCanes = sx ? caneWords : (h) => h;
   showScreen(showCanes(   /* the things to buy come first; what he has already (the hat locker, a friend to bring) after them */
-    scrHead('petsBack', 'Party Shop <small class="bp">· Backpack</small>', (navAway ? '<button class="btn roomgo" id="roomSign" type="button">' + uiImg('bed') + '<span>Room</span></button>' : '') + '<p class="wallet"><i class="candle-ico"></i><b id="walletN">' + (progress.wallet || 0) + '</b><span> candles</span></p>') +
+    scrHead('petsBack', 'Party Shop' + earnHintHTML(sx), (navAway ? '<button class="btn roomgo" id="roomSign" type="button">' + uiImg('bed') + '<span>Room</span></button>' : '') + '<p class="wallet"><i class="candle-ico"></i><b id="walletN">' + (progress.wallet || 0) + '</b><span> candles</span></p>') +
     '<p class="tiny" id="shopMsg">' + shopMsg + '</p>' + (navAway ? '' : roomSignHTML()) +
     '<div class="bktabs howtabs shoptabs" role="tablist" aria-label="Party Shop">' + cats.map(([k, n]) => '<button class="mitem bktab' + (k === shopCat ? ' on' : '') + '" type="button" role="tab" aria-selected="' + (k === shopCat) + '" data-shop="' + k + '"><b>' + n + '</b></button>').join('') + '</div>' +
     cats.filter((c) => c[0] !== 'mine').map(cards).join('') +
@@ -45915,11 +45967,11 @@ function backpackScreen(from) {
    easy like the pets names, their abilities". Each pet: a picture, the name and one line for the
    power. Tap one cat and one dog to take them along (tap again to leave one home). Nothing else. */
 const PET_HOME = { cat1: '1-1', dog1: '1-5', cat2: '2-4', dog2: '3-3', cat3: '4-castle', cat4: '5-fort' };   /* the level each of them hides in (levels/: pet) */
-const petWhere = (id) => { const at = PET_HOME[id], w = at.split('-')[0]; return (progress.levelsBeaten || {})[at] ? 'Look again in ' + (/fort|castle/.test(at) ? 'the ' + at.split('-')[1] + ' of World ' + w : at) : 'Hides in World ' + w; };
+const petWhere = (id) => { const at = PET_HOME[id], w = at.split('-')[0]; return (progress.levelsBeaten || {})[at] ? 'Look again in ' + (/fort|castle/.test(at) ? 'the ' + at.split('-')[1] + ' of World ' + w : at) : 'Hides in World\u00a0' + w; };
 function petCardsHTML() {
   return PET_DEFS.map((d) => {
     const own = ownsPet(d.id), on = hasPet(d.id);
-    return '<button type="button" class="petcard' + (on ? ' on' : '') + (own ? '' : ' locked') + '" data-equip="' + d.id + '" aria-pressed="' + on + '"' + (own ? '' : ' disabled') + '>' +
+    return '<button type="button" class="petcard' + (on ? ' on' : '') + (own ? '' : ' locked') + '" data-equip="' + d.id + '" aria-pressed="' + on + '"' + '>' +
       '<img alt="" src="' + PET_SPRITES[d.id].toDataURL() + '">' +
       '<b>' + escAttr(own ? petName(d.id) : d.label) + '</b>' +
       '<span>' + escAttr(d.perk) + '</span>' +
@@ -45935,7 +45987,7 @@ function petsScreen(back) {
   curScreen = 'pets';
   el.screen.querySelector('.scrc').classList.add('fillscr');
   $$('.petcard[data-equip]', el.screen).forEach((b) => b.addEventListener('click', () => {
-    if (b.disabled) return;
+    if (b.classList.contains('locked')) { const d = PET_DEFS.filter((q) => q.id === b.dataset.equip)[0]; SFX.click(); b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); toast('<b>' + escAttr(d.label) + '</b>: ' + escAttr(petWhere(d.id).replace(/^Hides/, 'hides').replace(/^Look/, 'look')) + '. Find this pet in a level and it comes along.', 2600); return; }
     equipPet(b.dataset.equip); SFX.save();
     petsScreen(back);
   }));
@@ -46793,7 +46845,7 @@ function applyPads() {
   const de = document.documentElement.classList, n = progress.padSize, t = touchFirst();
   de.toggle('padsmall', n === 'small'); de.toggle('padlarge', n === 'large'); de.toggle('padlight', !!progress.padLight); padView.at = 0; padView.topFor = ''; padFor = null;
   const a = $('#padSizeBtn'), b = $('#padLightBtn'), u = $('#padUpBtn'); a.hidden = b.hidden = u.hidden = $('#padHint').hidden = !t;
-  a.textContent = 'Button size: ' + n.toUpperCase(); u.textContent = 'Button place: ' + (progress.padUp ? 'HIGHER' : 'LOW'); de.toggle('padup', !!progress.padUp); b.textContent = 'Lighter buttons: ' + (progress.padLight ? 'ON' : 'OFF'); b.setAttribute('aria-pressed', String(!!progress.padLight));
+  a.textContent = 'Button size: ' + n[0].toUpperCase() + n.slice(1); u.textContent = 'Button place: ' + (progress.padUp ? 'Higher' : 'Low'); de.toggle('padup', !!progress.padUp); b.textContent = 'Lighter buttons: ' + (progress.padLight ? 'ON' : 'OFF'); b.setAttribute('aria-pressed', String(!!progress.padLight));
 }
 $('#padSizeBtn').addEventListener('click', () => { progress.padSize = PAD_SIZES[(PAD_SIZES.indexOf(progress.padSize) + 1) % 3] || 'normal'; save(); applyPads(); SFX.click(); });
 $('#padUpBtn').addEventListener('click', () => { progress.padUp = !progress.padUp; save(); applyPads(); SFX.click(); });
@@ -46803,7 +46855,7 @@ function applyLite() {
   progress.lite = FX.lv === 0;   /* (the save may come from another device: here it is this device that counts) */
   document.body.classList.toggle('lite', !!progress.lite); fxHigh();
   const b = $('#fxBtn'), nice = { low: 'Low', medium: 'Medium', high: 'High' };
-  if (b) { b.textContent = 'Effects: ' + (FX.pick === 'auto' ? 'Auto (' + nice[FXN[FX.lv]] + ')' : nice[FX.pick]); b.setAttribute('aria-pressed', String(!progress.lite)); }
+  if (b) { b.textContent = 'Effects: ' + (FX.pick === 'auto' ? 'Auto (' + nice[FXN[FX.lv]] + ')' : nice[FX.pick]); }
 }
 function initPWA() {
   if (location.protocol.indexOf('http') !== 0) return;
@@ -46845,11 +46897,11 @@ $('#fxBtn').addEventListener('click', () => {
   fxSet(FX.pick === 'auto' ? 1 : FXN.indexOf(FX.pick)); save(); SFX.click();
 });
 /* the original look or the new one, at any moment, also in the middle of a level */
-const LOOKS = [['ORIGINAL', 'look-old', 'The way it always was.'], ['NEW LOOK', 'look-new', 'Every place painted again, like the Christmas levels.']];
+const LOOKS = [['Original', 'look-old', 'Worlds 1 to 15 the way they always were.'], ['New', 'look-new', 'Worlds 1 to 15 painted again, like the Christmas levels.']];
 function lookLabel() {
   const box = $('#lookSet'); if (!box) return;
   if (!box.firstChild) {
-    box.innerHTML = '<span class="toughq">Worlds 1 to 15</span>' + LOOKS.map((q, i) => '<button type="button" class="toughb t-medium" role="radio" data-look="' + i + '" title="' + escAttr(q[2]) + '"><i aria-hidden="true">' + uiImg(q[1]) + '</i>' + q[0] + '</button>').join('') + '<small class="toughsay" aria-live="polite"></small>';
+    box.innerHTML = '<span class="toughq">How the worlds look</span>' + LOOKS.map((q, i) => '<button type="button" class="toughb t-medium" role="radio" data-look="' + i + '" title="' + escAttr(q[2]) + '"><i aria-hidden="true">' + uiImg(q[1]) + '</i>' + q[0] + '</button>').join('') + '<small class="toughsay" aria-live="polite"></small>';
     box.addEventListener('click', (e) => { const b = e.target.closest('[data-look]'); if (b) { SFX.click(); lookPick(Number(b.dataset.look)); } });
     box.addEventListener('keydown', (e) => { if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return; e.preventDefault(); e.stopPropagation(); lookPick(e.key === 'ArrowRight' ? 1 : 0); const b = box.querySelector('[aria-checked="true"]'); if (b) b.focus(); });
   }
@@ -46885,7 +46937,7 @@ $('#autoRunBtn').addEventListener('click', toggleAutoRun);
 function toughPaint() {
   for (const box of document.querySelectorAll('.toughrow')) {
     if (!box.firstChild) {
-      box.innerHTML = '<span class="toughq">How tough?</span>' + TOUGH_IDS.map((k) => '<button type="button" class="toughb t-' + k + '" role="radio" data-tough="' + k + '" title="' + escAttr(TOUGH[k].say) + '"><i aria-hidden="true">' + uiImg('tough-' + k) + '</i>' + TOUGH[k].name + '</button>').join('') + '<small class="toughsay" aria-live="polite"></small>';
+      box.innerHTML = '<span class="toughq">How tough?</span>' + TOUGH_IDS.map((k) => '<button type="button" class="toughb t-' + k + '" role="radio" data-tough="' + k + '" title="' + escAttr(TOUGH[k].say) + '"><i aria-hidden="true">' + uiImg('tough-' + k) + '</i>' + TOUGH[k].name[0] + TOUGH[k].name.slice(1).toLowerCase() + '</button>').join('') + '<small class="toughsay" aria-live="polite"></small>';
       box.addEventListener('click', (e) => { const b = e.target.closest('[data-tough]'); if (b) { AudioSys.init(); SFX.click(); setTough(b.dataset.tough); } });
       box.addEventListener('keydown', (e) => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return; e.preventDefault(); e.stopPropagation(); setTough(TOUGH_IDS[clamp(TOUGH_IDS.indexOf(progress.tough) + d, 0, 2)]); const b = box.querySelector('[aria-checked="true"]'); if (b) b.focus(); });
     }
