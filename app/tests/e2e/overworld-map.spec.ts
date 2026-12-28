@@ -286,7 +286,7 @@ test.describe('the overworld map between levels', () => {
     await expect(page.locator('#stage')).toBeVisible();
     await page.locator('#menuBtn').click();
     await expect(page.locator('#mapBtnP')).toContainText('World map');
-    await page.locator('#mapBtnP').click();
+    await page.locator('#mapBtnP').click(); await page.waitForTimeout(400); await page.locator('#mapBtnP').click();   /* (no flag yet: it asks once) */
     await page.waitForFunction(() => { const s = (window as unknown as Win).__k11.mapState(); return s.mounted && !s.busy; });
     expect(await mapState(page)).toMatchObject({ world: 1, at: 0 });
     await expect(page.locator('.maptitle')).toHaveCount(0);

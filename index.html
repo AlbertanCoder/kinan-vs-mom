@@ -487,7 +487,7 @@ html.sideways .pause .tiny{display:none}
 .portraitgate{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:max(20px,env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) max(20px,env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px));background:radial-gradient(circle at 50% 35%,#29346a 0,#11152f 58%,#080a19 100%);color:var(--edge);text-align:center;touch-action:none;overscroll-behavior:none}
 .portraitgate[hidden]{display:none}
 .portraitgatebox{display:grid;justify-items:center;gap:13px;width:min(340px,100%);padding:26px 22px;background:rgba(17,19,43,.94);border:3px solid var(--gold);border-radius:18px;box-shadow:0 12px 40px rgba(0,0,0,.45)}
-.portraitphone{font-size:64px;line-height:1;animation:portraitpulse 1.6s ease-in-out infinite}
+.portraitphone{line-height:1}
 .portraitgate h2{margin:0;font-family:var(--display);font-size:36px;line-height:1;color:var(--gold);font-weight:400}
 .portraitgate p{margin:0;font-size:16px;line-height:1.45;color:var(--edge)}
 .portraitgate small{font-size:12px;color:var(--dim)}
@@ -1800,6 +1800,38 @@ html .screen .bnew:not(.bnewt) [data-new]{display:grid;justify-items:start;align
 .blen{position:relative;display:block;width:calc(var(--n) * 17%);height:clamp(16px,4.4vh,34px);margin-top:clamp(12px,4vh,34px);background:linear-gradient(#64c04d 0 26%,#3f8f38 26% 34%,#8d5b36 34%);box-shadow:0 0 0 3px #12131f}.blen::before,.blen::after{content:'';position:absolute;bottom:100%;background:#12131f}.blen::before{right:3px;width:4px;height:clamp(14px,4vh,32px)}.blen::after{right:7px;width:12px;height:9px;margin-bottom:clamp(5px,2vh,20px);background:#e8364b;box-shadow:0 0 0 2px #12131f}
 @media (orientation:portrait) and (max-width:640px){html .screen .bnew:not(.bnewt):has([data-new]){grid-template-columns:repeat(2,minmax(0,1fr))}html .screen .bnew:not(.bnewt) [data-new]{min-height:clamp(74px,14vh,130px)}}
 @media (min-width:900px) and (min-height:560px){html .screen .buildgrid:not(:has(>:nth-child(5))){grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}html .screen .buildgrid:not(:has(>:nth-child(5)))>.bcard{padding:14px;gap:8px;border-radius:18px}}
+/* a page opened from inside a game or from the map: the bar's own frame, with only Back on it */
+html.navaway .scrright .wallet{display:flex!important}html.navaway .roomgo{min-height:44px;padding:0 14px 0 8px;display:flex;align-items:center;gap:8px;margin:0}html.navaway .roomgo .uipic{width:28px;height:28px}html.navaway.navon .screen.win:not(.homescr){padding-top:calc(10px + var(--st))}
+@media (max-width:640px){html.navaway .roomgo span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}html.navaway .roomgo{padding:0 8px}}
+/* a message on these pages stands at the bottom: it lay over the bar */
+html.navon .screen>.toast,html.navon .menutoast,html.navon .toast{top:auto!important;bottom:calc(22px + var(--sb))!important}@media (orientation:portrait) and (max-width:640px){html.navon:not(.navaway) .toast{bottom:calc(84px + var(--sb))!important}}
+/* emoji as drawings; the hats of his locker; the trails */
+.ep{display:inline-block;width:20px;height:20px;margin:-3px 1px -4px;font-size:0;font-style:normal;background:center/contain no-repeat;image-rendering:pixelated;vertical-align:middle}.btn>.ep:first-child,.mitem>.ep:first-child{margin-right:3px}small .ep,.tiny .ep,.pn .ep,.pickbtn .ep{width:16px;height:16px;margin:-2px 1px -3px}
+html .shopico .uipic{width:auto;height:calc(var(--pic) * .72);image-rendering:pixelated}html .shoptabs~.shopgrid .shopico{display:grid;place-items:center}
+html .screen .hatbtn img{height:clamp(96px,17vh,140px);width:auto;margin-top:-10px}html .screen .hatbtn small{display:block;font:600 13px/1.2 var(--read);color:#b9bfe8;margin-top:2px}html .screen .shoptabs~.hatrow .hatbtn span:first-child{font-size:inherit!important}html .screen .hatbtn:disabled{opacity:1;background:rgba(255,255,255,.05);color:#b9bfe8}html .screen .hatbtn:disabled img{opacity:.55}
+@media (max-height:500px),(max-width:640px){html .screen .hatbtn img{height:92px;margin-top:-14px}}
+/* a switch looks like a switch (a lit candle for "on" was guessed by nobody) */
+html .mtoggle.mtoggle::after{width:44px;height:26px;margin:0 0 0 auto;border-radius:999px;background:radial-gradient(circle at 13px 50%,#fff 0 9px,rgba(255,255,255,0) 9.7px),rgba(255,255,255,.2);image-rendering:auto}html .mtoggle.mtoggle[aria-pressed=true]::after{background:radial-gradient(circle at 31px 50%,#fff 0 9px,rgba(255,255,255,0) 9.7px),#2fb36b}
+@media (max-width:900px){html .mtoggle.mtoggle::after{width:36px;height:22px;background:radial-gradient(circle at 11px 50%,#fff 0 7.5px,rgba(255,255,255,0) 8.2px),rgba(255,255,255,.2)}html .mtoggle.mtoggle[aria-pressed=true]::after{background:radial-gradient(circle at 25px 50%,#fff 0 7.5px,rgba(255,255,255,0) 8.2px),#2fb36b}}
+/* the menu inside a game: the same four places everywhere */
+html .menu .mbig .shopcell[hidden]{display:none}html .menu.racing #resetKartBtn,html .menu.racing #restartBtn{order:0}html .menu .msmall .mitem.off{background:rgba(255,255,255,.05);color:#a7add6;cursor:default}html .menu .msmall .mitem.off::before{opacity:.45;filter:grayscale(1)}
+/* MENU in a game: big enough for a thumb, without a thicker bar */
+@media (pointer:coarse){html .hud.hud .menubtn.iconbtn{height:42px!important;min-height:42px!important;min-width:92px;margin:0 0 -12px;align-self:flex-start;padding:0 15px}html.sideways .hud.hud{align-items:flex-start}html.sideways .hud.hud>*{min-height:30px}html.sideways .hud.hud .hud-l,html.sideways .hud.hud .hud-r{align-items:center}html.sideways .hud.hud .hud-r{align-items:flex-start}html.sideways .hud.hud .hud-r .stat{margin-top:4px}}
+/* on the map the candles, the pets and the belt are on the picture already */
+html.mapfill .hud:has(~.screen.owmode:not([hidden])) .stat:not(.nextup){display:none}
+/* a phone held upright in a level: the level's number is enough up there, its name was shown at the start (it was cut in half) */
+@media (orientation:portrait) and (max-width:599px){html .app:has(.stage:not([hidden]):not(.smashmode):not(.kartmode)) .hud .lvl[data-short]{font-size:0!important;-webkit-line-clamp:none!important}html .app:has(.stage:not([hidden]):not(.smashmode):not(.kartmode)) .hud .lvl[data-short]::after{content:attr(data-short);font-size:13px;white-space:nowrap}}
+/* a low phone: one pair of page arrows; the track's own sign leads to all the tracks */
+@media (max-height:500px) and (orientation:landscape){html .screen .scrright .btn.whs{display:none}html .screen .wherebtn{padding-right:12px}}
+/* turn the phone */
+html .portraitgatebox{border:0;border-radius:26px;background:rgba(27,33,84,.96);box-shadow:inset 0 0 0 1.5px var(--ring),0 24px 80px rgba(4,5,18,.7);font-family:var(--read);gap:12px}html .portraitgate h2{font-size:30px;color:#fff}html .portraitgate p{font:500 17px/1.4 var(--read);color:#dfe2fa}html .portraitgate .rotatehelp{font:500 14.5px/1.45 var(--read);color:#c3c8ee}html .portraitgate small{font:500 14px/1.4 var(--read);color:#aeb4e2}
+html .portraitgate .rotatego{width:100%;min-height:54px;margin:0;border:0;border-image:none;border-radius:16px;box-shadow:none;font:700 19px/1 var(--read);letter-spacing:0;text-transform:none}html .portraitgate .rotatego.go{background:linear-gradient(#ffe06a,#f5b62b);color:#241a05;box-shadow:0 4px 0 #b97a12}html .portraitgate .rotatego.quiet{background:rgba(255,255,255,.12);color:#fff}
+.portraitphone i{display:block;width:64px;height:112px;border-radius:12px;background:#0d1030;box-shadow:inset 0 0 0 5px #f4f1e8;animation:turnphone 2.6s ease-in-out infinite}.portraitphone i::after{content:'';position:absolute;inset:16px 12px;border-radius:3px;background:linear-gradient(#6fc8ff 62%,#5fae4a 62%)}.portraitphone{position:relative;height:116px;display:grid;place-items:center}.portraitphone i{position:relative}@keyframes turnphone{0%,25%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}@media (prefers-reduced-motion:reduce){.portraitphone i{animation:none;transform:rotate(-90deg)}}
+html.navaway .scrright{display:flex;align-items:center;gap:8px}html.navaway .scrright .wallet{gap:6px}@media (max-width:640px){html.navaway .scrhead h1.title .t2{font-size:clamp(17px,5.4vw,24px);white-space:nowrap}}
+@media (max-width:420px){html.navaway .scrhead h1.title .t2{font-size:clamp(14px,4.4vw,19px)}}@media (orientation:portrait) and (max-width:599px){html .app:has(.stage:not([hidden]):not(.smashmode):not(.kartmode)) .hud #petStat{display:none}}
+@media (orientation:portrait) and (max-height:700px){html .screen .hatbtn img{height:64px;margin-top:-8px}html .screen .shoptabs~.hatrow .hatbtn{min-height:0;padding:6px 4px 8px;gap:0}}
+.toast.menutoast{z-index:140}
+@media (min-width:641px) and (min-height:600px){html:not(.navon) .menubox:has(#menuMain:not([hidden])){height:auto}html:not(.navon) #menuMain{gap:14px}html:not(.navon) #menuMain .mbig{flex:none;height:clamp(230px,34vh,300px)}html:not(.navon) #menuMain>*{margin-top:0;margin-bottom:0}}
 /* ==== HOME CSS END ==== */
 </style>
 </head>
@@ -1899,11 +1931,11 @@ html .screen .bnew:not(.bnewt) [data-new]{display:grid;justify-items:start;align
 
 <div class="portraitgate win" id="portraitGate" role="dialog" aria-modal="true" aria-labelledby="portraitGateTitle" hidden>
   <div class="portraitgatebox">
-    <div class="portraitphone" aria-hidden="true">📱↻</div>
-    <h2 id="portraitGateTitle">Rotate to landscape</h2>
-    <p>Turn your device sideways to keep playing.</p>
+    <div class="portraitphone" aria-hidden="true"><i></i></div>
+    <h2 id="portraitGateTitle">Turn your phone sideways</h2>
+    <p>The picture is much bigger that way.</p>
     <button class="btn go rotatego" type="button" id="rotateGo" hidden>Play sideways</button>
-    <button class="btn go rotatego" type="button" id="rotateAnyway" hidden>Keep playing upright</button>
+    <button class="btn rotatego quiet" type="button" id="rotateAnyway" hidden>Keep playing upright</button>
     <p class="rotatehelp" id="rotateHelp">Phone won't turn? <b>Android:</b> swipe down from the top and tap <b>Auto rotate</b>. <b>iPhone:</b> swipe down from the top-right corner and tap the <b>lock</b> to turn it off.</p>
     <small>Your game is paused. Kinan will wait right here.</small>
   </div>
@@ -1943,7 +1975,7 @@ html .screen .bnew:not(.bnewt) [data-new]{display:grid;justify-items:start;align
         <button class="mitem" id="jumpBtnP" type="button" title="Go straight to any world or level you have reached">Levels</button>
         <button class="mitem c-xmas" id="bookBtn" type="button" hidden>Christmas book</button>
         <button class="mitem" id="settingsBtn" type="button">Settings</button>
-        <button class="mitem" id="padBtnP" type="button" title="How big and how high the buttons on the screen are" hidden>Buttons</button>
+        <button class="mitem" id="padBtnP" type="button" title="How big and how high the buttons on the screen are" hidden>Button size</button>
         <button class="mitem" id="partyBtn" type="button">All games</button>
         <button class="mitem" id="howBtn" type="button">How to play</button>
         <button class="mitem" id="introBtn" type="button">Watch the intro</button>
@@ -5660,6 +5692,7 @@ function owWords(s) {
   const k = owKind(s); if (k === 'travel') return ['', ''];
   const parts = String(s.name || '').split('  -  '), nm = parts[0].replace(/^(\d+-\d+|FORT|CASTLE|SECRET|BONUS)\s+/, '');
   const what = k === 'boss' ? 'The castle' : k === 'fort' ? 'The fort' : k === 'secret' ? 'A secret level' : k === 'bonus' ? 'The 3D bonus' : 'Level ' + (s.id || '');
+  if (k === 'level' && s.state !== 'locked' && s.state !== 'beaten' && s.built !== false) return [nm, 'Ready to play'];   /* (its number and its name stand on the sign right above) */
   return [nm, what + (s.state === 'locked' ? ' · 🔒 beat the one before it first' : s.built === false ? ' · coming soon' : s.state === 'beaten' ? ' · ✅ beaten' + (goldenHas(s.id) || k !== 'level' ? '' : ', a golden candle is still hiding') : ' · ready to play')];
 }
 function owMoved(n, at, b) {
@@ -11951,7 +11984,7 @@ function toast(html, ms, hold) {
   if (!hold && now < toastHold) return;
   if (hold) toastHold = now + (ms || 1600);
   /* on a menu screen the game picture (and this message inside it) is hidden: float the message over the menu */
-  const onMenu = el.stage.hidden;
+  const onMenu = el.stage.hidden || !document.getElementById('menu').hidden;   /* (over the menu of a level too: it stood behind it) */
   if (onMenu && el.toast.parentNode !== document.body) document.body.appendChild(el.toast);
   else if (!onMenu && el.toast.parentNode !== el.stage) el.stage.insertBefore(el.toast, el.dialog);
   el.toast.classList.toggle('menutoast', onMenu); el.toast.classList.toggle('clearcard', !onMenu && /LEVEL CLEAR!/.test(html));
@@ -11967,7 +12000,6 @@ function setPaused(on, showMenu) {
   pausedByUser = on;
   if (!on && running && P && L) updHud();   /* (the shop and the backpack show the wallet up there) */
   menuShow(on && showMenu !== false);   /* THE MENU is the pause panel */
-  const pb = $('#petsBtnP'); if (pb) { pb.disabled = false; pb.title = 'Pets follow Kinan in Story stages'; }   /* always tappable: a tap explains when pets can't change (round-2 P14) */
   if (on) { input.left = input.right = input.jump = input.gas = false; }
   if (on && running) autoSave();   /* pause, app switch or screen off: the spot is kept */
   if (on) {   /* the pause menu's Vibration switch (phones that can) and, in a race, Tilt to steer */
@@ -12056,8 +12088,8 @@ function sureTap(b) {
 }
 function sureOff(b) { clearTimeout(b._sureT); b._sure = 0; b.classList.remove('sure'); const t = [...b.childNodes].find((q) => q.nodeType === 3 && q.textContent.trim()) || b; if (t.textContent === SURE) t.textContent = b._was; }
 $('#restartBtn').addEventListener('click', () => {
-  const xm = L && L.authored && isXmas(L.levelId) && !L.cleared, over = (kart && kartMe() && kartMe().done) || (smash && smash.state === 'over');
-  if ((kart || smash ? !over : xm) && !sureTap($('#restartBtn'))) return;   /* one slip of the thumb never costs him the whole level, race or fight */
+  const lv = L && !L.cleared && !L.explorer, over = (kart && kartMe() && kartMe().done) || (smash && smash.state === 'over');
+  if ((kart || smash ? !over : lv) && !sureTap($('#restartBtn'))) return;   /* one slip of the thumb never costs him the whole level, race or fight */
   setPaused(false); SFX.click();
   if (smash) { smashRematch(); return; }
   if (kart) { kartRestart(); return; }
@@ -12070,9 +12102,12 @@ $('#restartBtn').addEventListener('click', () => {
 });
 /* leaving in the middle of a Family Cup asks once, wherever the menu would take him; so does leaving a race or a fight that is going on (2026-12-25), but not a try of his own track or stage */
 const partyMid = () => !partyFrom && (!!kart && kart.state === 'race' && !!kartMe() && !kartMe().done || !!smash && smash.state === 'fight');
+/* a level left before its first flag starts over next time: leaving it asks too, like a race and a fight (2026-12-28: it asked in two games and not in the third). With a flag nothing is lost, so nothing asks */
+const flagKept = () => !!L && (progress[flagKey(L.levelId)] || {}).id === L.levelId;
+const levelMid = () => inGame() && !kart && !smash && !!L && L.authored && !L.mine && !L.cleared && !L.explorer && !flagKept();
 const CUP_WAYS = ['#mapBtnP', '#titleBtnP', '#smashBtn', '#kartBtn', '#xmasMenuBtn', '#buildBtn', '#classicBtn', '#jumpBtnP'];
 $('#menu').addEventListener('click', (e) => {
-  const b = e.target.closest && e.target.closest(CUP_WAYS.join(',')); if (!b || !cupOn() && !partyMid()) return;
+  const b = e.target.closest && e.target.closest(CUP_WAYS.join(',')); if (!b || !cupOn() && !partyMid() && !(levelMid() && b.id !== 'jumpBtnP')) return;
   if (!sureTap(b)) { e.stopPropagation(); e.preventDefault(); return; }
   if (b.id !== 'jumpBtnP' && cupOn()) kartCup = null;
 }, true);
@@ -12222,6 +12257,46 @@ function uiPic(name) {
   return (UI_URL[name] = c.toDataURL());
 }
 const uiImg = (name) => '<img class="uipic" alt="" width="36" height="36" src="' + uiPic(name) + '">';
+/* EMOJI look different on every phone, and next to pixel drawings they look like a mistake: on the menus the ones below are shown as drawings (the letter itself stays in the page, for
+   screen readers and for the code that writes the button's words) */
+Object.assign(UI_ART, {
+  popper: [['#f6c445', 2, 9, 5, 5], ['#f6c445', 4, 7, 4, 4], ['#e8364b', 3, 11, 2, 2], ['#6fc8ff', 9, 3, 2, 2], ['#7be3a3', 12, 6, 2, 2], ['#ff6fae', 6, 2, 2, 2], ['#ff6fae', 11, 10, 2, 2], ['#fff3b0', 9, 7, 1, 1], ['#e8364b', 13, 2, 1, 1]],
+  hammer: [['#8a93a8', 4, 2, 9, 4], ['#c9d2dd', 4, 2, 9, 1], ['#5b6275', 3, 3, 1, 2], ['#a8703c', 7, 6, 2, 9], ['#c98a5a', 7, 6, 1, 9]],
+  plate: [['#f4f1e8', 2, 3, 12, 10], ['#f4f1e8', 3, 2, 10, 12], ['#c9d8ea', 5, 5, 6, 6], ['#e8364b', 6, 6, 4, 3], ['#6cc644', 7, 9, 3, 1]],
+  basket: [['#f4f1e8', 3, 3, 5, 5], ['#6fc8ff', 7, 2, 5, 6], ['#c98a5a', 1, 7, 14, 2], ['#a8703c', 2, 9, 12, 5], ['#c98a5a', 4, 9, 1, 5], ['#c98a5a', 8, 9, 1, 5], ['#c98a5a', 11, 9, 1, 5]],
+  puff: [['#c9d8ea', 2, 6, 6, 5], ['#f4f1e8', 5, 4, 6, 6], ['#c9d8ea', 9, 7, 5, 4], ['#f4f1e8', 3, 7, 3, 2], ['#aeb6c2', 2, 13, 5, 1], ['#aeb6c2', 9, 13, 4, 1]],
+  clock: [['#8a93a8', 6, 0, 4, 2], ['#f4f1e8', 4, 2, 8, 12], ['#f4f1e8', 2, 4, 12, 8], ['#c9d8ea', 3, 12, 10, 1], ['#1b1e46', 7, 5, 2, 4], ['#e8364b', 9, 7, 3, 2]],
+  pump: [['#e8364b', 2, 2, 8, 12], ['#ff8a9a', 2, 2, 8, 1], ['#cfeeff', 4, 4, 4, 3], ['#1b1e46', 1, 14, 10, 1], ['#8a93a8', 11, 5, 3, 1], ['#8a93a8', 13, 6, 1, 6], ['#8a93a8', 11, 12, 3, 1]],
+  dice: [['#f4f1e8', 2, 2, 12, 12], ['#c9d8ea', 2, 13, 12, 1], ['#e8364b', 4, 4, 2, 2], ['#e8364b', 10, 4, 2, 2], ['#e8364b', 7, 7, 2, 2], ['#e8364b', 4, 10, 2, 2], ['#e8364b', 10, 10, 2, 2]],
+  heart: [['#e8364b', 2, 4, 12, 4], ['#e8364b', 3, 2, 4, 3], ['#e8364b', 9, 2, 4, 3], ['#e8364b', 4, 8, 8, 2], ['#e8364b', 5, 10, 6, 1], ['#e8364b', 6, 11, 4, 1], ['#e8364b', 7, 12, 2, 1], ['#ffb3c0', 4, 4, 2, 2]],
+  balloon: [['#e8364b', 4, 1, 8, 8], ['#e8364b', 3, 3, 10, 4], ['#e8364b', 6, 9, 4, 1], ['#ffb3c0', 5, 3, 2, 2], ['#f4f1e8', 7, 10, 1, 2], ['#f4f1e8', 8, 12, 1, 3]],
+  lolly: [['#ff6fae', 4, 1, 8, 8], ['#ff6fae', 3, 3, 10, 4], ['#fff3b0', 6, 3, 4, 1], ['#fff3b0', 5, 4, 1, 3], ['#fff3b0', 7, 5, 3, 1], ['#f4f1e8', 7, 9, 2, 6]],
+  dotred: [['#e8364b', 4, 3, 8, 10], ['#e8364b', 3, 4, 10, 8], ['#ff8a9a', 5, 4, 3, 2]], dotblue: [['#2f7fd0', 4, 3, 8, 10], ['#2f7fd0', 3, 4, 10, 8], ['#8ec4ff', 5, 4, 3, 2]],
+  wave: [['#2f7fd0', 1, 8, 14, 6], ['#6fc8ff', 2, 6, 4, 2], ['#6fc8ff', 9, 6, 4, 2], ['#f4f1e8', 2, 5, 3, 1], ['#f4f1e8', 9, 5, 3, 1], ['#6fc8ff', 1, 10, 6, 1], ['#6fc8ff', 9, 11, 5, 1]],
+  share: [['#c98f52', 2, 8, 12, 7], ['#8a5a2a', 5, 8, 6, 2], ['#7be3a3', 7, 3, 2, 7], ['#7be3a3', 5, 4, 6, 1], ['#7be3a3', 6, 3, 4, 1], ['#7be3a3', 7, 1, 2, 2]],
+  inbox: [['#c98f52', 2, 8, 12, 7], ['#8a5a2a', 5, 8, 6, 2], ['#6fc8ff', 7, 1, 2, 7], ['#6fc8ff', 5, 6, 6, 1], ['#6fc8ff', 6, 7, 4, 1], ['#6fc8ff', 7, 8, 2, 1]],
+  check: [['#2fb36b', 2, 2, 12, 12], ['#7be3a3', 2, 2, 12, 1], ['#fff', 4, 8, 2, 2], ['#fff', 5, 9, 3, 2], ['#fff', 8, 7, 2, 3], ['#fff', 10, 5, 2, 3]],
+  scroll: [['#f0dfb0', 3, 2, 10, 12], ['#d8bf80', 2, 2, 12, 2], ['#d8bf80', 2, 12, 12, 2], ['#8a5a34', 5, 6, 6, 1], ['#8a5a34', 5, 8, 6, 1], ['#8a5a34', 5, 10, 4, 1]],
+  finish: [['#8a5a34', 2, 1, 1, 14], ['#f4f1e8', 3, 2, 11, 7], ['#1b1e46', 3, 2, 3, 2], ['#1b1e46', 9, 2, 3, 2], ['#1b1e46', 6, 4, 3, 2], ['#1b1e46', 12, 4, 2, 2], ['#1b1e46', 3, 6, 3, 3], ['#1b1e46', 9, 6, 3, 3]],
+  hand: [['#d9a27a', 4, 7, 8, 7], ['#d9a27a', 4, 3, 2, 5], ['#d9a27a', 7, 2, 2, 6], ['#d9a27a', 10, 3, 2, 5], ['#d9a27a', 12, 7, 2, 4], ['#f0c8a0', 5, 8, 5, 2]],
+  feet: [['#8a5a34', 3, 2, 3, 6], ['#8a5a34', 3, 9, 3, 2], ['#8a5a34', 9, 5, 3, 6], ['#8a5a34', 9, 12, 3, 2]],
+  't-sparkle': [['#f6c445', 6, 1, 2, 11], ['#f6c445', 2, 5, 10, 3], ['#fff3b0', 5, 4, 4, 5], ['#fff', 6, 5, 2, 3], ['#ffe58a', 12, 10, 2, 5], ['#ffe58a', 11, 12, 4, 1], ['#ffe58a', 12, 1, 1, 3], ['#ffe58a', 11, 2, 3, 1]],
+  't-confetti': [['#e8364b', 2, 2, 2, 3], ['#6fc8ff', 7, 1, 3, 2], ['#f6c445', 12, 3, 2, 2], ['#7be3a3', 4, 7, 2, 2], ['#ff6fae', 9, 6, 2, 3], ['#9b5de5', 13, 8, 2, 3], ['#f6c445', 1, 11, 3, 2], ['#6fc8ff', 6, 11, 2, 3], ['#e8364b', 10, 12, 3, 2]],
+  't-bubbles': [['#6fc8ff', 2, 6, 7, 7], ['#cfeeff', 3, 7, 5, 5], ['#fff', 4, 8, 2, 1], ['#6fc8ff', 9, 2, 5, 5], ['#cfeeff', 10, 3, 3, 3], ['#fff', 10, 3, 1, 1], ['#6fc8ff', 11, 10, 3, 3], ['#cfeeff', 12, 11, 1, 1]],
+  't-hearts': [['#ff6fae', 1, 5, 9, 4], ['#ff6fae', 2, 4, 3, 1], ['#ff6fae', 6, 4, 3, 1], ['#ff6fae', 2, 9, 7, 1], ['#ff6fae', 3, 10, 5, 1], ['#ff6fae', 4, 11, 3, 1], ['#ff6fae', 5, 12, 1, 1], ['#ffd0e2', 2, 5, 2, 2], ['#e8364b', 10, 2, 5, 2], ['#e8364b', 11, 4, 3, 1], ['#e8364b', 12, 5, 1, 1]],
+  't-stars': [['#f6c445', 9, 2, 3, 2], ['#f6c445', 7, 4, 7, 2], ['#f6c445', 8, 6, 5, 2], ['#f6c445', 7, 8, 2, 1], ['#f6c445', 12, 8, 2, 1], ['#fff3b0', 9, 4, 2, 2], ['#8ec4ff', 5, 8, 2, 2], ['#6fc8ff', 3, 10, 2, 2], ['#4a8fe0', 1, 12, 2, 2]]
+});
+/* the level's number alone, for the top line of a phone held upright (its name was cut in half there) */
+{ const short = () => { const q = el.stageLbl.textContent.split(' · '); if (q.length > 1 && /^(LEVEL|WORLD|STAGE|CHRISTMAS|SECRET|BONUS)/i.test(q[0])) el.stageLbl.dataset.short = q[0]; else delete el.stageLbl.dataset.short; }; new MutationObserver(short).observe(el.stageLbl, { childList: true, characterData: true, subtree: true }); short(); }
+const EMO = { '🎉': 'popper', '🔨': 'hammer', '🍽': 'plate', '🧺': 'basket', '💨': 'puff', '🏆': 'cup1', '⏱': 'clock', '🛞': 'wheel', '⛽': 'pump', '📱': 'phone', '🔒': 'lock', '🎲': 'dice', '⭐': 'star', '🔴': 'dotred', '🔵': 'dotblue', '🎁': 'gift', '🍰': 'cake', '❤': 'heart', '⛑': 'hat',
+  '🎈': 'balloon', '🍭': 'lolly', '🌊': 'wave', '💾': 'disk', '📤': 'share', '📥': 'inbox', '✅': 'check', '✨': 'spark', '👣': 'feet', '🏃': 'shoe', '🧱': 'brick', '🛠': 'story', '📜': 'scroll', '🏁': 'finish', '🗺': 'map', '🎬': 'film', '✋': 'hand' };
+const EMO_RE = new RegExp('(?:' + Object.keys(EMO).join('|') + ')\uFE0F?', 'u');
+function emoPics(root) {
+  const all = [], go = (n) => { if (n.nodeType === 3) { if (EMO_RE.test(n.data) && n.parentNode && !n.parentNode.closest('.ep,option,textarea,script,style,.owmode')) all.push(n); } else if (n.nodeType === 1 && !n.classList.contains('ep')) n.childNodes.forEach(go); };
+  go(root);
+  for (let n of all) for (let m; (m = EMO_RE.exec(n.data));) { const at = n.splitText(m.index), rest = at.splitText(m[0].length), i = document.createElement('i'); i.className = 'ep'; i.style.backgroundImage = 'url(' + uiPic(EMO[m[0].replace(/\uFE0F/, '')]) + ')'; at.replaceWith(i); i.appendChild(at); n = rest; }
+}
+new MutationObserver((L0) => { for (const r of L0) { if (r.type === 'characterData') emoPics(r.target); else r.addedNodes.forEach(emoPics); } }).observe(el.screen, { childList: true, subtree: true, characterData: true });
 function uiIco(q, url) { const e = typeof q === 'string' ? $(q) : q; if (e) { e.style.setProperty('--ico', 'url(' + url + ')'); e.classList.add('pi'); } }
 /* the pictures that never change */
 Object.entries({ jumpBtnP: 'jump', bookBtn: 'book', settingsBtn: 'gear', howBtn: 'how', introBtn: 'film', endingBtn: 'star', finaleBtn: 'globe', galleryBtn: 'gift', partyBtn: 'pad', titleBtnP: 'home', restartBtn: 'again', movesBtn: 'spark', s2QuitBtn: 'flag', resetKartBtn: 'road',
@@ -12236,7 +12311,7 @@ function uiDress(g) {
   uiIco('#petsBtnP', (UI_URL['p' + eq[0]] = UI_URL['p' + eq[0]] || PET_SPRITES[eq[0] || 'cat1'].toDataURL()));
   const wm = progress.wmap, cm = progress.wallet || 0;
   $('#resumeBtn').dataset.sub = g ? 'Keep playing' : menuFrom === 'map' ? 'Back to the map' : 'Close the menu';
-  $('#mapBtnP').dataset.sub = g && smash ? 'Somebody else, another stage' : g && !(L && L.authored && !L.mine) ? '' : g && !L.cleared ? (progress[flagKey(L.levelId)] || {}).id === L.levelId ? 'Your flag is kept' : 'No flag yet: from the start again' : 'World ' + (wm ? wm.w : 1);   /* (2026-12-26: leaving before the first flag lost everything without a word) */
+  $('#mapBtnP').dataset.sub = g && smash ? 'Somebody else, another stage' : g && kart ? 'Another ride, another track' : g && !(L && L.authored && !L.mine) ? '' : g && !L.cleared ? flagKept() ? 'Your flag is kept' : 'This level starts over' : 'World ' + (wm ? wm.w : 1);   /* (2026-12-26: leaving before the first flag lost everything without a word) */
   $('#petsBtnP').dataset.sub = eq.length ? eq.map((id) => petName(id)).join(' + ') : 'Pick a cat and a dog';
   { const n = nextBuy(); $('#shopBtn').dataset.sub = caneShop(cm + (cm === 1 ? ' candle' : ' candles') + ' to spend'); $('#roomBtn').classList.toggle('can', !!n && n.room && !n.left); }
   const n = $$('#menuMore .mitem').filter((b) => !b.hidden).length;
@@ -12379,12 +12454,16 @@ window.addEventListener('resize', () => menuRoomFit());
 /* what this menu offers here: Restart while a game runs, Back on the road in a race (first, and far from Restart, which is last there), the World map entry's words */
 /* in a fight the four big ones are Resume, Rematch, Moves and Leave (2026-12-25, the review: Pets and the Shop were big in the middle of a fight, Rematch and Moves small under them); anywhere else everything
    goes back to its place */
-function menuFight(on) {
-  const big = $('#menuMain .mbig'), more = $('#menuMore'), R = $('#restartBtn'), M = $('#movesBtn'), way = $('#mapBtnP');
-  menuEl.classList.toggle('fighting', on); $('#petsBtnP').hidden = $('#shopBtn').hidden = on;
-  if (on) { big.insertBefore(R, way); big.insertBefore(M, way); R.dataset.sub = 'From the start'; M.dataset.sub = 'What every button does'; }
-  else if (R.parentNode !== more) { more.insertBefore(R, more.firstChild); more.insertBefore(M, $('#s2QuitBtn').nextSibling); }
-  for (const b of [R, M]) b.classList.toggle('big', on);
+/* 2026-12-28: the same four places in every game: Resume, the way out, this game's own one (the Shop, Back on the road, Moves), and start over, red. All games is always the last small one */
+function menuPlaces(kind) {   /* 'level', 'race', 'fight' or '' (the map) */
+  const big = $('#menuMain .mbig'), more = $('#menuMore'), R = $('#restartBtn'), M = $('#movesBtn'), K = $('#resetKartBtn'), P1 = $('#petsBtnP'), way = $('#mapBtnP'), shop = big.querySelector('.shopcell') || $('.shopcell');
+  menuEl.classList.toggle('fighting', kind === 'fight'); $('#shopBtn').hidden = kind === 'fight' || kind === 'race'; P1.hidden = $('#shopBtn').hidden;
+  const top = { level: [shop, R], race: [K, R], fight: [M, R] }[kind] || [P1, shop];
+  for (const b of [R, M, K, P1]) { const up = top.includes(b); b.classList.toggle('big', up); if (!up && b.parentNode !== more) more.insertBefore(b, b === P1 ? $('#settingsBtn') : more.firstChild); }
+  if (!shop.parentNode || !top.includes(shop)) shop.hidden = true; else shop.hidden = false;
+  for (const b of top) big.appendChild(b);
+  R.dataset.sub = 'From the start'; M.dataset.sub = 'What every button does'; K.dataset.sub = 'Stuck? This helps';
+  const pets = kind !== 'level' || petsHere(); P1.classList.toggle('off', !pets); P1.textContent = pets ? 'Pets' : 'Pets: on the map'; P1.title = pets ? 'Pets follow Kinan' : 'Pets can be changed on the world map, or after a flag';
 }
 /* the menu opened on the map: "World map" would only close it again, as Resume does. Its big place is the Levels button's then */
 function menuOnMap(on) {
@@ -12396,7 +12475,7 @@ function menuOnMap(on) {
 function menuRefresh() {
   const g = inGame();
   $('#restartBtn').hidden = !g || !!((smash && smash.online && smash.online.role === 'client') || (kart && kart.online && kart.online.role === 'client'));   /* a joined online player can't restart for the room */
-  $('#resetKartBtn').hidden = !(g && kart); $('#movesBtn').hidden = !(g && smash); menuEl.classList.toggle('racing', !!(g && kart)); menuFight(!!(g && smash)); ['#restartBtn', ...CUP_WAYS].forEach((q) => sureOff($(q)));
+  $('#resetKartBtn').hidden = !(g && kart && !smash); $('#movesBtn').hidden = !(g && smash); menuEl.classList.toggle('racing', !!(g && kart)); menuPlaces(!g ? '' : smash ? 'fight' : kart ? 'race' : 'level'); ['#restartBtn', ...CUP_WAYS].forEach((q) => sureOff($(q)));
   $('#padBtnP').hidden = !(g && !kart && !smash && touchFirst()); $('#introBtn').hidden = !$('#padBtnP').hidden || !!(g && smash);   /* in a level, on a phone or a tablet: how big his buttons are (the intro is on the title's menu and the map's) */
   const mb = $('#mapBtnP'); mb.textContent = g ? mb.textContent.replace(/^[^A-Za-z]+/, '') : 'World map';   /* (its picture is on the button: uiDress) */
   $('#jumpBtnP').hidden = !jumpAllowed(); menuOnMap(!g && menuFrom === 'map' && jumpAllowed()); $('#bookBtn').hidden = !(jumpXmas() || xmasDone() || xjN()) || !xmasOpen();
@@ -12438,7 +12517,7 @@ function settingsRefresh() {
    never skips ahead. From a level of the map it leaves that level, like Menu › World map does.
    ============================================================ */
 let jumpWorld = 0;   /* 0: the world list; n: World n's levels */
-const jumpAllowed = () => !(typeof Cut !== 'undefined' && Cut.on) && (!inGame() || !!(L && L.authored));
+const jumpAllowed = () => !(typeof Cut !== 'undefined' && Cut.on) && (!inGame() || !!(L && L.authored) && !kart && !smash);
 /* the worlds with a stop Kinan can stand on (beaten or open, built), each with those stops, from the save */
 const jumpNye = () => curNye() || !!(inGame() && L && L.authored && isNye(L.levelId));
 const jumpXmas = () => curXmas() || !!(inGame() && L && L.authored && isCane(L.levelId));   /* on the Christmas maps, or in one of their levels */
@@ -12768,6 +12847,7 @@ function menuButton() {
   AudioSys.init();
   if (Cut.on) return;
   if (inGame()) { if (!menuIsOpen()) togglePause(); else menuClose(); return; }
+  if (document.documentElement.classList.contains('navaway') && navHome()) return;   /* a page opened from inside a game: the way on is back */
   SFX.click();
   if ($('.hpop', el.screen)) { homePopOff(); return; }
   if (menuIsOpen()) menuShow(false); else menuShow(true, document.documentElement.classList.contains('navon') ? 'settings' : 'main');   /* (out of a level and off the map everything else is in the bar) */
@@ -12810,7 +12890,11 @@ window.addEventListener('keydown', (e) => {
   if (menuEl.hidden || e.ctrlKey || e.metaKey || e.altKey) return;
   const k = e.code;
   if (e.target && e.target.tagName === 'TEXTAREA' && k !== 'Escape') { e.stopImmediatePropagation(); return; }   /* Move my save: a typed code's letters (P, M, F...) are the box's own */
-  if (k === 'Escape' || k === 'KeyP') { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) { SFX.click(); menuClose(); } return; }
+  if (k === 'Escape' || k === 'KeyP') {   /* Esc goes one step back (from Settings to the menu, from the menu to the game), P closes it all */
+    e.preventDefault(); e.stopImmediatePropagation(); if (e.repeat) return;
+    const back = k === 'Escape' && menuPage !== 'main' && $$('.mback', menuEl).filter((q) => q.getBoundingClientRect().width > 1)[0], from = { settings: '#settingsBtn', jump: '#jumpBtnP', book: '#bookBtn', moves: '#movesBtn' }[menuPage];
+    if (back) { back.click(); if (menuPage === 'main' && !menuEl.hidden && from) $(from).focus({ preventScroll: true }); } else { SFX.click(); menuClose(); } return;
+  }
   if (e.target && e.target.tagName === 'INPUT') return;   /* a volume slider's own arrows */
   if (e.target && e.target.closest && e.target.closest('.toughrow') && (k === 'ArrowLeft' || k === 'ArrowRight')) return;   /* How tough?: its own ◀ ▶ */
   uiArrow(e);
@@ -15214,11 +15298,11 @@ function applyPetLoadout() {
   P.airJumps = 0;
   updHud();
 }
+/* pets change on the map, or in a level after a flag (not with a boss, in a challenge, or in a level of his own) */
+const petsHere = () => !kart && !smash && !!L && (!!L.explorer || !!(cpHit && boss !== 'fight' && !L.custom && !(LV[L.i] || {}).challenge));
 function openCheckpointLoadout() {
   if (smash || kart) { toast('🐾 <b>Pet loadout</b> is for Story mode — pets follow Kinan on the world map and stages.', 2200); return false; }
-  const onMap = L && L.explorer;
-  const allowed = onMap || (cpHit && boss !== 'fight' && !L.custom && !LV[L.i].challenge);
-  if (!allowed) { toastHold = 0; toast('Pets can be changed on the world map, or at activated checkpoints outside bosses and challenges.', 2200); return false; }
+  if (!petsHere()) { toastHold = 0; toast('Pets can be changed on the world map, or at activated checkpoints outside bosses and challenges.', 2200); return false; }
   autoSave(); navAway = true;   /* (only Back is there, and it leads back into the stage) */
   petLoadoutScreen(() => { showGame(true); applyPetLoadout(); run(); setPaused(true, true); });   /* back in the stage, still paused (run(): the screen had stopped the loop) */
   return true;
@@ -44776,7 +44860,13 @@ function shopPreview(it) {
     const x = c.getContext('2d'); x.drawImage(SP.kStand, 2, 7); drawKinanHat(2, 7, k[1], x);
     return imgOf(c, 3);
   }
-  return '<span class="shopico">' + (it.icon || '✨') + '</span>';
+  return '<span class="shopico">' + uiImg('t-' + k[1]) + '</span>';
+}
+/* a hat of his locker: Kinan with it on (a dark one while it is still shut) */
+function hatPic(id, open) {
+  const c = document.createElement('canvas'); c.width = 24; c.height = 34; const x = c.getContext('2d'); x.drawImage(kinanSprites(progress.outfit).kStand, 4, 14); drawKinanHat(4, 14, id, x);
+  if (!open) { x.globalCompositeOperation = 'source-atop'; x.fillStyle = '#0d1030'; x.fillRect(0, 0, 24, 34); }
+  return imgOf(c, 3);
 }
 let shopConfirm = null, shopMsg = '';
 function shopScreen(from) {
@@ -44810,7 +44900,7 @@ function shopTap(id, from) {
   else if ((progress.wallet || 0) < it.price) { shopConfirm = null; SFX.click(); shopMsg = 'Need <b>' + (it.price - (progress.wallet || 0)) + '</b> more candles for “' + it.name + '”.'; }
   else if (shopConfirm !== id) { shopConfirm = id; SFX.click(); }
   else { progress.wallet -= it.price; progress.owned.push(id); shopConfirm = null; equip(it, true); const kept = save(true); SFX.power(); shopMsg = '🛍️ <b>' + it.name + '</b> is yours!' + (kept ? '' : ' This device is out of room, so it will be gone next time.'); }
-  const msg = shopMsg;
+  const msg = shopMsg; shopMsg = '';   /* (said once: it also pushed the whole page down) */
   if (from === 'backpack') backpackScreen('backpack'); else shopScreen(from);
   refreshMenuCounters();   /* the header wallet follows every purchase (round-2 P8/M7) */
   screenPage(pg); { const c = $('.shopcard[data-item="' + id + '"]', el.screen); if (c) pageTo(c, true); }   /* stay with the thing he tapped: a line more or less on page 1 moves the pages (2026-12-26) */
@@ -45140,6 +45230,10 @@ function roomScreen(back, cane) {   /* cane: opened from the shop of a Christmas
     e.addEventListener('click', () => { const q = ROOM_BY[e.dataset.id], can = roomOpen(q) && !roomHas(q.id) && (progress.wallet || 0) >= q.price, again = can && V.tap === q.id && !V.talk && performance.now() - V.at > 250;
       if (again) { buy(q); return; } pick(q.id, true); V.tap = can ? q.id : ''; V.at = performance.now(); if (roomHas(q.id)) poke(q); else SFX.click(); draw(); });   /* the first tap only shows it, the second one buys (as in the shop) */
   });
+  $('#roomSpots').addEventListener('click', (e) => {   /* (a finger is wider than some of the things) */
+    if (e.target.id !== 'roomSpots') return; let to = null, best = 26;
+    for (const s of spots) { const r = s.getBoundingClientRect(); if (r.width < 2) continue; const d = Math.hypot(Math.max(r.left - e.clientX, 0, e.clientX - r.right), Math.max(r.top - e.clientY, 0, e.clientY - r.bottom)); if (d < best) { best = d; to = s; } } if (to) to.click();
+  });
   $('#roomSwap').addEventListener('click', () => { const b = 1 - V.room, w = ROOM.filter((q) => q.b === b); pick((w.find((q) => roomOpen(q) && !roomHas(q.id)) || w[0]).id); });
   $('#roomBack').addEventListener('click', () => { SFX.click(); roomTok++; (back || titleScreen)(); });
   const still = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -45303,7 +45397,8 @@ function homeScreen(want) {
     list.map((G) => '<button class="hcard' + (G.id === 'mom' && roomDone() ? ' gold' : '') + '" id="' + G.card + '" data-game="' + G.id + '" type="button"><canvas class="gtpic" data-game="' + (G.shut ? 'shut' : G.id) + '" aria-hidden="true"></canvas><b' + (G.name.length > 17 ? ' class="long"' : '') + '>' + escAttr(G.name) + '</b></button>').join('') + '</div>';
   curScreen = 'title';
   for (const G of list) $('#' + G.card).addEventListener('click', () => { AudioSys.init(); if (homeAt === G.id && el.screen.dataset.game === G.id) { homeNow().play[2](); return; } SFX.click(); homePick(G.id); });
-  $('#homeShelf').addEventListener('focusin', (e) => { const b = e.target.closest('.hcard'); if (b && (keyboardSeen || performance.now() - uiNavAt < 300) && b.dataset.game !== homeAt) homePick(b.dataset.game); });   /* the arrow keys walk along the shelf: the game under them is shown at once */
+  let press = -1e9; $('#homeShelf').addEventListener('pointerdown', () => { press = performance.now(); });
+  $('#homeShelf').addEventListener('focusin', (e) => { const b = e.target.closest('.hcard'); if (b && performance.now() - press > 700 && (keyboardSeen || performance.now() - uiNavAt < 300) && b.dataset.game !== homeAt) homePick(b.dataset.game); });   /* the arrow keys walk along the shelf: the game under them is shown at once */
   homePick(homeAt, true); homeLive(); toughPaint();
 }
 const homeNow = () => homeGames().find((G) => G.id === homeAt) || homeGames()[0];
@@ -45336,8 +45431,13 @@ window.addEventListener('pointerdown', (e) => { if ($('.hpop', el.screen) && !e.
 /* the arrow keys and a gamepad on this page: from the shelf up to the yellow button (wherever the card is), and down from the buttons to the chosen card; while the
    small list is open they stay in it (uiNav asks here first) */
 function homeStep(at, dx, dy) {
-  if (!dy || !at || !el.screen.classList.contains('homescr') || $('.hpop', el.screen)) return null;
-  const r = at.getBoundingClientRect(), more = (q) => $$(q, el.screen).some((b) => { const s = b.getBoundingClientRect(); return dy < 0 ? s.bottom < r.top + 4 : s.top > r.bottom - 4; });
+  if (!at || !el.screen.classList.contains('homescr') || $('.hpop', el.screen)) return null;
+  const r = at.getBoundingClientRect();
+  if (dx) {   /* to the next one in the same row; at its end the light stays where it is (it jumped to another game's card) */
+    const box = at.closest('.hacts,.hshelf,.navin'); if (!box) return null;
+    return $$('button', box).filter((b) => { const s = b.getBoundingClientRect(); return b !== at && s.width > 1 && s.top < r.bottom - 6 && s.bottom > r.top + 6 && (dx > 0 ? s.left > r.left + 4 : s.left < r.left - 4); }).sort((a, b) => dx * (a.getBoundingClientRect().left - b.getBoundingClientRect().left))[0] || at;
+  }
+  const more = (q) => $$(q, el.screen).some((b) => { const s = b.getBoundingClientRect(); return dy < 0 ? s.bottom < r.top + 4 : s.top > r.bottom - 4; });
   if (dy < 0 && at.closest('.hcard') && !more('.hcard')) return $('.hplay', el.screen);
   if (dy > 0 && at.closest('.hacts') && !more('.hacts button')) return $('.hcard.on', el.screen);
   if (dy > 0 && at.closest('#navBar')) return $('.hplay', el.screen);
@@ -45456,9 +45556,10 @@ const NAV = [['navGames', 'Games', 'pad', () => homeScreen()], ['navShop', 'Shop
 let navAway = false;   /* a page opened from the menu of a level or of the map: only Back is there, and it leads back to the level (menuBackTo) */
 function navPaint() {
   const bar = $('#navBar'), root = document.documentElement, home = el.screen.classList.contains('homescr'), head = !!el.screen.querySelector('.scrhead,.askscr,.nylock');
-  if (home) navAway = false;
-  const on = el.stage.hidden && !owOn && !el.screen.hidden && !el.screen.classList.contains('owmode') && !Cut.on && (home || head) && !navAway && !cupOn() && !el.screen.querySelector('.smlobby');
-  if (root.classList.contains('navon') !== on) { root.classList.toggle('navon', on); bar.hidden = !on; if (!on) $('#petStat').before($('#nextUp')); } if (!on) return;   /* (the sign of what he saves for stands beside the candles: here in the bar, on the map in the corner) */
+  if (home || !el.stage.hidden || owOn) navAway = false;   /* (once he is back in the game or on the map) */
+  const on = el.stage.hidden && !owOn && !el.screen.hidden && !el.screen.classList.contains('owmode') && !Cut.on && (home || head) && !cupOn() && !el.screen.querySelector('.smlobby');
+  const away = on && navAway; if (root.classList.contains('navaway') !== away) { root.classList.toggle('navaway', away); root.classList.remove('navtab'); }
+  if (bar.hidden !== (!on || away)) bar.hidden = !on || away; if (root.classList.contains('navon') !== on) { root.classList.toggle('navon', on); if (!on) $('#petStat').before($('#nextUp')); } if (!on || away) return;   /* (the sign of what he saves for stands beside the candles: here in the bar, on the map in the corner) */
   if (!bar.firstChild) {
     bar.innerHTML = '<div class="navin">' + NAV.map(([id, words, pic]) => '<button type="button" id="' + id + '">' + uiImg(pic) + '<span>' + words + '</span></button>').join('') + '</div><span class="navcan" id="navCan" title="Candles for the Shop"></span>';
     NAV.forEach(([id, , , f]) => $('#' + id).addEventListener('click', () => { AudioSys.init(); SFX.click(); netLeave(); if (id !== 'navSet') menuShow(false); f(); navPaint(); }));
@@ -45473,7 +45574,7 @@ function navPaint() {
 /* Esc and B on a page of the bar: its Back if it has one, else the games. false: he is there already (or not on such a page) */
 function navHome() {
   if (!document.documentElement.classList.contains('navon') || !menuEl.hidden || el.screen.classList.contains('homescr')) return false;
-  const b = $$('.mback', el.screen).filter((q) => q.getBoundingClientRect().width > 1)[0]; if (b) b.click(); else $('#navGames').click(); return true;
+  const b = $$('.mback', el.screen).filter((q) => q.getBoundingClientRect().width > 1)[0]; if (b) b.click(); else if (document.documentElement.classList.contains('navaway')) return false; else $('#navGames').click(); return true;
 }
 setInterval(navPaint, 200);
 new MutationObserver(navPaint).observe(el.screen, { attributes: true, childList: true, attributeFilter: ['class', 'hidden'] });   /* (at once when a page changes, so nothing jumps) */
@@ -45640,7 +45741,7 @@ function backpackScreen(from) {
     const unlocked = h.shop ? true : stars >= h.need;
     const on = progress.hat === h.id;
     return '<button class="hatbtn' + (on ? ' on' : '') + '" type="button" data-hat="' + h.id + '"' + (unlocked ? '' : ' disabled') + ' title="' + (unlocked ? h.name : 'Beat ' + h.need + ' levels to unlock') + '">' +
-      '<span style="font-size:20px">' + (unlocked ? h.icon : '🔒') + '</span><span>' + h.name + (unlocked ? '' : ' · ' + h.need) + '</span></button>';
+      hatPic(h.id, unlocked) + '<span>' + h.name + (unlocked ? '' : '<small>Beat ' + h.need + ' levels</small>') + '</span></button>';
   }).join('');
   const card = (it) => {
     const own = ownsItem(it.id), on = own && isEquipped(it);
@@ -45653,15 +45754,15 @@ function backpackScreen(from) {
   const cards = (c) => { const l = SHOP.filter((it) => it.cat === c[0]); return part(c[0], '<div class="shopgrid" data-n="' + l.length + '">' + l.map(card).join('') + '</div>' + (c[0] === 'outfit' ? earnHintHTML(shopX()) : '')); };
   const sx = shopX(), showCanes = sx ? caneWords : (h) => h;
   showScreen(showCanes(   /* the things to buy come first; what he has already (the hat locker, a friend to bring) after them */
-    scrHead('petsBack', 'Party Shop <small class="bp">· Backpack</small>', '<p class="wallet"><i class="candle-ico"></i><b id="walletN">' + (progress.wallet || 0) + '</b><span> candles</span></p>') +
-    '<p class="tiny" id="shopMsg">' + shopMsg + '</p>' + roomSignHTML() +
+    scrHead('petsBack', 'Party Shop <small class="bp">· Backpack</small>', (navAway ? '<button class="btn roomgo" id="roomSign" type="button">' + uiImg('bed') + '<span>Room</span></button>' : '') + '<p class="wallet"><i class="candle-ico"></i><b id="walletN">' + (progress.wallet || 0) + '</b><span> candles</span></p>') +
+    '<p class="tiny" id="shopMsg">' + shopMsg + '</p>' + (navAway ? '' : roomSignHTML()) +
     '<div class="bktabs howtabs shoptabs" role="tablist" aria-label="Party Shop">' + cats.map(([k, n]) => '<button class="mitem bktab' + (k === shopCat ? ' on' : '') + '" type="button" role="tab" aria-selected="' + (k === shopCat) + '" data-shop="' + k + '"><b>' + n + '</b></button>').join('') + '</div>' +
     cats.slice(0, 4).map(cards).join('') +
     part('mine', '<p class="eyebrow">Beat levels to unlock hats · ' + stars + ' so far</p><div class="hatrow">' + hats + '</div>' +
     (progress.friendsUnlocked.length ? '<p class="eyebrow">Friend Assist · choose at most one</p><div class="btnrow friendrow">' + friendLoadoutHTML() + '</div>' : ''))   /* (only a save from the old stages has them: "Unlock in World 2" never came true) */
   ));
   curScreen = 'shop';
-  shopMsg = ''; $('#roomSign').addEventListener('click', () => { SFX.click(); shopConfirm = null; roomScreen(() => backpackScreen(backpackFrom), sx); });
+  shopMsg = ''; $('#roomSign').addEventListener('click', () => { SFX.click(); shopConfirm = null; const away = navAway; roomScreen(() => { navAway = away; backpackScreen(backpackFrom); }, sx); });
   bindPetLoadout(el.screen, () => backpackScreen(from));
   $$('.shoptabs [data-shop]').forEach((b) => b.addEventListener('click', () => { SFX.click(); shopConfirm = null; shopCat = b.dataset.shop; backpackScreen('backpack'); if (keyboardSeen) { const f = $('.shoptabs .on'); if (f) f.focus({ preventScroll: true }); } }));
   refreshMenuCounters(shopX());   /* the header wallet follows the shop (round-2 P8/M7) */

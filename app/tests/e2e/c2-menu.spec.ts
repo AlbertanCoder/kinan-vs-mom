@@ -213,7 +213,7 @@ test.describe('C2 · every menu entry works', () => {
     /* P opens the menu too; World map leaves the level for the map */
     await page.keyboard.press('KeyP');
     await expect(page.locator('#menu')).toBeVisible();
-    await page.locator('#mapBtnP').click();
+    await page.locator('#mapBtnP').click(); await page.waitForTimeout(400); await page.locator('#mapBtnP').click();   /* (no flag yet: it asks once) */
     await mapUp(page);
     await expect(page.locator('#stage')).toBeHidden();
     expect(errors).toEqual([]);

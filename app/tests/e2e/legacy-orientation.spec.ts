@@ -56,7 +56,7 @@ test.describe('legacy orientation safety', () => {
 
       const gate = page.locator('#portraitGate');
       await expect(gate).toBeVisible();
-      await expect(gate).toContainText(/rotate to landscape/i);
+      await expect(gate).toContainText(/turn your phone sideways/i);
       const box = await gate.boundingBox();
       expect(box?.x).toBe(0);
       expect(box?.y).toBe(0);

@@ -37,7 +37,7 @@ test('LEVEL CLEAR is kept: the page closed, or the menu used, before the victory
     await page.evaluate(([k, s]) => { localStorage.setItem(k, s); localStorage.setItem(k + '-backup', s); }, [KEY, JSON.stringify(SAVE)]); await page.reload(); await ready(page);
     expect(await clear(page, id)).toEqual([true, false]);
     if (how === 'reload') { await page.reload(); await ready(page); } else { await press(page, '#menuBtn'); await press(page, how); }
-    if (how === '#restartBtn') { await press(page, '#menuBtn'); await press(page, '#mapBtnP'); }
+    if (how === '#restartBtn') { await press(page, '#menuBtn'); await press(page, '#mapBtnP'); await page.waitForTimeout(400); await press(page, '#mapBtnP'); }
     else if (how !== '#mapBtnP') await page.evaluate((x) => { const k = (window as unknown as Win).__k11; if (!x) { k.worldMap(); return; } (document.querySelector('#menuBtn') as HTMLElement).click(); (document.querySelector('#xmasMenuBtn') as HTMLElement).click(); }, id[0] === 'x');
     const s = await saved(page); expect([id, how, id[0] === 'x' ? s.xmas[id] : s.levelsBeaten[id]]).toEqual([id, how, 1]);
     expect(s.wallet).toBeGreaterThanOrEqual(20);

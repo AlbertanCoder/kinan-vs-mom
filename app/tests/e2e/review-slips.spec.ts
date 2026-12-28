@@ -21,7 +21,7 @@ test('after a win: the sign opens the page with the thing it names, NEXT is stil
   await page.waitForFunction(() => { const s = (window as unknown as Any).KINAN.state(); return s.mounted && !s.busy && !s.walking; });
   await page.locator('#owNext').click(); await page.waitForFunction(() => (window as unknown as Any).KINAN.state().walking); await play.click();
   await expect(page.locator('#stage')).toBeVisible({ timeout: 30000 }); expect(await page.evaluate(() => (window as unknown as Any).__k11.petWorld().L.levelId)).toBe('1-2');
-  await page.evaluate(() => (document.querySelector('#menuBtn') as HTMLElement).click()); await expect(page.locator('#mapBtnP')).toHaveAttribute('data-sub', /No flag yet/);
+  await page.evaluate(() => (document.querySelector('#menuBtn') as HTMLElement).click()); await expect(page.locator('#mapBtnP')).toHaveAttribute('data-sub', /This level starts over/);
 });
 test('hats: so many levels beaten unlock them, an old save keeps its stars; no friends nobody can get', async ({ page }) => {
   const ids = Array.from({ length: 9 }, (_, i) => (i < 8 ? `1-${i + 1}` : '1-castle'));

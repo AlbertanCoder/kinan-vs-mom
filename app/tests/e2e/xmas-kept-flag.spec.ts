@@ -35,6 +35,7 @@ test('the page is gone in the middle of a level: PLAY goes on at the flag, Resta
 });
 
 test('a note that makes no sense, or is old, or is of another level: he starts at the start', async ({ page }) => {
+  test.setTimeout(90000);   /* (ten fresh pages, three seconds each: 29.5 s on this machine before anything went wrong) */
   const errors: string[] = []; page.on('pageerror', (e) => errors.push(e.message));
   await map(page); await page.locator('#owPlay').click(); await expect(page.locator('#stage')).toBeVisible(); const { id } = await at(page); await toFlag(page, 0);
   const good = (await page.evaluate(() => (window as unknown as Win).__k11.xflag())) as Flag;
