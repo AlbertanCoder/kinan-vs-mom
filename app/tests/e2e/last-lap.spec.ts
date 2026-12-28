@@ -228,7 +228,7 @@ test('on Easy the rivals of the story wait for somebody who steers', async ({ pa
 
 /* what the Inspector found on 2026-12-28 */
 for (const level of ['easy', 'normal', 'hard']) test(`the breakdown (${level}): nobody stands on his car, and her helmet stays on her own`, async ({ page }) => {
-  await page.addInitScript(([k, lv]) => localStorage.setItem(k, JSON.stringify({ unlocked: 30, introSeen: true, portraitOk: true, kartLevel: lv })), [KEY, level]);
+  await page.addInitScript(([k, lv]) => localStorage.setItem(k, JSON.stringify({ unlocked: 30, beaten: [1, 2, 3], introSeen: true, portraitOk: true, levelsBeaten: { '1-1': 1 }, bTour: 1, kartLevel: lv })), [KEY, level]);
   await garage(page, { ...CH3, seen: { ...CH3.seen, four: 1 }, race: { ...WON10, 11: WON } }); await hush(page);
   const r = await page.evaluate(() => {
     const g = (window as any).__k11, C = CanvasRenderingContext2D.prototype as any, kept: any = {}; for (const k of ['drawImage', 'fill', 'stroke', 'fillRect', 'fillText', 'strokeText']) { kept[k] = C[k]; C[k] = () => {}; }
