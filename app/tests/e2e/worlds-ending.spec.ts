@@ -47,7 +47,7 @@ test.describe('the finale after World 15', () => {
     expect(names).not.toContain('tbc');
     expect(e.finalCard).toContain('KINAN vs. WORLDS');
     expect(e.finalCard).not.toContain('coming');
-    expect(e.next).toContain('16-20');
+    expect(e.next).toContain('16 to 18');   /* build 131: Worlds 16 to 18 are in the game */
     expect(await page.evaluate(() => (window as unknown as Win).__k11.endingPlay(true))).toBe(true);
     const ms = await page.evaluate(() => (0, eval)('window.__k11').cut().ending.durs as number[]);
     const before = ms.slice(0, names.indexOf('credits')).reduce((a, b) => a + b, 0);
