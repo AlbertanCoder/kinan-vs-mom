@@ -44,8 +44,8 @@ const FILM_VOICES = ['024c3e21', '62079307', 'fce071f2', '14286494', '941ce8a3',
 const LOOK_FILES = ['scenery', 'kit', 'maps', 'w01', 'w02', 'w03', 'w04', 'w05', 'w06', 'w07', 'w08', 'w09', 'w10', 'w11', 'w12', 'w13', 'w14', 'w15'].concat(['1', '2', '3', '4', 'fort', '5', '6', 'secret', '7', '8', 'castle'].map((k) => 'w12/' + k), ['1', '2', '3', '4', '5', '6', '6.5', '7', '8', '9', '9.5', '10', '11', '12', '13', '14', '15', 'x1', 'x2', 'x3', 'x4'].map((n) => 'maps/' + n)).map((f) => './looks/' + f + '.js').concat(['./looks/places-new.jpg', './looks/places-old.jpg', './looks/world-pics.jpg']);
 /* the New Year's Eve special: its painted places and rooms */
 const NYE_FILES = ['paint', 'rooms', 'look1', 'look2', 'look3', 'look4', 'look5', 'look6', 'look7', 'look8'].map((f) => './nye/' + f + '.js');
-/* the places behind the opening screen (2026-12-28) */
-const HOME_FILES = ['xmas', 'kart', 'brawl', 'classic', ...Array.from({ length: 15 }, (_, i) => 'w' + String(i + 1).padStart(2, '0'))].map((f) => './home/' + f + '.webp');
+/* the cover pictures and the signs of the opening screen (made with tools/keyart, 2026-12-28) */
+const HOME_FILES = ['mom', 'xmas', 'kart', 'brawl', 'build', 'classic', 'nye', 'shut'].flatMap((g) => ['wide', 'desk', 'tall', 'face', 'logo', 'back'].map((k) => g + '-' + k)).concat(['shop-back', 'room-back', 'pets-back']).map((f) => './home/' + f + '.webp');
 const ASSETS = [
   './',
   './index.html',

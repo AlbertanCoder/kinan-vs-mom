@@ -661,7 +661,7 @@ html .app{height:100%;min-height:0}
 .pager .btn:disabled{opacity:.35;cursor:default}
 .pager .pgn{font-size:13px;color:var(--dim);min-width:4.2em;text-align:center;font-variant-numeric:tabular-nums}
 .scrcurtain{position:absolute;left:0;right:0;top:0;height:0;background:var(--panel);pointer-events:auto;z-index:9}
-.screen.pages>.scrv{clip-path:inset(0 0 max(1px,var(--cut,0px)) 0)}   /* the window is not a whole number of dots high on many phones: its last row was half covered, and a thin line of the next page's cards showed there (2026-12-26) */
+.screen.pages>.scrv{clip-path:inset(0 0 max(1px,calc(var(--cut,0px) + 5px)) 0)}   /* the window is not a whole number of dots high on many phones: its last row was half covered, and a thin line of the next page's cards showed there (2026-12-26) */
 @media (max-width:560px){.scrc{gap:11px}}
 @media (orientation:landscape) and (max-height:500px){html .scrc{gap:8px}html .scrfoot{padding-top:6px}html .titlecast,html .titletip,html .screen .eyebrow.titleeye{display:none}
   html .screen .logo{display:none}
@@ -974,7 +974,7 @@ html.sideways .hud .iconbtn.menubtn{width:auto;min-width:76px;font-size:13px}
 @media (orientation:landscape) and (max-height:500px){.mgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.msplit{grid-template-columns:1fr 1fr}}
 /* the title (2026-10-28): PLAY / CONTINUE, then Start over and Menu side by side */
 /* HOW TOUGH? easy, medium, hard: one row on the title and in the Settings (2026-12-23) */
-.toughrow{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;align-items:center;width:100%}
+.toughrow[hidden],.lookrow[hidden]{display:none!important}.toughrow{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;align-items:center;width:100%}
 .lookrow{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:5px;align-items:center;width:100%;grid-column:1/-1;margin-bottom:2px}.mcol .lookrow .toughq{grid-column:auto;width:min-content;min-width:58px}.lookrow .toughsay{display:none}
 .titlego .toughrow{grid-column:1/-1;justify-self:center;width:min(480px,100%)}
 .toughq,.toughsay{grid-column:1/-1;text-align:center;font-size:12.5px;line-height:1.2}
@@ -1599,152 +1599,111 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
 .roombar .btn{min-height:48px;min-width:112px;padding:4px 14px 7px;font-size:17px;line-height:1.05}.roombar .btn[disabled]{opacity:1;--c:#2f7d45}.roombar .btn[aria-pressed=true]{--c:#2f7d45}
 .roomscr.slim>.scrhead{grid-template-columns:auto auto minmax(0,1fr);gap:8px;padding-bottom:5px}.slim>.scrhead h1.title{grid-column:auto}.slim>.scrhead h1.title .t2{font-size:15px;padding:3px 7px 4px;max-width:96px;line-height:1}.slim .roombar{min-height:0;padding:2px 8px;gap:2px 8px}.slim .roombar canvas{width:36px;height:36px}.slim .rbw b{font-size:15px}.slim .rbw span{font-size:13px;line-height:1.12}.slim .rbgo{gap:8px}.slim .rbneed{font-size:14px}.slim .roombar .btn{min-height:42px;min-width:84px;padding:3px 9px 5px;font-size:14.5px}.roomscr.slim .scrright,.roomscr.oneroom .scrright .wallet{display:none}.rspot[hidden]{display:none}@media (max-width:340px){.oneroom>.scrhead h1.title .t2{font-size:17px;padding:5px 7px 6px}}#roomSwap{padding:3px 9px 6px;min-height:46px;font-size:14px;line-height:1.05;max-width:86px}
 @media (max-width:640px) and (orientation:portrait){.roombar{grid-template-columns:auto minmax(0,1fr);min-height:132px;align-content:center}.rbgo{grid-column:1/-1;justify-content:space-between}.rbgo .btn{flex:0 1 auto;min-width:150px}.rbgo .rbneed[hidden]+.btn{flex:1}.nextup{display:none}}
-/* ==== HOME CSS START ==== the new front door and the bar (2026-12-28): the game's own world full screen, clean rounded glass on top of it */
-:root{--deck:#0b0e26;--glass:rgba(13,16,44,.66);--glass2:rgba(255,255,255,.13);--ring:rgba(255,255,255,.2);--nav:54px;--sl:max(20px,env(safe-area-inset-left,0px));--sr:max(20px,env(safe-area-inset-right,0px));--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
+/* ==== HOME CSS START ==== the front door and the bar (2026-12-28, third design. Shad: "way too busy", "the buttons look cheap ... make it look more like a real game UI, like something you'd buy off of Steam",
+   "find things easy, but not clogged"). One kit of drawn pixel pieces for every button: an ink edge with stepped corners, light on top, a thick dark foot, and it sinks when it is pressed.
+   Cream = what is chosen, yellow = go. One big button and "More" for every game, always in the same place. */
+:root{--p:3px;--ol:#140c2b;--cream:#fff1cf;--ink2:#2a1636;--gof:#ffc53d;--deck:#15104a;--ring:rgba(255,255,255,.2);--glass:rgba(13,16,44,.66);--glass2:rgba(255,255,255,.13);--nav:58px;--sl:max(22px,env(safe-area-inset-left,0px));--sr:max(22px,env(safe-area-inset-right,0px));--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px);
+--edge4:0 calc(var(--p)*-1) var(--ol),0 var(--p) var(--ol),calc(var(--p)*-1) 0 var(--ol),var(--p) 0 var(--ol);--keyup:inset 0 var(--p) rgba(255,255,255,.34),inset 0 calc(var(--p)*-2) rgba(20,8,40,.32),0 calc(var(--p)*2) rgba(10,5,30,.35);--keydn:inset 0 var(--p) rgba(20,8,40,.3)}
+@media (min-width:1000px) and (min-height:600px){:root{--p:4px;--nav:68px}}@media (min-width:1600px) and (min-height:900px){:root{--p:5px;--nav:88px;--sl:44px;--sr:44px}}
 html.navon.navon .hud{display:none!important}
 html.navon.navon body{padding:0!important;background:var(--deck)}
 html.navon.navon .app{max-width:none!important;gap:0;position:relative}
-.navbar{flex:none;position:relative;z-index:30;display:flex;align-items:center;gap:12px;min-height:calc(var(--nav) + var(--st));padding:calc(6px + var(--st)) var(--sr) 6px var(--sl);background:var(--deck);font:700 16px/1 var(--read);color:#fff}
+/* the bar: five words, the one he is on lies on a cream key */
+.navbar{flex:none;position:relative;z-index:30;display:flex;align-items:center;gap:12px;min-height:calc(var(--nav) + var(--st));padding:calc(6px + var(--st)) var(--sr) 6px var(--sl);background:var(--deck);font:700 21px/1 var(--display);color:#fff}
 .navbar[hidden]{display:none}
-.navin{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--glass);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
-.navbar button{display:flex;align-items:center;gap:8px;min-height:44px;min-width:44px;padding:0 16px 0 12px;border:0;border-radius:999px;background:none;color:#d9dcf6;font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.navbar button .uipic{width:24px;height:24px}
-.navbar button:hover{background:rgba(255,255,255,.1);color:#fff}
-.navbar button.on{background:#fff;color:#14173a}
-.navbar button:focus-visible,.homescr button:focus-visible{outline:4px solid #ffe45c;outline-offset:2px}
-.navcan{margin-left:auto;display:flex;align-items:center;gap:7px;min-height:40px;padding:0 15px 0 11px;border-radius:999px;background:var(--glass);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
-.navbar .nextup{display:none}.navin button.can{position:relative}.navin button.can::after{content:'';position:absolute;left:28px;top:7px;width:11px;height:11px;border-radius:50%;background:#ffc93c;box-shadow:0 0 0 2.5px #1b2050}
-@media (orientation:landscape) and (min-width:800px){.navbar .nextup:not([hidden]){display:block;margin-left:auto;min-height:40px;max-width:min(300px,28vw);padding:0 16px;border:0;border-radius:999px;background:var(--glass);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);color:#eef0ff;font:inherit}.navbar .nextup span{line-height:36px}.navbar .nextup.can{color:#ffd873}.navbar .nextup:not([hidden])+.navcan{margin-left:0}}
+.navin{display:flex;gap:6px}
+.navbar button{display:flex;align-items:center;gap:8px;min-height:44px;min-width:44px;padding:0 15px 2px;border:0;border-radius:0;background:none;color:#fff;font:inherit;letter-spacing:.01em;text-shadow:0 2px 0 rgba(10,5,30,.45);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.navbar button .uipic{display:none;width:27px;height:27px;image-rendering:pixelated}
+.navbar button:hover{color:#ffe08a}
+.navbar button.on{background:var(--cream);color:var(--ink2);text-shadow:none;box-shadow:var(--edge4),inset 0 calc(var(--p)*-1.4) #e2c48e}
+.navbar button:focus-visible,.homescr button:focus-visible{outline:4px solid #ffe45c;outline-offset:calc(var(--p) + 1px)}
+.navcan .candle-ico{transform:scale(1.35);margin:0 5px 0 0}.navcan{margin-left:auto;display:flex;align-items:center;gap:8px;min-height:40px;font-size:1.1em;text-shadow:0 2px 0 rgba(10,5,30,.45)}
+.navbar .nextup.nextup{display:none}
 html.navon .app:has(.homescr:not([hidden])) .navbar{position:absolute;left:0;right:0;top:0;background:none}
-/* the home screen */
-html .screen.homescr{--sh:176px;--cw:172px;--ch:104px;display:block;padding:0;border:0;border-image:none;border-radius:0;box-shadow:none;background:var(--deck)!important;overflow:hidden;font-family:var(--read);color:#fff}
-.hbg{position:absolute;left:0;right:0;top:0;height:calc((100% - var(--sh)) / .86);overflow:hidden;background:#101538}
-.hlay{position:absolute;top:0;bottom:0;left:-4%;width:108%;background:50% 100%/cover no-repeat;image-rendering:pixelated;animation:hpan 36s ease-in-out infinite alternate,hfade .38s ease-out both}
-.hlay.now{animation:hpan 36s ease-in-out infinite alternate}
-@keyframes hpan{from{transform:translateX(-3%)}to{transform:translateX(3%)}}
-@keyframes hfade{from{opacity:0}}
-.hcast{position:absolute;left:0;top:0;width:100%;height:calc(100% - var(--sh));image-rendering:pixelated;display:block}
-.hshade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,var(--deck) calc(var(--sh) - 26px),rgba(11,14,38,.82) var(--sh),rgba(11,14,38,0) calc(var(--sh) + 74px)),linear-gradient(180deg,rgba(8,10,30,.34),rgba(8,10,30,0) 84px),radial-gradient(58% 74% at 4% calc(100% - var(--sh) - 60px),rgba(8,10,30,.8),rgba(8,10,30,.56) 45%,rgba(8,10,30,0))}
-.hinfo{position:absolute;left:var(--sl);bottom:calc(var(--sh) + 16px);max-width:min(60%,680px);display:grid;gap:10px;justify-items:start}
+.app:has(.homescr:not([hidden])) .navcan{padding:0 12px 2px 8px;background:rgba(14,7,34,.5)}
+@media (min-width:1600px) and (min-height:900px){.navbar{font-size:28px}.navbar button{min-height:56px;padding:0 22px 3px}}
+/* the front page (fourth design, 2026-12-28. Shad: "it looks like AI made it quickly"): no panels and no little figures stuck on. The whole screen is one real picture of the game, built and lit with the people and the
+   houses of the 3D films (tools/keyart), the name is a sign of blocks, and every game on the shelf is a small cover cut out of its own picture */
+.homescr{--g1:#5145d8;--g2:#3a2fb4;--g3:#1d1560;--l1:#ffd23f;--l2:#fff;--ink:#150a30;--dk:21,10,48}
+.homescr[data-game=xmas]{--g1:#3a62c0;--g2:#2a479c;--g3:#14245e;--l1:#fff;--l2:#ffd873;--dk:12,16,56}
+.homescr[data-game=kart]{--g1:#2080e2;--g2:#155fc0;--g3:#0b2c66;--l1:#fff;--l2:#ffd23f;--dk:8,24,64}
+.homescr[data-game=brawl]{--g1:#cc378b;--g2:#a02474;--g3:#4b0f43;--l1:#ffd23f;--l2:#fff;--dk:70,12,44}
+.homescr[data-game=build]{--g1:#239b5b;--g2:#177646;--g3:#083a2c;--l1:#fff;--l2:#ffd23f;--dk:5,42,52}
+.homescr[data-game=classic]{--g1:#a83a6a;--g2:#82284e;--g3:#3c1230;--l1:#ffd873;--l2:#fff;--dk:44,12,42}
+.homescr[data-game=nye]{--g1:#6d44c4;--g2:#4f2ca0;--g3:#21125a;--l1:#ffd873;--l2:#fff;--dk:16,8,48}
+html .screen.homescr{--gap:20px;--cw:min(300px,calc((100vw - var(--sl) - var(--sr) - var(--gap)*(var(--n,6) - 1))/var(--n,6)));--lab:36px;--ch:min(calc(var(--cw)*.56 + var(--lab)),21vh);--sh:calc(var(--ch) + 40px);display:block;padding:0;border:0;border-image:none;border-radius:0;box-shadow:none;background:var(--g3)!important;overflow:hidden;font-family:var(--display);color:#fff}
+.hbg{position:absolute;z-index:0;inset:0;overflow:hidden;background:var(--g3)}
+.hlay{position:absolute;inset:0;background:50% 50%/cover no-repeat;transform-origin:70% 60%;animation:hnear 24s ease-in-out infinite alternate,hfade .38s ease-out both}
+.homescr[data-shape=desk] .hlay{background-position:62% 60%}
+.hlay.now{animation:hnear 24s ease-in-out infinite alternate}
+@keyframes hnear{from{transform:none}to{transform:scale(1.045)}}@keyframes hfade{from{opacity:0}}
+/* shade only where words lie: at the left, under the bar and under the covers */
+.hbg::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,rgba(var(--dk),.94),rgba(var(--dk),.62) calc(var(--sh)*.72),rgba(var(--dk),0) calc(var(--sh)*1.35)),linear-gradient(180deg,rgba(var(--dk),.78),rgba(var(--dk),0) calc(var(--nav)*1.9)),linear-gradient(90deg,rgba(var(--dk),.8),rgba(var(--dk),.52) 30%,rgba(var(--dk),0) 56%)}
+.hair{position:absolute;z-index:1;inset:0;width:100%;height:100%;image-rendering:pixelated;display:block;pointer-events:none}
+.hinfo,.hshelf{z-index:4}
+.hinfo{position:absolute;left:var(--sl);bottom:calc(var(--sh) + 22px);width:50%;display:grid;gap:26px;justify-items:start}
+.hname,.hdo{display:grid;justify-items:start}.hdo{gap:16px}
 .hinfo.in{animation:hin .26s ease-out both}@keyframes hin{from{opacity:0;transform:translateY(10px)}}
-html .homescr .htitle{margin:0;font:400 clamp(38px,min(10vh,5.5vw),92px)/.98 var(--display);letter-spacing:.01em;color:#fff;text-align:left;text-shadow:0 3px 0 rgba(8,10,30,.55),0 0 26px rgba(8,10,30,.5);text-wrap:balance}
-.homescr .hline{margin:0 0 4px;font:700 clamp(16px,2.5vh,21px)/1.25 var(--read);color:#eef0ff;text-shadow:0 1px 3px rgba(8,10,30,.9);display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
-.homescr .hline .cups{margin:0}
-/* who it is from: only where there is room for it */
-.hgift{display:none;margin:0 0 -4px 3px;font:800 18px/1.2 var(--read);color:#ffd873;text-shadow:0 1px 3px rgba(8,10,30,.95),0 0 12px rgba(8,10,30,.7)}
-@media (orientation:landscape) and (min-width:1000px) and (min-height:700px){.hgift{display:block}}
-@media (min-width:1600px) and (min-height:900px){.hgift{font-size:24px}}
-.hacts{display:flex;align-items:center;gap:10px}
-.hplay,.hbtn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;border:0;border-radius:16px;font:700 18px/1.05 var(--read);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .12s,filter .12s}
-.hplay{min-width:196px;padding:0 30px 0 24px;font-size:24px;color:#2a1c00;background:linear-gradient(180deg,#ffdf6e,#f6b62c);box-shadow:0 5px 0 #b27310,0 14px 26px rgba(8,10,30,.4)}
-.hplay svg{width:30px;height:30px;fill:currentColor;margin:0 -4px 0 -6px}.hplay .uipic{width:28px;height:28px}
-.hbtn{padding:0 18px 0 14px;color:#fff;background:rgba(13,16,46,.84);box-shadow:inset 0 0 0 1.5px var(--ring);white-space:nowrap}
-.hbtn .uipic{width:26px;height:26px}
-.hplay:hover,.hbtn:hover{filter:brightness(1.12);transform:translateY(-2px)}.hplay:active,.hbtn:active{transform:translateY(3px)}.hplay:active{box-shadow:0 2px 0 #b27310}
-/* the shelf: every game, always in the same order */
-.hshelf{position:absolute;left:0;right:0;bottom:0;height:var(--sh);display:flex;gap:14px;align-items:flex-start;padding:12px var(--sr) 0 var(--sl);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}
+.homescr .htitle.art img{display:block;width:auto;height:auto;max-width:min(43vw,820px);max-height:36vh;margin:0 0 0 calc(var(--p)*-2);-webkit-user-select:none;user-select:none;pointer-events:none}
+html .homescr .htitle.art.gold img{filter:drop-shadow(0 calc(var(--p)*-1) 0 #ffd23f) drop-shadow(0 var(--p) 0 #ffd23f)}
+.homescr .htitle.art span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);font-size:20px}
+html .homescr .htitle,html .homescr .htitle.gold{margin:0;display:grid;justify-items:start;gap:0;font:700 clamp(54px,min(21vh,10.4vw),220px)/.84 var(--display);letter-spacing:.005em;color:var(--l1);text-align:left;white-space:nowrap;
+text-shadow:.045em 0 var(--ink),-.045em 0 var(--ink),0 .045em var(--ink),0 -.045em var(--ink),.045em .045em var(--ink),-.045em .045em var(--ink),.045em -.045em var(--ink),-.045em -.045em var(--ink),.045em .09em var(--ink),-.045em .09em var(--ink),0 .13em var(--ink),.045em .13em var(--ink),-.045em .13em var(--ink)}
+html .homescr .htitle.long{font-size:clamp(50px,min(17vh,7.6vw),160px)}html .homescr .htitle span+span{color:var(--l2)}html .homescr .htitle.gold span{color:#ffd23f}
+html .homescr .htitle i{font-style:normal;font-size:.62em;color:#ff9ec4}
+.homescr .hline{margin:0;font:700 20px/1.25 var(--read);color:#fff;text-shadow:0 2px 0 rgba(var(--dk),.8);display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}.homescr .hline .cups{margin:0}
+.hacts{display:flex;align-items:center;gap:calc(var(--p)*4)}
+.hplay,.hbtn{display:inline-flex;align-items:center;justify-content:center;gap:12px;margin:0;border:0;border-radius:0;font:700 24px/1 var(--display);letter-spacing:.01em;color:#fff;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;box-shadow:var(--edge4),var(--keyup)}
+.hplay{min-height:76px;min-width:250px;padding:0 32px 8px 26px;font-size:37px;color:#3a1c06;background:var(--gof);text-shadow:0 2px 0 rgba(255,246,196,.65)}
+.hplay svg{width:28px;height:32px;fill:currentColor}.hplay .uipic{width:32px;height:32px;image-rendering:pixelated}
+.hbtn{min-height:76px;padding:0 26px 8px;background:var(--g2);text-shadow:0 2px 0 rgba(10,5,30,.5)}.hbtn .uipic{width:28px;height:28px;image-rendering:pixelated}
+:is(.hplay,.hbtn):hover{filter:brightness(1.1)}:is(.hplay,.hbtn,.hcard):active{transform:translateY(var(--p));box-shadow:var(--edge4),var(--keydn)!important}
+/* the shelf: a cover for every game, always in the same order; the one he is on has the cream frame */
+.hshelf{position:absolute;left:0;right:0;bottom:0;height:var(--sh);display:flex;gap:var(--gap);align-items:center;padding:4px var(--sr) 0 var(--sl);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}
 .hshelf::-webkit-scrollbar{display:none}
-.hshelf::before,.hshelf::after{content:'';flex:1 0 0}
-.hcard{flex:0 0 var(--cw);width:var(--cw);display:grid;gap:7px;justify-items:center;padding:0;border:0;background:none;color:#c9cdec;font:700 16px/1.15 var(--read);text-align:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border-radius:18px}
-.hcard .gtpic{display:block;width:100%;height:var(--ch);border:0;border-radius:16px;image-rendering:pixelated;filter:brightness(.84);box-shadow:0 0 0 2px rgba(255,255,255,.14);transition:filter .16s,box-shadow .16s,transform .16s}
-.hcard{grid-template-columns:minmax(0,1fr)}.hcard b{font:inherit;white-space:nowrap}.hcard b.long{font-size:max(11px,.88em);line-height:1.307}
-.hcard:hover .gtpic{filter:none}
-/* everything in his room is his: the name in gold, and a golden frame round the picture */
-html .homescr .htitle.gold{background:linear-gradient(100deg,#ffd45a 20%,#fff6cf 44%,#ffc02e 58%,#ffd45a 80%) 0 0/260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 3px 0 rgba(8,10,30,.6));animation:hgold 6s linear infinite}@keyframes hgold{from{background-position:130% 0}to{background-position:-130% 0}}
-.homescr .hcard.gold .gtpic{border:4px solid #ffc93a;outline:2px solid #8a5a1c;outline-offset:-6px}
-.hcard.on{color:#fff}.hcard.on .gtpic{filter:none;box-shadow:0 0 0 3px var(--deck),0 0 0 7px #fff;transform:translateY(-2px)}
-.hcard:active .gtpic{transform:scale(.97)}
-/* the small list over the buttons */
-.hpop{position:absolute;z-index:8;left:var(--sl);bottom:calc(var(--sh) + 14px);width:min(430px,calc(100% - var(--sl) - var(--sr)));max-height:calc(100% - var(--sh) - 80px);overflow:auto;display:grid;gap:8px;padding:14px;border-radius:20px;background:#171b48;box-shadow:inset 0 0 0 1.5px var(--ring),0 18px 50px rgba(4,5,18,.6),0 0 0 200vmax rgba(5,7,24,.55);animation:hin .18s ease-out both}
-.hpop h2{margin:2px 4px 0;font:400 26px/1.1 var(--display);color:#fff}
-.hpop .hbtn{justify-content:flex-start;min-height:50px;background:#2c3172;box-shadow:none}.hpop .hx{justify-content:center;background:none;min-height:44px;color:#c9cdec;font-size:16px}
-@media (orientation:landscape){.hpop[data-kind=more]{grid-template-columns:1fr 1fr;width:560px}.hpop[data-kind=more] :is(.hgold,.hx,h2){grid-column:1/-1}}
-.hpop .hgold{margin:2px 4px;font:700 15px/1.3 var(--read);color:#c9cdec}
+.hcard{flex:0 0 var(--cw);width:var(--cw);height:var(--ch);display:grid;grid-template:minmax(0,1fr) var(--lab)/minmax(0,1fr);margin:0;padding:0;border:0;border-radius:0;background:var(--ink);color:#fff;font:700 21px/1 var(--display);text-align:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;box-shadow:var(--edge4),0 calc(var(--p)*2) rgba(10,5,30,.35);transition:transform .12s steps(3)}
+.hcard .hpic{display:block;min-height:0;background:var(--g2) 50% 42%/cover no-repeat}
+.hcard b{display:grid;place-items:center;font:inherit;white-space:nowrap;padding-bottom:2px}
+.hcard:not(.on) .hpic{filter:brightness(.86)}.hcard:not(.on):hover .hpic{filter:brightness(1.06)}
+.hcard.on{background:var(--cream);color:var(--ink2);transform:translateY(calc(var(--p)*-2));box-shadow:0 calc(var(--p)*-1) var(--cream),0 var(--p) var(--cream),calc(var(--p)*-1) 0 var(--cream),var(--p) 0 var(--cream),0 calc(var(--p)*-2) var(--ol),0 calc(var(--p)*2) var(--ol),calc(var(--p)*-2) 0 var(--ol),calc(var(--p)*2) 0 var(--ol),calc(var(--p)*-1) calc(var(--p)*-1) var(--ol),var(--p) calc(var(--p)*-1) var(--ol),calc(var(--p)*-1) var(--p) var(--ol),var(--p) var(--p) var(--ol),0 calc(var(--p)*4) rgba(10,5,30,.4)}
+.homescr .hcard.gold:not(.on){box-shadow:0 calc(var(--p)*-1) #ffc93a,0 var(--p) #ffc93a,calc(var(--p)*-1) 0 #ffc93a,var(--p) 0 #ffc93a}
+/* the small window over it: everything else of this game */
+.hpop{position:absolute;z-index:40;left:var(--sl);bottom:calc(var(--sh) + 24px);width:min(460px,calc(100% - var(--sl) - var(--sr)));max-height:calc(100% - 40px);overflow:auto;display:grid;gap:calc(var(--p)*3.4);padding:calc(var(--p)*5);background:var(--g2);animation:hin .18s ease-out both;box-shadow:inset 0 0 0 var(--p) var(--ol),inset 0 0 0 calc(var(--p)*2) var(--cream),inset 0 0 0 calc(var(--p)*3) var(--ol),0 0 0 200vmax rgba(8,4,26,.62)}
+.hpop h2{margin:2px 2px 0;font:700 30px/1 var(--display);color:#ffd23f;text-shadow:0 3px 0 var(--ink)}
+.hpop em{font-style:normal;color:#ffe08a}
+.hpop .hbtn{justify-content:flex-start;min-height:54px;padding:0 16px 6px;font-size:21px;background:var(--g1)}.hpop .hx{justify-content:center;background:var(--g3);min-height:48px;font-size:20px}
+.hpop .hgold{margin:0 2px;font:400 18px/1.25 var(--display);color:#fff}
 .hpop .toughrow{background:none;border:0;padding:0;margin:0}
-/* a phone held sideways */
-@media (orientation:landscape) and (max-height:500px){:root{--nav:46px}.navbar{gap:8px;font-size:14.5px;padding-top:calc(4px + var(--st));padding-bottom:2px}.navin button.can::after{left:20px;top:4px;width:10px;height:10px}.navbar button{min-height:40px;padding:0 13px 0 9px;gap:6px}.navin{padding:2px}.navbar button .uipic{width:20px;height:20px}.navcan{min-height:36px}
-html .screen.homescr{--sh:calc(104px + var(--sb) * .5);--cw:clamp(92px,calc((100vw - var(--sl) - var(--sr) - 8px * (var(--n,7) + 1))/var(--n,7) - .5px),128px);--ch:60px}.hshelf{gap:8px;padding-top:10px}.hcard{font-size:clamp(11px,1.5vw,13.5px);gap:7px}.hcard b{white-space:nowrap}.hcard .gtpic{border-radius:12px}.hcard.on .gtpic{box-shadow:0 0 0 2px var(--deck),0 0 0 5px #fff}
-.hinfo{gap:6px;bottom:calc(var(--sh) + 12px);max-width:72%}html .homescr .htitle{font-size:clamp(32px,11.5vh,46px)}.homescr .hline{font-size:15.5px}.hacts{gap:8px}.hplay,.hbtn{min-height:48px;border-radius:14px;font-size:15.5px}.hplay{min-width:140px;font-size:20px;padding:0 20px 0 16px}.hbtn{padding:0 13px 0 10px;gap:7px}.hbtn .uipic{width:22px;height:22px}
-.hshade{background:linear-gradient(0deg,var(--deck) calc(var(--sh) - 14px),rgba(11,14,38,.8) var(--sh),rgba(11,14,38,0) calc(var(--sh) + 48px)),linear-gradient(180deg,rgba(8,10,30,.34),rgba(8,10,30,0) 60px),radial-gradient(62% 84% at 2% calc(100% - var(--sh) - 40px),rgba(8,10,30,.8),rgba(8,10,30,.54) 45%,rgba(8,10,30,0))}
-.hpop{bottom:12px;max-height:calc(100% - 66px);z-index:40}.hpop h2{font-size:22px}.hpop .hbtn{min-height:46px}}
-@media (orientation:landscape) and (max-height:500px) and (max-width:720px){.hacts .hbtn:not(.q) .uipic{display:none}.hbtn{padding:0 10px}.hplay{min-width:122px;padding:0 14px 0 12px}}
-/* a tablet: bigger cards */
-@media (min-width:1000px) and (min-height:720px){html .screen.homescr{--sh:192px;--cw:clamp(120px,calc((100vw - var(--sl) - var(--sr) - 14px * (var(--n,7) + 1))/var(--n,7) - .5px),210px);--ch:126px}.hinfo{bottom:calc(var(--sh) + 26px);gap:13px}.hplay{min-height:66px;min-width:226px;font-size:28px}.hbtn{min-height:60px;font-size:19px}}
-@media (orientation:landscape) and (min-width:1000px) and (max-width:1199px){.hcard{font-size:15px}.hacts{gap:8px}.hplay{min-width:190px;padding:0 22px 0 18px}.hbtn{font-size:17px;padding:0 13px 0 10px;gap:7px}}
-/* a big screen: everything a size up */
-@media (min-width:1600px) and (min-height:900px){:root{--nav:68px}.navbar{font-size:20px}.navbar button{min-height:54px;padding:0 22px 0 16px}.navbar button .uipic{width:30px;height:30px}.navcan{min-height:48px;padding:0 20px 0 15px}
-html .screen.homescr{--sh:250px;--cw:clamp(150px,calc((100vw - var(--sl) - var(--sr) - 20px * (var(--n,7) + 1))/var(--n,7) - .5px),250px);--ch:168px}.hshelf{gap:20px;padding-top:16px}.hcard{font-size:20px}.hinfo{bottom:calc(var(--sh) + 34px);gap:16px;max-width:60%}html .homescr .htitle{font-size:clamp(92px,10.4vh,130px)}.homescr .hline{font-size:26px}.hplay{min-height:80px;min-width:280px;font-size:34px}.hbtn{min-height:70px;font-size:23px;padding:0 24px 0 19px}.hbtn .uipic{width:32px;height:32px}.hpop .hbtn{min-height:60px}}
-/* held upright: the scene on top, the game's name and its yellow button under it, every game in rows of three, the bar at the bottom under the thumb */
-@media (orientation:portrait){html .screen.homescr{--ch:clamp(58px,9.4vh,150px);--sh:calc((var(--ch) + 36px) * var(--rows) + 26px);--in:clamp(168px,23vh,250px)}
-.hbg{height:calc((100% - var(--sh) - var(--in)) / .86)}.hcast{height:calc(100% - var(--sh) - var(--in))}
-.hshade{background:linear-gradient(0deg,var(--deck) calc(var(--sh) + var(--in) - 40px),rgba(11,14,38,0) calc(var(--sh) + var(--in) + 40px)),linear-gradient(180deg,rgba(8,10,30,.45),rgba(8,10,30,0) 90px)}
-.hinfo{left:var(--sl);right:var(--sr);max-width:none;height:calc(var(--in) - 8px);bottom:var(--sh);justify-items:center;align-content:center;text-align:center;gap:8px}html .homescr .htitle{text-align:center;font-size:clamp(32px,10vw,72px)}.homescr .hline{justify-content:center}.hacts{justify-content:center;gap:8px}
-.hshelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:calc(var(--ch) + 30px);gap:6px 10px;align-content:start;overflow:hidden auto;padding-top:14px}.hshelf::before,.hshelf::after{display:none}.hcard{width:100%;gap:8px;font-size:clamp(12.5px,3.4vw,18px)}.hcard .gtpic{border-radius:13px}.hcard b{white-space:nowrap}
-.hpop{left:var(--sl);right:var(--sr);width:auto;margin:auto;max-width:520px;bottom:16px;max-height:calc(100% - 40px)}}
-@media (orientation:portrait) and (max-width:640px){:root{--sl:14px;--sr:14px}.navbar,html.navon .app:has(.homescr:not([hidden])) .navbar{order:9;position:relative;min-height:0;padding:5px 8px calc(6px + var(--sb));background:#11142f;box-shadow:0 -1px 0 rgba(255,255,255,.1)}
-.navin{flex:1;justify-content:space-between;gap:2px;padding:0;background:none;box-shadow:none;border-radius:0}.navin button.can::after{left:calc(50% + 7px);top:5px}.navbar button{flex:1 1 0;min-width:0;flex-direction:column;justify-content:center;gap:3px;min-height:52px;padding:0;font-size:12.5px;border-radius:14px}
-.navcan{position:fixed;right:12px;top:calc(8px + var(--st));min-height:34px;margin:0;font-size:15px;padding:0 12px 0 9px}
-html .screen.homescr{--in:206px}.hinfo{height:calc(var(--in) - 4px);align-content:end;padding-bottom:4px}.homescr .hline{font-size:clamp(13.5px,4.1vw,18px);margin-bottom:0}
-.hacts{flex-wrap:wrap;width:100%;min-height:106px;align-content:flex-start}.hplay{flex:1 0 100%;height:52px;min-height:0}.hbtn{flex:1 1 0;min-height:46px;font-size:15px;padding:0 8px;gap:6px}.hbtn .uipic{width:21px;height:21px}}
-@media (orientation:portrait) and (max-width:640px) and (max-height:720px){html .screen.homescr{--in:194px;--ch:52px;--sh:calc((var(--ch) + 30px) * var(--rows) + 18px)}.hshelf{grid-auto-rows:calc(var(--ch) + 26px);gap:4px 10px;padding-top:12px}.hcard{gap:6px}.hacts{min-height:100px}.hplay{height:48px}.hbtn{min-height:44px}}
-@media (orientation:portrait) and (max-width:380px){.hbtn .uipic{display:none}.hbtn{font-size:14px;padding:0 4px}}
-@media (prefers-reduced-motion:reduce){.hlay,.hlay.now,.hinfo.in,.hpop,html .homescr .htitle.gold{animation:none}.hcard .gtpic,.hplay,.hbtn{transition:none}}
-/* a tablet held upright: the yellow button on a row of its own, in one place for every game, the small ones under it */
-@media (orientation:portrait) and (min-width:641px){html .screen.homescr{--in:clamp(236px,25vh,310px)}.hacts{flex-wrap:wrap;width:min(560px,100%);min-height:120px;align-content:flex-start;margin:0 auto}.hplay{flex:1 0 100%;height:58px;min-height:0}.hbtn{flex:1 1 0;height:52px;min-height:0}}
-/* phone held sideways: every name is one line of the same height, so every card is the same size; a long one stands a little closer */
-@media (orientation:landscape) and (max-height:500px){.hcard b{height:15px;line-height:15px}.hcard b.long{letter-spacing:-.35px}}
-@media (orientation:landscape) and (max-height:500px) and (max-width:830px){.hcard b.long{letter-spacing:-.6px}}
-@media (orientation:portrait) and (max-width:350px){.hcard b,.hcard b.long{height:15px;line-height:15px}.hcard b{font-size:11px;letter-spacing:-.2px}.hcard b.long{font-size:11px;letter-spacing:-.75px}}
-@media (orientation:portrait) and (max-width:640px){.hacts:has(>:nth-child(5)) .hbtn:not(.q) .uipic{display:none}.hacts:has(>:nth-child(5)) .hbtn:not(.q){flex:1 1 auto;padding:0 6px}}
-.hedge{position:absolute;z-index:4;right:calc(6px + var(--sr) * .4);bottom:calc(var(--sh) - 12px - var(--ch) / 2 - 20px);width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:#fff;color:#141a4a;font:700 16px/1 var(--read);font-style:normal;box-shadow:0 4px 14px rgba(5,6,24,.5);cursor:pointer;-webkit-tap-highlight-color:transparent}.hedge.l{right:auto;left:calc(6px + var(--sl) * .4)}.hedge[hidden]{display:none}@media (orientation:portrait) and (max-width:640px){.hedge{display:none}}
-/* ---- 2026-12-28, the second design (Shad: 7.5 on a laptop, 6.5 on a phone): every game has its colour, its logo and a calm panel for both; the painted world stands beside it, never behind words ---- */
-.homescr{--g1:#4b3fd6;--g2:#2b2193;--g3:#15104a;--l1:#ffd23f;--l2:#fff;--ink:#170f45}
-.homescr[data-game=xmas]{--g1:#d2323f;--g2:#96182b;--g3:#430a1c;--l1:#fff;--l2:#ffd873;--ink:#4a0716}
-.homescr[data-game=kart]{--g1:#1c7be0;--g2:#0f4da6;--g3:#0a2657;--l1:#fff;--l2:#ffd23f;--ink:#08204f}
-.homescr[data-game=brawl]{--g1:#d0338a;--g2:#8d1a66;--g3:#400b3a;--l1:#ffd23f;--l2:#fff;--ink:#3d0733}
-.homescr[data-game=build]{--g1:#1f9a58;--g2:#0f6440;--g3:#062e26;--l1:#fff;--l2:#ffd23f;--ink:#04291f}
-.homescr[data-game=classic]{--g1:#167f8c;--g2:#0c5062;--g3:#072a38;--l1:#ffd873;--l2:#fff;--ink:#05222e}
-.homescr[data-game=nye]{--g1:#6a3fc0;--g2:#3e2186;--g3:#1b0f48;--l1:#ffd873;--l2:#fff;--ink:#150a3a}
-html .screen.homescr{--pw:52%;--cutx:clamp(40px,7vw,120px);background:var(--g3)!important}
-.hpanel{position:absolute;left:0;top:0;bottom:calc(var(--sh) - 1px);width:var(--pw);background:#fff6e0;clip-path:polygon(0 0,100% 0,calc(100% - var(--cutx)) 100%,0 100%);transition:none}
-.hpanel i{position:absolute;inset:0;background:radial-gradient(circle,rgba(255,255,255,.13) 0 2.4px,transparent 3px) 0 0/22px 22px,linear-gradient(160deg,var(--g1),var(--g2) 78%);clip-path:polygon(0 0,calc(100% - 9px) 0,calc(100% - var(--cutx) - 9px) 100%,0 100%)}
-.hshade{background:linear-gradient(180deg,rgba(8,10,30,.3),rgba(8,10,30,0) 74px)}
-.hbg{height:calc(100% - var(--sh))}
-.homescr[data-game=brawl] .hlay{top:-46%}.homescr[data-game=brawl] .hbg::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 76% 84%,rgba(255,236,150,.55),rgba(255,140,70,.5) 34%,rgba(205,48,130,.5) 78%),repeating-conic-gradient(from 4deg at 76% 84%,rgba(255,244,190,.34) 0 8deg,rgba(255,120,60,.16) 8deg 16deg)}
-.hbg{z-index:0}.hpanel{z-index:1}.hcast{z-index:2}.hshade{z-index:3}.hinfo,.hshelf{z-index:4}.homescr[data-game=build] .hcast,.homescr[data-game=nye] .hcast{z-index:0}.hacts em{font-style:normal}
-html .homescr .htitle,html .homescr .htitle.gold{display:grid;justify-items:start;gap:0;font:700 clamp(54px,min(20vh,9.2vw),190px)/.84 var(--display);letter-spacing:.005em;color:var(--l1);background:none;-webkit-text-fill-color:currentColor;filter:none;animation:none;white-space:nowrap;transform:rotate(-2.5deg);transform-origin:0 100%;
-text-shadow:.045em 0 var(--ink),-.045em 0 var(--ink),0 .045em var(--ink),0 -.045em var(--ink),.035em .035em var(--ink),-.035em .035em var(--ink),.035em -.035em var(--ink),-.035em -.035em var(--ink),.045em .08em var(--ink),-.045em .08em var(--ink),0 .115em var(--ink),.04em .115em var(--ink),-.04em .115em var(--ink),0 .17em .05em rgba(0,0,0,.28)}
-html .homescr .htitle.long{font-size:clamp(50px,min(17vh,7.9vw),168px)}html .homescr .htitle span+span{color:var(--l2)}html .homescr .htitle.gold span{color:#ffd23f}
-html .homescr .htitle i{font-style:normal;font-size:.62em;color:#ff9ec4}.homescr[data-game=classic] .htitle i{color:#fff!important}
-.homescr .hline{font-size:clamp(16px,2.4vh,22px);color:#fff;text-shadow:none;margin:4px 0 6px}
-.hinfo{max-width:calc(var(--pw) - var(--sl))}
-.hacts .hbtn{flex-direction:column;gap:4px;min-width:84px;padding:7px 8px 6px;font-size:15px;background:rgba(9,8,38,.34);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.24)}.hacts .hbtn .uipic{display:block!important;width:26px;height:26px}
-.hplay{box-shadow:0 5px 0 #a4650a,0 0 0 3px rgba(255,255,255,.92),0 12px 24px rgba(8,10,30,.3);border-radius:18px}.hplay:active{box-shadow:0 2px 0 #a4650a,0 0 0 3px rgba(255,255,255,.92)}
-/* every card is a button of its own: its picture, and its name on its colour */
-.hcard{--b:#3a30b4;gap:0;border-radius:18px;overflow:hidden;background:var(--b);color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.16);transition:transform .16s,box-shadow .16s}
-.hcard[data-game=xmas]{--b:#b3283a}.hcard[data-game=kart]{--b:#1766c2}.hcard[data-game=brawl]{--b:#ad2875}.hcard[data-game=build]{--b:#177f49}.hcard[data-game=classic]{--b:#126a78}.hcard[data-game=nye]{--b:#5a34a8}
-.hcard .gtpic,.hcard.on .gtpic{border-radius:0;box-shadow:none;transform:none;filter:none}.hcard b,.hcard b.long{display:grid;place-items:center;width:100%;height:34px;line-height:1.1;padding:0 2px}
-.hcard.on{box-shadow:0 0 0 4px var(--g3),0 0 0 8px #fff;transform:translateY(-3px)}.homescr .hcard.gold .gtpic{border:0;outline:0;box-shadow:inset 0 0 0 4px #ffc93a}
-@media (orientation:landscape){html .screen.homescr{--sh:178px}.hshelf{align-items:center;padding-top:0}.hinfo{bottom:calc(var(--sh) + 20px)}}
-@media (min-width:1000px) and (min-height:720px) and (orientation:landscape){html .screen.homescr{--sh:204px}.hcard b,.hcard b.long{height:38px}.hacts .hbtn{min-width:92px;min-height:66px;font-size:16px}.hinfo{bottom:calc(var(--sh) + 34px)}}
-@media (min-width:1600px) and (min-height:900px){html .screen.homescr{--sh:264px}.hcard b,.hcard b.long{height:46px}.hacts .hbtn{min-width:118px;min-height:80px;font-size:20px}.hacts .hbtn .uipic{width:34px;height:34px}}
-@media (orientation:landscape) and (max-height:500px){html .screen.homescr{--sh:calc(102px + var(--sb) * .5);--pw:54%;--ch:58px}.hcard b,.hcard b.long{height:23px;line-height:23px}.hshelf{padding-top:0}.hinfo{bottom:calc(var(--sh) + 12px);gap:4px}html .homescr .htitle{font-size:clamp(40px,min(19.5vh,8.8vw),84px)}html .homescr .htitle.long{font-size:clamp(38px,min(16.5vh,7.1vw),72px)}.hacts em{display:none}.hcard b.long{letter-spacing:-.4px}.homescr .hline{font-size:15px;margin:3px 0 4px}
-.hacts .hbtn{min-width:62px;min-height:50px;padding:4px 5px 3px;gap:2px;font-size:12.5px;border-radius:14px}.hacts .hbtn .uipic{width:21px;height:21px}.hplay{min-height:50px}.hpanel i{background-size:17px 17px,auto}}
-@media (orientation:portrait){.hinfo{max-width:none}html .screen.homescr{--in:clamp(200px,27vh,330px)}.hbg{height:calc(100% - var(--sh) - var(--in) + 44px)}.hcast{height:calc(100% - var(--sh) - var(--in) + 18px)}
-.hpanel{width:auto;right:0;top:auto;height:calc(var(--in) + 40px);clip-path:polygon(0 40px,100% 0,100% 100%,0 100%)}.hpanel i{clip-path:polygon(0 48px,100% 8px,100% 100%,0 100%)}.hshade{background:linear-gradient(180deg,rgba(8,10,30,.35),rgba(8,10,30,0) 80px)}
-html .homescr .htitle,html .homescr .htitle.gold{display:block;text-align:center;font-size:clamp(38px,12.4vw,100px);transform:none;line-height:1}html .homescr .htitle.long{font-size:clamp(26px,8.5vw,80px)}.hacts .hbtn{flex-direction:row;gap:7px}
-.hcard{gap:0}.hcard .gtpic{border-radius:0}.hcard b,.hcard b.long{height:28px}.hshelf{grid-auto-rows:calc(var(--ch) + 28px);gap:10px;padding-top:14px}html .screen.homescr{--sh:calc((var(--ch) + 38px) * var(--rows) + 18px)}}
-@media (orientation:portrait) and (max-width:640px){html .screen.homescr{--in:216px}.hacts{min-height:108px}.hacts em{display:none}.hcard{font-size:clamp(11.5px,3.35vw,16px)}.hcard b.long{font-size:clamp(11px,3.12vw,15px);letter-spacing:-.35px}}
-@media (orientation:landscape) and (max-height:500px){.hcard,.hcard b.long{font-size:clamp(11px,calc(var(--cw)/9.2),13.5px)}}
-@media (orientation:portrait) and (max-width:640px) and (max-height:720px){html .screen.homescr{--in:204px;--sh:calc((var(--ch) + 34px) * var(--rows) + 14px)}.hcard b,.hcard b.long{height:24px;line-height:24px}.hshelf{grid-auto-rows:calc(var(--ch) + 24px);gap:10px;padding-top:11px}}
-@media (orientation:landscape) and (max-height:500px) and (max-width:760px){html .screen.homescr{--pw:60%;--cutx:44px}.hplay{min-width:118px;padding:0 12px 0 10px;font-size:18px}.hplay svg{width:24px;height:24px}.hacts{gap:6px}.hacts .hbtn{min-width:56px;padding:4px 3px 3px;font-size:12px}}
-@media (orientation:landscape) and (max-height:500px) and (max-width:860px){.hcard b.long{letter-spacing:-.55px;padding:0}}
-@media (orientation:landscape) and (max-height:500px) and (max-width:760px){.hcard b.long{letter-spacing:-.8px}}
-@media (orientation:portrait) and (max-width:640px) and (max-height:720px){.hcast{height:calc(100% - var(--sh) - var(--in) - 2px)}.hinfo{align-content:end}}
-@media (orientation:portrait) and (max-width:380px){.hcard b.long{letter-spacing:-.85px;padding:0}.hacts .hbtn .uipic{display:none!important}}
-@media (orientation:landscape) and (min-width:1000px) and (max-width:1199px){.hacts .hbtn{min-width:82px}.hplay{min-width:184px}html .homescr .htitle.long{font-size:clamp(50px,7.3vw,168px)}}
-@media (orientation:landscape) and (max-height:500px) and (max-width:760px){.hcard b.long{font-size:10.8px}}@media (orientation:portrait) and (max-width:350px){.hcard b.long{font-size:10.6px}}
-@media (orientation:landscape) and (max-width:620px){html .screen.homescr{--pw:68%}html .homescr .htitle{font-size:36px}html .homescr .htitle.long{font-size:34px}}
+@media (orientation:landscape){.hpop:is([data-kind=more],[data-kind=tough]){width:min(620px,calc(100% - var(--sl) - var(--sr)))}.hpop[data-kind=more]:has(>:nth-child(6)){grid-template-columns:1fr 1fr}.hpop[data-kind=more] :is(.hgold,.hx,h2){grid-column:1/-1}}
+/* sizes: a big screen */
+@media (min-width:1600px) and (min-height:900px){html .screen.homescr{--gap:28px;--lab:48px}.hcard{font-size:28px}.hinfo{bottom:calc(var(--sh) + 34px);gap:34px}.hdo{gap:22px}.homescr .hline{font-size:28px}.hplay{min-height:100px;min-width:330px;font-size:50px}.hplay svg{width:38px;height:44px}.hbtn{min-height:100px;padding:0 38px 10px;font-size:34px}.hpop{width:640px}.hpop h2{font-size:40px}.hpop .hbtn{min-height:70px;font-size:28px}.hpop .hgold{font-size:24px}}
+@media (min-width:1000px) and (max-width:1199px) and (orientation:landscape){html .screen.homescr{--gap:16px;--lab:32px}.hcard{font-size:19px}}
+@media (orientation:portrait) and (min-width:641px){.navbar{font-size:25px;gap:8px}.homescr .hline{font-size:23px}.hbtn{font-size:28px}}
+/* a phone held sideways: the same picture, only smaller */
+@media (orientation:landscape) and (max-height:500px){:root{--nav:50px}.navbar{font-size:17.5px;padding-top:calc(5px + var(--st));padding-bottom:3px}.navbar button{min-height:40px;padding:0 11px 2px}.navcan{min-height:36px}
+html .screen.homescr{--gap:14px;--lab:23px;--cw:clamp(84px,calc((100vw - var(--sl) - var(--sr) - var(--gap) * (var(--n,6) - 1))/var(--n,6)),150px);--ch:clamp(62px,22vh,98px);--sh:calc(var(--ch) + 24px + var(--sb) * .5)}.hcard{font-size:clamp(14px,2vw,17px)}.hshelf{padding-top:0}
+.hinfo{gap:12px;bottom:calc(var(--sh) + 8px)}.hdo{gap:9px}.homescr .htitle.art img{max-width:42vw;max-height:31vh}html .homescr .htitle{font-size:clamp(38px,min(20vh,8.8vw),86px)}html .homescr .htitle.long{font-size:clamp(34px,min(16vh,6.9vw),70px)}.homescr .hline{font-size:15.5px}
+.hplay{min-height:52px;min-width:168px;padding:0 22px 6px 18px;font-size:27px;gap:10px}.hplay svg{width:20px;height:23px}.hbtn{min-height:52px;padding:0 18px 6px;font-size:20px}
+.hpop{bottom:10px;max-height:calc(100% - 20px);gap:10px;padding:16px}.hpop h2{font-size:24px}.hpop .hbtn{min-height:46px;font-size:18px;padding:0 12px 5px}.hpop .hx{min-height:44px}.hpop .hgold{font-size:16px}}
+@media (orientation:landscape) and (max-height:500px) and (max-width:700px){html .screen.homescr{--gap:11px}.navbar{font-size:16px}.navbar button{padding:0 8px 2px}.navin{gap:4px}.hplay{min-width:136px;font-size:23px;padding:0 14px 6px 12px}.hbtn{padding:0 13px 6px}}
+@media (orientation:landscape) and (max-height:340px){.homescr .hline{display:none}}
+/* held upright: a poster. The name in the sky, the people under it, then the button, and the covers in rows of three; the bar lies under the thumb */
+@media (orientation:portrait){html .screen.homescr{--gap:16px;--cw:calc((100vw - var(--sl) - var(--sr) - var(--gap)*2)/3);--lab:clamp(26px,3.4vh,40px);--ch:min(calc(var(--cw)*.6 + var(--lab)),13vh);--sh:calc((var(--ch) + var(--gap)) * var(--rows) + var(--gap) + 4px)}
+.hbg::after{background:linear-gradient(0deg,rgba(var(--dk),.96),rgba(var(--dk),.82) calc(var(--sh)*.8),rgba(var(--dk),.5) calc(var(--sh) + 60px),rgba(var(--dk),0) calc(var(--sh) + 190px)),linear-gradient(180deg,rgba(var(--dk),.72),rgba(var(--dk),.34) 19%,rgba(var(--dk),0) 34%)}
+.hinfo{left:var(--sl);right:var(--sr);width:auto;top:calc(var(--nav) + var(--st) + 14px);bottom:calc(var(--sh) + 8px);display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;gap:10px;pointer-events:none}.hinfo>*{pointer-events:auto}.hname,.hdo{justify-items:center;width:100%}
+.homescr .htitle.art img{max-width:min(84vw,640px);max-height:21vh;margin:0}
+html .homescr .htitle,html .homescr .htitle.gold{display:block;text-align:center;font-size:clamp(38px,12vw,100px);line-height:1}html .homescr .htitle.long{font-size:clamp(28px,8.5vw,76px)}.homescr .hline{justify-content:center}
+.hacts{justify-content:center;width:min(560px,100%);padding:0 var(--p);box-sizing:border-box}.hplay{flex:1 1 auto;min-width:0}
+.hshelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:var(--ch);gap:var(--gap);align-content:start;overflow:hidden auto;padding-top:calc(var(--gap)*.6 + 4px)}.hcard.hcard{width:100%;margin:0;font-size:clamp(16px,3.2vw,26px)}
+.hpop{left:var(--sl);right:var(--sr);width:auto;margin:auto;max-width:560px;bottom:calc(var(--sh) * .3)}}
+@media (orientation:portrait) and (max-width:640px){:root{--sl:18px;--sr:18px}.navbar,html.navon .app:has(.homescr:not([hidden])) .navbar{order:9;position:relative;min-height:0;padding:6px 8px calc(6px + var(--sb));background:var(--ol);font-size:14.5px}
+.navin{flex:1;justify-content:space-between;gap:5px}.navbar button .uipic{display:block}.navbar button{flex:1 1 0;min-width:0;flex-direction:column;justify-content:center;gap:2px;min-height:54px;padding:0 0 3px}.navbar button.on{--ol:#000}
+.navcan{position:fixed;z-index:2;right:14px;top:calc(8px + var(--st));min-height:34px;margin:0;font-size:19px}
+html .screen.homescr{--gap:14px;--ch:min(calc(var(--cw)*.6 + var(--lab)),12.4vh)}.hinfo{top:calc(50px + var(--st))}.hdo{gap:12px}.homescr .hline{font-size:16.5px}.hplay,.hbtn{min-height:58px}.hplay{font-size:28px}.hplay svg{width:22px;height:25px}.hbtn{padding:0 20px 6px;font-size:21px}.hpop .hbtn{font-size:19px;min-height:50px}.hpop h2{font-size:26px}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px){html .screen.homescr{--gap:12px;--lab:22px}.hcard{font-size:15px!important}.hplay,.hbtn{min-height:52px}.hdo{gap:8px}.homescr .hline{font-size:15px}}
+@media (orientation:portrait) and (max-width:350px){.hcard.hcard{font-size:14px!important}.navbar{font-size:13px!important}}
+.hedge{position:absolute;z-index:5;right:calc(6px + var(--sr) * .4);bottom:calc(var(--sh)/2 - 20px);width:40px;height:40px;display:grid;place-items:center;background:var(--cream);color:var(--ink2);font:700 18px/1 var(--display);font-style:normal;box-shadow:var(--edge4);cursor:pointer;-webkit-tap-highlight-color:transparent}.hedge.l{right:auto;left:calc(6px + var(--sl) * .4)}.hedge[hidden]{display:none}@media (orientation:portrait) and (max-width:640px){.hedge{display:none}}
+@media (prefers-reduced-motion:reduce){.hlay,.hlay.now,.hinfo.in,.hpop{animation:none}.hcard{transition:none}}
 /* ---- every other page and the menu in a level: the same clean look. White = what is chosen, yellow = go, everything else quiet blue ---- */
 html :is(.menu,.sheet,.screen:not(.owmode)){--px:none;--pxl:none;--blk:var(--card);--wood:var(--card);--sign:rgba(9,11,32,.5);--signb:transparent}
 html.menus .screen.win:not(.homescr):not(.owmode):not(.scened){border:0;border-image:none;border-radius:0;box-shadow:none;background:var(--split),var(--page)}
@@ -2029,7 +1988,199 @@ html[data-tab] :is(.screen,.menu) :is(.eyebrow:not(.xpeye),.opt>b:first-child,.o
 html[data-tab]:not([data-tab=navGames]) :is(.mhead>.mtitle,.scrhead h1.title .t2){font-weight:700;color:#ffd23f;text-shadow:.06em 0 #0b0828,-.06em 0 #0b0828,0 .06em #0b0828,0 -.06em #0b0828,.05em .05em #0b0828,-.05em .05em #0b0828,.05em -.05em #0b0828,-.05em -.05em #0b0828,0 .14em #0b0828,.06em .14em #0b0828,-.06em .14em #0b0828}
 html[data-tab] :is(.mtitle,.scrhead h1.title .t2) small{text-shadow:none;color:#e6e4ff}
 html:not(.navon) .menu #roomBtn{--c:#9a4c1a}html:not(.navon) .menu .mbig .mitem.c-map{--c:#1d7d49}html:not(.navon) .menu .mbig .mitem.c-pets{--c:#137a80}html:not(.navon) .menu .mbig .mitem.c-shop{--c:#a02a78}html:not(.navon) .menu .mbig .mitem.c-red{--c:#9c2740;color:#fff}
+/* ---- 2026-12-28, the third design: the same drawn pixel pieces on every page (Shad: "the buttons look cheap", "make everything easy to find, but not crowded") ----
+   a key: ink edge, light on top, thick foot; what is chosen is cream; yellow is go; a page is one calm colour; words of a button are in the game's own letters, sentences in the clear ones */
+:root:root{--split:none;--page:#2f2599;--card:#4c40cc}
+:root:root:is([data-tab],.menus){--page:#2b2390;--card:#4a3fc4;--deck:#15104a}
+:root:root[data-tab=navShop]{--page:#7a1f62;--card:#a83482;--deck:#3f0e35}
+:root:root[data-tab=navRoom]{--page:#7a4018;--card:#a85c26;--deck:#421f0a}
+:root:root[data-tab=navPets]{--page:#0d5f68;--card:#17858c;--deck:#06333b}
+:root:root[data-tab=navSet]{--page:#28329a;--card:#4350c8;--deck:#141a54}
+:root:root[data-tab=navGames][data-game=mom]{--page:#2f2599;--card:#4c40cc;--deck:#1d1560}
+:root:root[data-tab=navGames][data-game=xmas]{--page:#8a1b2c;--card:#b8323f;--deck:#520d20}
+:root:root[data-tab=navGames][data-game=kart]{--page:#124f9e;--card:#2273cc;--deck:#0b2c66}
+:root:root[data-tab=navGames][data-game=brawl]{--page:#82205f;--card:#b03480;--deck:#4b0f43}
+:root:root[data-tab=navGames][data-game=build]{--page:#125c39;--card:#1f8a52;--deck:#083a2c}
+:root:root[data-tab=navGames][data-game=classic]{--page:#0f5564;--card:#1b7f8e;--deck:#093344}
+:root:root :is(.menu,.sheet,.screen:not(.owmode)) :is(.btn,.mitem,.modebtn,.shopcard,.hatbtn,.petcard,.pickbtn,.arenabtn,.sheetx,.toughb,.roomsign,.bopt){--f:var(--c,var(--card));border:0;border-image:none;border-radius:0;background:var(--f);box-shadow:var(--edge4),var(--keyup);font-family:var(--display);font-weight:700;letter-spacing:.01em;color:#fff;text-shadow:0 2px 0 rgba(10,5,30,.4)}
+:root:root :is(.menu,.sheet,.screen:not(.owmode)) :is(.btn,.mitem,.modebtn,.shopcard,.hatbtn,.petcard,.pickbtn,.arenabtn,.sheetx,.toughb,.roomsign,.bopt):not(:disabled):active{transform:translateY(var(--p));box-shadow:var(--edge4),var(--keydn)}
+:root:root :is(.menu,.sheet,.screen:not(.owmode)) :is(.btn,.mitem,.modebtn,.arenabtn){padding-bottom:10px}
+:root:root :is(.menu,.sheet,.screen:not(.owmode)) :is(.btn,.mitem,.modebtn).go,:root:root .screen .mitem.c-go{--f:var(--gof);background:var(--gof);color:#3a1c06;text-shadow:0 2px 0 rgba(255,246,196,.6)}
+:root:root :is(.menu,.sheet,.screen:not(.owmode)) :is(.btn,.mitem).c-red{--f:#b02a45;background:#b02a45;color:#fff}
+:root:root :is(.menu,.screen) :is(.btn,.mitem).sure.sure{--f:#ff5a4a;background:#ff5a4a;color:#fff}
+:root:root :is(.menu,.sheet,.screen:not(.owmode)) :is(.btn,.mitem,.arenabtn):disabled{opacity:.5}
+:root:root :is(.menu,.sheet,.screen) :is(button,input,a,textarea):focus-visible{outline:4px solid #ffe45c;outline-offset:calc(var(--p) + 1px)}
+/* chosen */
+:root:root :is(.menu,.sheet,.screen:not(.owmode)) :is(.arenabtn,.toughb,.pickbtn,.petcard,.shopcard,.hatbtn,.friendbtn,.btn.place).on,:root:root .menu .jgrid .mitem.here{--f:var(--cream);background:var(--cream);color:var(--ink2);filter:none;text-shadow:none;box-shadow:var(--edge4),inset 0 calc(var(--p)*-2) #dcb981,0 calc(var(--p)*2) rgba(10,5,30,.35)}
+:root:root :is(.menu,.sheet,.screen:not(.owmode)) :is(.arenabtn,.toughb,.pickbtn,.petcard,.shopcard,.hatbtn,.friendbtn,.btn.place).on :is(b,span,small,em,i:not(.candle-ico)){color:var(--ink2)}
+/* tabs are words; the one he is on lies on a cream key, as in the bar */
+:root:root :is(.settabs,.shoptabs,.howtabs,.bktabs,.ptabs,.mvtabs){display:flex;flex-wrap:wrap;gap:calc(var(--p)*2) calc(var(--p)*3);padding:var(--p);margin:0 0 calc(var(--p)*4);background:none;border-radius:0}
+:root:root :is(.menu,.screen:not(.owmode)) :is(.settab,.bktab,.btn.ptab,.mvtabs .btn){--f:transparent;flex:0 0 auto;min-width:0;min-height:44px;margin:0;padding:0 16px 3px;border:0;border-image:none;border-radius:0;background:none;box-shadow:none;color:#fff;font:700 20px/1 var(--display);letter-spacing:.01em;text-shadow:0 2px 0 rgba(10,5,30,.45)}
+:root:root :is(.menu,.screen:not(.owmode)) :is(.settab,.bktab,.btn.ptab,.mvtabs .btn).on{background:var(--cream);color:var(--ink2);text-shadow:none;box-shadow:var(--edge4),inset 0 calc(var(--p)*-1.4) #e2c48e}
+:root:root :is(.settab,.bktab,.btn.ptab)::before{display:none}:root:root .bktab b{font:inherit;color:inherit}
+/* a page's name */
+:root:root :is(.mtitle,.scrhead h1.title .t2,.askscr h1.title .t2,.mhead>.mtitle){font:700 34px/1.05 var(--display);color:#ffd23f;text-shadow:.045em 0 #160b30,-.045em 0 #160b30,0 .045em #160b30,0 -.045em #160b30,.045em .12em #160b30,-.045em .12em #160b30,0 .12em #160b30}
+:root:root :is(.mtitle,.scrhead h1.title .t2) small{font:600 16px/1.2 var(--read);color:#fff;text-shadow:none}
+:root:root .screen:not(.owmode) :is(.eyebrow:not(.xpeye),.opt>b:first-child,.bnew>b){font:700 19px/1.15 var(--display);color:#fff!important}
+/* windows */
+:root:root :is(.menubox,.sheetbox,.portraitgatebox){border-radius:0;background:var(--page);box-shadow:inset 0 0 0 var(--p) var(--ol),inset 0 0 0 calc(var(--p)*2) var(--cream),inset 0 0 0 calc(var(--p)*3) var(--ol)}
+:root:root .menu{background:rgba(10,5,28,.66)}
+:root:root.navon.navon .menubox{background:var(--page);box-shadow:none}:root:root.navon .navbar{box-shadow:0 var(--p) var(--ol)}:root:root.navon .app:has(.homescr:not([hidden])) .navbar{box-shadow:none}
+:root:root :is(.menu,.sheet) .sheetx{--f:var(--deck);width:46px;height:44px;min-width:0;padding:0 0 4px;font-size:19px}
+:root:root :is(.menu,.screen) .mback{--c:var(--deck);--f:var(--deck);border-radius:0;font-size:18px;padding:3px 14px 8px}
+:root:root .scrright .wallet{border-radius:0;background:none;padding:0 4px;font:700 21px/1 var(--display)}
+/* ---- the menu in a level: one yellow key and six under it, the rest behind More ---- */
+#moreBack,.menu.moreon #resumeBtn,.menu:not(.moreon) #menuMore,.menu.moreon #menuMain .mbig{display:none}.menu.moreon #moreBack{display:inline-flex}
+:root:root .menu #menuBelt{display:none}:root:root .menu.moreon #menuBelt{display:flex;margin-right:58px}
+:root:root #menuMain :is(.mbig,.msmall){flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:auto;gap:calc(var(--p)*4);height:auto;max-height:none;min-height:0;margin:0}
+:root:root .menu.moreon #menuMain .msmall{display:grid}:root:root .menu:not(.moreon) #menuMain .msmall,:root:root .menu.moreon #menuMain .mbig{display:none}
+:root:root #menuMain .mitem{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;width:auto;height:auto;min-height:84px;max-height:none;margin:0;padding:6px 14px 14px 20px;font-size:23px;line-height:1.05;text-align:left;grid-column:auto;grid-row:auto}
+:root:root #menuMain .mitem[hidden]{display:none}
+:root:root #menuMain .mitem::before{flex:none;width:36px;height:36px;max-height:none;margin:0}:root:root #menuMain .mitem::after{display:none!important}
+:root:root #menuMain #resumeBtn{grid-column:1/-1;justify-content:center;min-height:92px;font-size:32px}:root:root #menuMain #resumeBtn::before{width:46px;height:50px}
+:root:root:not(.navon) .menu #menuMain .mbig .mitem:not(.go):not(.sure):not(#restartBtn),:root:root:not(.navon) .menu #menuMain .msmall .mitem{--c:var(--card);--f:var(--card);background:var(--card)}
+:root:root:not(.navon) .menubox{height:auto!important;max-height:100%;width:min(800px,100%)}:root:root:not(.navon) .menuwrap{height:100%!important;max-height:100%;justify-content:center;width:min(860px,100%)}
+:root:root:not(.navon) .menubox:not(:has(#menuMain:not([hidden]))){height:100%!important}
+:root:root:not(.navon) .menubox>.mpage{padding:calc(var(--p)*7) calc(var(--p)*8) calc(var(--p)*9);gap:calc(var(--p)*5)}:root:root:not(.navon) #menuX{top:calc(var(--p)*6);right:calc(var(--p)*7)}
+:root:root:not(.navon) .menu .menuart{display:none!important}:root:root .menu #menuMain :is(#menuHint,#pauseNote:empty){display:none}
+/* ---- Settings: one group at a time, one line for each thing: its name on the left, the choice on the right ---- */
+:root:root .menu .settabs{display:flex}:root:root .menu .setgrp:not(.on),:root:root .menu .setsign{display:none!important}
+:root:root .menu .setgrid{display:block;width:100%}
+:root:root .menu .setgrp.setgrp.on{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-flow:row;gap:var(--p);padding:0;background:none;border-radius:0}
+:root:root .menu .setgrp>*{grid-column:auto!important;grid-row:auto!important}
+:root:root .menu .setgrp>:is(.toughrow,.lookrow,.mitem,.arow){display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:calc(var(--p)*4);width:auto;min-height:70px;margin:0;padding:8px calc(var(--p)*5) 10px;border:0;border-radius:0;background:rgba(12,6,34,.26);box-shadow:none;color:#fff;font:700 22px/1.1 var(--display);text-align:left;text-shadow:0 2px 0 rgba(10,5,30,.4)}
+:root:root .menu .setgrp>[hidden]{display:none!important}:root:root .menu .setgrp>.mitem:hover{background:rgba(12,6,34,.4)}
+:root:root .menu .setgrp>.mitem::before{display:none}
+:root:root .menu .setgrp .toughq{position:static;flex:1 1 auto;width:auto;min-width:0;height:auto;clip-path:none;margin:0;font:inherit;color:inherit;text-align:left}
+:root:root .menu .setgrp .toughb{flex:0 0 auto;min-width:118px;min-height:48px;margin:0;padding:3px 16px 8px;font-size:20px}:root:root .menu .setgrp .toughb i{display:none}
+:root:root .menu .setgrp :is(.toughsay,.toughnote,#toughNote){display:none}
+:root:root .menu .setgrp .mitem.mcycle::after{content:'Change';margin-left:auto;padding:7px 16px 11px;border-radius:0;background:var(--card);box-shadow:var(--edge4),var(--keyup);color:#fff;font:700 19px/1 var(--display)}
+:root:root .menu .setgrp .arow>span{flex:0 0 auto;min-width:min(230px,38%);font:inherit;color:inherit}
+:root:root .menu .setgrp .arow input[type=range]{flex:1 1 auto;height:44px}
+:root:root .menu input[type=range]::-webkit-slider-runnable-track{height:16px;border:0;background:linear-gradient(var(--deck),var(--deck));box-shadow:var(--edge4)}:root:root .menu input[type=range]::-moz-range-track{height:16px;border:0;background:var(--deck);box-shadow:var(--edge4)}
+:root:root .menu input[type=range]::-webkit-slider-thumb{width:26px;height:34px;margin-top:-9px;border:0;background:var(--gof);box-shadow:var(--edge4),inset 0 var(--p) #fff0a8,inset 0 calc(var(--p)*-1.6) #c47a12}:root:root .menu input[type=range]::-moz-range-thumb{width:26px;height:34px;border:0;border-radius:0;background:var(--gof);box-shadow:var(--edge4),inset 0 var(--p) #fff0a8,inset 0 calc(var(--p)*-1.6) #c47a12}
+:root:root .menu .mcredits{padding:14px calc(var(--p)*5)!important;font:600 15px/1.45 var(--read);color:#dfe2ff!important}
+/* a switch: a drawn one */
+:root:root .mtoggle.mtoggle::after,:root:root .menu .arow.check input[type=checkbox]{content:'';flex:none;order:2;width:64px;height:32px;margin:0 var(--p) 0 auto;border:0;border-radius:0;box-shadow:var(--edge4);background:linear-gradient(#fff,#fff) 4px 4px/24px 24px no-repeat,#5a5680;image-rendering:auto}
+:root:root .mtoggle.mtoggle[aria-pressed=true]::after,:root:root .menu .arow.check input[type=checkbox]:checked{background:linear-gradient(#fff,#fff) 36px 4px/24px 24px no-repeat,#35c06d}
+/* ---- the shop, the pets, the hats: cards ---- */
+:root:root .screen :is(.shopcard,.hatbtn,.petcard,.pickbtn){--f:var(--card)}
+:root:root .screen .shoptabs~.shopgrid{gap:calc(var(--p)*4.5)!important;padding:var(--p)}
+:root:root .screen :is(.shopcard,.petcard,.hatbtn) b,:root:root .screen .hatbtn span{font-family:var(--display);font-weight:700}
+:root:root .screen .shopcard small{border-radius:0!important;background:none!important;color:#ffe08a;font:700 19px/1 var(--display)!important;padding:0!important}:root:root .screen .shopcard.save small{color:#fff;opacity:.78}:root:root .screen .shopcard.save::after{display:none}
+:root:root .screen :is(.petcard,.hatbtn):is(.locked,:disabled){--f:var(--deck);background:var(--deck)}
+:root:root .screen :is(.shopcard,.petcard,.hatbtn,.pickbtn){border-radius:0!important}
+:root:root :is(.roombox,.roombar,.roomcard,.pickinfo,.howto li,.bempty,.bcard,.lockcard,.jworld,.nylock .nlword,.codein){border-radius:0!important}
+:root:root :is(.screen,.menu) :is(.roombar,.roomcard,.pickinfo,.howto li,.bempty,.bcard){background:rgba(12,6,34,.3);box-shadow:none}
+/* a page begins where the bar begins */
+:root:root.navon.navon .menubox>.mpage,:root:root.navon.menus .scrhead,:root:root.navon.navon .screen:not(.homescr)>:is(.scrc,.scrhead,.scrv){width:100%;max-width:none}:root:root.navon.navon .screen:not(.homescr) :is(.scrc,.scrv>*){max-width:none}
+:root:root.navon #menuSettings :is(.setgrid,.settabs){max-width:980px}
+:root:root.navon.navon .menubox>.mpage{align-self:stretch;margin:0}
+:root:root .screen .petgrid{gap:calc(var(--p)*5)!important;padding:var(--p)}:root:root .screen .petcard.locked b,:root:root .screen .hatbtn:disabled{color:#fff}
+/* ---- choosing a ride or a fighter: only the chosen one shows its numbers ---- */
+:root:root .screen .pickgrid{gap:calc(var(--p)*4)!important;padding:var(--p)}
+:root:root .screen .pickgrid .pickbtn:not(.on) :is(.pstats,.kstat){display:none!important}:root:root .screen .pickgrid .pickbtn{align-content:center}
+:root:root .screen .pickbtn>b{font-family:var(--display);font-size:20px}:root:root .screen .pickbtn .pstats:not(.kstat),:root:root .screen .pickbtn .pstats:not(.kstat) b{font:700 13px/1.2 var(--read)}:root:root .screen .pickbtn.on .kstat span{background-image:linear-gradient(#d9702a,#d9702a)!important;background-color:rgba(42,20,54,.18)!important}
+:root:root .menu .jgrid{gap:calc(var(--p)*5)!important;padding:var(--p)}:root:root .menu .jgrid .mitem.here :is(b,span,small,i){color:var(--ink2)!important}
+/* the same keys on the map and in the bar over a level */
+:root:root .hud.hud.hud,:root:root.menus .hud.hud{border-radius:0;background:rgba(14,7,34,.55)}:root:root .hud .stat,:root:root .hud .stat.nextup.nextup{border-radius:0;background:none;padding-inline:6px;font-family:var(--display);font-size:max(1em,15px)}:root:root .hud .lvl{font-family:var(--display)}
+:root:root .hud .stat.nextup.nextup{padding:7px 12px 8px;background:var(--ol)}
+:root:root .hud .menubtn.menubtn{border-radius:0;background:var(--cream);color:var(--ink2);box-shadow:var(--edge4),inset 0 calc(var(--p)*-1.4) #e2c48e;font:700 17px/1 var(--display);padding-bottom:3px}
+:root:root #owHost .km-btn.km-btn{border-radius:0!important;background:#3b30a8!important;box-shadow:var(--edge4),var(--keyup)!important;font-family:var(--display);font-weight:700;letter-spacing:.01em}
+:root:root #owHost .km-btn.km-play{background:var(--gof)!important;color:#3a1c06}:root:root #owHost .km-btn.km-jump.km-new{background:var(--cream)!important;color:var(--ink2)}:root:root #owHost .km-btn.km-btn:active{transform:translateY(var(--p));box-shadow:var(--edge4),var(--keydn)!important}
+/* ---- a phone held sideways ---- */
+@media (orientation:landscape) and (max-height:500px){
+:root:root.navon.navtab :is(.menu .mhead,.screen .scrhead:has(#petsBack)){display:none}
+:root:root :is(.settabs,.shoptabs,.howtabs,.bktabs){margin-bottom:10px}:root:root :is(.menu,.screen:not(.owmode)) :is(.settab,.bktab,.btn.ptab,.mvtabs .btn){min-height:40px;padding:0 13px 3px;font-size:17px}
+:root:root #menuMain :is(.mbig,.msmall){gap:12px}:root:root #menuMain .mitem{min-height:70px;padding:4px 10px 10px 16px;font-size:20px;gap:11px}:root:root #menuMain .mitem::before{width:30px;height:30px}:root:root #menuMain #resumeBtn{min-height:72px;font-size:27px}:root:root #menuMain #resumeBtn::before{width:36px;height:40px}
+:root:root:not(.navon) .menubox>.mpage{padding:18px 20px 22px;gap:10px}
+:root:root .menu .setgrp>:is(.toughrow,.lookrow,.mitem,.arow){min-height:56px;padding:4px 14px 7px;font-size:19px;gap:12px}:root:root .menu .setgrp .toughb{min-width:92px;min-height:42px;padding:2px 12px 6px;font-size:17px}
+:root:root .menu .setgrp.setgrp[data-grp=sound].on{grid-template-columns:repeat(2,minmax(0,1fr))}:root:root .menu .setgrp[data-grp=sound]>*{min-height:52px;font-size:17px}
+:root:root :is(.mtitle,.scrhead h1.title .t2,.mhead>.mtitle){font-size:25px}
+:root:root .screen .shopcard small{font-size:17px!important}}
+@media (orientation:portrait) and (max-width:640px){
+:root:root #menuMain :is(.mbig,.msmall){grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}:root:root #menuMain .mitem{min-height:78px;padding:4px 8px 12px 14px;font-size:20px;gap:10px}:root:root #menuMain .mitem::before{width:30px;height:30px}:root:root #menuMain #resumeBtn{min-height:86px;font-size:28px}
+:root:root:not(.navon) .menubox>.mpage{padding:20px 20px 26px;gap:14px}
+:root:root :is(.settabs,.shoptabs){justify-content:space-between;gap:6px 4px}:root:root :is(.menu,.screen:not(.owmode)) :is(.settab,.bktab,.btn.ptab,.mvtabs .btn){padding:0 11px 3px;font-size:18px}
+:root:root .menu .setgrp>:is(.toughrow,.lookrow){flex-wrap:wrap;gap:12px 13px;padding-bottom:16px}:root:root .menu .setgrp .toughq{flex:1 0 100%}:root:root .menu .setgrp .toughb{flex:1 1 0;min-width:0;padding:3px 6px 8px;font-size:18px}
+:root:root .menu .setgrp>:is(.toughrow,.lookrow,.mitem,.arow){min-height:64px;padding-inline:14px;font-size:19px}
+:root:root :is(.mtitle,.scrhead h1.title .t2,.mhead>.mtitle){font-size:29px}}
+@media (orientation:landscape) and (max-height:500px){:root:root .screen.named .scrhead :is(#kPrev,#kNext,.whs){display:none}:root:root .screen .ptabs .btn.ptab{padding:0 10px 3px;font-size:16px}:root:root .screen .ptabs{gap:8px;margin:0}:root:root .screen .pickbtn>b{font-size:17px}
+:root:root .screen .shoptabs~.shopgrid[data-n="7"]{grid-template-columns:repeat(7,minmax(0,1fr));gap:10px!important}}
+@media (orientation:landscape) and (min-height:501px){:root:root .screen .shoptabs~.shopgrid[data-n="7"]{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (orientation:portrait) and (max-width:640px){:root:root .shoptabs{justify-content:flex-start;gap:8px 10px}:root:root .screen .shoptabs~.shopgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px!important}}
+:root:root:not(.navon):has(.menu:not([hidden])) .hud .menubtn{visibility:hidden}
+@media (min-width:641px) and (min-height:501px){:root:root .screen.named>.scrfoot{width:100%;max-width:none}}
+/* ---- the fourth step (2026-12-28, Shad: "looks like AI made it quickly"): every page lies over a picture of its own place, out of focus (home/*-back.webp, tools/keyart), and one thing at a time stands on it, large ---- */
+:root:root{--back:url(home/mom-back.webp)}
+:root:root[data-game=xmas]{--back:url(home/xmas-back.webp)}:root:root[data-game=kart]{--back:url(home/kart-back.webp)}:root:root[data-game=brawl]{--back:url(home/brawl-back.webp)}:root:root[data-game=build]{--back:url(home/build-back.webp)}:root:root[data-game=classic]{--back:url(home/classic-back.webp)}:root:root[data-game=nye]{--back:url(home/nye-back.webp)}
+:root:root[data-tab=navShop]{--back:url(home/shop-back.webp);--page:#5a1a52;--card:#a83482;--deck:#34102f}:root:root[data-tab=navRoom]{--back:url(home/room-back.webp);--page:#241c5e;--card:#4a3fb4;--deck:#171040}:root:root[data-tab=navPets]{--back:url(home/pets-back.webp);--page:#4a2348;--card:#8a3f6a;--deck:#2c1430}
+@supports (color:color-mix(in srgb,red 50%,blue)){:root:root.navon.navon :is(.menubox,.screen:not(.homescr)){background:linear-gradient(180deg,color-mix(in srgb,var(--page) 90%,transparent),color-mix(in srgb,var(--page) 58%,transparent)),var(--back) 50% 60%/cover no-repeat,var(--page)!important}}
+:root:root.navon.navon .menu{background:none}
+:root:root .screen .shopcard.own:not(.on){--f:var(--card);background:var(--card)}
+:root:root .screen :is(.shopgrid,.petgrid,.shoptabs){max-width:1600px;margin-inline:0;width:100%}
+/* a ride, a fighter: a big drawing on a big card */
+.sheets>.pgpart,.sheets>.pgnew{align-content:start;box-sizing:border-box}
+:root:root .screen .sheets .pickrow{width:100%}
+:root:root .screen .sheets .opt{display:flex;flex-wrap:wrap;align-items:center;gap:10px calc(var(--p)*4);min-height:64px;margin:0;padding:8px calc(var(--p)*5) 11px;background:rgba(12,6,34,.34);font:700 18px/1.15 var(--display);text-align:left}
+:root:root .screen .sheets .opt.phead{min-height:0;padding:0 var(--p);background:none}
+:root:root .screen .sheets .opt:not(.phead)>b:first-child{flex:1 1 200px;font-size:22px;color:#fff!important}:root:root .screen .sheets .opt>b:first-child small{display:block;margin-top:3px;font:600 15px/1.2 var(--read);color:#dfe2ff}
+:root:root .screen .sheets .opt>span{flex:1 0 100%;order:9;font:600 15px/1.2 var(--read);color:#dfe2ff}
+:root:root .screen .sheets .opt:not(.phead) :is(.arenabtn,.btn){min-height:48px;margin:0;padding:3px 18px 8px;font-size:19px}
+:root:root .screen .sheets .kopts{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--p);width:100%}
+:root:root .screen .sheets #smRules{gap:var(--p)}
+@media (min-height:501px){:root:root .screen .sheets .kopts,:root:root .screen .sheets #smRules{max-width:1080px}
+:root:root .screen .sheets .arenarow.pics .pn{font-size:16px;line-height:1.1;padding:4px 8px 6px}}
+@media (orientation:landscape) and (min-height:501px){
+:root:root .screen .sheets .pickgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%;max-width:1600px}
+:root:root .screen .sheets .pickgrid .kartpick{height:clamp(270px,56vh,560px);padding:12px 12px 16px;gap:8px}
+:root:root .screen .sheets .pickgrid .kartpick img{height:clamp(96px,22vh,230px);width:88%;object-fit:contain;image-rendering:pixelated}
+:root:root .screen .sheets .kartpick>b{font-size:clamp(24px,3.4vh,36px)}:root:root .screen .sheets .kartpick>small:not(.pstats){font:600 clamp(15px,2vh,20px)/1.2 var(--read)}:root:root .screen .sheets .kartpick .pstats:not(.kstat),:root:root .screen .sheets .kartpick .pstats:not(.kstat) b{font:700 clamp(15px,1.9vh,19px)/1.2 var(--read)}
+:root:root .screen .sheets .kartpick .kstat{width:100%;font-size:clamp(14px,1.9vh,18px);gap:4px 9px}:root:root .screen .sheets .kartpick .kstat span{height:clamp(10px,1.5vh,15px)}
+:root:root .screen .sheets .arenarow.pics{grid-template-columns:repeat(6,minmax(0,1fr));gap:calc(var(--p)*4);padding:var(--p);max-width:1600px;width:100%}:root:root .screen .sheets .arenarow.pics .picbtn.picbtn{height:clamp(96px,16.4vh,190px)}}
+@media (orientation:portrait) and (min-width:641px){:root:root .screen .sheets .arenarow.pics{grid-template-columns:repeat(4,minmax(0,1fr));gap:calc(var(--p)*4);padding:var(--p)}:root:root .screen .sheets .arenarow.pics .picbtn.picbtn{height:clamp(110px,12.6vh,190px)}
+:root:root .screen .sheets .pickgrid .kartpick img{height:clamp(96px,13vh,190px);width:88%;object-fit:contain;image-rendering:pixelated}}
+@media (max-height:500px),(max-width:640px){:root:root .screen .sheets .opt{min-height:54px;padding:4px 12px 8px;gap:8px 10px}:root:root .screen .sheets .opt:not(.phead)>b:first-child{font-size:18px;flex-basis:140px}:root:root .screen .sheets .opt:not(.phead) :is(.arenabtn,.btn){min-height:44px;padding:2px 12px 7px;font-size:16px}:root:root .screen .sheets .opt>b:first-child small,:root:root .screen .sheets .opt>span{font-size:13.5px}}
+@media (orientation:portrait) and (max-width:640px){:root:root .screen .sheets .brawlpick .pickbtn>b{font-size:min(17px,4vw);letter-spacing:-.02em}}
+:root:root :is(.menu,.screen:not(.owmode)) :is(.settab,.bktab,.btn.ptab,.mvtabs .btn):not(.on){--f:transparent;background:none!important;box-shadow:none!important}
+:root:root.navon .screen:not(.homescr)>.scrhead{margin-bottom:calc(var(--p)*2)}
+/* pages with cards begin where their name begins */
+:root:root.navon.navon .screen:not(.homescr) .scrv>.scrc{width:100%;max-width:1700px;margin-inline:0;padding-inline:0}
+/* room for the drawn edges at the right end of a page */
+:root:root .screen .sheets{padding-right:var(--p)!important;box-sizing:border-box}:root:root .screen .sheets .brawlpick{padding:var(--p)}
+:root:root .screen .sheets #smRules{display:grid;grid-template-columns:minmax(0,1fr)!important}
+:root:root .screen .sheets .opt .btn.go{--f:var(--cream);background:var(--cream);color:var(--ink2);text-shadow:none;box-shadow:var(--edge4),inset 0 calc(var(--p)*-2) #dcb981,0 calc(var(--p)*2) rgba(10,5,30,.35)}
+:root:root .screen .sheets .opt .btn.ghost{--c:var(--card);--f:var(--card);background:var(--card)}
+@media (min-height:501px){:root:root.navon .screen:not(.homescr)>.scrhead,:root:root.navon .menubox .mhead{padding-top:10px}
+:root:root .screen .sheets .opt:not(.phead){min-height:78px}:root:root .screen .sheets .opt:not(.phead)>b:first-child{font-size:24px}:root:root .screen .sheets .opt:not(.phead) :is(.arenabtn,.btn){min-height:54px;font-size:21px}}
+@media (min-width:641px) and (min-height:501px){
+:root:root .screen .sheets .pickrow{display:grid;grid-template-columns:minmax(0,1fr);gap:calc(var(--p)*5)}:root:root .screen .sheets .pickside{position:static;display:flex;flex-direction:row;gap:calc(var(--p)*4);width:auto}:root:root .screen .sheets .pickside .btn{flex:0 0 auto;width:auto;min-height:52px;margin:0;padding:3px 20px 8px;font-size:19px}:root:root .screen .sheets .pickside .pickinfo:empty{display:none}
+:root:root .screen .sheets .lineup .btn:not(.place){min-height:52px;padding:3px 20px 8px;font-size:19px}
+:root:root .screen .sheets .brawlpick .pickgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%}
+:root:root .screen .sheets .brawlpick .pickbtn{height:clamp(236px,43vh,440px);padding:10px 12px 16px;gap:6px;overflow:hidden}
+:root:root .screen .sheets .brawlpick .pickbtn img{height:clamp(66px,15vh,180px)!important;width:88%!important;max-width:none;object-fit:contain;image-rendering:pixelated}:root:root .screen .sheets .brawlpick .pickbtn:not(.on) img{height:clamp(88px,20vh,200px)!important}
+:root:root .screen .sheets .brawlpick .pickbtn>b{font-size:clamp(22px,3.1vh,32px)}:root:root .screen .sheets .brawlpick .pickbtn>small:not(.pstats){font:600 clamp(14px,1.9vh,18px)/1.2 var(--read)}:root:root .screen .sheets .brawlpick .pstats:not(.kstat),:root:root .screen .sheets .brawlpick .pstats:not(.kstat) b{font:700 clamp(14px,1.8vh,17px)/1.2 var(--read)}
+:root:root .screen .sheets .brawlpick .kstat{width:100%;font-size:clamp(14px,1.8vh,17px);gap:3px 9px}:root:root .screen .sheets .brawlpick .kstat span{height:clamp(9px,1.4vh,14px)}}
+@media (orientation:portrait) and (min-width:641px){:root:root .screen .sheets .pickgrid .kartpick{height:clamp(280px,34vh,460px)}:root:root .screen .sheets .brawlpick .pickbtn{height:clamp(280px,32vh,460px)}:root:root .screen .sheets .pickbtn>b{font-size:24px!important}}
+@media (orientation:portrait) and (max-width:640px){:root:root .screen .sheets .opt:not(.phead)>b:first-child{flex:1 0 100%;font-size:19px}:root:root .screen .sheets .opt:not(.phead) :is(.arenabtn,.btn){flex:1 1 auto;min-height:48px}
+:root:root .screen .sheets .arenarow.pics{gap:11px!important;padding:var(--p)}:root:root .screen .sheets .arenarow.pics .picbtn.picbtn{height:clamp(96px,calc((100svh - 322px - var(--sb))/4 - 12px),170px)}:root:root .screen .sheets .arenarow.pics .pn{font-size:13px;line-height:1.1;padding:3px 5px 5px}
+:root:root .screen .sheets .pickgrid .kartpick img{height:clamp(56px,9vh,96px);width:88%;object-fit:contain;image-rendering:pixelated}}
+@media (orientation:landscape) and (max-height:500px){:root:root .screen .sheets .arenarow.pics{gap:9px;padding:var(--p)}:root:root .screen .sheets .arenarow.pics .picbtn.picbtn{height:calc((100svh - 164px)/var(--pr,3) - 9px)}}
+/* upright phone: tabs and arrows on one line (the arrows never change the height of the page: a tab would land on another one) */
+@media (orientation:portrait) and (max-width:640px){:root:root .screen.named .pager{flex-wrap:nowrap;gap:4px;justify-content:space-between}:root:root .screen.named .ptabs{flex:0 1 auto;flex-wrap:nowrap;gap:clamp(0px,1vw,6px);margin:2px 0 10px}:root:root .screen.named .ptabs .btn.ptab{flex:0 0 auto;padding:0 clamp(8px,2.9vw,13px) 3px}
+:root:root .screen.named .pgstep{flex:0 0 auto;gap:8px;margin:2px 3px 10px 0}:root:root .screen.named .pgstep .pgn{display:none}:root:root .screen.named .pgstep .btn{min-width:42px;width:42px;min-height:44px;padding:0 0 4px}}
+@media (min-width:641px) and (min-height:501px){:root:root .screen .sheets .brawlpick .pickbtn{height:clamp(228px,40vh,440px)}}
+@media (orientation:portrait) and (min-width:641px){:root:root .screen .sheets .brawlpick .pickbtn{height:clamp(300px,34vh,480px)}:root:root .screen .sheets .brawlpick .pickbtn.on img{height:12vh!important}:root:root .screen .sheets .brawlpick .kstat,:root:root .screen .sheets .brawlpick .pickbtn>small:not(.pstats),:root:root .screen .sheets .brawlpick .pstats:not(.kstat),:root:root .screen .sheets .brawlpick .pstats:not(.kstat) b{font-size:15px}:root:root .screen .sheets .brawlpick .pickbtn>b{font-size:23px}
+:root:root .screen .sheets .opt:not(.phead) :is(.arenabtn,.btn){font-size:18px;padding-inline:14px}:root:root .screen .sheets .opt.phead>b:first-child{display:none}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:740px){:root:root .screen .sheets .opt:not(.phead){min-height:0;padding-block:3px 6px;gap:2px 9px}:root:root .screen .sheets .opt:not(.phead)>b:first-child{font-size:16px}:root:root .screen .sheets .opt:not(.phead) :is(.arenabtn,.btn){min-height:40px;font-size:14px;padding:2px 4px 6px;min-width:0;margin:0}:root:root .screen .sheets .opt:not(.phead) .btn:not(#itemsBtn) .uipic,:root:root .screen .sheets .opt:not(.phead) .arenabtn .uipic{display:none}:root:root .screen .sheets .opt:not(.phead){column-gap:6px}:root:root .screen .sheets .opt>b>small{display:none!important}
+:root:root .screen .sheets .brawlpick{gap:7px}:root:root .screen .sheets .lineup .btn:not(.place){min-height:42px}:root:root .screen .sheets .brawlpick .pickbtn{height:62px}:root:root .screen .sheets .brawlpick .pickinfo{padding-block:5px}:root:root .screen .sheets .pickside .btn{min-height:42px}}
+@media (orientation:landscape) and (max-height:380px){:root:root .screen .sheets .opt:not(.phead){min-height:0;padding-block:4px 7px}:root:root .screen .sheets .opt:not(.phead) :is(.arenabtn,.btn){min-height:40px;padding-block:2px 6px}}
+@media (orientation:portrait) and (max-width:379px){:root:root .screen.named .ptabs .btn.ptab{font-size:16px;padding:0 8px 3px}:root:root .screen.named .pgstep{gap:5px;margin-right:0}:root:root .screen.named .pgstep .btn{min-width:37px;width:37px}}
+:root:root .pgstep .btn:is(:disabled,[aria-disabled=true]){filter:brightness(.62) saturate(.6)}
 /* ==== HOME CSS END ==== */
+/* a wide or a short upright screen: a smaller sign, so nobody has it on his head */
+@media (orientation:portrait) and (min-aspect-ratio:52/100){.homescr .htitle.art img{max-height:16.5vh}}
+@media (orientation:portrait) and (min-aspect-ratio:52/100) and (max-width:640px){.homescr .htitle.art img{max-height:15.5vh}.hinfo{top:calc(44px + var(--st))}html .screen.homescr{--ch:min(calc(var(--cw)*.55 + var(--lab)),11.6vh)}}
 </style>
 </head>
 <body>
@@ -2156,13 +2307,13 @@ html:not(.navon) .menu #roomBtn{--c:#9a4c1a}html:not(.navon) .menu .mbig .mitem.
     <div class="mbunt" aria-hidden="true"></div>
     <button class="sheetx" id="menuX" type="button" aria-label="Close the menu">✕</button>
     <div class="mpage" id="menuMain">
-      <div class="mhead"><h2 class="mtitle" id="menuTitle">Menu</h2><span class="mbelt" id="menuBelt"></span></div>
+      <div class="mhead"><button class="btn mback" id="moreBack" type="button">◀ Back</button><h2 class="mtitle" id="menuTitle">Menu</h2><span class="mbelt" id="menuBelt"></span></div>
       <!-- the four he uses most: big, first, always in the same place -->
       <div class="mgrid mbig">
         <button class="mitem big go" id="resumeBtn" type="button">Resume</button>
         <button class="mitem big c-map" id="mapBtnP" type="button">World map</button>
         <button class="mitem big c-pets" id="petsBtnP" type="button">Pets</button>
-        <div class="shopcell"><button class="mitem big c-shop" id="shopBtn" type="button">Shop</button><button class="mitem c-shop" id="roomBtn" type="button">Kinan's room</button></div>
+        <button class="mitem big c-shop" id="shopBtn" type="button">Shop</button><button class="mitem c-shop" id="roomBtn" type="button">Kinan's room</button>
       </div>
       <div class="mgrid msmall" id="menuMore">
         <button class="mitem c-red" id="restartBtn" type="button" hidden>Restart level</button>
@@ -2172,6 +2323,7 @@ html:not(.navon) .menu #roomBtn{--c:#9a4c1a}html:not(.navon) .menu .mbig .mitem.
         <button class="mitem" id="jumpBtnP" type="button" title="Go straight to any world or level you have reached">Levels</button>
         <button class="mitem c-xmas" id="bookBtn" type="button" hidden>Christmas book</button>
         <button class="mitem" id="settingsBtn" type="button">Settings</button>
+        <button class="mitem" id="moreBtn" type="button">More</button>
         <button class="mitem" id="padBtnP" type="button" title="How big and how high the buttons on the screen are" hidden>Button size</button>
         <button class="mitem" id="partyBtn" type="button">All games</button>
         <button class="mitem" id="howBtn" type="button">How to play</button>
@@ -11958,8 +12110,8 @@ const caneWord0 = (s) => s.replace(/candle-ico(?! cane)/g, 'candle-ico cane').re
 const xLevel = () => !!(L && L.authored && isXmas(L.levelId));
 const prizeHops = () => !!(L && L.mine && !L.custom) || xLevel();   /* where a prize hops down from its box: the Christmas levels, and his own (not in a copy of a story stage) */
 let xMenu = false;   /* THE MENU was opened inside a Christmas level: its shop talks Christmas too */
-const shopX = () => curXmas() || curNye() || xMenu && typeof backpackFrom === 'function';
-const caneShop = (h) => (curXmas() || curNye() || xMenu ? caneWords(h) : h);   /* the shop and the backpack opened from Christmas sell for candy canes */
+const shopX = () => curXmas() || curNye() || xMenu && navAway && typeof backpackFrom === 'function';
+const caneShop = (h) => (curXmas() || curNye() || xMenu && (navAway || !menuEl.hidden || inGame()) ? caneWords(h) : h);   /* the shop and the backpack opened from Christmas sell for candy canes */
 const cIco = (gold, cane) => '<i class="candle-ico' + (gold ? ' gold' : '') + (cane ? (nyeNow() ? ' spark' : ' cane') : '') + '"></i>';
 const TREAT_WORD = { sushi: 'pieces of sushi', dango: 'dango', churro: 'churros', croissant: 'croissants', duff: 'slices of guava duff' }, TREAT_PIC = {};
 const treatIco = (k) => '<img class="treat-ico" alt="" width="14" height="16" src="' + (TREAT_PIC[k] || (TREAT_PIC[k] = picKeep('treat' + k, 14, 16, () => s2TreatPaint(k, 3, 4)).toDataURL())) + '">';
@@ -12524,7 +12676,7 @@ new MutationObserver((L0) => { for (const r of L0) if (r.type === 'characterData
 function uiIco(q, url) { const e = typeof q === 'string' ? $(q) : q; if (e) { e.style.setProperty('--ico', 'url(' + url + ')'); e.classList.add('pi'); } }
 /* the pictures that never change */
 Object.entries({ jumpBtnP: 'jump', bookBtn: 'book', settingsBtn: 'gear', howBtn: 'how', introBtn: 'film', endingBtn: 'star', finaleBtn: 'globe', galleryBtn: 'gift', partyBtn: 'pad', titleBtnP: 'pad', restartBtn: 'again', movesBtn: 'spark', s2QuitBtn: 'flag', resetKartBtn: 'road',
-  mapBtnP: 'map', shopBtn: 'bag', roomBtn: 'bed', xmasMenuBtn: 'tree', nyeMenuBtn: 'spark', smashBtn: 'glove', kartBtn: 'kart', buildBtn: 'brick', classicBtn: 'stick', autoRunBtn: 'shoe', tiltBtnP: 'kart', snd: 'sound', voicesBtn: 'talk', subsBtn: 'words',
+  mapBtnP: 'map', moreBtn: 'menu', shopBtn: 'bag', roomBtn: 'bed', xmasMenuBtn: 'tree', nyeMenuBtn: 'spark', smashBtn: 'glove', kartBtn: 'kart', buildBtn: 'brick', classicBtn: 'stick', autoRunBtn: 'shoe', tiltBtnP: 'kart', snd: 'sound', voicesBtn: 'talk', subsBtn: 'words',
   fxBtn: 'spark', buzzBtn: 'buzz', padSizeBtn: 'btns', padLightBtn: 'btns', padUpBtn: 'btns', padBtnP: 'btns', moveSaveBtn: 'box', moveCopy: 'copy', moveEnter: 'pen', installBtnP: 'phone' }).forEach(([id, pic]) => uiIco('#' + id, uiPic(pic)));
 document.documentElement.style.setProperty('--lit', 'url(' + uiPic('candle') + ')'); document.documentElement.style.setProperty('--unlit', 'url(' + uiPic('out') + ')');
 /* the pictures and small lines that follow the save: his outfit, the pet beside him, the world he is in, his candles */
@@ -12655,14 +12807,15 @@ function menuShow(on, page) {
     $('#galleryBtn').hidden = !owBonusFull;   /* the 3D World 12's memory gallery stays off the live site (the 3D bonus is the four-level sneak peek) */
     menuDirect = !!page && page !== 'main' && !inGame(); menuGo(page || 'main');
   }
-  menuEl.hidden = !on; if (on) menuRoomFit();
+  menuEl.hidden = !on;
   el.menuBtn.setAttribute('aria-expanded', String(!!on));
   if (on && keyboardSeen) { const f = menuEl.querySelector('.mpage:not([hidden]) button:not([hidden])'); if (f) f.focus({ preventScroll: true }); }
 }
 function menuGo(page) {
   if (page === 'main' && menuDirect && !menuEl.hidden) { menuShow(false); return; }
+  if (page === 'main' && !menuEl.hidden && ['jump', 'book'].includes(menuPage) && $('#menuMore').contains($(menuPage === 'jump' ? '#jumpBtnP' : '#bookBtn'))) page = 'more';   /* (one step back at a time) */
   menuPage = page;
-  $('#menuMain').hidden = page !== 'main'; $('#menuSettings').hidden = page !== 'settings'; $('#menuParty').hidden = page !== 'party';
+  $('#menuMain').hidden = page !== 'main' && page !== 'more'; menuEl.classList.toggle('moreon', page === 'more'); $('#menuTitle').textContent = page === 'more' ? 'More' : 'Menu'; $('#menuSettings').hidden = page !== 'settings'; $('#menuParty').hidden = page !== 'party';
   $('#menuMove').hidden = page !== 'move';   /* Settings › Move my save (block "MOVE MY SAVE") */
   $('#menuJump').hidden = page !== 'jump';
   $('#menuMoves').hidden = page !== 'moves'; if (page === 'moves') movesDraw();
@@ -12672,44 +12825,27 @@ function menuGo(page) {
   if (page === 'jump') jumpRefresh();
   if (page === 'settings') settingsRefresh();
   if (page === 'party') partyRefresh();
-  menuEl.dataset.page = page; menuArt(page); if (page === 'main') menuRoomFit();
+  menuEl.dataset.page = page; menuArt(page); 
 }
-/* Kinan's room has its own small button under the Shop, where there is a place for it: the menu's first page never scrolls. On a small phone, and on a phone in a level with every
-   button showing, it steps aside (the Shop has a sign to the room right at its top) */
-function menuRoomFit() {
-  const m = $('#menuMain'), c = m.querySelector('.shopcell'); if (menuEl.hidden || m.hidden) return;
-  const off = $('#shopBtn').hidden;   /* (in a fight there is no Shop and no room) */
-  c.classList.remove('solo'); $('#roomBtn').hidden = off; if (off || m.scrollHeight > m.clientHeight + 1) { c.classList.add('solo'); $('#roomBtn').hidden = true; }
-}
-window.addEventListener('resize', () => menuRoomFit());
 /* what this menu offers here: Restart while a game runs, Back on the road in a race (first, and far from Restart, which is last there), the World map entry's words */
-/* in a fight the four big ones are Resume, Rematch, Moves and Leave (2026-12-25, the review: Pets and the Shop were big in the middle of a fight, Rematch and Moves small under them); anywhere else everything
-   goes back to its place */
-/* 2026-12-28: the same four places in every game: Resume, the way out, this game's own one (the Shop, Back on the road, Moves), and start over, red. All games is always the last small one */
-function menuPlaces(kind) {   /* 'level', 'race', 'fight' or '' (the map) */
-  const big = $('#menuMain .mbig'), more = $('#menuMore'), R = $('#restartBtn'), M = $('#movesBtn'), K = $('#resetKartBtn'), P1 = $('#petsBtnP'), way = $('#mapBtnP'), shop = big.querySelector('.shopcell') || $('.shopcell');
-  menuEl.classList.toggle('fighting', kind === 'fight'); $('#shopBtn').hidden = kind === 'fight' || kind === 'race'; P1.hidden = $('#shopBtn').hidden;
-  const top = { level: [shop, R], race: [K, R], fight: [M, R] }[kind] || [P1, shop];
-  for (const b of [R, M, K, P1]) { const up = top.includes(b); b.classList.toggle('big', up); if (!up && b.parentNode !== more) more.insertBefore(b, b === P1 ? $('#settingsBtn') : more.firstChild); }
-  if (!shop.parentNode || !top.includes(shop)) shop.hidden = true; else shop.hidden = false;
-  for (const b of top) big.appendChild(b);
-  R.dataset.sub = 'From the start'; M.dataset.sub = 'What every button does'; K.dataset.sub = 'Stuck? This helps';
-  if (kind === 'level' && !petsHere()) P1.hidden = true;   /* (pets are changed on the map, or after a flag: a gray button that said so was a riddle, 2026-12-28) */
-}
-/* the menu opened on the map: "World map" would only close it again, as Resume does. Its big place is the Levels button's then */
-function menuOnMap(on) {
-  const J = $('#jumpBtnP'), way = $('#mapBtnP');
-  way.hidden = on;
-  if (on) way.parentNode.insertBefore(J, way); else if (J.parentNode !== $('#menuMore')) $('#menuMore').insertBefore(J, $('#bookBtn'));
-  J.classList.toggle('big', on); J.dataset.sub = on ? 'Go back to any you know' : '';
+/* 2026-12-28, Shad: "make everything easy to find, but not crowded": Resume, and six keys under it, in the same order in every game: start over first, All games last. Whatever is not needed in the
+   middle of a game is behind More. */
+const MENU_FIRST = { level: ['restartBtn', 'mapBtnP', 'shopBtn', 'settingsBtn', 'moreBtn', 'titleBtnP'], race: ['restartBtn', 'resetKartBtn', 'mapBtnP', 'settingsBtn', 'howBtn', 'titleBtnP'], fight: ['restartBtn', 'movesBtn', 'mapBtnP', 'settingsBtn', 'howBtn', 'titleBtnP'],
+  map: ['jumpBtnP', 'shopBtn', 'petsBtnP', 'settingsBtn', 'moreBtn', 'titleBtnP'], build: ['mapBtnP', 'settingsBtn', 'titleBtnP'] };
+function menuPlaces(kind) {   /* 'level', 'race', 'fight', 'build' or 'map' */
+  const big = $('#menuMain .mbig'), more = $('#menuMore'), first = MENU_FIRST[kind], games = kind === 'fight' || kind === 'race';
+  for (const b of $$('.mitem', big)) if (b.id !== 'resumeBtn' && !first.includes(b.id)) { more.appendChild(b); b.classList.remove('big'); }
+  for (const id of first) { const b = $('#' + id); big.appendChild(b); b.classList.add('big'); }
+  for (const q of ['#shopBtn', '#roomBtn', '#petsBtnP']) $(q).hidden = games || kind === 'build';
+  if (kind === 'level' && !petsHere()) $('#petsBtnP').hidden = true;   /* (pets are changed on the map, or after a flag: a gray button that said so was a riddle, 2026-12-28) */
 }
 function menuRefresh() {
   const g = inGame();
   $('#restartBtn').hidden = !g || !!((smash && smash.online && smash.online.role === 'client') || (kart && kart.online && kart.online.role === 'client'));   /* a joined online player can't restart for the room */
-  $('#resetKartBtn').hidden = !(g && kart && !smash); $('#movesBtn').hidden = !(g && smash); menuEl.classList.toggle('racing', !!(g && kart)); menuPlaces(!g ? '' : smash ? 'fight' : kart ? 'race' : 'level'); ['#restartBtn', ...CUP_WAYS].forEach((q) => sureOff($(q)));
+  $('#resetKartBtn').hidden = !(g && kart && !smash); $('#movesBtn').hidden = !(g && smash); menuEl.classList.toggle('racing', !!(g && kart)); menuPlaces(builder ? 'build' : !g ? 'map' : smash ? 'fight' : kart ? 'race' : 'level'); ['#restartBtn', ...CUP_WAYS].forEach((q) => sureOff($(q)));
   $('#padBtnP').hidden = true;   /* in a level, on a phone or a tablet: how big his buttons are (the intro is on the title's menu and the map's) */
   const way1 = $('#mapBtnP'), mb = way1; mb.textContent = g ? mb.textContent.replace(/^[^A-Za-z]+/, '') : 'World map';   /* (its picture is on the button: uiDress) */
-  $('#jumpBtnP').hidden = !jumpAllowed(); menuOnMap(!g && menuFrom === 'map' && jumpAllowed()); $('#bookBtn').hidden = !(jumpXmas() || xmasDone() || xjN()) || !xmasOpen();
+  $('#jumpBtnP').hidden = !jumpAllowed(); way1.hidden = !g; $('#bookBtn').hidden = !(jumpXmas() || xmasDone() || xjN()) || !xmasOpen();
   $('#nyeMenuBtn').hidden = !nyeOpen();
   $('#xmasMenuBtn').dataset.sub = xmasOpen() ? 'Four snowy mysteries' : 'Still wrapped. No peeking!';
   $('#s2QuitBtn').hidden = !s2CanQuit();   /* only in a Season 2 test level, while it is being played */   /* a level from the map, the map, the title: yes; a race, a fight, the builder, a cutscene: no */
@@ -12717,6 +12853,7 @@ function menuRefresh() {
   $('#menuBelt').innerHTML = beltIconSvg(br) + '<span>' + escAttr(beltLabel(br)) + '</span>';
   for (const q of ['#partyBtn', '#introBtn', '#endingBtn', '#finaleBtn']) $(q).hidden = true;   /* (the films are under More on the home screen, the games are the home screen) */
   menuEl.classList.toggle('building', !!builder); $('#howBtn').hidden = !!builder; if (builder) { mb.textContent = 'My levels'; way1.hidden = false; } if (builder) for (const q of ['#petsBtnP', '#shopBtn', '#jumpBtnP', '#bookBtn']) $(q).hidden = true;   /* (building a level: pages with no way back to it are not offered) */
+  $('#moreBtn').hidden = !$$('#menuMore .mitem').some((b) => !b.hidden);
   uiDress(g);
 }
 /* the Settings page shows the saved values and the switches this device has */
@@ -12733,7 +12870,7 @@ function settingsRefresh() {
   applyPads();
   const bz = $('#buzzBtn'); bz.hidden = !canBuzz(); bz.textContent = 'Vibration: ' + (progress.buzz === false ? 'OFF' : 'ON'); bz.setAttribute('aria-pressed', String(progress.buzz !== false));
   const tb = $('#tiltBtnP');
-  tb.hidden = !kart;
+  tb.hidden = !kart; { const g2 = !!(kart || smash); $('#toughSet').hidden = $('#autoRunBtn').hidden = $('#lookSet').hidden = g2; const t = $('.settab[data-tab="game"]'); t.hidden = !!smash; if (smash && t.classList.contains('on')) setTab('sound'); }
   tb.textContent = 'Tilt to steer: ' + (progress.kartTilt ? 'ON' : 'OFF') + (tiltPossible() ? '' : ' (phones)');
   tb.disabled = !tiltPossible(); tb.setAttribute('aria-pressed', String(!!progress.kartTilt));
   $('#fullBtn').hidden = deskFs() ? false : !(inGame() && document.documentElement.requestFullscreen);   /* a computer: on every screen; phones and tablets: in a level */
@@ -12818,6 +12955,7 @@ function jumpTo(n, at) {
   worldMapScreen({ notice: 'JUMPED TO ' + (st.k === 'level' ? String(st.s.id) : 'WORLD ' + n + ' ' + jumpCode(st)).toUpperCase() });
 }
 $('#jumpBtnP').addEventListener('click', () => { SFX.click(); jumpWorld = 0; menuGo('jump'); });
+$('#moreBtn').addEventListener('click', () => { SFX.click(); menuGo('more'); if (keyboardSeen) { const f = $$('#menuMore .mitem').find((b) => !b.hidden); if (f) f.focus({ preventScroll: true }); } }); $('#moreBack').addEventListener('click', () => { SFX.click(); menuGo('main'); });
 /* MY CHRISTMAS BOOK: three pages. A joke he has heard can be tapped to hear it again */
 let bookTab = 'jokes';
 const bookGold = () => XMAS_LEVELS.map(([id]) => id).filter((id) => goldenHas(id));
@@ -12854,6 +12992,7 @@ $('#jumpBody').addEventListener('click', (e) => {
   if (!b) return;
   SFX.click();
   if (b.dataset.at == null) { jumpWorld = Number(b.dataset.w); jumpDraw(); return; }
+  if (levelMid() && !sureTap(b)) return;
   jumpTo(Number(b.dataset.w), Number(b.dataset.at));
 });
 $('#movesBtn').addEventListener('click', () => { SFX.click(); const f = myFighter(); movesWho = f ? f.who : 'kinan'; menuGo('moves'); });
@@ -13124,7 +13263,7 @@ window.addEventListener('keydown', (e) => {
   if (e.target && e.target.tagName === 'TEXTAREA' && k !== 'Escape') { e.stopImmediatePropagation(); return; }   /* Move my save: a typed code's letters (P, M, F...) are the box's own */
   if (k === 'Escape' || k === 'KeyP') {   /* Esc goes one step back (from Settings to the menu, from the menu to the game), P closes it all */
     e.preventDefault(); e.stopImmediatePropagation(); if (e.repeat) return;
-    const back = k === 'Escape' && menuPage !== 'main' && $$('.mback', menuEl).filter((q) => q.getBoundingClientRect().width > 1)[0], from = { settings: '#settingsBtn', jump: '#jumpBtnP', book: '#bookBtn', moves: '#movesBtn' }[menuPage];
+    const back = k === 'Escape' && menuPage !== 'main' && $$('.mback', menuEl).filter((q) => q.getBoundingClientRect().width > 1)[0], from = { settings: '#settingsBtn', jump: '#jumpBtnP', book: '#bookBtn', moves: '#movesBtn', more: '#moreBtn' }[menuPage];
     if (back) { back.click(); if (menuPage === 'main' && !menuEl.hidden && from) $(from).focus({ preventScroll: true }); } else { SFX.click(); menuClose(); } return;
   }
   if (e.target && e.target.tagName === 'INPUT') return;   /* a volume slider's own arrows */
@@ -29647,39 +29786,28 @@ function pagerFit(P) {
   for (let z = 0.96; z > 0.57; z -= 0.04) { c.style.zoom = z.toFixed(2); if (ok()) return true; }
   c.style.zoom = ''; c.classList.remove('tight'); return false;
 }
-/* Family Brawl's stages under the fighters and the rules, in small pictures, if they fit there whole (2026-12-28: the race had its tracks on the page, the fight had its stages behind a tab) */
-function arenasIn(c, part, H) {
-  const row = $('.pgnew:not(.keep) .arenarow.pics', c), keep = $('.pgnew.keep', c); c.classList.remove('allin', 'snug'); if (!row || H < 460 || c.clientWidth < 740) return;
-  part.style.zoom = ''; if (keep) keep.style.zoom = ''; c.classList.add('allin');
-  const n = row.children.length, cols = c.clientWidth >= 940 ? 8 : 5, rows = Math.ceil(n / cols); row.style.setProperty('--oc', cols); row.style.setProperty('--oh', '0px');
-  const high = () => Math.floor((H - c.scrollHeight - 6) / rows); let h = high(); if (h < 60) { c.classList.add('snug'); h = high(); } if (h < 50) { c.classList.remove('allin', 'snug'); return; }
-  row.style.setProperty('--oh', Math.min(h, 118) + 'px');
-}
+/* a page with names on its pages (a ride, the rules, the track): each of them is a sheet as high as the window, so nothing is squeezed in under something else
+   (2026-12-28, Shad: "way too busy": on a laptop the rides, the rules and sixteen tracks stood on one page) */
+function pagerSheets(c, H) { c.classList.toggle('sheets', H > 0); for (const e of c.querySelectorAll('.pgpart[data-tab],.pgnew')) e.style.minHeight = H > 0 ? Math.ceil(H / (parseFloat(e.style.zoom) || 1)) + 'px' : ''; }
 /* once there were pages, their buttons took the room that would have made them needless (2026-12-28: "Page 1 / 2" in the shop, and everything fits on one) */
 function pagerBare(P) {
   const c = P.content, box = P.view.parentNode, b = P.bar && P.foot && P.foot.children.length === 1 ? P.foot : P.bar; if (!P.bar || !box) return;   /* (an empty foot has a margin of its own: it goes too) */
   const was = ['pages', 'named'].filter((k) => box.classList.contains(k)), part = c.querySelector('.pgpart'), z = part && part.style.zoom; b.style.display = 'none'; box.classList.remove('pages', 'named'); c.classList.remove('split'); if (z) part.style.zoom = '';
-  const H = P.view.clientHeight; if (part && part.matches('.brawlpick')) arenasIn(c, part, H);
+  const H = P.view.clientHeight; if (part && part.dataset.tab && c.querySelector('.pgnew')) { b.style.display = ''; box.classList.add(...was); if (z) part.style.zoom = z; return; }   /* (sheets: the tabs stay) */
   if (H > 40 && c.scrollHeight <= H + 1) { P.bar.remove(); P.bar = null; P.barKey = ''; b.style.display = ''; } else { b.style.display = ''; box.classList.add(...was); if (z) part.style.zoom = z; }
 }
 function pagerLayout(P) {
   const c = P.content; if (!c) return;
-  c.style.paddingBottom = ''; pagerBare(P);   /* measured without the room added at the end for the last page */
+  c.style.paddingBottom = ''; pagerSheets(c, 0); pagerBare(P);   /* measured without the room added at the end for the last page */
   const fits = pagerFit(P);
-  const H = P.view.clientHeight, pic = c.querySelector('.xpcanvas'), part = c.querySelector('.pgpart'); c.classList.remove('split'); if (part && part.matches('.brawlpick')) arenasIn(c, part, H); let total = c.scrollHeight; const starts = [0]; P.heads = [];
+  const H = P.view.clientHeight, pic = c.querySelector('.xpcanvas'), part = c.querySelector('.pgpart'); c.classList.remove('split'); let total = c.scrollHeight; const starts = [0]; P.heads = [];
   const box = P.view.parentNode, news = box && box.querySelector(':scope > .scrhead h1.title') ? $$('.pgnew', c) : [];   /* (an online room has no title to change: there it is a heading and its cards like any other) */
   if (news.length && H > 40 && total > H + 1) { c.classList.add('split'); total = c.scrollHeight; }   /* its page has its name on top: no second one over the cards */
   if (part) {   /* what belongs on one page (a ride and how to race) is one page: a little too tall, it gets a little smaller (2026-12-25: a page with one row of cards, half of it empty) */
     if (part.style.zoom) { part.style.zoom = ''; total = c.scrollHeight; }
     if (H > 40 && total > H + 1) { const tall = () => part.getBoundingClientRect().height > H - 14; for (let z = 0.97; z > 0.74 && tall(); z -= 0.03) part.style.zoom = z.toFixed(2); if (tall()) part.style.zoom = ''; total = c.scrollHeight; }
-    /* and on a tablet or a laptop, where half of the page stayed empty, bigger (2026-12-26), as long as everything keeps its place */
-    const keep = part.matches('.brawlpick') && $('.pgnew.keep', c); if (keep) keep.style.zoom = '';   /* (the rules stay on the page with the fighters if they were there, and grow with them) */
-    if (part.matches('.brawlpick') && H > 460 && !part.style.zoom) {
-      const box = (e) => e.getBoundingClientRect(), by = keep && box(keep).bottom - box(part).top <= H ? keep : null, set = (z) => { part.style.zoom = z; if (by) by.style.zoom = z; };
-      const bad = () => box(by || part).bottom - box(part).top > H - 14 || part.scrollWidth > part.clientWidth + 1 || $$('.pickbtn,.place,.opt', c).some((e) => e.scrollWidth > e.clientWidth + 1) || $$('.pickbtn .kstat', part).some((e) => box(e.closest('.pickbtn')).right - box(e.children[1]).right < 9);
-      let was = ''; for (let z = 1.05; z < 1.62; z += 0.05) { set(z.toFixed(2)); if (bad()) { set(was); break; } was = part.style.zoom; } total = c.scrollHeight;
-    }
   }
+  if (part && part.dataset.tab && news.length && H > 40 && c.closest('.screen')) { pagerSheets(c, H); total = c.scrollHeight; }
   /* (2026-12-23, the inspection: in some window sizes "To Kinan. From Shad." was all there was on page 1, and the picture was on page 2) */
   if (pic && !fits) { pic.style.width = ''; total = c.scrollHeight; for (let k = 0; k < 3 && H > 40 && total > H + 1; k++) { const h = pic.getBoundingClientRect().height, to = Math.max(84, h - (total - H) - 3); if (to >= h - 0.5) break; pic.style.width = Math.floor(to * pic.width / pic.height) + 'px'; total = c.scrollHeight; } }
   /* the map screens are made to fit: they never page (2026-12-23: a tablet turned on its side: the old, taller map was still in
@@ -29696,7 +29824,7 @@ function pagerLayout(P) {
     const isHead = (e) => e.matches('.eyebrow,.phead'), foot = (q) => q.b || (q.b = q.e.getBoundingClientRect().bottom - base);
     while (starts.length < 60) {
       const s = starts[starts.length - 1];
-      const br = news.map((e) => ({ t: e.getBoundingClientRect().top - base, e: e })).find((q) => q.t > s + 4 && q.t <= s + H && !(q.e.matches('.keep') && q.e.getBoundingClientRect().bottom - base <= s + H + 1)); if (br) { starts.push(Math.floor(br.t)); P.heads.push([starts.length - 1, br.e]); continue; } if (s + H >= total - 1) break;   /* where to race or fight: always a page of its own, with a name of its own (.keep: only when it does not fit on this one) */
+      const br = news.map((e) => ({ t: e.getBoundingClientRect().top - base, e: e })).find((q) => q.t > s + 4 && q.t <= s + H + (c.classList.contains('sheets') ? 40 : 0) && !(q.e.matches('.keep') && q.e.getBoundingClientRect().bottom - base <= s + H + 1)); if (br) { starts.push(Math.floor(br.t)); P.heads.push([starts.length - 1, br.e]); continue; } if (s + H >= total - 1) break;   /* where to race or fight: always a page of its own, with a name of its own (.keep: only when it does not fit on this one) */
       let next = -1, ni = -1;
       cands.forEach((q, j) => { if (q.t > s + 4 && q.t <= s + H) { next = q.t; ni = j; } });
       if (ni >= 0 && ni + 1 < cands.length && cands.every((q, j) => j > ni || q.e._cut || foot(q) <= s + H - 3)) { ni++; next = cands[ni].t; }   /* the last thing fits whole and the next one begins just under the window: nothing has to go over */
@@ -45117,7 +45245,7 @@ function shopPreview(it) {
   if (it.cat === 'costume') { const cs = costumeSprites(k[1], k[2]); return cs ? imgOf(cs.stand, k[1] === 'chenoa' ? 2.5 : 3) : ''; }
   if (it.cat === 'hat') {
     const c = document.createElement('canvas'); c.width = 20; c.height = 26;
-    const x = c.getContext('2d'); x.drawImage(SP.kStand, 2, 7); drawKinanHat(2, 7, k[1], x);
+    const x = c.getContext('2d'); x.drawImage(kinanSprites(progress.outfit).kStand, 2, 7); drawKinanHat(2, 7, k[1], x);
     return imgOf(c, 3);
   }
   return '<span class="shopico">' + uiImg('t-' + k[1]) + '</span>';
@@ -45467,6 +45595,7 @@ function roomScreen(back, cane) {   /* cane: opened from the shop of a Christmas
     const need = $('#rbNeed'), go = $('#roomGo'), goal = progress.roomGoal === q.id;
     need.innerHTML = Q || own ? '' : !open ? '' : W0(can ? '<b>' + q.price + '</b><i class="candle-ico"></i>' : '<b>' + (q.price - have) + ' more</b><i class="candle-ico"></i><u style="--f:' + Math.round(have / q.price * 100) + '%"></u>'); need.hidden = !need.innerHTML;
     go.hidden = false; go.disabled = !Q && own && !q.wish; go.className = 'btn' + (Q || can || !own && !open ? ' go' : ''); go.setAttribute('aria-pressed', String(!!(!Q && (own && q.wish ? roomOn(q.id) : !own && !can && goal))));
+    if (!Q && !own && !open && navAway && menuFrom === 'game') go.hidden = true;   /* (he is in a level: the way on is Back) */
     go.textContent = Q ? (V.talk.length > 1 ? 'Next ▶' : 'Thank you!') : own ? (q.wish ? (roomOn(q.id) ? 'It is ON' : 'It is OFF') : 'Yours ✓') : !open ? '▶ Play' : can ? 'Buy it!' : goal ? 'Saving for it ✓' : 'Save for this';
   };
   const pick = (id, quiet) => { if (V.sel === id && !V.talk) return; V.sel = id; V.tap = ''; V.room = ROOM_BY[id].b; V.at = performance.now(); if (V.talk) { V.talk = null; roomSay(); } if (!quiet) SFX.click(); draw(); };
@@ -45539,73 +45668,6 @@ function applyGameName() {
   const fb = document.getElementById('finaleBtn'); if (fb) fb.hidden = !progress.s2FinalSeen;
 }
 const titleScreen = () => homeScreen();
-const GAME_PICS = (() => {
-  const box = (g, c, x, y, w, h) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); }, wrap = (v, n) => ((v % n) + n) % n;
-  const sky = (g, W1, H1, cs) => cs.forEach((c, i) => box(g, c, 0, H1 * i / cs.length, Math.ceil(W1), Math.ceil(H1 / cs.length) + 1));
-  /* a figure in a pose, its feet at x, y; face -1: looking left */
-  const man = (g, who, img, pose, x, y, face, turn) => { const im = pose ? poseImage(who, img, pose) : img, fx = im.kp ? im.kp.x + 8 : im.width / 2, fy = im.kp ? im.kp.y + im.kp.h : im.height; g.save(); g.translate(Math.round(x), Math.round(y)); if (turn) { g.translate(0, -9); g.rotate(turn); g.translate(0, 9); } if (face < 0) g.scale(-1, 1); g.drawImage(im, -fx, -fy); g.restore(); };
-  const me = () => kinanSprites(progress.outfit).kStand, cloud = (g, x, y) => { box(g, '#f4f8ff', x, y, 13, 4); box(g, '#f4f8ff', x + 3, y - 3, 7, 3); box(g, '#d8e8f8', x, y + 3, 13, 1); };
-  const hill = (g, W1, H1, c, base, a, q, off) => { g.fillStyle = c; g.beginPath(); g.moveTo(0, H1); for (let x = 0; x <= W1 + 3; x += 3) g.lineTo(x, Math.round(base + Math.sin((x + off) / q) * a)); g.lineTo(W1 + 3, H1); g.fill(); };
-  /* the blocks of a level: 8 dots wide */
-  const GRASS = (g, x, y) => { box(g, '#1b1220', x, y, 8, 8); box(g, '#a8703c', x, y + 2, 8, 6); box(g, '#5fae4a', x, y, 8, 3); box(g, '#8fd06a', x, y, 8, 1); box(g, '#8a5628', x + 2, y + 5, 2, 1); box(g, '#8a5628', x + 5, y + 6, 2, 1); };
-  const BRICK = (g, x, y) => { box(g, '#7a2f24', x, y, 8, 8); box(g, '#d0674a', x, y, 5, 3); box(g, '#d0674a', x + 6, y, 2, 3); box(g, '#d0674a', x, y + 4, 2, 3); box(g, '#d0674a', x + 3, y + 4, 5, 3); };
-  const GIFT = (g, x, y) => { box(g, '#8a5a10', x, y, 8, 8); box(g, '#f6c445', x + 1, y + 1, 6, 6); box(g, '#e8364b', x + 3, y + 1, 2, 6); box(g, '#e8364b', x + 1, y + 3, 6, 2); };
-  const SPRING = (g, x, y, up) => { box(g, '#1b1220', x, y + 6, 8, 2); box(g, '#c9c9cf', x + 2, y + 4 - (up ? 3 : 0), 4, 2 + (up ? 3 : 0)); box(g, '#e8364b', x, y + 2 - (up ? 4 : 0), 8, 2); };
-  const POW = (g, x, y, n) => { for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + 0.3; for (let q = 3; q < n; q += 1) box(g, i % 2 ? '#ffffff' : '#ffe45c', x + Math.cos(a) * q - 0.5, y + Math.sin(a) * q - 0.5, 2, 2); } box(g, '#ffffff', x - 2, y - 2, 4, 4); };
-  return {
-    mom(g, W1, H1, t) {
-      const low = H1 < 46, f = H1 - (low ? 6 : 9), sc = t * 0.042, run = Math.floor(t / 70) % 8, gapAt = W1 + 34, tall = 25, up = clamp(f - tall - 1, 5, 17); sky(g, W1, H1, ['#4aa3e8', '#5fb4f0', '#7cc7f6', '#a3dcf8', '#c8ecfa']);
-      box(g, '#fff3b0', W1 - 17, 5, 8, 8); box(g, '#ffe45c', W1 - 16, 6, 6, 6);
-      for (let i = 0; i < 3; i++) cloud(g, wrap(i * 47 - t * 0.006, W1 + 20) - 15, 7 + (i % 2) * 6);
-      hill(g, W1, H1, '#7cc48a', f - 9, 5, 15, sc * 0.2); hill(g, W1, H1, '#4d9e5c', f - 3, 4, 11, sc * 0.45);
-      for (let x = -wrap(sc, 8); x < W1; x += 8) GRASS(g, x, f); box(g, '#6f4520', 0, f + 8, Math.ceil(W1), 4);
-      /* a gift comes along every little while; each of them jumps over it in turn */
-      const o = W1 + 8 - wrap(sc, gapAt), hop = (x) => { const e = (o + 4 - x) / 19; return Math.abs(e) < 1 ? up * (1 - e * e) : 0; };
-      for (let i = 0; i < 4; i++) { const x = wrap(i * 13 + 20 - sc, gapAt * 1) - 6; if (Math.abs(x - o) > 18) g.drawImage(SP.candle, Math.round(x), f - 14 + Math.round(Math.sin(t / 260 + i))); }
-      if (low) { box(g, '#8a5a10', Math.round(o), f - 5, 9, 5); box(g, '#f6c445', Math.round(o) + 1, f - 4, 7, 4); box(g, '#e8364b', Math.round(o) + 4, f - 5, 2, 5); } else GIFT(g, Math.round(o), f - 8);   /* (a low picture: a flat present, and a low hop over it) */
-      const kx = Math.min(W1 - 22, W1 * 0.62), mx = Math.max(15, W1 * 0.25), kh = hop(kx), mh = hop(mx);
-      man(g, 'mom', SP.mStand, mh > 2 ? 'leap' : 'run' + run, mx, f - mh, 1); man(g, 'kinan', me(), kh > 2 ? 'leap' : 'run' + (run + 3) % 8, kx, f - kh, 1);
-    },
-    kart(g, W1, H1, t, k) {
-      const f = Math.round(H1 * 0.5), sc = t * 0.075; sky(g, W1, f, ['#35206e', '#40287f', '#4b2f90']);
-      for (let i = 0; i < 14; i++) box(g, i % 3 ? '#7a5cc8' : '#f6c445', wrap(i * 23 - sc * 0.12, W1 + 6) - 3, 3 + (i * 7) % Math.max(4, f - 14), 2, 2);
-      for (let i = 0; i < Math.ceil(W1 / 13) + 2; i++) { const x = wrap(i * 13 - sc * 0.4, (Math.ceil(W1 / 13) + 2) * 13) - 13, h = 6 + (i * 5) % 9, c = ['#e8364b', '#44c55a', '#f6c445', '#3f8fe0', '#ff8a3d'][i % 5]; box(g, '#1b1220', x, f - h - 1, 12, h + 1); box(g, c, x + 1, f - h, 10, h); box(g, 'rgba(255,255,255,.35)', x + 1, f - h, 10, 1); box(g, c, x + 2, f - h - 2, 3, 2); box(g, c, x + 7, f - h - 2, 3, 2); }
-      box(g, '#e08a2c', 0, f, Math.ceil(W1), H1 - f); box(g, '#f0a544', 0, f + 3, Math.ceil(W1), 2);
-      for (let x = -wrap(sc, 16); x < W1; x += 16) { box(g, '#f4f1e8', x, f, 8, 3); box(g, '#e8364b', x + 8, f, 8, 3); }
-      const m = Math.round((f + H1) / 2) + 1; for (let x = -wrap(sc * 1.2, 20); x < W1; x += 20) box(g, '#fff3b0', x, m, 9, 1);
-      for (let x = -wrap(sc * 1.5, 20); x < W1; x += 20) { box(g, '#f4f1e8', x, H1 - 3, 10, 3); box(g, '#e8364b', x + 10, H1 - 3, 10, 3); }
-      const ride = (who, x, y, z) => { const R1 = kartRideSprites(who), im = R1.frames[6], r = Math.max(1, Math.round(4 * k * z)) / (4 * k), w = im.width * r, h = im.height * r, b = Math.floor(t / 110 + x) % 2; g.fillStyle = 'rgba(27,18,32,.35)'; g.fillRect(x - w * 0.36, y - 1, w * 0.72, 2); g.drawImage(im, x - w / 2, y - R1.ay * r - b * 0.6, w, h); return w; };
-      const sway = Math.sin(t / 900) * W1 * 0.05; ride('dad', W1 * 0.22 - sway, m - 3, 0.25);
-      const kx = W1 * 0.62 + sway, w = ride('kinan', kx, H1 - 7, 0.42); for (let i = 0; i < 3; i++) { const q = wrap(t / 60 + i * 3, 9); box(g, i % 2 ? '#fff3b0' : '#ff8a3d', kx - w * 0.42 - q * 1.4, H1 - 11 - (i % 2) * 2, 3, 2); }
-    },
-    brawl(g, W1, H1, t) {
-      const f = H1 - 10, c = W1 / 2; sky(g, W1, H1, ['#ff9a5c', '#ffb06a', '#ffc67e', '#ffdc9a']);
-      for (let i = 0; i < Math.ceil(W1 / 15) + 1; i++) { const x = i * 15 - 4, h = 15 + (i * 11) % 17, q = ['#c94f7c', '#4f86c9', '#59a868', '#c98a3f'][i % 4]; box(g, q, x, H1 - h - 6, 14, h + 6); for (let a = 0; a < 3; a++) for (let b = 0; b < h / 5; b++) box(g, 'rgba(255,243,176,.55)', x + 2 + a * 4, H1 - h - 3 + b * 5, 2, 2); }
-      const sw = Math.min(W1 - 14, 76), x0 = Math.round(c - sw / 2); box(g, '#1b1220', x0 - 1, f - 1, sw + 2, 8); box(g, '#5fae4a', x0, f, sw, 3); box(g, '#8fd06a', x0, f, sw, 1); box(g, '#8a5628', x0, f + 3, sw, 3); box(g, 'rgba(27,18,32,.4)', x0 + 6, f + 7, sw - 12, 2);
-      /* they take turns: a run-up, a bonk, the other one flies up and lands again */
-      const turn = Math.floor(t / 1500) % 2, q = t % 1500, hit = q > 420 && q < 980, e = clamp((q - 420) / 560, 0, 1), up = hit ? Math.sin(e * Math.PI) : 0, step = q < 420 ? q / 420 : q > 1100 ? 1 - (q - 1100) / 400 : 1;
-      const K = me(), side = turn ? 1 : -1, ax = c + side * (17 - 8 * step), bx = c - side * (11 + 15 * (hit ? e : q >= 980 ? 1 - Math.min(1, (q - 980) / 520) : 0)), who = turn ? ['mom', SP.mStand, 'kinan', K] : ['kinan', K, 'mom', SP.mStand];
-      const pose = q < 300 ? 'run' + Math.floor(q / 60) % 8 : q < 420 ? (turn ? 'broom_a' : 'jab3_a') : q < 760 ? (turn ? 'broom_b' : 'jab3_b') : 'guard';
-      man(g, who[2], who[3], hit ? 'hurt' : 'guard', bx, f - up * clamp(f - 25, 3, 13), side, hit ? -side * up * 0.5 : 0); man(g, who[0], who[1], pose, ax, f, -side);
-      if (q > 420 && q < 640) POW(g, c - side * 6, f - 12, 6 + (q - 420) / 55);
-    },
-    build(g, W1, H1, t, k, big) {
-      const low = !big && H1 < 56, f = low ? H1 - 7 : Math.floor((H1 - 3) / 8) * 8 - 5, n = Math.floor(W1 / 8), x0 = Math.round((W1 - n * 8) / 2), q = t % 7600; box(g, '#1d3f7a', 0, 0, Math.ceil(W1), Math.ceil(H1));
-      for (let x = x0; x <= W1; x += 8) box(g, 'rgba(143,190,255,.28)', x, 0, 1, Math.ceil(H1)); for (let y = f % 8; y < H1; y += 8) box(g, 'rgba(143,190,255,.28)', 0, y, Math.ceil(W1), 1);
-      const m = big === 2 ? n - 5 : Math.floor(n / 2), list = []; for (let i = 0; i < n; i++) list.push([GRASS, i, 0]);
-      if (low) list.push([BRICK, m - 2, 1], [BRICK, m - 1, 1], [BRICK, m, 1], [GIFT, m - 1, 3], ['candle', m + 2, 1], ['flag', n - 2, 1]);
-      else list.push([BRICK, m - 2, 1], [BRICK, m - 1, 1], [BRICK, m - 1, 2], [GIFT, m + 1, 4], [SPRING, m + 2, 1], ['candle', m - 1, 3], ['candle', m + 1, 1], ['flag', n - 2, 1]);
-      const per = 2600 / list.length, on = q > 7000 ? list.length * (1 - (q - 7000) / 600) : Math.min(list.length, q / per); let last = null;
-      list.forEach(([b, i, r], j) => { if (j >= on) return; const x = x0 + i * 8, y = f - r * 8, fresh = q < 7000 && on - j < 1.6 && on < list.length; last = [x, y]; if (b === 'candle') g.drawImage(SP.candle, x + 1, y - 1); else if (b === 'flag') g.drawImage(SP.flag, x, y + 8 - SP.flag.height); else b(g, x, y); if (fresh) box(g, 'rgba(255,255,255,.55)', x, y, 8, 8); });
-      if (q < 2700 && last) { const [x, y] = [last[0] + 5, last[1] + 5]; [1, 2, 3, 4, 5, 6, 7, 4].forEach((n, i) => box(g, '#1b1220', x - 1, y - 1 + i, n + 2, 3)); box(g, '#1b1220', x + 2, y + 5, 5, 6); [1, 2, 3, 4, 5, 6, 3].forEach((n, i) => box(g, '#ffffff', x, y + i, n, 1)); box(g, '#ffffff', x + 3, y + 7, 2, 2); }
-      else if (q < 7000) {   /* and he tries it at once */
-        const p = (q - 2700) / 4300, xs = big === 2 ? x0 + (m - 5) * 8 : -8, x = xs + p * (x0 + (n - 1) * 8 - 4 - xs), i = (x - x0) / 8, high = low ? (i > m - 2.6 && i < m + 1 ? Math.min(8, H1 - 7 - 25) : 0) : i > m - 2.4 && i < m - 1.2 ? 8 : i >= m - 1.2 && i < m + 0.3 ? 16 : 0, jump = !low && i >= m + 0.3 && i < m + 3.4 ? Math.sin((i - m - 0.3) / 3.1 * Math.PI) * 15 + 6 * (1 - (i - m - 0.3) / 3.1) : 0;
-        man(g, 'kinan', me(), jump > 3 ? 'leap' : 'run' + Math.floor(t / 70) % 8, x, f - high - jump, 1);
-      }
-    }
-  };
-})();
-
 /* PLAY: a new save (never on the map, nothing beaten, the opening not seen yet) watches the opening cutscene first,
    which lands on World 1, stop 1 (block "CUTSCENES"); everyone else goes straight to the map at the saved spot */
 /* ==== HOME START ====
@@ -45619,49 +45681,50 @@ let homeAt = '', homeTok = 0;
 /* a way in: [button id, its words, its picture, what it does] */
 function homeGames() {
   const go = (f) => () => { AudioSys.init(); SFX.click(); f(); }, n = Object.keys(progress.levelsBeaten || {}).length, made = (progress.builds || []).length, wm = progress.wmap, begun = !!wm || n > 0;
-  const old = !!(progress.resume && LV[progress.resume.i]) || progress.beaten.length > 0 || progress.unlocked > 1, w = clamp(wm ? wm.w : 1, 1, 15), two = twoCan();
-  const tough = ['homeTough', toughWord() + '<em> mode</em>', 'tough-' + (TOUGH[progress.tough] ? progress.tough : 'medium'), () => homePop('tough')];
+  const old = !!(progress.resume && LV[progress.resume.i]) || progress.beaten.length > 0 || progress.unlocked > 1, two = twoCan();
+  const tough = ['homeTough', 'How tough? <em>' + toughWord() + '</em>', 'tough-' + (TOUGH[progress.tough] ? progress.tough : 'medium'), () => homePop('tough')], page = (q) => () => { menuFrom = 'title'; $(q).click(); };
   const list = [
-    { id: 'mom', card: 'cardMom', gift: 'A birthday game from Shad', name: gameName(), line: titlePlaySub(), pic: 'w' + String(w).padStart(2, '0'), k: 6.6, r: 42,
-      play: ['startBtn', begun ? 'Continue' : 'Play', go(playEntry)], more: [...(begun && !GUEST ? [['homeLevels', 'Levels', 'jump', go(() => { jumpWorld = 0; menuShow(true, 'jump'); })]] : []), tough, ['homeMore', 'More', 'menu', go(() => homePop('more'))]] },
-    { id: 'xmas', card: 'xmasBtn', gift: 'A Christmas present from Shad', name: 'Christmas Special', line: !xmasOpen() ? 'Still wrapped. No peeking!' : xmasDone() ? xmasDone() + ' of ' + xmasShown().length + ' levels solved' : '4 mysteries · 24 levels · 4 big climbs', pic: 'xmas', k: 5, r: 62,
-      play: ['xmasGo', xmasDone() ? 'Continue' : 'Play', go(xmasScreen)], more: [...(xmasOpen() ? [['homeBook', 'Book', 'book', go(() => menuShow(true, 'book'))]] : []), tough, ['xmHow', 'Help', 'how', () => { menuFrom = 'title'; $('#howBtn').click(); }]] },
-    { id: 'kart', card: 'titleKart', name: 'Family Kart', line: "Race the family's real rides", pic: 'kart', k: 2, r: 9, right: cupShelf(),
-      play: ['kRace', 'Race', go(kartPickScreen)], more: [['kOnline', 'Online', 'globe', go(kartOnlineScreen)], ...(lapStory() ? [['kLap', 'The Last Lap', 'story', go(() => lapThen((M) => M.enter()))]] : []), ['kHow', 'Help', 'how', go(() => gameHow('kHowBack', 'Family Kart', KART_HOW(), kartMenu))]] },
-    { id: 'brawl', card: 'titleBrawl', name: 'Family Brawl', line: 'Bonk the family off the stage', pic: 'brawl', k: 6, r: 41,
-      play: ['smCpu', 'Fight', go(() => smashPickScreen('cpu'))], more: [...(two ? [['smLocal', '2 players', 'glove', go(() => smashPickScreen('local'))]] : []), ['smOnline', 'Online', 'globe', go(smashOnlineScreen)], ['smPrac', 'Practice', 'spark', go(() => { picksLoad(); practiceStart(smashPicks.p1); })], ['smHow', 'Help', 'how', go(() => gameHow('smHowBack', 'Family Brawl', BRAWL_HOW, smashMenu))]] },
-    { id: 'build', card: 'titleBuild', name: 'World Builder', line: 'Make your own levels' + (made ? ' · ' + made + ' so far' : ''), full: 1, k: 5.4, play: ['buildGo', 'Build', go(builderMenu)], more: [] }
+    { id: 'mom', card: 'cardMom', gift: 'A birthday game from Shad', name: gameName(), word: 'Vs. Mom', line: titlePlaySub(),
+      play: ['startBtn', begun ? 'Continue' : 'Play', go(playEntry)], more: [...(begun && !GUEST ? [['homeLevels', 'Levels', 'jump', go(() => { jumpWorld = 0; menuShow(true, 'jump'); })]] : []), tough, ['homeHow', 'How to play', 'how', page('#howBtn')], ['homeIntro', 'Watch the opening', 'film', page('#introBtn')], ...(progress.endingSeen ? [['homeEnd', 'Watch the ending', 'film', page('#endingBtn')]] : []), ...(progress.s2FinalSeen ? [['homeFin', 'Watch the finale', 'film', page('#finaleBtn')]] : []), ...(hasGameToStartOver() ? [['newBtn', 'Start over', 'again', go(startOverScreen)]] : [])] },
+    { id: 'xmas', card: 'xmasBtn', gift: 'A Christmas present from Shad', name: 'Christmas Special', word: 'Christmas', line: !xmasOpen() ? 'Still wrapped. No peeking!' : xmasDone() ? xmasDone() + ' of ' + xmasShown().length + ' levels solved' : '4 mysteries · 24 levels · 4 big climbs',
+      play: ['xmasGo', xmasDone() ? 'Continue' : 'Play', go(xmasScreen)], more: [...(xmasOpen() ? [['homeBook', 'Christmas book', 'book', go(() => menuShow(true, 'book'))]] : []), tough, ['xmHow', 'How to play', 'how', page('#howBtn')]] },
+    { id: 'kart', card: 'titleKart', name: 'Family Kart', word: 'Kart', line: "Race the family's real rides", right: cupShelf(),
+      play: ['kRace', 'Race', go(kartPickScreen)], more: [['kOnline', 'Race online', 'globe', go(kartOnlineScreen)], ...(lapStory() ? [['kLap', 'The Last Lap', 'story', go(() => lapThen((M) => M.enter()))]] : []), ['kHow', 'How to play', 'how', go(() => gameHow('kHowBack', 'Family Kart', KART_HOW(), kartMenu))]] },
+    { id: 'brawl', card: 'titleBrawl', name: 'Family Brawl', word: 'Brawl', line: 'Bonk the family off the stage',
+      play: ['smCpu', 'Fight', go(() => smashPickScreen('cpu'))], more: [...(two ? [['smLocal', '2 players', 'glove', go(() => smashPickScreen('local'))]] : []), ['smOnline', 'Fight online', 'globe', go(smashOnlineScreen)], ['smPrac', 'Practice', 'spark', go(() => { picksLoad(); practiceStart(smashPicks.p1); })], ['smHow', 'How to play', 'how', go(() => gameHow('smHowBack', 'Family Brawl', BRAWL_HOW, smashMenu))]] },
+    { id: 'build', card: 'titleBuild', name: 'World Builder', word: 'Builder', line: 'Make your own levels' + (made ? ' · ' + made + ' so far' : ''), play: ['buildGo', 'Build', go(builderMenu)], more: [] }
   ];
   if (nyeButton()) list.push(nyeOpen()
-    ? { id: 'nye', card: 'nyeBtn', name: "Past Mom's Bedtime", line: nyeSub(), full: 1, k: 4, play: ['nyeGo', 'Play', go(nyeScreen)], more: [tough] }
-    : { id: 'nye', card: 'nyeBtn', name: 'Top Secret', line: 'You need the passcode', full: 1, k: 4, shut: 1, play: ['nyeGo', 'Passcode', go(nyeScreen), 'lock'], more: [] });
-  if (old) list.push({ id: 'classic', card: 'cardOld', name: 'The 2026 Original', line: oldSpot() || 'The very first birthday game', pic: 'classic', k: 4.8, r: 40, play: ['classicGo', oldSpot() ? 'Continue' : 'Play', () => $('#classicBtn').click()], more: [] });
+    ? { id: 'nye', card: 'nyeBtn', name: "Past Mom's Bedtime", word: 'Bedtime', line: nyeSub(), play: ['nyeGo', 'Play', go(nyeScreen)], more: [tough] }
+    : { id: 'nye', card: 'nyeBtn', name: 'Top Secret', word: 'Secret', line: 'You need the passcode', shut: 1, play: ['nyeGo', 'Passcode', go(nyeScreen), 'lock'], more: [] });
+  if (old) list.push({ id: 'classic', card: 'cardOld', name: 'The 2026 Original', word: 'Original', line: oldSpot() || 'The very first birthday game', play: ['classicGo', oldSpot() ? 'Continue' : 'Play', () => $('#classicBtn').click()], more: [] });
   return list;
 }
 /* a stage of the 2026 original left half-played: where he was */
 const oldSpot = () => { const r = progress.resume; return r && LV[r.i] ? stageName(r.i) + ' · ' + LV[r.i].place + (r.atBoss ? ' · at the boss' : r.cpHit ? ' · past the checkpoint' : '') : ''; };
 const toughWord = () => { const n = tough().name; return n[0] + n.slice(1).toLowerCase(); };
-const homeBtn = (id, words, pic, cls) => '<button class="hbtn' + (cls || '') + '" aria-label="' + (words === 'Help' ? 'Help: how to play' : words.replace(/<[^>]*>/g, '')) + '" id="' + id + '" type="button">' + (pic ? uiImg(pic) : '') + '<span>' + words + '</span></button>';
+const homeBtn = (id, words, pic, cls) => '<button class="hbtn' + (cls || '') + '" aria-label="' + words.replace(/<[^>]*>/g, '') + '" id="' + id + '" type="button">' + (pic ? uiImg(pic) : '') + '<span>' + words + '</span></button>';
 /* a game's name as its logo: two lines of big letters in its own colours, on its own panel (2026-12-28, Shad's 6.5: white letters over a busy street were no title) */
 function homeLogo(name) {
   const W = name.split(' '); let cut = 1, best = 99; for (let i = 1; i < W.length; i++) { const l = Math.max(W.slice(0, i).join(' ').length, W.slice(i).join(' ').length); if (l < best) { best = l; cut = i; } }
   const line = (a) => '<span>' + a.map((w) => (w === 'vs.' || w === 'The' ? '<i>' + w + '</i>' : escAttr(w))).join(' ') + '</span>'; return W.length < 2 ? line(W) : line(W.slice(0, cut)) + ' ' + line(W.slice(cut));
 }
-const homeInfo = (G) => (G.gift ? '<p class="hgift">' + G.gift + '</p>' : '') + '<h1 class="htitle' + (G.id === 'mom' && roomDone() ? ' gold' : '') + (G.name.length > 14 ? ' long' : '') + '">' + homeLogo(G.name) + '</h1><p class="hline"' + (G.id === 'mom' ? ' id="saveNote"' : '') + '>' + escAttr(G.line.replace(/ · /g, '\u00a0· ')) + (G.right || '') + '</p>' +
-  '<div class="hacts"><button class="hplay go" id="' + G.play[0] + '" type="button">' + (G.play[3] ? uiImg(G.play[3]) : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.6v14.8a1.4 1.4 0 0 0 2.1 1.2l12-7.4a1.4 1.4 0 0 0 0-2.4l-12-7.4A1.4 1.4 0 0 0 7 4.6Z"/></svg>') + '<span>' + G.play[1] + '</span></button>' +
-  G.more.map(([id, words, pic]) => homeBtn(id, words, pic)).join('') + '</div>';
+/* the name as a sign of blocks (home/<game>-logo.webp, built by tools/keyart); a friend's own name, or a picture that will not load: the drawn letters */
+const homePic = (G) => (G.shut ? 'shut' : G.id), homeInfo = (G) => { const art = G.id !== 'mom' || G.name === 'Kinan vs. Mom', line = '<p class="hline"' + (G.id === 'mom' ? ' id="saveNote"' : '') + '>' + escAttr(G.line.replace(/ · /g, '\u00a0· ')) + (G.right || '') + '</p>'; return '<div class="hname"><h1 class="htitle' + (G.id === 'mom' && roomDone() ? ' gold' : '') + (G.name.length > 14 ? ' long' : '') + (art ? ' art' : '') + '">' + (art ? '<img src="home/' + homePic(G) + '-logo.webp" alt="" draggable="false">' : '') + homeLogo(G.name) + '</h1>' +
+  '</div><div class="hdo"><div class="hacts"><button class="hplay go" id="' + G.play[0] + '" type="button">' + (G.play[3] ? uiImg(G.play[3]) : '<svg viewBox="0 0 7 8" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h2v1h2v1h2v1h1v2h-1v1h-2v1h-2v1h-2z"/></svg>') + '<span>' + G.play[1] + '</span></button>' +
+  (G.more.length ? homeBtn('homeMore', 'More', '') : '') + '</div>' + line + '</div>'; };
 function homeScreen(want) {
   if (smash) endSmash();
   if (kart) endKart();
-  Story.stop(); Music.play('title');
+  Story.stop(); Music.play('title'); xMenu = false;   /* (out of the Christmas level: the shop counts in candles again) */
   el.stageLbl.textContent = gameLabel() + ' · BIRTHDAY REMASTER';
   applyGameName(); setHearts(maxHearts(), maxHearts()); refreshMenuCounters(); renderPetStat();
   const list = homeGames(); homeAt = want || homeAt || store.get(HOME_AT, 'mom'); if (!list.some((G) => G.id === homeAt)) homeAt = 'mom';
   showScreen('');
   el.screen.classList.add('homescr'); el.screen.style.setProperty('--rows', Math.ceil(list.length / 3)); el.screen.style.setProperty('--n', list.length > 7 ? 6.5 : Math.max(6, list.length));   /* up to seven games fit side by side; from the eighth on half a card looks round the corner */
-  el.screen.innerHTML = '<div class="hbg" aria-hidden="true"></div><div class="hpanel" aria-hidden="true"><i></i></div><canvas class="hcast" id="titleCv" aria-hidden="true"></canvas><div class="hshade" aria-hidden="true"></div>' +
+  el.screen.innerHTML = '<div class="hbg" aria-hidden="true"></div><canvas class="hair" id="titleCv" aria-hidden="true"></canvas>' +
     '<div class="hinfo" id="homeInfo" aria-live="polite"></div><div class="hshelf" id="homeShelf" role="group" aria-label="Games">' +
-    list.map((G) => '<button class="hcard' + (G.id === 'mom' && roomDone() ? ' gold' : '') + '" id="' + G.card + '" data-game="' + G.id + '" type="button"><canvas class="gtpic" data-game="' + (G.shut ? 'shut' : G.id) + '" aria-hidden="true"></canvas><b' + (G.name.length > 17 ? ' class="long"' : '') + '>' + escAttr(G.name) + '</b></button>').join('') + '</div><i class="hedge l" aria-hidden="true" hidden>◀</i><i class="hedge r" aria-hidden="true" hidden>▶</i>';
+    list.map((G) => '<button class="hcard' + (G.id === 'mom' && roomDone() ? ' gold' : '') + '" id="' + G.card + '" data-game="' + G.id + '" type="button" aria-label="' + escAttr(G.name) + '"><i class="hpic" style="background-image:url(home/' + homePic(G) + '-face.webp)" aria-hidden="true"></i><b aria-hidden="true">' + G.word + '</b></button>').join('') + '</div><i class="hedge l" aria-hidden="true" hidden>◀</i><i class="hedge r" aria-hidden="true" hidden>▶</i>';
   curScreen = 'title';
   for (const G of list) $('#' + G.card).addEventListener('click', () => { AudioSys.init(); if (homeAt === G.id && el.screen.dataset.game === G.id) { homeNow().play[2](); return; } SFX.click(); homePick(G.id); });
   let press = -1e9; $('#homeShelf').addEventListener('pointerdown', () => { press = performance.now(); });
@@ -45674,27 +45737,30 @@ const homeNow = () => homeGames().find((G) => G.id === homeAt) || homeGames()[0]
 function homePick(id, first) {
   homeAt = id; const G = homeNow(), bg = $('.hbg', el.screen); if (!bg) return; store.set(HOME_AT, G.id); el.screen.dataset.game = G.id; homePopOff();
   for (const b of $$('.hcard', el.screen)) { const on = b.dataset.game === G.id; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); if (on) { const s = $('#homeShelf'), x = b.offsetLeft - (s.clientWidth - b.offsetWidth) / 2; s.scrollTo({ left: x, behavior: first ? 'auto' : 'smooth' }); } }
-  const lay = document.createElement('i'); lay.className = 'hlay' + (first ? ' now' : ''); if (G.pic) lay.style.backgroundImage = 'url(home/' + G.pic + '.webp)'; bg.appendChild(lay);
-  setTimeout(() => { while (bg.children.length > 1) bg.removeChild(bg.firstChild); }, 420);
+  homeLay(first);
   const box = $('#homeInfo'); box.innerHTML = homeInfo(G); if (!first) { box.classList.remove('in'); void box.offsetWidth; box.classList.add('in'); }
-  $('#' + G.play[0]).addEventListener('click', G.play[2]); for (const [q, , , f] of G.more) $('#' + q).addEventListener('click', f);
+  const art = $('.htitle img', box); if (art) art.addEventListener('error', () => $('.htitle', box).classList.remove('art'));
+  $('#' + G.play[0]).addEventListener('click', G.play[2]); if (G.more.length) $('#homeMore').addEventListener('click', () => { AudioSys.init(); homePop('more'); });
+}
+/* the picture behind it all: one for a phone on its side, one for a tablet or a computer, one for a screen held upright */
+const homeShape = () => { const r = el.screen.clientWidth / Math.max(1, el.screen.clientHeight); return r > 1.9 ? 'wide' : r > 0.95 ? 'desk' : 'tall'; };
+function homeLay(first) {
+  const bg = $('.hbg', el.screen), shape = homeShape(), lay = document.createElement('i'); lay.className = 'hlay' + (first ? ' now' : ''); lay.style.backgroundImage = 'url(home/' + homePic(homeNow()) + '-' + shape + '.webp)'; el.screen.dataset.shape = shape; bg.appendChild(lay);
+  setTimeout(() => { while (bg.children.length > 1) bg.removeChild(bg.firstChild); }, 420);
 }
 /* a small list over the yellow button: how tough, or everything else of the main game */
 function homePopOff() { const p = $('.hpop', el.screen); if (p) p.remove(); }
 function homePop(kind) {
   const was = $('.hpop', el.screen); homePopOff(); if (was && was.dataset.kind === kind) return; SFX.click();
   const p = document.createElement('div'); p.className = 'hpop'; p.dataset.kind = kind; p.setAttribute('role', 'dialog');
-  if (kind === 'tough') { p.innerHTML = '<h2>How tough?</h2><div class="toughrow" id="toughTitle" role="radiogroup" aria-label="How tough?"></div>'; }
-  else {
-    const L0 = [['homeHow', 'How to play', 'how', '#howBtn'], ['homeIntro', 'Watch the opening', 'film', '#introBtn'], ...(progress.endingSeen ? [['homeEnd', 'Watch the ending', 'film', '#endingBtn']] : []), ...(progress.s2FinalSeen ? [['homeFin', 'Watch the finale', 'film', '#finaleBtn']] : []), ...(hasGameToStartOver() ? [['newBtn', 'Start over', 'again', '']] : [])];
-    p.innerHTML = '<h2>More</h2>' + L0.map(([id, words, pic]) => homeBtn(id, words, pic, ' row')).join('') + '<p class="hgold" id="goldTip">' + goldenTipHTML() + '</p>';
-    setTimeout(() => { for (const [id, , , q] of L0) { const b = $('#' + id); if (b) b.addEventListener('click', () => { homePopOff(); if (q) { menuFrom = 'title'; $(q).click(); } else { AudioSys.init(); SFX.click(); startOverScreen(); } }); } }, 0);
-  }
+  const G = homeNow(); p.setAttribute('aria-label', kind === 'tough' ? 'How tough?' : 'More');
+  if (kind === 'tough') p.innerHTML = '<h2>How tough?</h2><div class="toughrow" id="toughTitle" role="radiogroup" aria-label="How tough?"></div>';
+  else p.innerHTML = '<h2>' + escAttr(G.name) + '</h2>' + G.more.map(([id, words, pic]) => homeBtn(id, words, pic, ' row')).join('') + (G.id === 'mom' ? '<p class="hgold" id="goldTip">' + goldenTipHTML() + '</p>' : '');
   const x = document.createElement('button'); x.type = 'button'; x.className = 'hbtn hx'; x.textContent = 'Close'; x.addEventListener('click', () => { SFX.click(); homePopOff(); }); p.appendChild(x);
-  x.classList.add('mback'); el.screen.appendChild(p);   /* (mback: B on a gamepad closes it) */
-  { const b = $(kind === 'tough' ? '#homeTough' : '#homeMore'), R = b.getBoundingClientRect(), Q = el.screen.getBoundingClientRect(); if (Q.width > Q.height && Q.height > 500) { p.style.left = Math.max(20, Math.min(R.left - Q.left, Q.width - p.offsetWidth - 20)) + 'px'; p.style.bottom = Math.round(Q.bottom - R.top + 12) + 'px'; p.style.maxHeight = Math.round(R.top - Q.top - 82) + 'px'; } }
-  if (kind === 'tough') { toughPaint(); p.addEventListener('click', (e) => { if (e.target.closest('[data-tough]')) { const k = TOUGH[progress.tough] ? progress.tough : 'medium', c = $('#homeTough'); if (c) c.innerHTML = uiImg('tough-' + k) + '<span>' + toughWord() + '<em> mode</em></span>'; } }); }
-  if (keyboardSeen) { const f = p.querySelector('[aria-checked="true"],button'); if (f) f.focus({ preventScroll: true }); }
+  x.classList.add('mback'); el.screen.appendChild(p); if (kind === 'more') for (const [q, , , f] of G.more) $('#' + q).addEventListener('click', () => { homePopOff(); f(); });   /* (mback: B on a gamepad closes it) */
+  { const b = $('#homeMore') || $('.hplay', el.screen), R = b.getBoundingClientRect(), Q = el.screen.getBoundingClientRect(); if (Q.width > Q.height && Q.height > 500) { p.style.bottom = Math.max(20, Math.round((Q.height - p.offsetHeight) / 2)) + 'px'; } }
+  if (kind === 'tough') toughPaint();
+  if (keyboardSeen) { const f = p.querySelector('[aria-checked="true"]') || p.querySelector('button'); if (f) f.focus({ preventScroll: true }); }
 }
 window.addEventListener('pointerdown', (e) => { if ($('.hpop', el.screen) && !e.target.closest('.hpop,#homeTough,#homeMore')) homePopOff(); });
 /* the arrow keys and a gamepad on this page: from the shelf up to the yellow button (wherever the card is), and down from the buttons to the chosen card; while the
@@ -45712,112 +45778,27 @@ function homeStep(at, dx, dy) {
   if (dy > 0 && at.closest('#navBar')) return $('.hplay', el.screen);
   return null;
 }
-/* what moves: the family in front of the picture, cut out of paper like in the levels, and the chosen card's little scene */
+/* what moves: the picture comes slowly nearer (CSS), and something small is in the air of every game: leaves, snow, sparks, confetti */
+const HOME_AIR = { mom: [['#ffb03a', '#f07a22', '#d8501e', '#ffd05a'], 16, 0.034, 26, 2.4], xmas: [['#ffffff', '#e4eeff'], 44, 0.022, 9, 1.5], kart: [['#ffffff', '#ffe9a8'], 9, 0.02, 16, 1.4], brawl: [['#fff6c8', '#ffd95a', '#ffffff'], 18, -0.03, 6, 1.6], build: [['#ffffff', '#fff3b0'], 9, -0.012, 10, 1.4], classic: [['#ff6fae', '#ffd95a', '#6fc8ff', '#8ce65c'], 20, 0.026, 12, 1.9], nye: [['#c9d4ff', '#ffe9a0'], 12, -0.01, 8, 1.4] };
+function homeAir(cv, t) {
+  const W0 = cv.clientWidth, H0 = cv.clientHeight; if (!W0 || !H0) return cv; const u = Math.max(2, Math.round(Math.min(W0, H0) / 200)), W1 = Math.ceil(W0 / u), H1 = Math.ceil(H0 / u);
+  if (cv.width !== W1 || cv.height !== H1) { const n = cv.cloneNode(); n.width = W1; n.height = H1; cv.replaceWith(n); cv = n; }   /* (a new size is a new canvas: Safari's engine kept the old picture when a canvas on the page changed its size) */
+  const [cols, n, v, sway, size] = HOME_AIR[homeAt] || HOME_AIR.mom, g = cv.getContext('2d'); g.clearRect(0, 0, W1, H1);
+  for (let i = 0; i < n; i++) { const q = Math.sin(i * 127.1 + 3) * 43758.5, r = q - Math.floor(q), far = 0.55 + (i % 4) * 0.2, span = H1 + 12, y = (((r * 977 + t * v * far * (2 / u) * 1.3) % span) + span) % span - 6, x = (((r * 7919 + Math.sin(t / 1500 + i * 2) * sway * far) % W1) + W1) % W1, turn = Math.abs(Math.sin(t / 420 + i)), s = Math.max(1, Math.round(size * far)); g.globalAlpha = 0.5 + far * 0.4; g.fillStyle = cols[i % cols.length]; g.fillRect(Math.round(x), Math.round(y), homeAt === 'xmas' ? s : Math.max(1, Math.round(s * (0.4 + turn))), s); }
+  g.globalAlpha = 1; return cv;
+}
 function homeLive() {
-  let cv = $('#titleCv'); const tok = ++homeTok, still = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches; let last = -99, seen = '', cards = 0;
+  let cv = $('#titleCv'); const tok = ++homeTok, still = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches; let last = -99;
   const tick = (t) => {
     if (tok !== homeTok || !cv.isConnected) return;
-    if (t - last > (menuEl.hidden ? 32 : 160) && !el.screen.hidden) {
-      last = t; const now = still ? 5200 : t; cv = homeCast(cv, now);
-      const all = seen !== homeAt || t - cards > 4000; for (const c of $$('.hcard .gtpic', el.screen)) if (all || c.parentNode.classList.contains('on')) homeCard(c, c.parentNode.classList.contains('on') ? now : 5200);
-      if (all) { seen = homeAt; cards = t; }
-    }
+    if (t - last > (menuEl.hidden ? 32 : 160) && !el.screen.hidden) { last = t; if (!still) cv = homeAir(cv, t); if (el.screen.dataset.shape !== homeShape()) homeLay(true); }
     if (still) setTimeout(() => tick(performance.now()), 600); else requestAnimationFrame(tick);
   };
   tick(performance.now());
   for (const w of [400, 700]) try { document.fonts.load(w + " 20px 'Pixelify Sans'", '257'); } catch (e) {}   /* the clear digits, for the map and the levels: nothing on this page needs them, and there they must not come late */
+  setTimeout(() => { if (tok === homeTok && cv.isConnected) for (const G of homeGames()) for (const q of [homeShape(), 'logo']) new Image().src = 'home/' + homePic(G) + '-' + q + '.webp'; }, 900);   /* the other games' pictures: there before he taps a card */
   if (introDue() && newCuts()) setTimeout(() => { if (tok === homeTok && cv.isConnected) xfilmWarm('intro'); }, 1500);
 }
-function homeCard(c, t) {
-  const w = c.clientWidth, h = c.clientHeight; if (!w || !h) return; const d = Math.min(2, window.devicePixelRatio || 1), W1 = Math.round(w * d), H1 = Math.round(h * d); if (c.width !== W1 || c.height !== H1) { c.width = W1; c.height = H1; }
-  const k = Math.max(1, Math.floor(H1 / 36)), g = c.getContext('2d'); g.setTransform(k, 0, 0, k, 0, 0); g.imageSmoothingEnabled = false; GAME_PICS[c.dataset.game](g, W1 / k, H1 / k, t, k);
-}
-const homeInk = [0, 1].map(() => document.createElement('canvas'));
-function homeCast(cv, t) {
-  const G = homeNow0(), W0 = cv.clientWidth, H0 = cv.clientHeight; if (!W0 || !H0) return cv;
-  const wide = el.screen.clientWidth > el.screen.clientHeight, big = Math.min(H0 / 300, W0 / (wide ? 640 : 330)); let at = W0 * (wide ? G.c || 0.75 : 0.5), k = Math.max(G.id === 'kart' ? 1 : 2, Math.min(G.k * big, G.r && G.id !== 'kart' ? W0 * (wide ? 1 - (G.c || 0.75) : 0.48) / G.r : 99));
-  /* beside the buttons, never behind them (a phone with a notch pushes them in): a little to the right, and smaller if that is not enough */
-  if (wide && G.r && G.id !== 'kart') { const q = $('.hacts', el.screen), from = q && q.lastElementChild ? q.lastElementChild.getBoundingClientRect().right - cv.getBoundingClientRect().left + 14 : 0, to = W0 - 8; if (at - G.r * k < from) { k = Math.max(2, Math.min(k, (to - from) / 2 / G.r)); at = Math.min(to - G.r * k, Math.max(at, from + G.r * k)); } }
-  const W1 = Math.round(W0 / k), H1 = Math.round(H0 / k);
-  if (cv.width !== W1 || cv.height !== H1) { const n = cv.cloneNode(); n.width = W1; n.height = H1; cv.replaceWith(n); cv = n; }   /* (a new size is a new canvas: Safari's engine left the last game's figures standing when a canvas on the page changed its size) */
-  const v = cv.getContext('2d'); v.imageSmoothingEnabled = false; v.clearRect(0, 0, W1, H1);
-  if (G.full) { GAME_PICS[G.shut ? 'shut' : G.id](v, W1, H1, t, 1, wide ? 2 : 1); return cv; }
-  const [a, b] = homeInk; for (const c of homeInk) if (c.width !== W1 || c.height !== H1) { c.width = W1; c.height = H1; }
-  const g = a.getContext('2d'), s = b.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; g.clearRect(0, 0, W1, H1);
-  const mid = Math.round(at / k), foot = Math.round(H1 * 0.93); HOME_CAST[G.id](g, mid, foot, t, big / k);
-  /* the light paper edge round them, and a soft shadow */
-  const cut = (col) => { s.globalCompositeOperation = 'copy'; s.drawImage(a, 0, 0); s.globalCompositeOperation = 'source-in'; s.fillStyle = col; s.fillRect(0, 0, W1, H1); };
-  const e = Math.max(1, Math.round(4 * big / k)); cut('#05060f'); v.globalAlpha = 0.28; v.drawImage(b, e * 2, e * 2); v.globalAlpha = 1; cut('#fff6e0');   /* (no filter: Safari has none on a canvas) */
-  for (let q = 1; q <= e; q++) for (const [x, y] of [[-q, 0], [q, 0], [0, -q], [0, q], [-q, -q], [q, -q], [-q, q], [q, q]]) v.drawImage(b, x, y); v.drawImage(a, 0, 0);
-  if (G.id === 'xmas') for (let i = 0; i < 70; i++) { const q = Math.sin(i * 127.1) * 43758.5, r = q - Math.floor(q), y = (r * 977 + t * (0.008 + r * 0.012)) % H1, x = (r * 7919 + Math.sin(t / 1400 + i) * 5) % W1; if (wide && x * k < W0 * 0.56) continue; v.fillStyle = 'rgba(255,255,255,.9)'; v.fillRect(Math.round(x), Math.round(y), i % 5 ? 1 : 2, i % 5 ? 1 : 2); }
-  return cv;
-}
-const homeNow0 = (() => { let at = '', G = null, f = 0; return () => { if (at !== homeAt || performance.now() - f > 3000) { at = homeAt; f = performance.now(); G = homeNow(); } return G; }; })();   /* (thirty times a second: not built anew each time) */
-const HOME_CAST = (() => {
-  const man = (g, who, img, pose, x, y, face, turn) => { const im = pose ? poseImage(who, img, pose) : img, fx = im.kp ? im.kp.x + 8 : im.width / 2, fy = im.kp ? im.kp.y + im.kp.h : im.height; g.save(); g.translate(Math.round(x), Math.round(y)); if (turn) { g.translate(0, -9); g.rotate(turn); g.translate(0, 9); } if (face < 0) g.scale(-1, 1); g.drawImage(im, -fx, -fy); g.restore(); };
-  const me = () => kinanSprites(progress.outfit).kStand, arc = (q, a, b, h) => (q > a && q < b ? Math.sin((q - a) / (b - a) * Math.PI) * h : 0);
-  const pets = (g, x, y, t, d = 40) => { const cat = PET_SPRITES[progress.pets.equippedCat], dog = PET_SPRITES[progress.pets.equippedDog]; if (cat) g.drawImage(cat, x, y - cat.height + (Math.floor(t / 520) % 2)); if (dog) g.drawImage(dog, x + d, y - dog.height + (Math.floor(t / 430) % 2)); };
-  return {
-    /* Mom swings, he is already in the air */
-    mom(g, c, y, t) {
-      const q = t % 5200, up = arc(q, 3500, 4300, 17), pose = q < 3250 ? 'guard' : q < 3600 ? 'broom_a' : q < 4000 ? 'broom_b' : 'guard';
-      if (roomDone()) { const R = (col, a, b, l, h) => { g.fillStyle = col; g.fillRect(Math.round(a), Math.round(b), l, h); }; R('#1b1220', c - 21, y - 12, 4, 12); R('#dfe5ee', c - 20, y - 12, 2, 12); roomPennant(R, c - 20, y - 11, t); }   /* everything in his room is his: his golden pennant flies over them */
-      man(g, 'mom', SP.mStand, pose, c - 7, y, -1); man(g, 'kinan', me(), up > 0 ? (q < 3900 ? 'leap' : 'fallA') : q > 1500 && q < 2300 ? 'stretch' : '', c - 32, y - up, 1); pets(g, c + 23, y, t, -19);   /* (everybody has room of his own: they stood in one heap) */
-    },
-    xmas(g, c, y, t) {
-      const keep = ctx, f0 = frame; ctx = g; frame = Math.floor(t / 16.7);
-      try { const n = Math.floor(t / 17), hop = (i) => ((n + i * 97) % 380 < 26 ? 26 - (n + i * 97) % 380 : 0); g.save(); g.translate(c + 47, y); g.scale(0.55, 0.55); xcastDraw({ who: 'tree', o: {} }, 0, 0); g.restore();
-        [['mom', 21], ['dad', -31], ['chenoa', -46]].forEach(([w, x], i) => xcastDraw({ who: w, o: {}, face: x < 0 ? 1 : -1, seed: i * 3, hop: hop(i) }, c + x, y - 2)); const b = Math.floor(t / 440) % 2, im = me(); g.drawImage(im, c - 14, y - im.height + b); xToque(c - 6, y - im.height + 1 + b, 0.72, -1); }
-      finally { ctx = keep; frame = f0; }
-    },
-    kart(g, c, y, t, z0) {
-      const ride = (who, x, z, f, dy) => { const R1 = kartRideSprites(who), im = R1.frames[f], w = im.width * z, h = im.height * z, b = Math.floor(t / 90 + x) % 2 * 2; g.drawImage(im, Math.round(x - w / 2), Math.round(y - dy - R1.ay * z - b), Math.round(w), Math.round(h)); return w; };
-      const sway = Math.sin(t / 1100) * 14, u = z0 * 1.2; ride('dad', c + 62 * u + sway * 0.5, 0.92 * u, 6, 56 * u); ride('chenoa', c - 84 * u - sway * 0.6, 0.86 * u, 6, 66 * u); const x = c - 6 * u + sway * 1.6, w = ride('kinan', x, 1.5 * u, 6, 0);
-      for (let i = 0; i < 5; i++) { const q = (t / 34 + i * 9) % 46; g.fillStyle = i % 2 ? '#fff3b0' : '#ff8a3d'; g.fillRect(Math.round(x - w * 0.42 - q * u), Math.round(y - 18 * u - (i % 3) * 7 * u), Math.max(2, Math.round((9 - q / 6) * u)), Math.max(2, Math.round(4 * u))); }
-    },
-    brawl(g, c, y, t) {
-      const turn = Math.floor(t / 1700) % 2, q = t % 1700, hit = q > 520 && q < 1100, e = clamp((q - 520) / 580, 0, 1), up = hit ? Math.sin(e * Math.PI) : 0, step = q < 520 ? q / 520 : q > 1250 ? 1 - (q - 1250) / 450 : 1, K = me(), side = turn ? 1 : -1;
-      const ax = c + side * (19 - 8 * step), bx = c - side * (12 + 15 * (hit ? e : q >= 1100 ? 1 - Math.min(1, (q - 1100) / 600) : 0)), who = turn ? ['mom', SP.mStand, 'kinan', K] : ['kinan', K, 'mom', SP.mStand], pose = q < 400 ? 'run' + Math.floor(q / 60) % 8 : q < 520 ? (turn ? 'broom_a' : 'jab3_a') : q < 880 ? (turn ? 'broom_b' : 'jab3_b') : 'guard';
-      man(g, 'shad', SP.sStand, 'guard', c + 31, y - 2, -1); man(g, 'dad', SP.dStand, 'guard', c - 31, y - 2, 1);
-      man(g, who[2], who[3], hit ? 'hurt' : 'guard', bx, y - up * 16, side, hit ? -side * up * 0.5 : 0); man(g, who[0], who[1], pose, ax, y, -side);
-      if (q > 520 && q < 740) for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + 0.3; for (let r = 3; r < 6 + (q - 520) / 50; r++) { g.fillStyle = i % 2 ? '#ffffff' : '#ffe45c'; g.fillRect(Math.round(c - side * 6 + Math.cos(a) * r), Math.round(y - 13 + Math.sin(a) * r), 2, 2); } }
-    },
-    classic(g, c, y, t) { const b = Math.floor(t / 440) % 2; g.drawImage(SP.kStand || me(), c - 8, y - 18 + b); for (let i = 0; i < 3; i++) g.drawImage(SP.candle, c + 18 + i * 12, y - 13 + Math.round(Math.sin(t / 260 + i))); }
-  };
-})();
-/* the cards that had no picture yet */
-Object.assign(GAME_PICS, (() => {
-  const box = (g, c, x, y, w, h) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.ceil(w), Math.ceil(h)); }, hash = (n) => { const v = Math.sin(n * 127.1) * 43758.5; return v - Math.floor(v); };
-  const night = (g, W1, H1, cs) => cs.forEach((c, i) => box(g, c, 0, H1 * i / cs.length, W1, H1 / cs.length + 1));
-  return {
-    xmas(g, W1, H1, t) {
-      night(g, W1, H1, ['#0f1742', '#16205a', '#213074', '#33488f']); const f = H1 - 8; for (let i = 0; i < 24; i++) box(g, '#fff', hash(i) * W1, hash(i + 40) * H1 * 0.6, 1, 1);
-      box(g, '#eef4ff', 0, f, W1, 8); box(g, '#c3d3f0', 0, f + 4, W1, 4); const hx = Math.round(W1 * 0.14); box(g, '#1b1220', hx - 1, f - 15, 22, 15); box(g, '#b8453c', hx, f - 14, 20, 14); for (let i = 0; i < 9; i++) box(g, '#f4f8ff', hx - 3 + i * 1.5, f - 15 - i, 26 - i * 3, 1.2); box(g, '#ffd98a', hx + 3, f - 10, 5, 4); box(g, '#ffd98a', hx + 12, f - 10, 5, 4);
-      const tx = Math.round(W1 * 0.7); for (let q = 0; q < 4; q++) for (let r = 0; r < 7; r++) box(g, r === 6 ? '#e9f2ff' : '#2f8f4e', tx - (2 + q * 2) - r * 0.9, f - 30 + q * 6 + r, (2 + q * 2) * 2 + r * 1.8, 1); box(g, '#7a4a28', tx - 1, f - 2, 3, 2); box(g, '#ffe45c', tx - 2, f - 34, 4, 4);
-      for (let i = 0; i < 9; i++) box(g, ['#e8364b', '#f6c445', '#6fc8ff', '#ff6fae'][(i + Math.floor(t / 400)) % 4], tx - 7 + (i * 5) % 14, f - 24 + i * 2.4, 2, 2);
-      const im = kinanSprites(progress.outfit).kStand, b = Math.floor(t / 440) % 2, x = Math.round(W1 * 0.45); g.drawImage(im, x, f - im.height + 3 + b); box(g, '#e8364b', x + 3, f - im.height + 1 + b, 10, 4); box(g, '#fff', x + 2, f - im.height + 5 + b, 12, 2); box(g, '#fff', x + 7, f - im.height - 1 + b, 3, 3);
-      for (let i = 0; i < 22; i++) box(g, '#fff', hash(i + 9) * W1, (hash(i + 70) * H1 + t * 0.006) % H1, 1, 1);
-    },
-    classic(g, W1, H1, t) {
-      night(g, W1, H1, ['#3b2a68', '#44307a', '#4d378a']); const f = H1 - 9; box(g, '#1b1220', W1 * 0.12 - 1, 5, 20, 16); box(g, '#ffb06a', W1 * 0.12, 6, 18, 14); box(g, '#ffdc9a', W1 * 0.12, 13, 18, 7); box(g, '#1b1220', W1 * 0.12 + 8, 6, 2, 14);
-      box(g, '#8a5628', 0, f, W1, 9); box(g, '#c98a5a', 0, f, W1, 2); const im = kinanSprites(0).kStand, x = Math.round(W1 * 0.5) - 8; g.drawImage(im, x, f - im.height + Math.floor(t / 440) % 2); for (let i = 0; i < 3; i++) g.drawImage(SP.candle, x + 22 + i * 9, f - 13 + Math.round(Math.sin(t / 260 + i)));
-      for (let y = 0; y < H1; y += 2) box(g, 'rgba(10,8,30,.16)', 0, y, W1, 1);
-    },
-    /* a door that is still shut: nothing says what is behind it */
-    shut(g, W1, H1, t, k, big) {
-      night(g, W1, H1, ['#14122c', '#181534', '#1c183c', '#201b44']); const f = H1 - (big ? 5 : 6), c = Math.round(W1 * (big === 2 ? 0.75 : 0.5)), h = Math.min(42, H1 - 10), w = Math.round(h * 0.62), glow = 0.55 + 0.25 * Math.sin(t / 700);
-      box(g, '#2a2350', 0, f, W1, H1 - f); for (let i = 0; i < 6; i++) box(g, 'rgba(255,214,120,' + (glow * (0.32 - i * 0.05)).toFixed(3) + ')', c - w / 2 - i * 3, f + i * 0.8, w + i * 6, 1);
-      box(g, '#0d0b1e', c - w / 2 - 3, f - h - 3, w + 6, h + 3); box(g, '#5b3a8c', c - w / 2, f - h, w, h); box(g, '#6d49a6', c - w / 2, f - h, w, 2); box(g, '#48307a', c - w / 2 + 3, f - h + 5, w - 6, h * 0.34); box(g, '#48307a', c - w / 2 + 3, f - h * 0.48, w - 6, h * 0.38); box(g, 'rgba(255,228,140,' + glow.toFixed(2) + ')', c - w / 2, f - 1, w, 1);
-      box(g, '#1b1220', c - 6, f - h * 0.55 - 1, 12, 11); box(g, '#f6c445', c - 5, f - h * 0.55, 10, 9); box(g, '#fff3b0', c - 5, f - h * 0.55, 10, 1); box(g, '#1b1220', c - 1, f - h * 0.55 + 3, 2, 4); g.strokeStyle = '#d9dbe8'; g.lineWidth = 2; g.beginPath(); g.arc(c, f - h * 0.55 - 1, 3.6, Math.PI, 0); g.stroke();
-    },
-    nye(g, W1, H1, t, k, big) {
-      night(g, W1, H1, ['#0c1034', '#141a4c', '#1f2566', '#2e347c']); const f = H1 - 6; for (let i = 0; i < 40; i++) box(g, '#c9d4ff', hash(i) * W1, hash(i + 50) * H1 * 0.7, 1, 1);
-      for (let b = 0; b < (big ? 5 : 2); b++) { const p = (t / 1900 + b * 0.37) % 1, x = W1 * (big === 2 ? 0.5 + hash(b + Math.floor(t / 1900 + b * 0.37) * 7) * 0.45 : 0.3 + b * 0.4), y = H1 * (0.2 + 0.2 * hash(b + 3)), r = p * (big ? 20 : 10); for (let i = 0; i < 14; i++) { const a = i * Math.PI / 7; g.globalAlpha = 1 - p; box(g, ['#ffe45c', '#ff6fae', '#6fc8ff', '#7be3a3'][b % 4], x + Math.cos(a) * r, y + Math.sin(a) * r + p * p * 5, 1.4, 1.4); } g.globalAlpha = 1; }
-      for (let i = 0; i < W1 / 9; i++) { const h = 6 + hash(i + 20) * 12; box(g, '#0a0c26', i * 9, f - h, 8, h + 6); for (let q = 0; q < 3; q++) if (hash(i * 3 + q) > 0.4) box(g, '#ffd98a', i * 9 + 1 + q * 2.4, f - h + 2 + q, 1, 1); } box(g, '#dfe8ff', 0, f, W1, 6);
-      const x = W1 * (big === 2 ? 0.75 : 0.5), im = kinanSprites(progress.outfit).kStand; g.drawImage(im, Math.round(x - 8), f - im.height + 1 + Math.floor(t / 440) % 2);
-    }
-  };
-})());
 /* THE BAR: on every page that is not a level, a map or a film */
 UI_ART.paw = [['#ffb45e', 2, 5, 3, 4], ['#ffb45e', 5, 2, 3, 4], ['#ffb45e', 8, 2, 3, 4], ['#ffb45e', 11, 5, 3, 4], ['#ffb45e', 5, 8, 6, 5], ['#ffb45e', 4, 10, 8, 4], ['#ffe0b0', 5, 2, 2, 1], ['#ffe0b0', 8, 2, 2, 1], ['#ffe0b0', 6, 8, 3, 1]];
 const NAV = [['navGames', 'Games', 'pad', () => homeScreen()], ['navShop', 'Shop', 'bag', () => { if (curScreen !== 'shop') shopCat = 'outfit'; backpackScreen(titleScreen); }], ['navRoom', 'Room', 'bed', () => roomScreen(titleScreen)], ['navPets', 'Pets', 'paw', () => petsScreen(titleScreen)], ['navSet', 'Settings', 'gear', () => menuShow(true, 'settings')]];
@@ -46019,7 +46000,7 @@ function backpackScreen(from) {
   };
   const cats = [['outfit', 'Outfits'], ['hat', 'Hats'], ['mine', progress.friendsUnlocked.length ? 'My hats, friends' : 'My hats'], ['trail', 'Sparkles'], ['costume', 'For the Brawl']]; if (!cats.some((c) => c[0] === shopCat)) shopCat = 'outfit';
   const part = (id, html) => id === shopCat ? html : '<section class="shoppart" data-cat="' + id + '" hidden>' + html + '</section>';   /* (2026-12-28: one shelf at a time, with big pictures, like the tabs of How to play; it was two or three pages of small cards) */
-  const cards = (c) => { const l = SHOP.filter((it) => it.cat === c[0]); return part(c[0], '<div class="shopgrid" data-n="' + l.length + '">' + l.map(card).join('') + '</div>' ); };
+  const cards = (c) => { const l = SHOP.filter((it) => it.cat === c[0]); return part(c[0], '<div class="shopgrid" data-n="' + (l.length + (c[0] === 'outfit' ? 1 : 0)) + '">' + (c[0] === 'outfit' ? '<button type="button" class="shopcard own' + (!progress.outfit || progress.outfit === 'classic' ? ' on' : '') + '" data-plain="1">' + imgOf(kinanSprites('').kStand, 3) + '<b>Birthday red</b><small>' + (!progress.outfit || progress.outfit === 'classic' ? 'Wearing ✓' : 'Tap to wear') + '</small></button>' : '') + l.map(card).join('') + '</div>' ); };   /* shop:first */
   const sx = shopX(), showCanes = sx ? caneWords : (h) => h;
   showScreen(showCanes(   /* the things to buy come first; what he has already (the hat locker, a friend to bring) after them */
     scrHead('petsBack', 'Party Shop' + earnHintHTML(sx), (navAway ? '<button class="btn roomgo" id="roomSign" type="button">' + uiImg('bed') + '<span>Room</span></button>' : '') + '<p class="wallet"><i class="candle-ico"></i><b id="walletN">' + (progress.wallet || 0) + '</b><span> candles</span></p>') +
@@ -46035,7 +46016,7 @@ function backpackScreen(from) {
   $$('.shoptabs [data-shop]').forEach((b) => b.addEventListener('click', () => { SFX.click(); shopConfirm = null; shopCat = b.dataset.shop; backpackScreen('backpack'); if (keyboardSeen) { const f = $('.shoptabs .on'); if (f) f.focus({ preventScroll: true }); } }));
   refreshMenuCounters(shopX());   /* the header wallet follows the shop (round-2 P8/M7) */
   $$('.hatbtn', el.screen).forEach((b) => b.addEventListener('click', () => { if (b.disabled) return; progress.hat = b.dataset.hat; save(); SFX.save(); backpackScreen(from); }));
-  $$('.shopcard', el.screen).forEach((b) => b.addEventListener('click', () => shopTap(b.dataset.item, 'backpack')));
+  $$('.shopcard', el.screen).forEach((b) => b.addEventListener('click', () => { if (b.dataset.plain) { shopConfirm = null; progress.outfit = 'classic'; save(); SFX.save(); backpackScreen('backpack'); return; } shopTap(b.dataset.item, 'backpack'); }));
   const done = typeof backpackFrom === 'function' ? backpackFrom : backpackFrom === 'map' ? mapScreen : backpackFrom === 'world' ? worldMapScreen : titleScreen;   /* 'world': the overworld map; a function: THE MENU's way back */
   $('#petsBack').addEventListener('click', () => { SFX.click(); shopConfirm = null; done(); });
 }
@@ -48119,7 +48100,7 @@ const DROP_INFO = {
 };
 function itemsRowHTML() {
   const on = progress.smashItems !== false;
-  return '<p class="tiny opt"><b>Birthday items</b> <button class="btn ghost small" type="button" id="itemsBtn" aria-pressed="' + on + '">' + (on ? 'ON 🎁' : 'OFF') + '</button> <span>🍰 🎉 ❤ ⛑️ 🎈 ⭐ 🍭 fall from the sky</span></p>';
+  return '<p class="tiny opt"><b>Birthday items</b> <button class="btn small' + (on ? ' go' : ' ghost') + '" type="button" id="itemsBtn" aria-pressed="' + on + '">' + (on ? 'ON 🎁' : 'OFF') + '</button> <span>🍰 🎉 ❤ ⛑️ 🎈 ⭐ 🍭 fall from the sky</span></p>';
 }
 function bindItemsRow(root) {
   const b = $('#itemsBtn', root);
@@ -48129,7 +48110,7 @@ function bindItemsRow(root) {
     progress.smashItems = progress.smashItems === false;
     save();
     const on = progress.smashItems !== false;
-    b.textContent = on ? 'ON 🎁' : 'OFF'; b.setAttribute('aria-pressed', String(on));
+    b.textContent = on ? 'ON 🎁' : 'OFF'; b.classList.toggle('go', on); b.classList.toggle('ghost', !on); b.setAttribute('aria-pressed', String(on));
   });
 }
 function speedRowHTML() {
@@ -51807,13 +51788,13 @@ function kartBestTag(id) {
 const kMirrorSay = () => '⇄ Mirror ' + (kartMirrorOn() ? 'ON' : 'OFF');
 function trackRowHTML(sel, own, cup) {   /* cup: the numbers of the cup's tracks, they get their place in it */
   const all = KART_TRACKS.every((t, i) => trackUnlocked(i)), LOCK = { tag: '<small class="plock">🔒</small>' }, next = KART_TRACKS.filter((t, i) => trackUnlocked(i) && KART_TRACKS[i + 1] && !trackUnlocked(i + 1)).map((t) => t.name).concat(own && !cup ? rallyList().filter((n) => rallyOpen(n) && lapMod.RACES[n + 1] && !rallyOpen(n + 1)).map((n) => lapMod.RACES[n].name) : []);
-  return '<div class="pgnew' + (own ? ' keep trk' : '') + (cup ? ' cuprow' : kartMirrorOn() ? ' kmirrored' : '') + '" data-tab="' + (cup ? 'Cup' : 'Track') + '" data-title="' + (cup ? 'Family Cup' : 'Pick a track') + '"><p class="tiny opt phead' + (all && !cup && own ? ' bare' : '') + '"><b>' + (cup ? 'The cup' : 'Track') + '</b>' + (cup ? ' <span>' + cup.length + ' races with points, every second one mirrored. Tap a track for one race</span>' : (next.length ? ' <span>Finish ' + next.slice(0, 2).join(' or ') + ' to open more</span>' : '') + (own ? '' : ' <button type="button" class="arenabtn" data-mirror title="The same road the other way round, as in a mirror">' + kMirrorSay() + '</button>')) + '</p>' + partyRowHTML('t', sel, KART_TRACKS.map((t, i) => {
+  return '<div class="pgnew' + (own ? ' keep trk' : '') + (cup ? ' cuprow' : kartMirrorOn() ? ' kmirrored' : '') + '" data-tab="' + (cup ? 'Cup' : 'Track') + '" data-title="' + (cup ? 'Family Cup' : 'Pick a track') + '"><p class="tiny opt phead' + (all && !cup && own ? ' bare' : '') + '"><b>' + (cup ? 'The cup' : 'Track') + '</b>' + (cup ? ' <span>' + cup.length + ' races with points, every second one mirrored. Tap a track for one race</span>' : (next.length ? ' <span>Finish ' + next.slice(0, 2).join(' or ') + ' to open more</span>' : '') + (own ? '' : ' <button type="button" class="arenabtn' + (kartMirrorOn() ? ' on' : '') + '" data-mirror title="The same road the other way round, as in a mirror">' + kMirrorSay() + '</button>')) + '</p>' + partyRowHTML('t', sel, KART_TRACKS.map((t, i) => {
     const open = trackUnlocked(i); return [i, t.name, open, cup && cup.indexOf(i) >= 0 ? { tag: '<b class="cupno">' + (cup.indexOf(i) + 1) + '</b>' + (kartBestTag(i) || { tag: '' }).tag, cls: ' incup' } : open ? kartBestTag(i) : LOCK];
   }).concat(own && !cup ? rallyList().map((n) => { const id = RALLY + n, open = rallyOpen(n); return [id, lapMod.RACES[n].name, open, open ? kartBestTag(id) : LOCK]; }) : []), own) + '</div>';
 }
 function bindTrackRow(root, onPick) {
   paintPicks(root);
-  $$('[data-mirror]', root).forEach((b) => b.addEventListener('click', () => { SFX.click(); kartMirrorSet(!kartMirrorOn()); b.textContent = kMirrorSay(); $('.arenarow', root).closest('.pgnew').classList.toggle('kmirrored', kartMirrorOn()); }));   /* (and the little maps turn round with it) */
+  $$('[data-mirror]', root).forEach((b) => b.addEventListener('click', () => { SFX.click(); kartMirrorSet(!kartMirrorOn()); b.textContent = kMirrorSay(); b.classList.toggle('on', kartMirrorOn()); $('.arenarow', root).closest('.pgnew').classList.toggle('kmirrored', kartMirrorOn()); }));   /* (and the little maps turn round with it) */
   $$('.arenabtn[data-track]', root).forEach((b) => b.addEventListener('click', () => {
     if (b.disabled) return;
     SFX.click(); onPick(partyKey(b.dataset.track));
@@ -51844,6 +51825,7 @@ function kartMenu() {
 }
 /* the three helps: what each one does is in its name (title: in a sentence) */
 const kAssistSay = () => '🛞 Steering ' + (progress.kartAssist === false ? 'OFF' : 'ON'), kGasSay = () => '⛽ Auto GAS ' + (kartAutoGas() ? 'ON' : 'OFF'), kTiltSay = () => '📱 Tilt ' + (progress.kartTilt ? 'ON' : 'OFF');
+const kSwitch = (q, say) => { const b = $(q); if (b) { b.textContent = say; b.classList.toggle('on', /ON$/.test(say)); b.setAttribute('aria-pressed', String(/ON$/.test(say))); } };
 function kartPickScreen(atTracks) {
   if (!lapMod) lapQuiet(() => { if ($('#kGo') && !kart) kartPickScreen(atTracks); }); lapPaperWarm();
   Music.play('title'); kartCup = null; const T = cupTracks(), mode = kartPicks.mode, cup = mode === 'cup';
@@ -51854,7 +51836,7 @@ function kartPickScreen(atTracks) {
     '<p class="tiny opt"><b>Race</b> <button type="button" class="arenabtn' + (mode === 'one' ? ' on' : '') + '" data-kmode="one">One race</button> <button type="button" class="arenabtn' + (cup ? ' on' : '') + '" data-kmode="cup">🏆 Family Cup</button> <button type="button" class="arenabtn' + (mode === 'alone' ? ' on' : '') + '" data-kmode="alone" title="Alone on the track: beat your own best time">⏱ Best time</button></p>' +
     '<p class="tiny opt"><b>Computer drivers<small>how fast they are</small></b> ' + ['easy', 'normal', 'hard'].map((l) => '<button type="button" class="arenabtn kartlvl' + (kartLevelNow() === l ? ' on' : '') + '" data-lvl="' + l + '">' + l[0].toUpperCase() + l.slice(1) + '</button>').join(' ') + '</p>' +
     '<p class="tiny opt"><b>Help</b> <button type="button" class="arenabtn" id="kAssist" title="Helps you stay on the road">' + kAssistSay() + '</button> <button type="button" class="arenabtn" id="kGas" title="The ride drives by itself, you only steer">' + kGasSay() + '</button>' + (tiltPossible() ? ' <button type="button" class="arenabtn" id="kTilt" title="Steer by turning your phone like a wheel">' + kTiltSay() + '</button>' : '') + '</p>' +
-    (cup ? '' : '<p class="tiny opt"><b>Road</b> <button type="button" class="arenabtn" data-mirror title="The same road the other way round, as in a mirror">' + kMirrorSay() + '</button></p>') + '</div></div>' +
+    (cup ? '' : '<p class="tiny opt"><b>Road</b> <button type="button" class="arenabtn' + (kartMirrorOn() ? ' on' : '') + '" data-mirror title="The same road the other way round, as in a mirror">' + kMirrorSay() + '</button></p>') + '</div></div>' +
     trackRowHTML(cup ? -1 : kartPicks.track, true, cup && T)
   );
   $$('.pickbtn[data-tag="kart"]', el.screen).forEach((b) => b.addEventListener('click', () => {
@@ -51867,8 +51849,8 @@ function kartPickScreen(atTracks) {
   }));
   bindTrackRow(el.screen, (i) => { kartPicks.track = i; if (cup) { kartPicks.mode = 'one'; kartPickScreen(true); } else whereSet('kWhere', 't', i); }); bindSteps('t'); bindPartyRow('t'); partyFrom = '';
   $('#kWhere').addEventListener('click', () => pageTo($('.arenarow', el.screen))); if (atTracks) pageTo($('.arenarow', el.screen), true);
-  $('#kAssist').addEventListener('click', () => { SFX.click(); progress.kartAssist = progress.kartAssist === false; save(); $('#kAssist').textContent = kAssistSay(); });
-  $('#kGas').addEventListener('click', () => { SFX.click(); progress.kartGas = !kartAutoGas(); save(); $('#kGas').textContent = kGasSay(); });
+  $('#kAssist').addEventListener('click', () => { SFX.click(); progress.kartAssist = progress.kartAssist === false; save(); kSwitch('#kAssist', kAssistSay()); });
+  $('#kGas').addEventListener('click', () => { SFX.click(); progress.kartGas = !kartAutoGas(); save(); kSwitch('#kGas', kGasSay()); }); kSwitch('#kAssist', kAssistSay()); kSwitch('#kGas', kGasSay());
   const kt = $('#kTilt'); if (kt) kt.addEventListener('click', () => { SFX.click(); setKartTilt(!progress.kartTilt, kt); });
   $$('.kartlvl', el.screen).forEach((b) => b.addEventListener('click', () => { SFX.click(); progress.kartLevel = b.dataset.lvl; save(); $$('.kartlvl', el.screen).forEach((o) => o.classList.toggle('on', o === b)); }));
   $('#kBack').addEventListener('click', () => { SFX.click(); kartMenu(); });
