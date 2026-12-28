@@ -2199,6 +2199,23 @@ html:not(.navon) .menu #roomBtn{--c:#9a4c1a}html:not(.navon) .menu .mbig .mitem.
 :root:root .spbar #spPlay.km-btn{background:var(--gof);color:#3a1c06;min-width:120px;font-size:24px}:root:root .spbar #spHome.km-btn{font-size:18px}:root:root .spbar .km-btn:disabled{opacity:1;filter:brightness(.6) saturate(.6)}
 :root:root #spNote{border:0;background:var(--ol);color:#ffe08a;box-shadow:0 0 0 var(--p) #ffd23f,0 0 0 calc(var(--p)*2) var(--ol);font-family:var(--display)}:root:root #spCap b{font-family:var(--display);font-size:clamp(16px,2.2vw,22px)}:root:root #spCap{font-size:15px}
 @media (orientation:portrait) and (max-width:640px){:root:root .spbar .km-btn.km-btn{flex:0 0 auto;min-width:52px;padding-inline:10px}:root:root .spbar #spPlay.km-btn{flex:1 1 90px;min-width:90px}}
+/* the words that come and go on a menu page: a wooden sign of blocks, over the title and never over a price */
+:root:root.menus .toast.menutoast{top:max(12px,env(safe-area-inset-top));border:0;border-radius:0;background:var(--cream);color:var(--ink2);box-shadow:var(--edge4),inset 0 calc(var(--p)*-1.4) #dcb981;padding:9px 18px 13px;font:700 clamp(17px,2.4vw,21px)/1.2 var(--display)}:root:root.menus .toast.menutoast b{color:#a3470f}
+/* his own hats: as big as in the shop, and what is still locked can be seen */
+:root:root .screen .shoptabs~section .hatrow,:root:root .screen .shoptabs~.hatrow{grid-template-columns:repeat(5,minmax(0,1fr));gap:calc(var(--p)*4.5);max-width:1600px;margin-inline:0;padding:var(--p);width:100%;box-sizing:border-box}
+:root:root .screen .hatrow .hatbtn.hatbtn{min-height:clamp(140px,31vh,300px);padding:10px 6px 16px;gap:6px}:root:root .screen .hatrow .hatbtn.hatbtn img{height:clamp(76px,18vh,180px);margin-top:0;object-fit:contain}:root:root .screen .hatrow .hatbtn.hatbtn span{font-size:clamp(16px,2.6vh,22px)}:root:root .screen .hatrow .hatbtn.hatbtn small{font-size:clamp(14px,2vh,16px);color:#f0d9f6}
+:root:root .screen .hatrow .hatbtn:disabled{background:rgba(22,8,40,.62)}:root:root .screen .hatrow .hatbtn:disabled img{opacity:1;filter:brightness(0) invert(1) opacity(.3)}
+@media (orientation:portrait) and (max-width:640px){:root:root .screen .shoptabs~section .hatrow,:root:root .screen .shoptabs~.hatrow{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}}
+/* playing online: two big signs under the title */
+:root:root .screen:not(.homescr) .rooms{width:min(1000px,100%);margin-inline:0;gap:calc(var(--p)*5);padding:var(--p);box-sizing:border-box}:root:root .screen .roomcard.roomcard{border-radius:0;background:rgba(10,14,48,.5);padding:20px 16px 22px}:root:root .screen .roomcard>b{font:700 clamp(22px,3vh,30px)/1.1 var(--display)}:root:root .screen .roomcard .codein{border-radius:0}
+@media (min-height:501px){:root:root .screen .roomcard .uipic{width:84px;height:84px}:root:root .screen .roomcard .btn{min-height:60px;font-size:22px}}
+/* his room on a phone: every place to tap is as big as a thumb */
+@media (pointer:coarse){:root:root .rspot{overflow:visible}:root:root .rspot::before{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}}
+:root:root.menus.navon .toast.menutoast{top:max(8px,env(safe-area-inset-top))!important;bottom:auto!important}
+@media (orientation:portrait) and (max-width:640px){:root:root .screen .hatrow .hatbtn.hatbtn{min-height:150px}:root:root .screen .hatrow .hatbtn.hatbtn img{height:84px}:root:root .screen .hatrow .hatbtn.hatbtn span{font-size:16px}:root:root.navaway .screen .scrhead h2{font-size:22px;white-space:nowrap}}
+@media (orientation:landscape){:root:root.menus.navon:not(.navaway) .toast.menutoast{left:auto!important;right:calc(150px + var(--sr,0px));transform:none}}
+@media (orientation:portrait) and (max-width:640px){:root:root.navaway .screen .scrhead.scrhead :is(h1,h2,h3){font-size:21px!important;white-space:nowrap;overflow:visible}:root:root.navaway .screen .scrhead .roomgo{min-width:42px;padding-inline:8px;margin:0}:root:root.navaway .screen .scrhead{gap:7px}}
+@media (orientation:portrait) and (max-width:640px){:root:root.navaway .screen .scrhead .title .t2{font-size:20px!important}}@media (orientation:landscape) and (max-height:500px){:root:root.menus.navon:not(.navaway) .toast.menutoast{right:calc(98px + var(--sr,0px))}}
 /* ==== HOME CSS END ==== */
 </style>
 </head>
@@ -6139,7 +6156,7 @@ function worldMapScreen(o) {
     window.KINAN.mount(host, {
       world: spot.w, at: spot.at, bonus: spot.b, annotate: owAnnotate, words: owWords, onMove: o.replay ? () => {} : owMoved, onPlay: owPlay, need3D: owNeed3D, beyond: () => { if (o.replay || !spaceOpen()) return false; spaceScreen(); return true; },   /* past World 15's castle: the Moon */
       candles: () => progress.wallet || 0, celebrate: o.celebrate, won: !!o.won || !o.replay && !o.spot && owWonAt === spotKey,
-      goal: () => { const n = innerWidth <= 640 && innerHeight > innerWidth ? nextBuy() : null; return n && { label: n.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase() + '  ' + (n.left ? n.left + ' MORE' : 'BUY IT!'), f: n.f }; },   /* what he saves for, where the top bar has no room for its sign (a phone held upright) */ notice: o.escape || o.ending ? null : o.notice,
+      goal: () => { const n = innerWidth <= 640 && innerHeight > innerWidth ? nextBuy() : null; return n && { label: n.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase() + '  ' + (n.left ? n.left + ' MORE' : 'BUY IT!'), f: n.f }; },   onGoal: () => $('#nextUp').click(), /* what he saves for, where the top bar has no room for its sign (a phone held upright) */ notice: o.escape || o.ending ? null : o.notice,
       belt: () => { const r = beltRank(), b = beltOf(r); return { label: beltLabel(r).toUpperCase().replace(' · ', '  '), color: b.color, dark: b.dark, tip: b.tip || null, stripes: b.stripes }; }   /* taekwondo: the belt in the top bar */
     });
     /* JUMP TO A LEVEL (2026-11-10): JUMP beside PLAY opens Menu › Jump to a level */
@@ -45976,7 +45993,7 @@ function navPaint() {
   if (home || !el.stage.hidden || owOn || spOn) navAway = false;   /* (once he is back in the game or on the map) */
   const on = el.stage.hidden && !owOn && !el.screen.hidden && !el.screen.classList.contains('owmode') && !Cut.on && (home || head) && !cupOn() && !el.screen.querySelector('.smlobby');
   const away = on && navAway; if (root.classList.contains('navaway') !== away) { root.classList.toggle('navaway', away); root.classList.remove('navtab'); }
-  if (bar.hidden !== (!on || away)) bar.hidden = !on || away; if (root.classList.contains('navon') !== on) { root.classList.toggle('navon', on); if (!on) { $('#petStat').before($('#nextUp')); delete root.dataset.tab; } } if (!on || away) return;   /* (the sign of what he saves for stands beside the candles: here in the bar, on the map in the corner) */
+  if (bar.hidden !== (!on || away)) bar.hidden = !on || away; if (root.classList.contains('navon') !== on) { root.classList.toggle('navon', on); if (!on) { $('#petStat').before($('#nextUp')); delete root.dataset.tab; } } if (away) { const t = { shop: 'navShop', room: 'navRoom', pets: 'navPets' }[curScreen]; if (t && root.dataset.tab !== t) root.dataset.tab = t; } if (!on || away) return;   /* (the sign of what he saves for stands beside the candles: here in the bar, on the map in the corner) */
   if (!bar.firstChild) {
     bar.innerHTML = '<div class="navin">' + NAV.map(([id, words, pic]) => '<button type="button" id="' + id + '">' + uiImg(pic) + '<span>' + words + '</span></button>').join('') + '</div><span class="navcan" id="navCan" title="Candles for the Shop"></span>';
     NAV.forEach(([id, , , f]) => $('#' + id).addEventListener('click', () => { AudioSys.init(); SFX.click(); netLeave(); if (id !== 'navSet') menuShow(false); f(); navPaint(); }));

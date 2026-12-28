@@ -581,7 +581,7 @@ function nextOn(){const w=cur();if(!onward||is3D(w)||w.travel)return -1;let i=at
 function label1(){const b=root&&root.querySelector('#owPlay'),n=nextOn()>=0;if(b&&b.dataset.n!==String(n)){b.dataset.n=String(n);b.textContent=n?'NEXT':'PLAY';b.setAttribute('aria-label',n?'Go on to the next level':'Play this level');}}
 function stay(){if(onward){onward=false;label1();}}
 function tapOn(){if(tapTo&&tapTo.w===cur()&&tapTo.i===at){const p=tapTo.play;tapTo=null;if(p)play();return;}if(!tapTo||tapTo.w!==cur()){tapTo=null;return;}const a=at;go(tapTo.i>at?1:-1);if(!walk||walk.from!==a)tapTo=null;}
-function tap(e){if(!mounted||busy||fly||cross||banner||is3D(cur())||cur().travel)return;const r=cv.getBoundingClientRect(),X=(e.clientX-r.left)*VW/r.width+camX,Y=(e.clientY-r.top)*VH/r.height+camY,w=cur();
+function tap(e){if(!mounted||busy||fly||cross||banner||is3D(cur())||cur().travel)return;const r=cv.getBoundingClientRect(),gb=goalBox,gx=(e.clientX-r.left)*VW/r.width,gy=(e.clientY-r.top)*VH/r.height;if(gb&&opts.onGoal&&gx>gb[0]-6&&gx<gb[0]+gb[2]+6&&gy>gb[1]-5&&gy<gb[1]+gb[3]+8){opts.onGoal();return;}const X=(e.clientX-r.left)*VW/r.width+camX,Y=(e.clientY-r.top)*VH/r.height+camY,w=cur();
   let b=-1,bd=Math.max(17,24*VW/r.width);w.stops.forEach((s,i)=>{if(skip(s))return;const d=Math.hypot(s.at[0]-X,s.at[1]-4-Y);if(d<bd){bd=d;b=i;}});
   if(b<0)return;stay();if(walk){tapTo={w,i:b};return;}if(b===at){tapTo=null;play();return;}tapTo={w,i:b};tapOn();}
 function play(){if(!mounted||busy)return;if(window.KINAN3D&&KINAN3D.active){KINAN3D.play();return;}if(banner||cross)return;
@@ -833,12 +833,13 @@ function plaque(name){if(bfWidth(name,10)+34>VW)name=name.split('  -  ')[0];cons
   hudNext.push([X-2,Y-2,w+4,24]);G=x;px('#1b1220',X-2,Y-2,w+4,24);px('#c9922f',X-1,Y-1,w+2,22);px('#ffe58a',X-1,Y-1,w+2,1);px('#141632',X+1,Y+1,w-2,18);bfDraw(x,name,X+14,Y+(sz===8?8:7),'#f6c445',sz);}
 function crossLabel(o,d){return o.travel?o.hud:(d>0?'ON TO ':'BACK TO ')+wName(o)+'  '+o.hud;}
 function hud(){if(!FILL)return hudIn();const v=VW,n=hudNext.length;x.save();x.translate(SF[0],OB[1]);VW=v-SF[0]-SF[1];try{hudIn();}finally{VW=v;x.restore();}for(let i=n;i<hudNext.length;i++){hudNext[i][0]+=SF[0];hudNext[i][1]+=OB[1];}}
-function hudIn(){G=x;const hw=(cross&&cross.d>cross.len/2)?W[cross.other]:cur();const s=hw.travel?hw.hud:wName(hw)+(VW<432?'':'   '+hw.hud);const w=bfWidth(s,9)+14;hudNext.push([6,6,w,18]);px('rgba(17,19,43,.86)',6,6,w,18);px('#3a3f86',6,6,w,1);px('#3a3f86',6,23,w,1);txt(s,12,11,'#f6c445',9,1);
+let goalBox=null;   /* where the sign of what he saves for is drawn: a tap on it opens the shop (2026-12-28) */
+function hudIn(){G=x;goalBox=null;const hw=(cross&&cross.d>cross.len/2)?W[cross.other]:cur();const s=hw.travel?hw.hud:wName(hw)+(VW<432?'':'   '+hw.hud);const w=bfWidth(s,9)+14;hudNext.push([6,6,w,18]);px('rgba(17,19,43,.86)',6,6,w,18);px('#3a3f86',6,6,w,1);px('#3a3f86',6,23,w,1);txt(s,12,11,'#f6c445',9,1);
   if(opts.bare)return;   /* (the bar above says it already, and the drawn title is here) */
   const cs=(opts.treat||(opts.cane?'CANDY CANES':'CANDLES'))+'  '+(opts.candles?opts.candles():0),cw=Math.max(82,bfWidth(cs,8)+16),cx0=VW-6-cw;hudNext.push([cx0,6,cw,18]);px('rgba(17,19,43,.86)',cx0,6,cw,18);px('#3a3f86',cx0,6,cw,1);px('#3a3f86',cx0,23,cw,1);txt(cs,cx0+8,11,'#eef0ff',8,0);
   /* taekwondo (2026-10-28): Kinan's belt, a small belt icon + "BLUE BELT  2 STRIPES", left of the candles (under them when the world name is long) */
   const b=opts.belt?opts.belt():null;let gy=26;const goal=()=>{   /* what he saves for (2026-12-25): the thing, how many candles more, a gold line that fills */
-    const g=opts.goal?opts.goal():null;if(!g)return;const gw=bfWidth(g.label,8)+16,gx=VW-6-gw;hudNext.push([gx,gy,gw,18]);px('rgba(17,19,43,.86)',gx,gy,gw,18);px('#3a3f86',gx,gy,gw,1);px('#3a3f86',gx,gy+16,gw,2);px('#f6c445',gx,gy+16,Math.round(gw*g.f),2);txt(g.label,gx+8,gy+5,g.f>=1?'#f6c445':'#eef0ff',8,0);};
+    const g=opts.goal?opts.goal():null;if(!g)return;const gw=bfWidth(g.label,8)+16,gx=VW-6-gw;goalBox=[gx+(FILL?SF[0]:0),gy+(FILL?OB[1]:0),gw,18];hudNext.push([gx,gy,gw,18]);px('rgba(17,19,43,.86)',gx,gy,gw,18);px('#3a3f86',gx,gy,gw,1);px('#3a3f86',gx,gy+16,gw,2);px('#f6c445',gx,gy+16,Math.round(gw*g.f),2);txt(g.label,gx+8,gy+5,g.f>=1?'#f6c445':'#eef0ff',8,0);};
   if(!b){goal();return;}
   const bs=b.label,bw=bfWidth(bs,8)+32,row1=cx0-4-bw>6+w+4,bx0=row1?cx0-4-bw:VW-6-bw,by=row1?6:26;
   hudNext.push([bx0,by,bw,18]);px('rgba(17,19,43,.86)',bx0,by,bw,18);px('#3a3f86',bx0,by,bw,1);px('#3a3f86',bx0,by+17,bw,1);
