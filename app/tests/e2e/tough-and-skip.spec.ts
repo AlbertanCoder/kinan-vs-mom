@@ -36,22 +36,22 @@ test('How tough? starts on medium, is one tap on the title, is kept, and the Set
   const touch = !!info.project.use.hasTouch, errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await open(page);
-  const on = (box: string) => page.locator(`${box} [aria-checked="true"]`).getAttribute('data-tough');
+  const list = async () => { if (!(await page.locator('#toughTitle').isVisible())) await press(page, '#homeTough', touch); await expect(page.locator('#toughTitle')).toBeVisible(); };   /* (2026-12-28: the button beside PLAY opens the three) */
+  await list(); const on = (box: string) => page.locator(`${box} [aria-checked="true"]`).getAttribute('data-tough');
   expect(await on('#toughTitle')).toBe('medium');
   for (const k of ['easy', 'hard']) {
-    await press(page, `#toughTitle [data-tough="${k}"]`, touch);
-    await expect.poll(() => on('#toughTitle')).toBe(k);
+    await list(); await press(page, `#toughTitle [data-tough="${k}"]`, touch);
+    await expect(page.locator('#homeTough')).toHaveText(k === 'easy' ? 'Easy' : 'Hard'); await list(); await expect.poll(() => on('#toughTitle')).toBe(k);
     expect(await saved(page)).toEqual([k, true]);
   }
   await page.reload();
   await page.waitForFunction(() => !!(window as unknown as W).__k11 && (window as unknown as W).KinanLevels.ready);
-  expect(await on('#toughTitle')).toBe('hard');
-  await page.locator('#titleMenuBtn').click({ force: true });
-  await page.locator('#settingsBtn').click();
+  await list(); expect(await on('#toughTitle')).toBe('hard');
+  await press(page, '.hpop .hx', touch); await press(page, '#navSet', touch);
   expect(await on('#toughSet')).toBe('hard');
   await press(page, '#toughSet [data-tough="easy"]', touch);
   await expect.poll(() => on('#toughSet')).toBe('easy');
-  expect(await on('#toughTitle')).toBe('easy');
+  await press(page, '#navGames', touch); await expect(page.locator('#homeTough')).toHaveText('Easy'); await list(); expect(await on('#toughTitle')).toBe('easy'); await press(page, '#navSet', touch);
   for (const b of await page.locator('#toughSet .toughb').all()) expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(36);
   expect(errors).toEqual([]);
 });

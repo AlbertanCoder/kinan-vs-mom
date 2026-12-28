@@ -65,7 +65,14 @@ for (const k of Object.keys(POP)) { const p = POP[k]; add(p.who, p.start, 's2 po
 for (const k of Object.keys(SUM)) { add(SUM[k].who, SUM[k].start, 's2 summit ' + k); add(SUM[k].who, SUM[k].friend, 's2 summit ' + k); }
 for (const m of html.matchAll(/Object\.assign\(S2_SUMMITS, (\{[\s\S]*?\n\})\);/g)) { const X = vm.runInContext('(' + m[1] + ')', vm.createContext({}));   /* the tallest tree's squirrel */
   for (const k of Object.keys(X)) { add(X[k].who, X[k].start, 'xmas summit ' + k); add(X[k].who, X[k].friend, 'xmas summit ' + k); } }
+{ const m = /Object\.assign\(S2_RISES, (\{[\s\S]*?\n\})\);/.exec(html); if (m) Object.assign(RISE, vm.runInContext('(' + m[1] + ')', vm.createContext({}))); }   /* the Christmas ones too */
 for (const k of Object.keys(RISE)) add(RISE[k].say[0], RISE[k].say[1], 's2 rise ' + k);
+/* World 11, the Last Stand: the family's tip after a lost try is put together from who says it and which move got him (index.html x11Tip): all of them, exactly as they are said */
+{ const a = html.indexOf('const W11_TIPPERS = '), b = html.indexOf('\nfunction x11Tip(A) {', a), e = html.indexOf('\n}\n', b);
+  if (a < 0 || b < 0 || e < 0) throw new Error('the Last Stand tips have moved: teach this tool where they are');
+  const c = vm.createContext({ ARENA_LINES: {}, said: [], arenaSay() {}, arenaLog() {} }); vm.runInContext(html.slice(a, e + 3) + ';this.W = W11_TIPPERS; this.M = Object.keys(W11_TIPS); this.tip = x11Tip;', c);
+  c.W.forEach((w, i) => { for (const mv of c.M) { const A = { x: { lastMove: mv }, tips: { length: i, push(t) { add(t.who, t.text, 'last stand tip ' + mv); } } }; c.tip(A); } }); }
+{ const R = lit('ROOM_TALK'); for (const k of Object.keys(R)) for (const q of R[k]) add(q[1], q[2], "Kinan's room " + k); }
 const cleanSaid = (t) => String(t).replace(/<[^>]+>/g, '').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}]/gu, '').replace(/\s*\+\d+\s*$/, '').replace(/\s+/g, ' ').trim();   /* = index.html s2CleanSaid */
 const S2_SAID = [   /* said from the code: the tips, the chase's own lines, and the helpers' messages (toast) as they are said in a Season 2 level */
   ['GLITCHY', 'Jump ON his head, Kinan! Land on top of him!'], ['ANNIE', 'AVALANCHE! Run, Kinan, RUN! Do not look back!'], ['GLITCHY', 'Phew! We out-ran it!'],

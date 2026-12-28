@@ -15,7 +15,7 @@ async function boot(page: Page, save: object, size = { width: 844, height: 390 }
   await page.goto(URL_); await page.waitForFunction(() => (window as any).__k11 && (window as any).KinanLevels?.ready);
   return errors;
 }
-const room = async (page: Page) => { await page.locator('#menuBtn').click(); if (await page.locator('#roomBtn').isVisible()) await page.locator('#roomBtn').click(); else { await page.locator('#shopBtn').click(); await page.locator('#roomSign').click(); } /* (on a small phone the button steps aside for the Shop's sign) */ await expect(page.locator('#roomGo')).toBeAttached(); };
+const room = async (page: Page) => { await page.locator('#navRoom').click(); /* (2026-12-28: in the bar on every page) */ await expect(page.locator('#roomGo')).toBeAttached(); };
 const saved = (page: Page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k)!), KEY);
 const spot = (page: Page, id: string) => page.locator(`.rspot[data-id=${id}]`);
 
@@ -114,7 +114,7 @@ test('keyboard and gamepad: from the menu into the room, along the things, buy o
   });
   const errors = await boot(page, saveOf(1, 200), { width: 1280, height: 720 });
   const at = () => page.evaluate(() => { const e = document.activeElement as HTMLElement; return e.dataset.id || e.id; });
-  await page.keyboard.press('Escape'); await page.locator('#shopBtn').focus(); await page.keyboard.press('ArrowDown'); expect(await at()).toBe('roomBtn'); await page.keyboard.press('Enter');
+  await page.locator('#navShop').focus(); await page.keyboard.press('ArrowRight'); expect(await at()).toBe('navRoom'); await page.keyboard.press('Enter');
   await spot(page, 'dino').focus(); await page.keyboard.press('ArrowRight'); expect(await at()).toBe('globe'); await expect(page.locator('#rbName')).toHaveText('Snow globe');
   await page.keyboard.press('Enter'); await page.waitForTimeout(300); expect((await saved(page)).owned).toEqual([]); await page.keyboard.press('Enter'); await expect(spot(page, 'globe')).toHaveClass(/own/);
   await page.evaluate(() => { (window as any).__padOn = true; window.dispatchEvent(new Event('gamepadconnected')); });
@@ -126,7 +126,7 @@ test('keyboard and gamepad: from the menu into the room, along the things, buy o
 
 test('the shop leads to the room and back; a price he can pay is marked; its own things and prices are as before', async ({ page }) => {
   const errors = await boot(page, saveOf(1, 65), { width: 1366, height: 768 });
-  await page.locator('#menuBtn').click(); await page.locator('#shopBtn').click();
+  await page.locator('#navShop').click();
   await expect(page.locator('.shopcard[data-item="outfit:hoodie"]')).toHaveClass(/can/); await expect(page.locator('.shopcard[data-item="outfit:dino"]')).toHaveClass(/save/);
   expect(await page.locator('.shopcard small').evaluateAll((l) => l.reduce((s, e) => s + parseInt(e.textContent!, 10), 0))).toBe(2030);
   await expect(page.locator('#roomSign')).toContainText('Brick dinosaur: 15 more');
@@ -155,7 +155,7 @@ test('a damaged save: the two new fields come back clean, and nothing he owns is
 
 for (const [width, height] of [[844, 390], [667, 375], [568, 320], [390, 844]] as const) {
   test(`"Start a brand-new game?" is one page at ${width}x${height}: the question with its Yes and No`, async ({ page }) => {
-    await boot(page, saveOf(3, 640), { width, height }); await page.locator('#newBtn').click();
+    await boot(page, saveOf(3, 640), { width, height }); await page.locator('#homeMore').click(); await page.locator('#newBtn').click();
     await expect(page.locator('#startOverNo')).toBeInViewport({ ratio: 1 }); await expect(page.locator('#startOverYes')).toBeInViewport({ ratio: 1 }); await expect(page.locator('.screen .pager')).toBeHidden();
     await page.locator('#startOverYes').click(); const s = await saved(page); expect(s.owned).toEqual([]); expect(s.wallet).toBe(0);
   });

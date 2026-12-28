@@ -234,13 +234,13 @@ test.describe('World 12 finale', () => {
     expect(map).not.toMatch(/'[^']*(SASKTEL|REMAI)[^']*'/);
     expect(readFileSync(`${ROOT}index.html`, 'utf8')).toContain('const OW_RELEASED = 15;');
     /* 3D Saskatoon is the four-level bonus: no gallery button */
-    await page.locator('#titleMenuBtn').click();
+    await page.locator('#startBtn').click(); await expect(page.locator('#owHost .km-canvas')).toBeVisible(); await page.locator('#menuBtn').click();
     await expect(page.locator('#menu')).toBeVisible();
     await expect(page.locator('#galleryBtn')).toBeHidden();
     await page.locator('#menuX').click();
     /* all of 3D Saskatoon opened in this tab (the dev hook): the button shows and opens the 11 gifts over the menu */
     await page.evaluate(() => (window as unknown as Win).__k11.bonus3dFull(true));
-    await page.locator('#titleMenuBtn').click();
+    await page.locator('#menuBtn').click();
     await expect(page.locator('#galleryBtn')).toBeVisible();
     await page.locator('#galleryBtn').click();
     await expect(page.locator('#memoryGallery .gift')).toHaveCount(11);

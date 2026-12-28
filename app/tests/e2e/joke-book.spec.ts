@@ -9,7 +9,7 @@ const SEED = { unlocked: 3, beaten: [], introSeen: true, portraitOk: true, level
 async function open(page: Page, extra: Any = {}) {
   await page.addInitScript(([k, v]) => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem(k, v); sessionStorage.setItem('seeded', '1'); } }, [SAVE, JSON.stringify({ ...SEED, ...extra })]);
   await page.goto(URL);
-  await page.waitForFunction(() => !!(window as unknown as W).__k11 && !!document.querySelector('#titleMenuBtn') && !!(window as unknown as { KinanLevels?: { ready: boolean } }).KinanLevels?.ready);
+  await page.waitForFunction(() => !!(window as unknown as W).__k11 && !!document.querySelector('#xmasBtn') && !!(window as unknown as { KinanLevels?: { ready: boolean } }).KinanLevels?.ready);
 }
 const saved = (page: Page) => page.evaluate((k) => Object.keys((JSON.parse(localStorage.getItem(k) || '{}') as { jokes?: Any }).jokes || {}).sort(), SAVE);
 /* beside Dad, everybody else quiet: n frames without moving; the line ends when the talking is stopped */
@@ -38,8 +38,7 @@ test('standing still beside Dad gets a joke, running past does not, and the save
 
 test('the Christmas book: three pages, the joke read again by a tap, nothing to scroll, Back goes back', async ({ page }) => {
   await open(page, { jokes: { xj01: 1, xj05: 1, junk: 1 } });
-  await page.evaluate(() => (document.querySelector('#titleMenuBtn') as HTMLElement).click());
-  await page.locator('#bookBtn').click();
+  await page.locator('#xmasBtn').click(); await page.locator('#homeBook').click();   /* 2026-12-28: beside the special's yellow button */
   await expect(page.locator('#bookTabs')).toContainText('2 of 40');
   await expect(page.locator('#bookBody .bk')).toHaveCount(40);
   await expect(page.locator('#bookBody .bk.got')).toHaveCount(2);
@@ -54,12 +53,12 @@ test('the Christmas book: three pages, the joke read again by a tap, nothing to 
   await expect(page.locator('#bookBody .bk.got')).toHaveText(/1-2/);
   expect(await page.evaluate(() => { const m = document.querySelector('#menuBook')!; return m.scrollHeight - m.clientHeight; })).toBeLessThanOrEqual(1);
   await page.locator('#bookBack').click();
-  await expect(page.locator('#menuMain')).toBeVisible();
+  await expect(page.locator('#menu')).toBeHidden(); await expect(page.locator('#homeBook')).toBeVisible();
 });
 
-test('somebody who has never been to the Christmas special has no book in the menu', async ({ page }) => {
+test('somebody who has never been to the Christmas special has an empty book, and none in the menu of the map', async ({ page }) => {
   await open(page, { xmas: {}, goldenCandles: {} });
-  await page.evaluate(() => (document.querySelector('#titleMenuBtn') as HTMLElement).click());
+  await page.locator('#startBtn').click(); await expect(page.locator('#owHost .km-canvas')).toBeVisible(); await page.locator('#menuBtn').click();
   await expect(page.locator('#settingsBtn')).toBeVisible();
   await expect(page.locator('#bookBtn')).toBeHidden();
 });

@@ -42,7 +42,7 @@ test('Start over, damaged saves and a browser that keeps nothing: still open', a
   await open(page);
   await page.locator('#newBtn').click(); await page.locator('#startOverYes').click(); await expect(page.locator('body')).not.toContainText(/still wrapped/i);
   await page.evaluate(() => { for (const k of ['kinan-remaster-v1', 'kinan-remaster-v1-backup']) localStorage.setItem(k, '{broken'); });
-  await page.reload(); await expect(page.locator('#titleMenuBtn, #startBtn').first()).toBeVisible(); await expect(page.locator('body')).not.toContainText(/still wrapped/i);
+  await page.reload(); await expect(page.locator('.homescr .hplay')).toBeVisible(); await expect(page.locator('body')).not.toContainText(/still wrapped/i);
   const p2 = await context.newPage(); await p2.addInitScript(() => { localStorage.clear(); Storage.prototype.setItem = () => { throw new Error('full'); }; });
   await p2.goto(`${URL}?xmas=1`); await expect(p2.locator('.km-r')).toBeVisible({ timeout: 20_000 }); await expect(p2.locator('#giftForm')).toHaveCount(0);
 });

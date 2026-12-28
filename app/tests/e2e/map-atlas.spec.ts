@@ -9,7 +9,7 @@ for (const xmas of [false, true]) test(`${xmas ? 'the four Christmas maps' : 'th
   const errors: string[] = []; page.on('pageerror', (e) => errors.push(String(e))); page.on('console', (m) => { if (/look map|\[map\]/.test(m.text())) errors.push(m.text().slice(0, 300)); });
   await page.addInitScript(() => { (window as any).KV_MAPCHECK = {}; const s = JSON.stringify({ unlocked: 165, beaten: [], introSeen: true, portraitOk: true, toughSet: true, tough: 'medium', xopen: true, bonus3dMoved: true, bah12: true, beltSeen: 12, endingSeen: true, s2FinalSeen: true, muted: true }); for (const k of ['kinan-remaster-v1', 'kinan-remaster-v1-backup']) localStorage.setItem(k, s); });
   await page.goto(BASE); await page.waitForFunction(() => { const w = window as any; return w.__k11 && w.KinanLevels && w.KinanLevels.ready; });
-  await page.evaluate((x) => document.getElementById(x ? 'xmasBtn' : 'startBtn')!.click(), xmas); await page.waitForFunction(() => { const K = (window as any).KINAN; return !!K && K.state().mounted; }, undefined, { timeout: 60_000 });
+  if (xmas) await page.locator('#xmasBtn').click(); await page.locator(xmas ? '#xmasGo' : '#startBtn').click(); await page.waitForFunction(() => { const K = (window as any).KINAN; return !!K && K.state().mounted; }, undefined, { timeout: 60_000 });
   expect(await page.evaluate(() => (window as any).KINAN.looked())).toBe(false);
   const r = await page.evaluate(async (x) => {
     const w = window as any, K = w.KINAN, W = x ? K.X : K.W, sum = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0) + ':' + s.length; };

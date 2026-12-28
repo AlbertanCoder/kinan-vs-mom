@@ -461,7 +461,7 @@ test.describe('World 11 · on the map, and the ending', () => {
     const errors = watchErrors(page);
     await seedSave(page, { beltSeen: 11, blackBelt: true, wmap: { w: 11, at: 10 } }, (id: string) => /^11-/.test(id) && id !== '11-castle', 15);   /* the build's release (Season 2) */
     /* before: still "Kinan vs. Mom" */
-    await expect(page.locator('#screen h1.title .t1')).toHaveText('Kinan vs. Mom');
+    await expect(page.locator('#screen .htitle')).toHaveText('Kinan vs. Mom');
     const e0 = await dev(page).ending();
     expect(e0).toMatchObject({ name: 'Kinan vs. Mom', worldsName: false, glitchyTeam: false, endingSeen: false, menuBtn: false });
     expect(e0.title.startsWith('Kinan vs. Mom')).toBe(true);
@@ -532,12 +532,12 @@ test.describe('World 11 · on the map, and the ending', () => {
     /* it stays after a reload: the title says Kinan vs. Worlds */
     await page.reload();
     await page.waitForFunction(() => !!(window as unknown as Win).__k11 && (window as unknown as Win).KinanLevels?.ready);
-    await expect(page.locator('#screen h1.title .t1')).toHaveText('Kinan vs. Worlds');
+    await expect(page.locator('#screen .htitle')).toHaveText('Kinan vs. Worlds');
     expect(await dev(page).ending()).toMatchObject({ name: 'Kinan vs. Worlds', worldsName: true, glitchyTeam: true, menuBtn: true });
     /* the menu replays it, and every part can be skipped (the 3D cutscene after its first 3 s) */
     await page.evaluate(() => (window as unknown as { __k11: MapDev }).__k11.cutSpeed(1));
-    await page.locator('#titleMenuBtn').click();
-    await page.locator('#endingBtn').click();
+    await page.locator('#homeMore').click();
+    await page.locator('#homeEnd').click();
     await expect.poll(async () => (await dev(page).cut()).mode).toBe('ending');
     expect((await dev(page).cut()).ending!.replay).toBe(true);
     const order: string[] = [];

@@ -19,7 +19,7 @@ async function open(page: Page, more = '', save: Any = {}) {
     w.f = (i: number) => k.smash.state().fighters[i]; w.hold = (o: Any) => k.smash.setInput(0, { left: false, right: false, up: false, down: false, jump: false, atk: false, shield: false, ...o }); });
 }
 const phone = async (browser: Browser, save: Any = {}) => { const c = await browser.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' }), page = await c.newPage(); await open(page, '&touch=1', save); return page; };   /* sideways in his hands, thumbs on the glass */
-const goPick = async (page: Page) => { for (const id of ['#titleMenuBtn', '#partyBtn', '#smashBtn', '#smCpu']) await page.locator(id).click(); await expect(page.locator('#smGo')).toBeVisible(); };
+const goPick = async (page: Page) => { if (!(await page.locator('#titleBrawl').evaluate((c) => c.classList.contains('on')))) await page.locator('#titleBrawl').click(); await page.locator('#smCpu').click(); await expect(page.locator('#smGo')).toBeVisible(); };
 const level = (page: Page) => page.evaluate(() => [document.querySelector('[data-level].go')?.getAttribute('data-level'), document.querySelectorAll('.place[data-place]').length - 1, document.querySelector('.pickbtn.on')?.getAttribute('data-who')].join(' '));
 test.afterEach(() => { expect(errors).toEqual([]); });
 

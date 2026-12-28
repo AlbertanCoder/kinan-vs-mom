@@ -155,8 +155,7 @@ test.describe('QA fix: the six pets can be rescued', () => {
     const errors = watchErrors(page);
     await boot(page);
     /* before: every card is locked */
-    await page.locator('#menuBtn').click(); /* 2026-10-28: Pets / Shop / How to play are in THE MENU (c2-menu.spec.ts) */ 
-    await page.locator('#petsBtnP').click();
+    await page.locator('#navPets').click();
     await expect(page.locator('.petcard')).toHaveCount(6);
     await expect(page.locator('.petcard.locked')).toHaveCount(6);
     await page.locator('#petsBack').click();
@@ -174,8 +173,7 @@ test.describe('QA fix: the six pets can be rescued', () => {
     /* a fresh load (the rescues were saved), then Pets: all six found; the first cat and dog rescued joined the team (fixes run 2) */
     await page.goto(DEV_URL);
     await page.waitForFunction(() => !!(window as unknown as Win).__k11 && (window as unknown as Win).KinanLevels?.ready);
-    await page.locator('#menuBtn').click(); /* 2026-10-28: Pets / Shop / How to play are in THE MENU (c2-menu.spec.ts) */
-    await page.locator('#petsBtnP').click();
+    await page.locator('#navPets').click();
     await expect(page.locator('.petcard.locked')).toHaveCount(0);
     for (const [, , name] of PETS) await expect(page.locator('.petcard').filter({ hasText: name })).toHaveCount(1);
     await expect(page.locator('.petcard.on')).toHaveCount(2);
@@ -275,8 +273,7 @@ test.describe('Fixes run 2: pets join the team', () => {
     /* sending her home on the Pets screen is still his choice, and it survives a reload */
     await page.reload();
     await page.waitForFunction(() => !!(window as unknown as Win).__k11 && (window as unknown as Win).KinanLevels?.ready);
-    await page.locator('#menuBtn').click();
-    await page.locator('#petsBtnP').click();
+    await page.locator('#navPets').click();
     await page.locator('.petcard[data-equip="cat1"]').click();
     await expect(page.locator('.petcard.on')).toHaveCount(0);
     await page.reload();

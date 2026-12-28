@@ -26,7 +26,7 @@ async function seed(page: Page, o: { unlocked: number; beatenTo: number; wonWorl
 }
 async function openMap(page: Page): Promise<void> {
   await page.goto(PROD_URL);
-  await page.locator('#menuBtn').click(); await page.locator('#partyBtn').click(); await page.locator('#classicBtn').click();   /* 2026-10-28: Classic stages are in THE MENU's All games */
+  await page.locator('#cardOld').click(); await page.locator('#classicGo').click();   /* 2026-12-28: the 2026 Original has its own card on the front page */
   await expect(page.locator('.maptitle')).toBeVisible();
 }
 async function dismissStory(page: Page): Promise<void> {

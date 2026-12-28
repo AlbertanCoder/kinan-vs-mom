@@ -26,7 +26,7 @@ test('after a win: the sign opens the page with the thing it names, NEXT is stil
 test('hats: so many levels beaten unlock them, an old save keeps its stars; no friends nobody can get', async ({ page }) => {
   const ids = Array.from({ length: 9 }, (_, i) => (i < 8 ? `1-${i + 1}` : '1-castle'));
   await open(page, { levelsBeaten: Object.fromEntries(ids.map((i) => [i, 1])) });
-  await page.locator('#menuBtn').click(); await page.locator('#shopBtn').click();
+  await page.locator('#navShop').click();
   await expect(page.locator('[data-hat="ninja"]')).toBeEnabled(); await expect(page.locator('[data-hat="crown"]')).toBeDisabled(); await expect(page.locator('[data-hat="crown"]')).toContainText('18'); await expect(page.locator('.friendrow')).toHaveCount(0);
 });
 for (const [id, who] of [['13-castle', 'samurai'], ['15-castle', 'gargoyle']] as const) test(`${id}: the picture stays as it was in the fight until LEVEL CLEAR`, async ({ page }) => {

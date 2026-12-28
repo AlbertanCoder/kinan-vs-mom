@@ -100,11 +100,11 @@ test.describe('Systems & Flow — saves, world unlocks and purchases survive the
     await page.reload();
     await page.waitForFunction(() => typeof (window as unknown as { __k11?: Dev }).__k11 === 'object');
     /* 2026-10-27: title PLAY opens the overworld map; a half-played classic stage resumes from the
-       "Classic stages" button (2026-10-28: in THE MENU's All games), which names where it left off */
-    await page.locator('#menuBtn').click();
-    await page.locator('#partyBtn').click();
-    await expect(page.locator('#classicBtn')).toHaveAttribute('title', /at the boss/);
-    await page.locator('#classicBtn').click();
+       card of the 2026 Original (2026-12-28), which names where it left off */
+    await page.locator('#cardOld').click();
+    await expect(page.locator('.hline')).toContainText('at the boss');
+    await expect(page.locator('#classicGo')).toHaveText('Continue');
+    await page.locator('#classicGo').click();
     await expect(page.locator('#stage')).toBeVisible();
     await dismissStory(page);   /* the boss fight starts over from its intro */
     await expect.poll(() => page.evaluate(() => (window as unknown as { __k11: Dev }).__k11.state().stage)).toBe(71);
@@ -134,8 +134,7 @@ test.describe('Systems & Flow — saves, world unlocks and purchases survive the
     const open = () => page.evaluate(() => [2, 3, 4, 5, 6].map((n) => (window as unknown as { __k11: Dev }).__k11.worlds.open(n)));
     expect(await open()).toEqual([true, true, true, true, false]);   /* World 5 by beating World 4; World 6 waits for World 5 */
     /* a real save commit (current + backup), then a reload: the same worlds are open, and the old codes are gone */
-    await page.locator('#menuBtn').click();
-    await page.locator('#settingsBtn').click();
+    await page.locator('#navSet').click();
     await page.locator('#snd').click();
     await page.reload();
     await page.waitForFunction(() => typeof (window as unknown as { __k11?: Dev }).__k11 === 'object');
@@ -156,8 +155,7 @@ test.describe('Systems & Flow — saves, world unlocks and purchases survive the
       }),
     });
     await page.goto(PROD_URL);
-    await page.locator('#menuBtn').click();   /* 2026-10-28: the Shop is in THE MENU (c2-menu.spec.ts) */
-    await page.locator('#shopBtn').click();
+    await page.locator('#navShop').click();
     await expect(page.locator('#walletN')).toBeVisible();
     const card = page.locator('.shopcard:not(.own):visible').first();
     await expect(card).toBeVisible();
@@ -170,8 +168,7 @@ test.describe('Systems & Flow — saves, world unlocks and purchases survive the
 
     /* ...the player closes the tab and comes back: it is still theirs */
     await page.reload();
-    await page.locator('#menuBtn').click();
-    await page.locator('#shopBtn').click();
+    await page.locator('#navShop').click();
     await expect(page.locator(item)).toHaveClass(/own/);
     const saved = await page.evaluate((k) => JSON.parse(localStorage.getItem(k) || '{}') as { owned: string[] }, CURRENT);
     expect(saved.owned).toContain(id);

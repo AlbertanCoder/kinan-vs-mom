@@ -157,8 +157,7 @@ test.describe('legacy save backup and recovery', () => {
     await page.goto(PRODUCTION_URL);
 
     expect(await page.evaluate(() => typeof (window as unknown as { __k11?: unknown }).__k11)).toBe('undefined');
-    await page.locator('#menuBtn').click();   /* 2026-10-28: the sound switch is on THE MENU's Settings page */
-    await page.locator('#settingsBtn').click();
+    await page.locator('#navSet').click();
     await page.locator('#snd').click();
 
     const current = JSON.parse((await readKey(page, CURRENT)) as string) as Progress & { sound: boolean };

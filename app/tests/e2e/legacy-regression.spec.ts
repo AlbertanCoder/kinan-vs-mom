@@ -19,7 +19,7 @@ function watchErrors(page: Page): string[] {
 
 async function openTitle(page: Page): Promise<void> {
   await page.goto(GAME_URL);
-  await expect(page.locator('#screen h1.title .t1')).toHaveText('Kinan vs. Mom');
+  await expect(page.locator('#screen .htitle')).toHaveText('Kinan vs. Mom');
 }
 
 /** Go back to the title screen from any menu without relying on its layout. */
@@ -29,18 +29,16 @@ async function backToTitle(page: Page): Promise<void> {
 }
 
 test.describe('legacy game regression (real game, no downgrade)', () => {
-  /* 2026-10-28 (Shad): the title is PLAY / Start over / Menu; every mode and tool moved into THE MENU (All games has
-     Family Brawl, Family Kart and Builder); the reward code button is gone (everything unlocks by playing) */
-  test('the title and its menu keep every mode and tool (no reward code)', async ({ page }) => {
+  /* 2026-12-28 (Shad: "each game has its own button"): every game has a card on the front page, every tool is in the bar or behind More;
+     the reward code button is gone (everything unlocks by playing) */
+  test('the title keeps every mode and tool (no reward code)', async ({ page }) => {
     const errors = watchErrors(page);
     await openTitle(page);
     await expect(page.locator('#startBtn')).toBeVisible();
-    await expect(page.locator('#titleMenuBtn')).toBeVisible();
     await expect(page.locator('#titleCv')).toBeVisible();   /* 2026-12-22: the title is a picture of the family; the small icon stays only for narrow layouts */
-    await page.locator('#menuBtn').click();
-    for (const id of ['#howBtn', '#shopBtn', '#petsBtnP', '#settingsBtn', '#introBtn']) await expect(page.locator(id), `${id} must be in the menu`).toBeVisible();
-    await page.locator('#partyBtn').click();
-    for (const id of ['#smashBtn', '#kartBtn', '#buildBtn']) await expect(page.locator(id), `${id} must be in the menu's All games`).toBeVisible();
+    for (const id of ['#cardMom', '#xmasBtn', '#titleKart', '#titleBrawl', '#titleBuild', '#navGames', '#navShop', '#navRoom', '#navPets', '#navSet']) await expect(page.locator(id), `${id} must be on the front page`).toBeVisible();
+    await page.locator('#homeMore').click();
+    for (const id of ['#homeHow', '#homeIntro']) await expect(page.locator(id), `${id} must be behind More`).toBeVisible();
     await expect(page.locator('#codeBtn')).toHaveCount(0);
     expect(errors).toEqual([]);
   });
@@ -80,22 +78,21 @@ test.describe('legacy game regression (real game, no downgrade)', () => {
     expect(errors).toEqual([]);
   });
 
-  const menus: { name: string; button: string; heading: RegExp }[] = [
-    { name: 'Family Brawl', button: '#smashBtn', heading: /Family Brawl/ },
-    { name: 'Family Kart', button: '#kartBtn', heading: /Family Kart/ },
-    { name: 'Builder', button: '#buildBtn', heading: /Builder/ },
-    { name: 'Party Shop', button: '#shopBtn', heading: /Party Shop/ },
-    { name: 'How to play', button: '#howBtn', heading: /story and the moves/i },
+  const menus: { name: string; button: string; go?: string; heading: RegExp }[] = [
+    { name: 'Family Brawl', button: '#titleBrawl', heading: /Family Brawl/ },
+    { name: 'Family Kart', button: '#titleKart', heading: /Family Kart/ },
+    { name: 'Builder', button: '#titleBuild', go: '#buildGo', heading: /Builder/ },
+    { name: 'Party Shop', button: '#navShop', heading: /Party Shop/ },
+    { name: 'How to play', button: '#homeMore', go: '#homeHow', heading: /story and the moves/i },
   ];
 
   for (const menu of menus) {
     test(`${menu.name} still opens`, async ({ page }) => {
       const errors = watchErrors(page);
       await backToTitle(page);
-      await page.locator('#menuBtn').click();   /* 2026-10-28: every mode and tool is in THE MENU */
-      if (['#smashBtn', '#kartBtn', '#buildBtn'].includes(menu.button)) await page.locator('#partyBtn').click();
       await page.locator(menu.button).click();
-      await expect(page.locator('#screen h1.title')).toHaveText(menu.heading);
+      if (menu.go) await page.locator(menu.go).click();
+      await expect(page.locator('#screen h1')).toHaveText(menu.heading);
       expect(errors).toEqual([]);
     });
   }

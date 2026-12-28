@@ -91,7 +91,11 @@ for (const size of SIZES) {
     /* a player with worlds behind him: everything is on the menu */
     await page.evaluate(SEED(15)); await open();
     await check('title', '#screen', 3);
-    await tap('#menuBtn'); await check('menu', '#menu', 10); await corners('menu');
+    await tap('#homeMore'); await check('more', '.hpop', 4); await tap('.hpop .hx'); await tap('#homeTough'); await check('how tough', '.hpop', 4); await tap('.hpop .hx');
+    await check('the bar', '#navBar', 5);
+    /* the map has THE MENU with everything on it */
+    await tap('#startBtn'); await page.waitForFunction(() => { const s = (window as any).__k11.mapState(); return s.mounted && !s.busy; });
+    await tap('#menuBtn'); await check('menu', '#menu', 8); await corners('menu');
     await tap('#settingsBtn');
     const tabs = await page.locator('#setTabs .settab:visible').count();
     if (tabs) for (const k of ['game', 'sound', 'picture', 'save']) { await tap(`.settab[data-tab="${k}"]`); await check('settings, ' + k, '#menu', 6); }
@@ -107,14 +111,14 @@ for (const size of SIZES) {
     const n = await page.locator('#jumpBody button[data-w]').count();
     for (let i = 0; i < n; i++) { await page.locator('#jumpBody button[data-w]').nth(i).click(); await check(`levels of world ${i + 1}`, '#menu', 3); if (!i) await corners('levels'); await tap('#jumpBack'); }
     await tap('#jumpBack');
-    await tap('#partyBtn'); await check('more games', '#menu', 5); await corners('more games'); await tap('#partyBack');
-    await tap('#petsBtnP'); await check('pets', '#screen', 7); await tap('#petsBack');
-    await tap('#menuBtn'); await tap('#shopBtn'); await pages('shop'); await tap('#petsBack');
-    await tap('#menuBtn'); await tap('#howBtn'); await pages('how to play'); await tap('#backBtn');
-    await tap('#newBtn'); await check('start over', '#screen', 2); await tap('#startOverNo');
+    await tap('#titleBtnP'); if (await page.locator('#menu').isVisible()) await tap('#titleBtnP'); await expect(page.locator('.homescr')).toHaveCount(1);
+    await tap('#navPets'); await check('pets', '#screen', 6); await tap('#navRoom'); await check('the room', '#screen', 2);
+    await tap('#navShop'); await pages('shop'); await tap('#navSet'); await check('settings from the bar', '#menu', 6); await tap('#navGames');
+    await tap('#homeMore'); await tap('#homeHow'); await pages('how to play'); await tap('#navGames');
+    await tap('#homeMore'); await tap('#newBtn'); await check('start over', '#screen', 2); await tap('#startOverNo');
     /* in a level: the pause is the same menu, with Restart level on it */
     await page.evaluate(() => (window as any).__k11.playLevel('1-2')); await page.waitForTimeout(600);
-    await tap('#menuBtn'); await check('pause', '#menu', 11); await expect(page.locator('#restartBtn')).toBeVisible();
+    await tap('#menuBtn'); await check('pause', '#menu', 8); await expect(page.locator('#restartBtn')).toBeVisible();
     await tap('#settingsBtn'); await check('pause, settings', '#menu', 6);
     expect([...errors.map((e) => 'page error: ' + e), ...bad]).toEqual([]);
     await ctx.close();
@@ -125,7 +129,7 @@ test('arrow keys walk the menu, Enter opens, Escape goes back, and the focus can
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto(URL_); await page.waitForFunction(() => (window as any).__k11 && (window as any).KinanLevels?.ready);
   await page.evaluate(SEED(4)); await page.goto(URL_); await page.waitForFunction(() => (window as any).__k11 && (window as any).KinanLevels?.ready);
-  await page.locator('#menuBtn').click();
+  await page.locator('#startBtn').click(); await page.waitForFunction(() => { const s = (window as any).__k11.mapState(); return s.mounted && !s.busy; }); await page.locator('#menuBtn').click();
   const at = () => page.evaluate(() => (document.activeElement as HTMLElement).id);
   await page.locator('#resumeBtn').focus();
   await page.keyboard.press('ArrowRight'); expect(await at()).toBe('mapBtnP');

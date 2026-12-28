@@ -40,7 +40,7 @@ test.describe('QA fix: the local pixel fonts load', () => {
         pixLoaded: pix.length, nunLoaded: nun.length, status,
         checkPix: document.fonts.check('700 16px "Pixelify Sans"'), checkNun: document.fonts.check('16px "Nunito"'),
         pixW: width('"Pixelify Sans", monospace'), nunW: width('Nunito, monospace'), monoW: width('monospace'),
-        bodyFont: getComputedStyle(document.querySelector('#startBtn') as Element).fontFamily
+        bodyFont: getComputedStyle(document.querySelector('.htitle') as Element).fontFamily
       };
     });
     expect(r.pixLoaded).toBeGreaterThan(0);

@@ -18,8 +18,7 @@ function watchErrors(page: Page): string[] {
 }
 /* 2026-10-28: the audio settings are THE MENU's Settings page now (c2-menu.spec.ts) */
 async function openAudioBox(page: Page): Promise<void> {
-  await page.locator('#menuBtn').click();
-  await page.locator('#settingsBtn').click();
+  await page.locator('#navSet').click();
   await expect(page.locator('#menuSettings')).toBeVisible();
 }
 
@@ -97,11 +96,8 @@ test.describe('Natural audio — channel controls, captions, clips-first voice',
       localStorage.setItem(key, JSON.stringify(data));
     }, { key: CURRENT, raw: fixture('kinan-remaster-v1.sample.json') });
     await page.goto(PROD_URL);
-    /* 2026-10-28: the classic stages are in THE MENU's All games (c2-menu.spec.ts) */
-    await page.locator('#menuBtn').click();
-    await page.locator('#partyBtn').click();
-    await expect(page.locator('#classicBtn')).toBeVisible();
-    await page.locator('#classicBtn').click();
+    /* 2026-12-28: the classic stages have a card of their own on the front page, for a save that has some */
+    await page.locator('#cardOld').click(); await page.locator('#classicGo').click();
     await page.locator('.lvchip[data-stop="0"]').click();
     await page.locator('#wmPlay').click();
     await expect(page.locator('#stage')).toBeVisible();
