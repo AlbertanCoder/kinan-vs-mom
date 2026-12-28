@@ -20,6 +20,7 @@ function watchErrors(page: Page): string[] {
 async function openAudioBox(page: Page): Promise<void> {
   await page.locator('#navSet').click();
   await expect(page.locator('#menuSettings')).toBeVisible();
+  await page.locator('.settab[data-tab=sound]').click();   /* (its own tab on every device since 2026-12-28) */
 }
 
 test.describe('Natural audio — channel controls, captions, clips-first voice', () => {
