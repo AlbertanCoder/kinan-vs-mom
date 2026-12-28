@@ -446,11 +446,11 @@ const pv = V(0, 0, 0);
 /* NOTHING MAY HIDE YOUR OWN RIDE: is any card between the camera and it? Then everything that is nearer than the ride opens like a hole round it */
 function seeRide(X, K, me, k60) {
   const cam = X.st.cam, e = cam.position, y = X.rides[K.me].g.position.y, hm = X.hy(me.x, me.y) + y, dx = me.x - e.x, dz = me.y - e.z, d = Math.hypot(dx, dz) || 1, nx = -dz / d, nz = dx / d; let hit = K.state === 'countdown' || K.shot ? 1 : 0;   /* (worn once at the start, shut: the phone makes it ready then and not in the race) */
-  for (let q = 6; q < d - 12 && !hit; q += 8) { const t = q / d, a = e.y + (hm + 3 - e.y) * t, b = e.y + (hm + 42 - e.y) * t; for (const s of [-15, 0, 15]) { const x = e.x + dx * t + nx * s * t, z = e.z + dz * t + nz * s * t, h = X.hy(x, z); if (X.tall(x, z, a - h, b - h)) { hit = 1; break; } } }
+  for (let q = 4; q < d - 10 && !hit; q += 6) { const t = q / d, a = e.y + (hm + 3 - e.y) * t, b = e.y + (hm + 42 - e.y) * t; for (const s of [-15, 0, 15]) { const x = e.x + dx * t + nx * s * t, z = e.z + dz * t + nz * s * t, h = X.hy(x, z); if (X.tall(x, z, a - h, b - h)) { hit = 1; break; } } }
   /* a post, a sign or a tent that sweeps past right in front of the camera: it dissolves too, the nearer the more (2026-12-27) */
   let by = 0; if (!K.shot && K.state === 'race') for (const q of [30, 52, 74, 94]) for (const s of [-1.15, -0.7, -0.3, 0.3, 0.7, 1.15]) { if (by) break; const x = e.x + dx / d * q + nx * s * q, z = e.z + dz / d * q + nz * s * q, h = X.hy(x, z); if (X.tall(x, z, e.y - q * 0.6 - h, e.y + q * 0.35 - h)) by = 1; }
   X.near = clamp((X.near || 0) + (by ? 0.25 : -0.1) * k60, 0, 1); uni.near.value = X.near;
-  X.see = clamp((X.see || 0) + (hit && K.state !== 'countdown' ? 0.2 : -0.12) * k60, 0, 1); const on = hit || by || X.see > 0 || X.near > 0; if (on !== X.seeOn) { X.seeOn = on; for (const m of X.solid) m.material = on ? X.matS : X.mat; } uni.seeA.value = X.see; if (!on) return;
+  X.see = clamp((X.see || 0) + (hit && K.state !== 'countdown' ? 0.4 : -0.12) * k60, 0, 1); const on = hit || by || X.see > 0 || X.near > 0; if (on !== X.seeOn) { X.seeOn = on; for (const m of X.solid) m.material = on ? X.matS : X.mat; } uni.seeA.value = X.see; if (!on) return;
   pv.set(me.x, hm + 17, me.y).applyMatrix4(cam.matrixWorldInverse); const w = -pv.z; pv.applyMatrix4(cam.projectionMatrix); uni.see.value.set((pv.x + 1) / 2 * pw, (pv.y + 1) / 2 * ph, (K.shot ? 78 : 30) / Math.max(20, w) * ph / 2 / Math.tan(cam.fov * PI / 360), w - 14);
 }
 /* where a place of the race is on the game's picture; null: behind the camera */
