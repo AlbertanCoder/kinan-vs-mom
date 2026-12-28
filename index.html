@@ -1787,6 +1787,10 @@ html.navon.navon .screen.win:not(.homescr){padding:4px var(--sr) 6px var(--sl)}h
 @media (orientation:landscape) and (max-height:330px){html.navon.navtab .screen .scrc:has(.petgrid)>.lede{display:none}}
 
 @media (min-width:641px) and (max-width:1000px) and (min-height:561px){html .menu .mcol .lookrow{grid-template-columns:repeat(2,minmax(0,1fr))}html .menu .mcol .lookrow .toughq{grid-column:1/-1;width:auto}}
+/* the end of a race or a fight: the ways on stand in the middle, the same after both */
+html .screen:has(.overwrap)>.scrfoot>.btnrow,html .screen:has(.podwrap)>.scrfoot>.btnrow{justify-content:center}
+@media (min-width:701px) and (min-height:640px){html .screen:has(.overwrap)>.scrfoot>.btnrow .btn{min-height:60px;padding:10px 26px 13px;font-size:20px}}
+@media (min-width:701px) and (min-height:900px) and (orientation:portrait){html .overwrap:has(#kLaps){zoom:1.3;grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:16px}html .screen .overwrap:has(#kLaps) .overlist{grid-column:1;grid-row:auto}}
 /* ==== HOME CSS END ==== */
 </style>
 </head>
