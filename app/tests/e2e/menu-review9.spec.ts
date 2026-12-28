@@ -63,3 +63,11 @@ test('Settings inside a level: the same window as on the front page, without the
   await expect(page.locator('.settab[data-tab=save]')).toBeHidden(); await expect(page.locator('.settab.on')).toHaveText('Game'); await expect(page.locator('#toughSet')).toBeVisible();
   const r = await page.evaluate(() => { const t = [...document.querySelectorAll('.settab:not([hidden])')].map((e) => e.getBoundingClientRect()), g = document.querySelector('#menuSettings .setgrid')!.getBoundingClientRect(); return { down: t.every((q, i) => !i || q.top >= t[i - 1].bottom - 1), left: t[0].right <= g.left + 1 }; }); expect(r).toEqual({ down: true, left: true });
 });
+
+test('the front page: the yellow button stays in one place, whichever game is chosen and however many lines stand under it', async ({ browser }) => {
+  for (const [w, h] of [[390, 844], [844, 390], [820, 1180], [1180, 820], [1280, 720]] as const) {
+    const c = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: w < 1200, isMobile: w < 1200, serviceWorkers: 'block' }), page = await c.newPage(); await boot(page); const at = new Set<string>();
+    for (const id of ['xmasBtn', 'titleKart', 'titleBrawl', 'titleBuild', 'cardOld', 'cardMom']) { await page.evaluate((q) => document.getElementById(q)!.click(), id); await expect(page.locator('#' + id)).toHaveClass(/\bon\b/); await page.waitForTimeout(600); at.add(await page.locator('.hplay').evaluate((e) => { const r = e.getBoundingClientRect(); return Math.round(r.left) + ',' + Math.round(r.top); })); }
+    expect([...at], w + 'x' + h).toHaveLength(1); await c.close();
+  }
+});
