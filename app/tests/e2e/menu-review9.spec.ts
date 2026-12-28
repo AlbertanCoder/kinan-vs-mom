@@ -56,3 +56,10 @@ test("the Builder's windows: everything inside the screen, thumb-high buttons, a
     await page.evaluate(() => (document.querySelector('#bPlay') as HTMLElement).click()); const back = page.locator('#bBackBtn'); await expect(back).toBeVisible(); expect((await back.boundingBox())!.height).toBeGreaterThanOrEqual(40);
   }
 });
+
+test('Settings inside a level: the same window as on the front page, without the page that only the front page can use', async ({ page }) => {
+  await boot(page); await page.locator('#navSet').click(); await page.locator('.settab[data-tab=save]').click(); await expect(page.locator('#moveSaveBtn')).toBeVisible(); await page.locator('#navGames').click();
+  await page.evaluate(() => (window as any).__k11.playLevel('1-4')); await page.waitForTimeout(700); await page.locator('#menuBtn').click(); await page.locator('#settingsBtn').click();
+  await expect(page.locator('.settab[data-tab=save]')).toBeHidden(); await expect(page.locator('.settab.on')).toHaveText('Game'); await expect(page.locator('#toughSet')).toBeVisible();
+  const r = await page.evaluate(() => { const t = [...document.querySelectorAll('.settab:not([hidden])')].map((e) => e.getBoundingClientRect()), g = document.querySelector('#menuSettings .setgrid')!.getBoundingClientRect(); return { down: t.every((q, i) => !i || q.top >= t[i - 1].bottom - 1), left: t[0].right <= g.left + 1 }; }); expect(r).toEqual({ down: true, left: true });
+});

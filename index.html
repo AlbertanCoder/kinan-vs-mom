@@ -2805,7 +2805,55 @@ html.sideways:root:root .stage.buildmode .btools:not(.teach) .brow:first-child:n
 @media (orientation:portrait) and (max-width:640px){:root:root .stage .bpanel:is(.mk,.card){padding-inline:9px}}
 :root:root .screen.screen .sheets .phead .psink{font-style:normal}
 @media (orientation:portrait) and (max-width:640px){:root:root .screen.screen .sheets .phead .psink{display:none}:root:root .stage .bpanel.mk{padding-inline:7px}:root:root .stage .bpanel.mk .pxink{gap:3px}}
+/* the makers: square corners, and on a laptop or tablet letters as big as everywhere else */
+:root:root .stage .bpanel :is(.mkcol,.mkpv,canvas,.mkstage,.plpic){border-radius:0!important}:root:root .stage .bpanel .mkcol{border-color:#120a24}:root:root .stage .bpanel .mkcol.on{border-color:var(--gof)}
+:root:root .stage .bpanel input[type=text],:root:root .stage .bpanel .mkname input{background:#120b38;border-radius:0;color:#fff;font-family:var(--display)}
+@media (min-height:600px) and (min-width:760px){:root:root .stage .bpanel.mk :is(.bopt,.mchip){min-height:46px;font-size:16px}:root:root .stage .bpanel.mk .mrow>b{font:600 17px/46px var(--display);flex-basis:84px}:root:root .stage .bpanel.mk .mkcol{width:44px;height:44px}:root:root .stage .bpanel.mk .pxink .mkcol{width:100%;height:100%}:root:root .stage .bpanel.mk .pxink{gap:8px;grid-auto-rows:minmax(64px,1fr);flex-basis:200px}:root:root .stage .bpanel.mk input{font-size:20px;min-height:46px}:root:root .stage .bpanel.mk .mkgo .bopt{min-height:54px;font-size:18px}:root:root .stage .bpanel .mksay{font-size:16px}}
+@media (min-width:760px) and (max-width:1300px) and (min-height:600px){:root:root .stage .bpanel.mk .pxbar .mchip{padding-inline:8px;font-size:15px}}
+/* Settings inside a level: the same window as on the front page, the pages down the left and tall rows (it was another, emptier layout) */
+@media (orientation:landscape) and (min-height:501px){
+/* (every inner page has this size: Back and the cross stay where they are) */
+:root:root:not(.navon) .menuwrap:has(.mpage:not(#menuMain):not([hidden])),:root:root:not(.navon) .menubox.menubox:has(.mpage:not(#menuMain):not([hidden])){width:min(1000px,100%)}
+:root:root:not(.navon) .menubox.menubox:has(#menuSettings:not([hidden])){display:flex;flex-direction:column}:root:root:not(.navon) .menubox>#menuSettings:not([hidden]){flex:1 1 auto;min-height:0;box-sizing:border-box}
+:root:root:not(.navon) .menu #menuSettings:not([hidden]){display:grid;grid-template-columns:clamp(170px,17vw,220px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:14px 0;align-content:stretch}
+:root:root:not(.navon) .menu #menuSettings .mhead{grid-column:1/-1}
+:root:root:not(.navon) .menu #menuSettings .settabs.settabs{grid-area:2/1/3/2;display:flex;flex-direction:column;flex-wrap:nowrap;align-self:stretch;justify-content:flex-start;gap:0;margin:0;padding:0;background:var(--ink);box-shadow:var(--edge4)}
+:root:root:not(.navon) .menu #menuSettings .settabs .settab.settab:not([hidden]){display:flex;align-items:center;justify-content:flex-start;gap:14px;width:100%;min-height:74px;margin:0;padding:4px 14px 8px 18px;font-size:22px;text-align:left;background:none;box-shadow:none;color:#cfd0ff}
+:root:root:not(.navon) .menu #menuSettings .settabs .settab.settab::before{display:block;content:"";flex:none;width:32px;height:32px;margin:0;background:var(--ico) center/contain no-repeat;image-rendering:pixelated}
+:root:root:not(.navon) .menu #menuSettings .settabs .settab.settab.on{background:var(--cream);color:var(--ink2);box-shadow:inset 0 4px #fff,inset 0 -6px #dcb981}
+:root:root:not(.navon) .menu #menuSettings .setgrid.setgrid{grid-area:2/2/3/3;display:flex;flex-direction:column;width:auto;max-width:none;margin:0;min-width:0;background:var(--deck);box-shadow:var(--edge4);box-sizing:border-box}
+:root:root:not(.navon) .menu #menuSettings .setgrp.setgrp.on{gap:0;padding:0;flex:1 1 auto;align-content:start}
+:root:root:not(.navon) .menu #menuSettings .setgrp.setgrp>:is(.toughrow,.lookrow,.mitem,.arow){min-height:clamp(76px,15vh,132px);background:none;border-bottom:4px solid rgba(8,4,30,.42);border-radius:0;gap:16px;padding:6px 20px 8px;font-size:clamp(19px,1.55vw,24px)}
+:root:root:not(.navon) .menu #menuSettings .setgrp.setgrp[data-grp=sound]>:is(.mitem,.arow){min-height:clamp(56px,10.6vh,100px);font-size:clamp(17px,1.4vw,21px)}
+:root:root:not(.navon) .menu #menuSettings .setgrp .toughq{font-size:inherit}
+}
+@media (orientation:landscape) and (min-height:501px) and (max-height:620px){:root:root:not(.navon) .menu #menuSettings .sethint{display:none}}
 /* ==== HOME CSS END ==== */
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
 .hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
 @media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
 @media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
@@ -13732,6 +13780,7 @@ function settingsRefresh() {
   $('#fullBtn').hidden = deskFs() ? false : !(inGame() && document.documentElement.requestFullscreen);   /* a computer: on every screen; phones and tablets: in a level */
   $('#installBtnP').hidden = IS_STANDALONE;
   $('#moveSaveBtn').hidden = inGame();   /* Move my save: on the title, the map and the menus, never mid-level */
+  { const t = $('.settab[data-tab="save"]'), g = inGame(); t.hidden = g; if (g && t.classList.contains('on')) setTab(smash ? 'sound' : 'game'); }   /* (nor its page: "Take your game to another phone" stood over nothing) */
 }
 /* ============================================================
    JUMP TO A LEVEL (2026-11-10, Shad: "say I beat the entire game and want to play it all over again ... there's no way

@@ -5,7 +5,7 @@ const URL = `http://127.0.0.1:${process.env.KVM_PORT ?? '4173'}/index.html?devto
 const SEED = { unlocked: 165, beaten: [], stars: {}, introSeen: true, portraitOk: true, toughSet: true, tough: 'medium', wallet: 482, muted: true, bonus3dMoved: true, levelsBeaten: { '1-1': 1, '1-2': 1 }, wmap: { w: 1, at: 2 } };
 const boot = async (page: Page, w = 1366, h = 768) => {
   await page.setViewportSize({ width: w, height: h }); await page.addInitScript((s) => { if (!localStorage.getItem('kinan-remaster-v1')) localStorage.setItem('kinan-remaster-v1', s); }, JSON.stringify(SEED));
-  await page.goto(URL); await page.waitForFunction(() => !!(window as any).__k11 && (window as any).KinanLevels.ready);
+  await page.goto(URL); await page.waitForFunction(() => !!(window as any).__k11 && (window as any).KinanLevels.ready && !!(window as any).KV_BUILDER);
 };
 const save = (page: Page) => page.evaluate(() => { const s = JSON.parse(localStorage.getItem('kinan-remaster-v1')!); return { wallet: s.wallet, owned: s.owned || [], tough: s.tough }; });
 const at = (page: Page) => page.evaluate(() => { const e = document.activeElement as HTMLElement; return e.dataset.tough || e.id || e.dataset.tab || e.tagName; });
@@ -30,9 +30,9 @@ test('arrow keys walk over the difficulty and never change it; Enter does', asyn
     const before = (await save(page)).tough; for (const k of ['ArrowRight', 'ArrowRight', 'ArrowLeft', 'ArrowLeft']) await page.keyboard.press(k); expect(await at(page)).toBe('easy'); expect((await save(page)).tough).toBe(before);
     await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowRight'); expect(await at(page)).toBe('hard'); await page.keyboard.press('Enter'); expect((await save(page)).tough).toBe('hard');
     await page.keyboard.press('ArrowLeft'); await page.keyboard.press('Enter'); expect((await save(page)).tough).toBe('medium');
-    /* up and down: the row is on the way, whatever stands above it. The pages: above it in a level, down the left on the front page's Settings, where he comes in on the one he is on */
+    /* up and down: the row is on the way, whatever stands above it. The pages stand down the left, on the front page and in a level: he comes in on the one he is on */
     await page.keyboard.press('ArrowDown'); expect(['easy', 'medium', 'hard']).not.toContain(await at(page)); await page.keyboard.press('ArrowUp'); expect(await at(page)).toBe('medium');
-    let tab = ''; for (let i = 0; i < 4 && !tab; i++) { await page.keyboard.press(inLevel ? 'ArrowUp' : 'ArrowLeft'); tab = await page.evaluate(() => (document.activeElement as HTMLElement).closest('.settabs') ? 'tab' : ''); } expect(tab).toBe('tab'); expect(await page.evaluate(() => (document.activeElement as HTMLElement).dataset.tab)).toBe('game');
+    let tab = ''; for (let i = 0; i < 4 && !tab; i++) { await page.keyboard.press('ArrowLeft'); tab = await page.evaluate(() => (document.activeElement as HTMLElement).closest('.settabs') ? 'tab' : ''); } expect(tab).toBe('tab'); expect(await page.evaluate(() => (document.activeElement as HTMLElement).dataset.tab)).toBe('game');
   }
 });
 

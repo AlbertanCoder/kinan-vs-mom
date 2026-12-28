@@ -701,7 +701,7 @@ function bSizePanel() {
 /* ---- the style of a level: the game's original look, or the new one (looks/) ---- */
 const styleRow = (b) => {
   const k = isNew(b) ? placeNow(b, 'bg') : b.look.bg, own = !MINE_LOOKS[k] && !MORE_PLACES[k], on = b.look.style === 'new' && !own;
-  return '<div class="btnrow blstyle" role="radiogroup" aria-label="Style">' + [['new', '✨ New look'], ['old', '👾 Original']].map((q) => {
+  return '<div class="btnrow blstyle" role="radiogroup" aria-label="Style">' + [['new', '✨ New look'], ['old', '👾 Classic']].map((q) => {
     const me = (q[0] === 'new') === on;
     return '<button type="button" class="bopt' + (me ? ' on' : '') + '" role="radio" aria-checked="' + me + '" data-style="' + q[0] + '"' + (own && q[0] === 'new' ? ' disabled' : '') + '>' + q[1] + '</button>';
   }).join('') + '</div>' + (own ? '<p class="tiny">This Christmas place has only one look, and it is a pretty one.</p>' : on && G.L.lookOff ? '<p class="tiny">Something in the new look went wrong here, so you see the original. Tap ✨ <b>New look</b> to try again.</p>' : '');
