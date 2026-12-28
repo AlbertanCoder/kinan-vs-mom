@@ -661,7 +661,7 @@ html .app{height:100%;min-height:0}
 .pager .btn:disabled{opacity:.35;cursor:default}
 .pager .pgn{font-size:13px;color:var(--dim);min-width:4.2em;text-align:center;font-variant-numeric:tabular-nums}
 .scrcurtain{position:absolute;left:0;right:0;top:0;height:0;background:var(--panel);pointer-events:auto;z-index:9}
-.screen.pages>.scrv{clip-path:inset(0 0 1px 0)}   /* the window is not a whole number of dots high on many phones: its last row was half covered, and a thin line of the next page's cards showed there (2026-12-26) */
+.screen.pages>.scrv{clip-path:inset(0 0 max(1px,var(--cut,0px)) 0)}   /* the window is not a whole number of dots high on many phones: its last row was half covered, and a thin line of the next page's cards showed there (2026-12-26) */
 @media (max-width:560px){.scrc{gap:11px}}
 @media (orientation:landscape) and (max-height:500px){html .scrc{gap:8px}html .scrfoot{padding-top:6px}html .titlecast,html .titletip,html .screen .eyebrow.titleeye{display:none}
   html .screen .logo{display:none}
@@ -1697,10 +1697,58 @@ html .screen.homescr{--in:206px}.hinfo{height:calc(var(--in) - 4px);align-conten
 @media (orientation:portrait) and (max-width:350px){.hcard b,.hcard b.long{height:15px;line-height:15px}.hcard b{font-size:11px;letter-spacing:-.2px}.hcard b.long{font-size:11px;letter-spacing:-.75px}}
 @media (orientation:portrait) and (max-width:640px){.hacts:has(>:nth-child(5)) .hbtn:not(.q) .uipic{display:none}.hacts:has(>:nth-child(5)) .hbtn:not(.q){flex:1 1 auto;padding:0 6px}}
 .hedge{position:absolute;z-index:4;right:calc(6px + var(--sr) * .4);bottom:calc(var(--sh) - 12px - var(--ch) / 2 - 20px);width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:#fff;color:#141a4a;font:700 16px/1 var(--read);font-style:normal;box-shadow:0 4px 14px rgba(5,6,24,.5);cursor:pointer;-webkit-tap-highlight-color:transparent}.hedge.l{right:auto;left:calc(6px + var(--sl) * .4)}.hedge[hidden]{display:none}@media (orientation:portrait) and (max-width:640px){.hedge{display:none}}
+/* ---- 2026-12-28, the second design (Shad: 7.5 on a laptop, 6.5 on a phone): every game has its colour, its logo and a calm panel for both; the painted world stands beside it, never behind words ---- */
+.homescr{--g1:#4b3fd6;--g2:#2b2193;--g3:#15104a;--l1:#ffd23f;--l2:#fff;--ink:#170f45}
+.homescr[data-game=xmas]{--g1:#d2323f;--g2:#96182b;--g3:#430a1c;--l1:#fff;--l2:#ffd873;--ink:#4a0716}
+.homescr[data-game=kart]{--g1:#1c7be0;--g2:#0f4da6;--g3:#0a2657;--l1:#fff;--l2:#ffd23f;--ink:#08204f}
+.homescr[data-game=brawl]{--g1:#d0338a;--g2:#8d1a66;--g3:#400b3a;--l1:#ffd23f;--l2:#fff;--ink:#3d0733}
+.homescr[data-game=build]{--g1:#1f9a58;--g2:#0f6440;--g3:#062e26;--l1:#fff;--l2:#ffd23f;--ink:#04291f}
+.homescr[data-game=classic]{--g1:#167f8c;--g2:#0c5062;--g3:#072a38;--l1:#ffd873;--l2:#fff;--ink:#05222e}
+.homescr[data-game=nye]{--g1:#6a3fc0;--g2:#3e2186;--g3:#1b0f48;--l1:#ffd873;--l2:#fff;--ink:#150a3a}
+html .screen.homescr{--pw:52%;--cutx:clamp(40px,7vw,120px);background:var(--g3)!important}
+.hpanel{position:absolute;left:0;top:0;bottom:calc(var(--sh) - 1px);width:var(--pw);background:#fff6e0;clip-path:polygon(0 0,100% 0,calc(100% - var(--cutx)) 100%,0 100%);transition:none}
+.hpanel i{position:absolute;inset:0;background:radial-gradient(circle,rgba(255,255,255,.13) 0 2.4px,transparent 3px) 0 0/22px 22px,linear-gradient(160deg,var(--g1),var(--g2) 78%);clip-path:polygon(0 0,calc(100% - 9px) 0,calc(100% - var(--cutx) - 9px) 100%,0 100%)}
+.hshade{background:linear-gradient(180deg,rgba(8,10,30,.3),rgba(8,10,30,0) 74px)}
+.hbg{height:calc(100% - var(--sh))}
+.homescr[data-game=brawl] .hlay{top:-46%}.homescr[data-game=brawl] .hbg::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 76% 84%,rgba(255,236,150,.55),rgba(255,140,70,.5) 34%,rgba(205,48,130,.5) 78%),repeating-conic-gradient(from 4deg at 76% 84%,rgba(255,244,190,.34) 0 8deg,rgba(255,120,60,.16) 8deg 16deg)}
+.hbg{z-index:0}.hpanel{z-index:1}.hcast{z-index:2}.hshade{z-index:3}.hinfo,.hshelf{z-index:4}.homescr[data-game=build] .hcast,.homescr[data-game=nye] .hcast{z-index:0}.hacts em{font-style:normal}
+html .homescr .htitle,html .homescr .htitle.gold{display:grid;justify-items:start;gap:0;font:700 clamp(54px,min(20vh,9.2vw),190px)/.84 var(--display);letter-spacing:.005em;color:var(--l1);background:none;-webkit-text-fill-color:currentColor;filter:none;animation:none;white-space:nowrap;transform:rotate(-2.5deg);transform-origin:0 100%;
+text-shadow:.045em 0 var(--ink),-.045em 0 var(--ink),0 .045em var(--ink),0 -.045em var(--ink),.035em .035em var(--ink),-.035em .035em var(--ink),.035em -.035em var(--ink),-.035em -.035em var(--ink),.045em .08em var(--ink),-.045em .08em var(--ink),0 .115em var(--ink),.04em .115em var(--ink),-.04em .115em var(--ink),0 .17em .05em rgba(0,0,0,.28)}
+html .homescr .htitle.long{font-size:clamp(50px,min(17vh,7.9vw),168px)}html .homescr .htitle span+span{color:var(--l2)}html .homescr .htitle.gold span{color:#ffd23f}
+html .homescr .htitle i{font-style:normal;font-size:.62em;color:#ff9ec4}.homescr[data-game=classic] .htitle i{color:#fff!important}
+.homescr .hline{font-size:clamp(16px,2.4vh,22px);color:#fff;text-shadow:none;margin:4px 0 6px}
+.hinfo{max-width:calc(var(--pw) - var(--sl))}
+.hacts .hbtn{flex-direction:column;gap:4px;min-width:84px;padding:7px 8px 6px;font-size:15px;background:rgba(9,8,38,.34);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.24)}.hacts .hbtn .uipic{display:block!important;width:26px;height:26px}
+.hplay{box-shadow:0 5px 0 #a4650a,0 0 0 3px rgba(255,255,255,.92),0 12px 24px rgba(8,10,30,.3);border-radius:18px}.hplay:active{box-shadow:0 2px 0 #a4650a,0 0 0 3px rgba(255,255,255,.92)}
+/* every card is a button of its own: its picture, and its name on its colour */
+.hcard{--b:#3a30b4;gap:0;border-radius:18px;overflow:hidden;background:var(--b);color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.16);transition:transform .16s,box-shadow .16s}
+.hcard[data-game=xmas]{--b:#b3283a}.hcard[data-game=kart]{--b:#1766c2}.hcard[data-game=brawl]{--b:#ad2875}.hcard[data-game=build]{--b:#177f49}.hcard[data-game=classic]{--b:#126a78}.hcard[data-game=nye]{--b:#5a34a8}
+.hcard .gtpic,.hcard.on .gtpic{border-radius:0;box-shadow:none;transform:none;filter:none}.hcard b,.hcard b.long{display:grid;place-items:center;width:100%;height:34px;line-height:1.1;padding:0 2px}
+.hcard.on{box-shadow:0 0 0 4px var(--g3),0 0 0 8px #fff;transform:translateY(-3px)}.homescr .hcard.gold .gtpic{border:0;outline:0;box-shadow:inset 0 0 0 4px #ffc93a}
+@media (orientation:landscape){html .screen.homescr{--sh:178px}.hshelf{align-items:center;padding-top:0}.hinfo{bottom:calc(var(--sh) + 20px)}}
+@media (min-width:1000px) and (min-height:720px) and (orientation:landscape){html .screen.homescr{--sh:204px}.hcard b,.hcard b.long{height:38px}.hacts .hbtn{min-width:92px;min-height:66px;font-size:16px}.hinfo{bottom:calc(var(--sh) + 34px)}}
+@media (min-width:1600px) and (min-height:900px){html .screen.homescr{--sh:264px}.hcard b,.hcard b.long{height:46px}.hacts .hbtn{min-width:118px;min-height:80px;font-size:20px}.hacts .hbtn .uipic{width:34px;height:34px}}
+@media (orientation:landscape) and (max-height:500px){html .screen.homescr{--sh:calc(102px + var(--sb) * .5);--pw:54%;--ch:58px}.hcard b,.hcard b.long{height:23px;line-height:23px}.hshelf{padding-top:0}.hinfo{bottom:calc(var(--sh) + 12px);gap:4px}html .homescr .htitle{font-size:clamp(40px,min(19.5vh,8.8vw),84px)}html .homescr .htitle.long{font-size:clamp(38px,min(16.5vh,7.1vw),72px)}.hacts em{display:none}.hcard b.long{letter-spacing:-.4px}.homescr .hline{font-size:15px;margin:3px 0 4px}
+.hacts .hbtn{min-width:62px;min-height:50px;padding:4px 5px 3px;gap:2px;font-size:12.5px;border-radius:14px}.hacts .hbtn .uipic{width:21px;height:21px}.hplay{min-height:50px}.hpanel i{background-size:17px 17px,auto}}
+@media (orientation:portrait){.hinfo{max-width:none}html .screen.homescr{--in:clamp(200px,27vh,330px)}.hbg{height:calc(100% - var(--sh) - var(--in) + 44px)}.hcast{height:calc(100% - var(--sh) - var(--in) + 18px)}
+.hpanel{width:auto;right:0;top:auto;height:calc(var(--in) + 40px);clip-path:polygon(0 40px,100% 0,100% 100%,0 100%)}.hpanel i{clip-path:polygon(0 48px,100% 8px,100% 100%,0 100%)}.hshade{background:linear-gradient(180deg,rgba(8,10,30,.35),rgba(8,10,30,0) 80px)}
+html .homescr .htitle,html .homescr .htitle.gold{display:block;text-align:center;font-size:clamp(38px,12.4vw,100px);transform:none;line-height:1}html .homescr .htitle.long{font-size:clamp(26px,8.5vw,80px)}.hacts .hbtn{flex-direction:row;gap:7px}
+.hcard{gap:0}.hcard .gtpic{border-radius:0}.hcard b,.hcard b.long{height:28px}.hshelf{grid-auto-rows:calc(var(--ch) + 28px);gap:10px;padding-top:14px}html .screen.homescr{--sh:calc((var(--ch) + 38px) * var(--rows) + 18px)}}
+@media (orientation:portrait) and (max-width:640px){html .screen.homescr{--in:216px}.hacts{min-height:108px}.hacts em{display:none}.hcard{font-size:clamp(11.5px,3.35vw,16px)}.hcard b.long{font-size:clamp(11px,3.12vw,15px);letter-spacing:-.35px}}
+@media (orientation:landscape) and (max-height:500px){.hcard,.hcard b.long{font-size:clamp(11px,calc(var(--cw)/9.2),13.5px)}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px){html .screen.homescr{--in:204px;--sh:calc((var(--ch) + 34px) * var(--rows) + 14px)}.hcard b,.hcard b.long{height:24px;line-height:24px}.hshelf{grid-auto-rows:calc(var(--ch) + 24px);gap:10px;padding-top:11px}}
+@media (orientation:landscape) and (max-height:500px) and (max-width:760px){html .screen.homescr{--pw:60%;--cutx:44px}.hplay{min-width:118px;padding:0 12px 0 10px;font-size:18px}.hplay svg{width:24px;height:24px}.hacts{gap:6px}.hacts .hbtn{min-width:56px;padding:4px 3px 3px;font-size:12px}}
+@media (orientation:landscape) and (max-height:500px) and (max-width:860px){.hcard b.long{letter-spacing:-.55px;padding:0}}
+@media (orientation:landscape) and (max-height:500px) and (max-width:760px){.hcard b.long{letter-spacing:-.8px}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px){.hcast{height:calc(100% - var(--sh) - var(--in) - 2px)}.hinfo{align-content:end}}
+@media (orientation:portrait) and (max-width:380px){.hcard b.long{letter-spacing:-.85px;padding:0}.hacts .hbtn .uipic{display:none!important}}
+@media (orientation:landscape) and (min-width:1000px) and (max-width:1199px){.hacts .hbtn{min-width:82px}.hplay{min-width:184px}html .homescr .htitle.long{font-size:clamp(50px,7.3vw,168px)}}
+@media (orientation:landscape) and (max-height:500px) and (max-width:760px){.hcard b.long{font-size:10.8px}}@media (orientation:portrait) and (max-width:350px){.hcard b.long{font-size:10.6px}}
+@media (orientation:landscape) and (max-width:620px){html .screen.homescr{--pw:68%}html .homescr .htitle{font-size:36px}html .homescr .htitle.long{font-size:34px}}
 /* ---- every other page and the menu in a level: the same clean look. White = what is chosen, yellow = go, everything else quiet blue ---- */
-html :is(.menu,.sheet,.screen:not(.owmode)){--px:none;--pxl:none;--blk:#2b3172;--wood:#2b3172;--sign:rgba(9,11,32,.5);--signb:transparent}
-html.menus .screen.win:not(.homescr):not(.owmode):not(.scened){border:0;border-image:none;border-radius:0;box-shadow:none;background:radial-gradient(70% 110px at 50% 0,#252c70,rgba(37,44,112,0)),var(--page)}
-html{--page:#12163c}html .scrcurtain{background:var(--page)}
+html :is(.menu,.sheet,.screen:not(.owmode)){--px:none;--pxl:none;--blk:var(--card);--wood:var(--card);--sign:rgba(9,11,32,.5);--signb:transparent}
+html.menus .screen.win:not(.homescr):not(.owmode):not(.scened){border:0;border-image:none;border-radius:0;box-shadow:none;background:var(--split),var(--page)}
+html{--page:#12163c;--card:#2b3172;--glow:#252c70;--split:radial-gradient(70% 110px at 50% 0,#252c70,rgba(37,44,112,0))}html .scrcurtain{background:none}
 html .menu{background:rgba(5,6,18,.72)}
 html :is(.menubox,.sheetbox){border:0;border-image:none;border-radius:26px;background:radial-gradient(130% 100% at 50% -10%,#232a6b,#161a48 60%,#101339);box-shadow:inset 0 0 0 1.5px var(--ring),0 24px 80px rgba(4,5,18,.7)}
 html :is(.mbunt,.menuart){display:none!important}
@@ -1709,7 +1757,7 @@ html :is(.menu,.sheet,.screen) :is(.btn,.mitem,.modebtn,.shopcard,.hatbtn,.petca
 html :is(.menu,.sheet,.screen) :is(.btn,.mitem,.modebtn,.shopcard,.hatbtn,.petcard,.settab,.sheetx,.pickbtn,.arenabtn,.toughb,input,textarea,a):focus-visible{outline:4px solid #ffe45c;outline-offset:2px}
 html :is(.menu,.sheet,.screen) :is(.btn,.mitem,.modebtn).go,html .screen .mitem.c-go{--c:#f9c240;background:linear-gradient(180deg,#ffdf6e,#f6b62c);color:#2a1c00;box-shadow:0 4px 0 #b27310}
 html .screen :is(.btn,.mitem).go.hgo{min-width:128px;font-size:19px}
-html :is(.menu,.sheet,.screen) :is(.btn,.mitem):is(.c-map,.c-pets,.c-shop,.c-story,.c-xmas){--c:#2b3172}
+html :is(.menu,.sheet,.screen) :is(.btn,.mitem):is(.c-map,.c-pets,.c-shop,.c-story,.c-xmas){--c:var(--card)}
 html :is(.menu,.sheet,.screen) :is(.btn,.mitem).c-red{--c:#5a2546;color:#ffd5df}
 html :is(.menu,.screen) .mback{--c:rgba(255,255,255,.1);min-width:0;min-height:46px;padding:4px 18px 4px 14px;border-radius:999px;font-size:16px}
 /* chosen */
@@ -1958,6 +2006,29 @@ html .menu .jlevels.few{margin:0;flex:none;max-height:none;grid-auto-rows:minmax
 html .screen .allin.snug{gap:9px}html .screen .allin.snug .phead{margin:0}html .screen .allin.snug .brawlpick .pickbtn{padding-block:7px 8px}html .screen .allin.snug .brawlpick .pickbtn img{height:66px;width:auto}
 html .menu.building #menuMain{justify-content:flex-start}
 @media (orientation:portrait) and (max-width:640px) and (max-height:760px){html .screen:has(.bfolders) .scrhead h1.title.title :is(.t2,span){font-size:19px;white-space:nowrap}}
+/* ---- 2026-12-28, the second design: every page of the bar is a place with its own colour, cut across like the panels of the games; the menu in a level has its colours back ---- */
+html[data-tab]{--split:radial-gradient(circle,rgba(255,255,255,.055) 0 2.4px,transparent 3px) 0 0/22px 22px,linear-gradient(103deg,var(--glow) 0 34%,rgba(255,255,255,.1) 34.05% 34.5%,transparent 34.55%)}
+html[data-tab=navShop]{--page:#4a1146;--glow:#8a1f6d;--card:#a8317f;--deck:#360a35}
+html[data-tab=navRoom]{--page:#4d2410;--glow:#8f4716;--card:#a9571f;--deck:#371808}
+html[data-tab=navPets]{--page:#07414a;--glow:#0d6a70;--card:#148086;--deck:#053037}
+html[data-tab=navSet]{--page:#171c5c;--glow:#2b36a0;--card:#3644b4;--deck:#10143f}
+html[data-tab].navon.navon .menubox{background:var(--split),var(--page)}
+html[data-tab=navGames][data-game=mom]{--page:#221a78;--glow:#4337c4;--card:#4a3fc4;--deck:#15104a}
+html[data-tab=navGames][data-game=xmas]{--page:#6d1023;--glow:#ad2436;--card:#b83246;--deck:#430a1c}
+html[data-tab=navGames][data-game=kart]{--page:#0c3a80;--glow:#1766c2;--card:#1f6cc6;--deck:#0a2657}
+html[data-tab=navGames][data-game=brawl]{--page:#5f1149;--glow:#a5276f;--card:#ab2f78;--deck:#400b3a}
+html[data-tab=navGames][data-game=build]{--page:#0b4732;--glow:#167d48;--card:#1b8450;--deck:#062e26}
+html[data-tab=navGames][data-game=classic]{--page:#0a4152;--glow:#127080;--card:#187c8a;--deck:#072a38}
+/* tabs and quiet cards are glass on that colour, whatever it is; a page's name is written like the games' logos */
+html[data-tab] :is(.menu,.screen:not(.homescr)) :is(.settab,.bktab,.ptab,.petcard:not(.on),.hatbtn:not(.on)):not(.on){--c:rgba(8,6,30,.34);background:rgba(8,6,30,.34)}
+html[data-tab] .screen :is(.petcard,.pickbtn,.btn.place,.shopcard,.hatbtn).on,html[data-tab] .menu .jgrid .mitem.here{--c:var(--card);background:var(--card);filter:brightness(1.12)}
+html[data-tab] .screen .btn.place:not(.on),html[data-tab] .screen .btn.ghost{--c:rgba(8,6,30,.42);background:rgba(8,6,30,.42)}
+html[data-tab] :is(.screen,.menu) :is(.eyebrow:not(.xpeye),.opt>b:first-child,.opt small,.bnew>b,.setsign,.lede,.tiny,.jtip,.sub){color:#e4e6ff!important}
+/* a few levels only: cards of a good size, with room round them */
+@media (orientation:landscape){html.navon .menu .jgrid.few:not(.many) .mitem{min-height:clamp(72px,24vh,150px);font-size:clamp(15px,2.6vh,20px)}}
+html[data-tab]:not([data-tab=navGames]) :is(.mhead>.mtitle,.scrhead h1.title .t2){font-weight:700;color:#ffd23f;text-shadow:.06em 0 #0b0828,-.06em 0 #0b0828,0 .06em #0b0828,0 -.06em #0b0828,.05em .05em #0b0828,-.05em .05em #0b0828,.05em -.05em #0b0828,-.05em -.05em #0b0828,0 .14em #0b0828,.06em .14em #0b0828,-.06em .14em #0b0828}
+html[data-tab] :is(.mtitle,.scrhead h1.title .t2) small{text-shadow:none;color:#e6e4ff}
+html:not(.navon) .menu #roomBtn{--c:#9a4c1a}html:not(.navon) .menu .mbig .mitem.c-map{--c:#1d7d49}html:not(.navon) .menu .mbig .mitem.c-pets{--c:#137a80}html:not(.navon) .menu .mbig .mitem.c-shop{--c:#a02a78}html:not(.navon) .menu .mbig .mitem.c-red{--c:#9c2740;color:#fff}
 /* ==== HOME CSS END ==== */
 </style>
 </head>
@@ -29659,7 +29730,7 @@ function pagerSync(P) {   /* the page number and the cover follow the content (a
   if (P.view.parentNode) { const h = P.heads && P.heads.filter((q) => q[0] <= k).pop(), t = (h || P.name0 != null) && P.view.parentNode.querySelector(':scope > .scrhead h1.title .t2'); if (t) { if (P.name0 == null) P.name0 = t.textContent; const w = h ? h[1].dataset.title : P.name0; if (t.textContent !== w) t.textContent = w; } }
   const end = k + 1 < n ? P.starts[k + 1] : -1;
   P.curtain.style.top = Math.max(0, end) + 'px';
-  P.curtain.style.height = (end < 0 ? 0 : Math.max(0, st + P.H - end)) + 'px';
+  { const cut = (end < 0 ? 0 : Math.max(0, st + P.H - end)) + 'px'; P.curtain.style.height = cut; P.view.style.setProperty('--cut', cut); }   /* (the window ends there: the page's own colour goes on under it) */
   if (P.bar) {
     let from = 0, to = n; if (P.tabs) { let a = 0; P.tabs.forEach((q, i) => { if (q[0] <= k) a = i; }); from = P.tabs[a][0]; to = a + 1 < P.tabs.length ? P.tabs[a + 1][0] : n; P.bar.querySelectorAll('[data-ptab]').forEach((b, i) => { b.classList.toggle('on', i === a); b.setAttribute('aria-selected', String(i === a)); }); }
     P.bar.querySelector('.pgstep').hidden = to - from < 2;   /* (one tab, one page: no numbers) */
@@ -45549,15 +45620,15 @@ let homeAt = '', homeTok = 0;
 function homeGames() {
   const go = (f) => () => { AudioSys.init(); SFX.click(); f(); }, n = Object.keys(progress.levelsBeaten || {}).length, made = (progress.builds || []).length, wm = progress.wmap, begun = !!wm || n > 0;
   const old = !!(progress.resume && LV[progress.resume.i]) || progress.beaten.length > 0 || progress.unlocked > 1, w = clamp(wm ? wm.w : 1, 1, 15), two = twoCan();
-  const tough = ['homeTough', toughWord() + ' mode', 'tough-' + (TOUGH[progress.tough] ? progress.tough : 'medium'), () => homePop('tough')];
+  const tough = ['homeTough', toughWord() + '<em> mode</em>', 'tough-' + (TOUGH[progress.tough] ? progress.tough : 'medium'), () => homePop('tough')];
   const list = [
-    { id: 'mom', card: 'cardMom', gift: 'A birthday game from Shad', name: gameName(), line: titlePlaySub(), pic: 'w' + String(w).padStart(2, '0'), k: 5.2, r: 34,
+    { id: 'mom', card: 'cardMom', gift: 'A birthday game from Shad', name: gameName(), line: titlePlaySub(), pic: 'w' + String(w).padStart(2, '0'), k: 6.6, r: 42,
       play: ['startBtn', begun ? 'Continue' : 'Play', go(playEntry)], more: [...(begun && !GUEST ? [['homeLevels', 'Levels', 'jump', go(() => { jumpWorld = 0; menuShow(true, 'jump'); })]] : []), tough, ['homeMore', 'More', 'menu', go(() => homePop('more'))]] },
-    { id: 'xmas', card: 'xmasBtn', gift: 'A Christmas present from Shad', name: 'Christmas Special', line: !xmasOpen() ? 'Still wrapped. No peeking!' : xmasDone() ? xmasDone() + ' of ' + xmasShown().length + ' levels solved' : '4 mysteries · 24 levels · 4 big climbs', pic: 'xmas', k: 4.6, r: 66, c: 0.745,
+    { id: 'xmas', card: 'xmasBtn', gift: 'A Christmas present from Shad', name: 'Christmas Special', line: !xmasOpen() ? 'Still wrapped. No peeking!' : xmasDone() ? xmasDone() + ' of ' + xmasShown().length + ' levels solved' : '4 mysteries · 24 levels · 4 big climbs', pic: 'xmas', k: 5, r: 62,
       play: ['xmasGo', xmasDone() ? 'Continue' : 'Play', go(xmasScreen)], more: [...(xmasOpen() ? [['homeBook', 'Book', 'book', go(() => menuShow(true, 'book'))]] : []), tough, ['xmHow', 'Help', 'how', () => { menuFrom = 'title'; $('#howBtn').click(); }]] },
     { id: 'kart', card: 'titleKart', name: 'Family Kart', line: "Race the family's real rides", pic: 'kart', k: 2, r: 9, right: cupShelf(),
       play: ['kRace', 'Race', go(kartPickScreen)], more: [['kOnline', 'Online', 'globe', go(kartOnlineScreen)], ...(lapStory() ? [['kLap', 'The Last Lap', 'story', go(() => lapThen((M) => M.enter()))]] : []), ['kHow', 'Help', 'how', go(() => gameHow('kHowBack', 'Family Kart', KART_HOW(), kartMenu))]] },
-    { id: 'brawl', card: 'titleBrawl', name: 'Family Brawl', line: 'Bonk the family off the stage', pic: 'brawl', k: 4.6, r: 54, c: 0.785,
+    { id: 'brawl', card: 'titleBrawl', name: 'Family Brawl', line: 'Bonk the family off the stage', pic: 'brawl', k: 6, r: 41,
       play: ['smCpu', 'Fight', go(() => smashPickScreen('cpu'))], more: [...(two ? [['smLocal', '2 players', 'glove', go(() => smashPickScreen('local'))]] : []), ['smOnline', 'Online', 'globe', go(smashOnlineScreen)], ['smPrac', 'Practice', 'spark', go(() => { picksLoad(); practiceStart(smashPicks.p1); })], ['smHow', 'Help', 'how', go(() => gameHow('smHowBack', 'Family Brawl', BRAWL_HOW, smashMenu))]] },
     { id: 'build', card: 'titleBuild', name: 'World Builder', line: 'Make your own levels' + (made ? ' · ' + made + ' so far' : ''), full: 1, k: 5.4, play: ['buildGo', 'Build', go(builderMenu)], more: [] }
   ];
@@ -45570,8 +45641,13 @@ function homeGames() {
 /* a stage of the 2026 original left half-played: where he was */
 const oldSpot = () => { const r = progress.resume; return r && LV[r.i] ? stageName(r.i) + ' · ' + LV[r.i].place + (r.atBoss ? ' · at the boss' : r.cpHit ? ' · past the checkpoint' : '') : ''; };
 const toughWord = () => { const n = tough().name; return n[0] + n.slice(1).toLowerCase(); };
-const homeBtn = (id, words, pic, cls) => '<button class="hbtn' + (cls || '') + '" aria-label="' + (words === 'Help' ? 'Help: how to play' : words) + '" id="' + id + '" type="button">' + (pic ? uiImg(pic) : '') + '<span>' + words + '</span></button>';
-const homeInfo = (G) => (G.gift ? '<p class="hgift">' + G.gift + '</p>' : '') + '<h1 class="htitle' + (G.id === 'mom' && roomDone() ? ' gold' : '') + '">' + escAttr(G.name) + '</h1><p class="hline"' + (G.id === 'mom' ? ' id="saveNote"' : '') + '>' + escAttr(G.line.replace(/ · /g, '\u00a0· ')) + (G.right || '') + '</p>' +
+const homeBtn = (id, words, pic, cls) => '<button class="hbtn' + (cls || '') + '" aria-label="' + (words === 'Help' ? 'Help: how to play' : words.replace(/<[^>]*>/g, '')) + '" id="' + id + '" type="button">' + (pic ? uiImg(pic) : '') + '<span>' + words + '</span></button>';
+/* a game's name as its logo: two lines of big letters in its own colours, on its own panel (2026-12-28, Shad's 6.5: white letters over a busy street were no title) */
+function homeLogo(name) {
+  const W = name.split(' '); let cut = 1, best = 99; for (let i = 1; i < W.length; i++) { const l = Math.max(W.slice(0, i).join(' ').length, W.slice(i).join(' ').length); if (l < best) { best = l; cut = i; } }
+  const line = (a) => '<span>' + a.map((w) => (w === 'vs.' || w === 'The' ? '<i>' + w + '</i>' : escAttr(w))).join(' ') + '</span>'; return W.length < 2 ? line(W) : line(W.slice(0, cut)) + ' ' + line(W.slice(cut));
+}
+const homeInfo = (G) => (G.gift ? '<p class="hgift">' + G.gift + '</p>' : '') + '<h1 class="htitle' + (G.id === 'mom' && roomDone() ? ' gold' : '') + (G.name.length > 14 ? ' long' : '') + '">' + homeLogo(G.name) + '</h1><p class="hline"' + (G.id === 'mom' ? ' id="saveNote"' : '') + '>' + escAttr(G.line.replace(/ · /g, '\u00a0· ')) + (G.right || '') + '</p>' +
   '<div class="hacts"><button class="hplay go" id="' + G.play[0] + '" type="button">' + (G.play[3] ? uiImg(G.play[3]) : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.6v14.8a1.4 1.4 0 0 0 2.1 1.2l12-7.4a1.4 1.4 0 0 0 0-2.4l-12-7.4A1.4 1.4 0 0 0 7 4.6Z"/></svg>') + '<span>' + G.play[1] + '</span></button>' +
   G.more.map(([id, words, pic]) => homeBtn(id, words, pic)).join('') + '</div>';
 function homeScreen(want) {
@@ -45582,8 +45658,8 @@ function homeScreen(want) {
   applyGameName(); setHearts(maxHearts(), maxHearts()); refreshMenuCounters(); renderPetStat();
   const list = homeGames(); homeAt = want || homeAt || store.get(HOME_AT, 'mom'); if (!list.some((G) => G.id === homeAt)) homeAt = 'mom';
   showScreen('');
-  el.screen.classList.add('homescr'); el.screen.style.setProperty('--rows', Math.ceil(list.length / 3)); el.screen.style.setProperty('--n', list.length > 7 ? 6.5 : 7);   /* up to seven games fit side by side; from the eighth on half a card looks round the corner */
-  el.screen.innerHTML = '<div class="hbg" aria-hidden="true"></div><canvas class="hcast" id="titleCv" aria-hidden="true"></canvas><div class="hshade" aria-hidden="true"></div>' +
+  el.screen.classList.add('homescr'); el.screen.style.setProperty('--rows', Math.ceil(list.length / 3)); el.screen.style.setProperty('--n', list.length > 7 ? 6.5 : Math.max(6, list.length));   /* up to seven games fit side by side; from the eighth on half a card looks round the corner */
+  el.screen.innerHTML = '<div class="hbg" aria-hidden="true"></div><div class="hpanel" aria-hidden="true"><i></i></div><canvas class="hcast" id="titleCv" aria-hidden="true"></canvas><div class="hshade" aria-hidden="true"></div>' +
     '<div class="hinfo" id="homeInfo" aria-live="polite"></div><div class="hshelf" id="homeShelf" role="group" aria-label="Games">' +
     list.map((G) => '<button class="hcard' + (G.id === 'mom' && roomDone() ? ' gold' : '') + '" id="' + G.card + '" data-game="' + G.id + '" type="button"><canvas class="gtpic" data-game="' + (G.shut ? 'shut' : G.id) + '" aria-hidden="true"></canvas><b' + (G.name.length > 17 ? ' class="long"' : '') + '>' + escAttr(G.name) + '</b></button>').join('') + '</div><i class="hedge l" aria-hidden="true" hidden>◀</i><i class="hedge r" aria-hidden="true" hidden>▶</i>';
   curScreen = 'title';
@@ -45617,7 +45693,7 @@ function homePop(kind) {
   const x = document.createElement('button'); x.type = 'button'; x.className = 'hbtn hx'; x.textContent = 'Close'; x.addEventListener('click', () => { SFX.click(); homePopOff(); }); p.appendChild(x);
   x.classList.add('mback'); el.screen.appendChild(p);   /* (mback: B on a gamepad closes it) */
   { const b = $(kind === 'tough' ? '#homeTough' : '#homeMore'), R = b.getBoundingClientRect(), Q = el.screen.getBoundingClientRect(); if (Q.width > Q.height && Q.height > 500) { p.style.left = Math.max(20, Math.min(R.left - Q.left, Q.width - p.offsetWidth - 20)) + 'px'; p.style.bottom = Math.round(Q.bottom - R.top + 12) + 'px'; p.style.maxHeight = Math.round(R.top - Q.top - 82) + 'px'; } }
-  if (kind === 'tough') { toughPaint(); p.addEventListener('click', (e) => { if (e.target.closest('[data-tough]')) { const k = TOUGH[progress.tough] ? progress.tough : 'medium', c = $('#homeTough'); if (c) c.innerHTML = uiImg('tough-' + k) + '<span>' + toughWord() + ' mode</span>'; } }); }
+  if (kind === 'tough') { toughPaint(); p.addEventListener('click', (e) => { if (e.target.closest('[data-tough]')) { const k = TOUGH[progress.tough] ? progress.tough : 'medium', c = $('#homeTough'); if (c) c.innerHTML = uiImg('tough-' + k) + '<span>' + toughWord() + '<em> mode</em></span>'; } }); }
   if (keyboardSeen) { const f = p.querySelector('[aria-checked="true"],button'); if (f) f.focus({ preventScroll: true }); }
 }
 window.addEventListener('pointerdown', (e) => { if ($('.hpop', el.screen) && !e.target.closest('.hpop,#homeTough,#homeMore')) homePopOff(); });
@@ -45673,7 +45749,7 @@ function homeCast(cv, t) {
   const cut = (col) => { s.globalCompositeOperation = 'copy'; s.drawImage(a, 0, 0); s.globalCompositeOperation = 'source-in'; s.fillStyle = col; s.fillRect(0, 0, W1, H1); };
   const e = Math.max(1, Math.round(4 * big / k)); cut('#05060f'); v.globalAlpha = 0.28; v.drawImage(b, e * 2, e * 2); v.globalAlpha = 1; cut('#fff6e0');   /* (no filter: Safari has none on a canvas) */
   for (let q = 1; q <= e; q++) for (const [x, y] of [[-q, 0], [q, 0], [0, -q], [0, q], [-q, -q], [q, -q], [-q, q], [q, q]]) v.drawImage(b, x, y); v.drawImage(a, 0, 0);
-  if (G.id === 'xmas') for (let i = 0; i < 70; i++) { const q = Math.sin(i * 127.1) * 43758.5, r = q - Math.floor(q), y = (r * 977 + t * (0.008 + r * 0.012)) % H1, x = (r * 7919 + Math.sin(t / 1400 + i) * 5) % W1; v.fillStyle = 'rgba(255,255,255,.9)'; v.fillRect(Math.round(x), Math.round(y), i % 5 ? 1 : 2, i % 5 ? 1 : 2); }
+  if (G.id === 'xmas') for (let i = 0; i < 70; i++) { const q = Math.sin(i * 127.1) * 43758.5, r = q - Math.floor(q), y = (r * 977 + t * (0.008 + r * 0.012)) % H1, x = (r * 7919 + Math.sin(t / 1400 + i) * 5) % W1; if (wide && x * k < W0 * 0.56) continue; v.fillStyle = 'rgba(255,255,255,.9)'; v.fillRect(Math.round(x), Math.round(y), i % 5 ? 1 : 2, i % 5 ? 1 : 2); }
   return cv;
 }
 const homeNow0 = (() => { let at = '', G = null, f = 0; return () => { if (at !== homeAt || performance.now() - f > 3000) { at = homeAt; f = performance.now(); G = homeNow(); } return G; }; })();   /* (thirty times a second: not built anew each time) */
@@ -45684,10 +45760,9 @@ const HOME_CAST = (() => {
   return {
     /* Mom swings, he is already in the air */
     mom(g, c, y, t) {
-      if (c > g.canvas.width * 0.6 && progress.pets.equippedCat && innerWidth >= 800) c -= 11;
       const q = t % 5200, up = arc(q, 3500, 4300, 17), pose = q < 3250 ? 'guard' : q < 3600 ? 'broom_a' : q < 4000 ? 'broom_b' : 'guard';
-      if (roomDone()) { const R = (col, a, b, l, h) => { g.fillStyle = col; g.fillRect(Math.round(a), Math.round(b), l, h); }; R('#1b1220', c + 1, y - 12, 4, 12); R('#dfe5ee', c + 2, y - 12, 2, 12); roomPennant(R, c + 2, y - 11, t); }   /* everything in his room is his: his golden pennant flies over them */
-      man(g, 'mom', SP.mStand, pose, c + 19, y - (q < 3200 && Math.floor(t / 260) % 2 ? 0 : 0), -1); man(g, 'kinan', me(), up > 0 ? (q < 3900 ? 'leap' : 'fallA') : q > 1500 && q < 2300 ? 'stretch' : '', c - 11, y - up, 1); const w = c > g.canvas.width * 0.6; const x = w ? Math.min(c + 34, g.canvas.width - 24) : c - 44; pets(g, x, y, t, w ? c - 4 - x : 40);
+      if (roomDone()) { const R = (col, a, b, l, h) => { g.fillStyle = col; g.fillRect(Math.round(a), Math.round(b), l, h); }; R('#1b1220', c - 21, y - 12, 4, 12); R('#dfe5ee', c - 20, y - 12, 2, 12); roomPennant(R, c - 20, y - 11, t); }   /* everything in his room is his: his golden pennant flies over them */
+      man(g, 'mom', SP.mStand, pose, c - 7, y, -1); man(g, 'kinan', me(), up > 0 ? (q < 3900 ? 'leap' : 'fallA') : q > 1500 && q < 2300 ? 'stretch' : '', c - 32, y - up, 1); pets(g, c + 23, y, t, -19);   /* (everybody has room of his own: they stood in one heap) */
     },
     xmas(g, c, y, t) {
       const keep = ctx, f0 = frame; ctx = g; frame = Math.floor(t / 16.7);
@@ -45703,7 +45778,7 @@ const HOME_CAST = (() => {
     brawl(g, c, y, t) {
       const turn = Math.floor(t / 1700) % 2, q = t % 1700, hit = q > 520 && q < 1100, e = clamp((q - 520) / 580, 0, 1), up = hit ? Math.sin(e * Math.PI) : 0, step = q < 520 ? q / 520 : q > 1250 ? 1 - (q - 1250) / 450 : 1, K = me(), side = turn ? 1 : -1;
       const ax = c + side * (19 - 8 * step), bx = c - side * (12 + 15 * (hit ? e : q >= 1100 ? 1 - Math.min(1, (q - 1100) / 600) : 0)), who = turn ? ['mom', SP.mStand, 'kinan', K] : ['kinan', K, 'mom', SP.mStand], pose = q < 400 ? 'run' + Math.floor(q / 60) % 8 : q < 520 ? (turn ? 'broom_a' : 'jab3_a') : q < 880 ? (turn ? 'broom_b' : 'jab3_b') : 'guard';
-      man(g, 'shad', SP.sStand, 'guard', c + 38, y - 1, -1); man(g, 'dad', SP.dStand, 'guard', c - 38, y - 1, 1);
+      man(g, 'shad', SP.sStand, 'guard', c + 31, y - 2, -1); man(g, 'dad', SP.dStand, 'guard', c - 31, y - 2, 1);
       man(g, who[2], who[3], hit ? 'hurt' : 'guard', bx, y - up * 16, side, hit ? -side * up * 0.5 : 0); man(g, who[0], who[1], pose, ax, y, -side);
       if (q > 520 && q < 740) for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + 0.3; for (let r = 3; r < 6 + (q - 520) / 50; r++) { g.fillStyle = i % 2 ? '#ffffff' : '#ffe45c'; g.fillRect(Math.round(c - side * 6 + Math.cos(a) * r), Math.round(y - 13 + Math.sin(a) * r), 2, 2); } }
     },
@@ -45752,14 +45827,14 @@ function navPaint() {
   if (home || !el.stage.hidden || owOn) navAway = false;   /* (once he is back in the game or on the map) */
   const on = el.stage.hidden && !owOn && !el.screen.hidden && !el.screen.classList.contains('owmode') && !Cut.on && (home || head) && !cupOn() && !el.screen.querySelector('.smlobby');
   const away = on && navAway; if (root.classList.contains('navaway') !== away) { root.classList.toggle('navaway', away); root.classList.remove('navtab'); }
-  if (bar.hidden !== (!on || away)) bar.hidden = !on || away; if (root.classList.contains('navon') !== on) { root.classList.toggle('navon', on); if (!on) $('#petStat').before($('#nextUp')); } if (!on || away) return;   /* (the sign of what he saves for stands beside the candles: here in the bar, on the map in the corner) */
+  if (bar.hidden !== (!on || away)) bar.hidden = !on || away; if (root.classList.contains('navon') !== on) { root.classList.toggle('navon', on); if (!on) { $('#petStat').before($('#nextUp')); delete root.dataset.tab; } } if (!on || away) return;   /* (the sign of what he saves for stands beside the candles: here in the bar, on the map in the corner) */
   if (!bar.firstChild) {
     bar.innerHTML = '<div class="navin">' + NAV.map(([id, words, pic]) => '<button type="button" id="' + id + '">' + uiImg(pic) + '<span>' + words + '</span></button>').join('') + '</div><span class="navcan" id="navCan" title="Candles for the Shop"></span>';
     NAV.forEach(([id, , , f]) => $('#' + id).addEventListener('click', () => { AudioSys.init(); SFX.click(); netLeave(); if (id !== 'navSet') menuShow(false); f(); navPaint(); }));
   }
   const set = !menuEl.hidden && ['settings', 'move'].includes(menuPage), at = set ? 'navSet' : curScreen === 'room' ? 'navRoom' : curScreen === 'shop' ? 'navShop' : curScreen === 'pets' ? 'navPets' : 'navGames';
   for (const b of bar.querySelectorAll('button')) { const q = b.id === at; if (b.classList.contains('on') !== q) { b.classList.toggle('on', q); if (q) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); } }
-  root.classList.toggle('navtab', at !== 'navGames');
+  root.classList.toggle('navtab', at !== 'navGames'); if (root.dataset.tab !== at) root.dataset.tab = at; if (root.dataset.game !== homeAt) root.dataset.game = homeAt;   /* (every page of the bar has a colour of its own) */
   const n = String(progress.wallet || 0), c = $('#navCan'); if (c.dataset.n !== n) { c.dataset.n = n; c.innerHTML = '<i class="candle-ico"></i><b>' + n + '</b>'; }
   if (c.previousElementSibling !== $('#nextUp')) c.before($('#nextUp')); nextChip();
   const N = progress.wallet > 0 && nextBuy(); $('#navShop').classList.toggle('can', !!N && !N.left && !N.room); $('#navRoom').classList.toggle('can', !!N && !N.left && !!N.room);   /* a gold dot: he can buy something there */
