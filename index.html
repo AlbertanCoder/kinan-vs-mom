@@ -660,7 +660,7 @@ html .app{height:100%;min-height:0}
 .pager .btn{min-width:48px;min-height:42px;padding:4px 10px;font-size:16px}
 .pager .btn:disabled{opacity:.35;cursor:default}
 .pager .pgn{font-size:13px;color:var(--dim);min-width:4.2em;text-align:center;font-variant-numeric:tabular-nums}
-.scrcurtain{position:absolute;left:0;right:0;top:0;height:0;background:var(--panel);pointer-events:none;z-index:3}
+.scrcurtain{position:absolute;left:0;right:0;top:0;height:0;background:var(--panel);pointer-events:auto;z-index:9}
 .screen.pages>.scrv{clip-path:inset(0 0 1px 0)}   /* the window is not a whole number of dots high on many phones: its last row was half covered, and a thin line of the next page's cards showed there (2026-12-26) */
 @media (max-width:560px){.scrc{gap:11px}}
 @media (orientation:landscape) and (max-height:500px){html .scrc{gap:8px}html .scrfoot{padding-top:6px}html .titlecast,html .titletip,html .screen .eyebrow.titleeye{display:none}
@@ -1186,7 +1186,7 @@ html.menus .screen.win:not(.scened):not(.owmode){background:var(--panel) url("da
 .mitem.big::after{content:attr(data-sub);font:700 14px/1.15 var(--read);letter-spacing:0;opacity:.95;min-height:1.15em}
 .mbig{flex:1 1 auto;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-height:300px}
 .msmall{display:flex;flex-wrap:wrap;--g:10px;gap:var(--g)}
-.msmall .mitem{flex:1 1 calc((100% - (var(--n,3) - 1)*var(--g))/var(--n,3) - 1px);min-width:0;justify-content:flex-start;text-align:left}.menu.racing #resetKartBtn{order:-1}.menu.racing #restartBtn{order:9}:is(.menu,.screen) :is(.btn,.mitem).sure.sure{--c:var(--gold);background-color:var(--gold);color:#241a05}
+.msmall .mitem{flex:1 1 calc((100% - (var(--n,3) - 1)*var(--g))/var(--n,3) - 1px);min-width:0;justify-content:flex-start;text-align:left}.menu.racing #resetKartBtn{order:-1}.menu.racing #restartBtn{order:9}:is(.menu,.screen) :is(.btn,.mitem).sure.sure{--c:#d93a45;background:#d93a45;color:#fff}
 #menuMain{justify-content:space-between}
 .mparty{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:minmax(0,1fr)}.mparty .wide{grid-column:1/-1;align-self:start}#menuParty .mparty{margin:auto 0;flex-basis:300px;max-height:350px}
 .mhint{margin:0;font:600 13px var(--read)}.menu .tiny{font-family:var(--read);font-size:14px}
@@ -1363,7 +1363,7 @@ html.menus .screen.win:not(.scened):not(.owmode){background:var(--panel) url("da
 .screen .btn.place.add{--c:#20244f;align-content:center;width:52px;font-size:34px;color:var(--gold)}.vs{align-self:center;font:400 24px/1 var(--display);color:var(--pink);text-shadow:0 2px 0 var(--ink)}
 .side{display:flex;gap:6px;margin:0 0 -5px;padding:5px;border:3px solid var(--sd);background:rgba(0,0,0,.2)}.side.s1{--sd:#ff5d5d}.side.s2{--sd:#5d9bff}
 .place.fresh{animation:fresh .34s backwards}.place.fresh+.fresh{animation-delay:.06s}.place.fresh+.fresh+.fresh{animation-delay:.12s}.place.fresh+.fresh+.fresh+.fresh{animation-delay:.18s}@keyframes fresh{0%{transform:translateY(-14px) rotate(-4deg);opacity:0}60%{transform:translateY(3px)}}@media (prefers-reduced-motion:reduce){.place.fresh{animation:none}}
-.linebtns{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex:1;padding-bottom:9px}.linebtns .btn{margin:0;min-height:48px;padding:4px 14px 7px;font-size:15.5px;line-height:1.15}.linebtns .btn[hidden]{display:none}.sumbtn{display:flex;align-items:center;gap:8px;text-align:left}.sumbtn .uipic{flex:none;width:26px;height:26px;image-rendering:pixelated}
+.linebtns{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex:1;padding-bottom:9px}.linebtns .btn{margin:0;min-height:48px;padding:4px 14px 7px;font-size:15.5px;line-height:1.15}.linebtns .btn[hidden]{display:none}
 .pickrow{display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:10px}.pickside{display:flex;flex-direction:column;gap:9px;min-width:0}.pickside .btn{margin:0;min-height:48px;padding:5px 8px 8px;font-size:15px;line-height:1.15;flex:1 1 0;max-height:74px}.pickside .smout.none{visibility:hidden}.pickinfo{display:none}
 .smrules.look{animation:look .4s 3}.smrules.nocpu .opt:has([data-level]){display:none}
 .plock{white-space:nowrap;overflow:hidden;position:absolute;left:0;right:0;top:0;padding:4px 5px;background:rgba(15,17,40,.72);color:#fff;font:700 11.5px/1.15 var(--body);text-align:center}
@@ -1567,14 +1567,14 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
 @media (min-width:641px) and (max-width:1000px) and (min-height:501px){.brawlpick .pickrow{grid-template-columns:minmax(0,1fr)}.brawlpick .pickside{flex-direction:row;display:flex;flex-wrap:wrap;gap:10px}.screen .pickbtn .kstat{font-size:12px;gap:0 4px}.kstat span{letter-spacing:-.03em}}   /* a tablet held upright: the two buttons under the cards, not beside them (the stars ran 15 dots out of the cards, 2026-12-26) */
 @media (min-width:641px) and (min-height:800px){.screen:has(.brawlpick) .arenarow.pics{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.screen:has(.brawlpick) .arenarow.pics .picbtn{height:clamp(110px,calc((100svh - 330px)/4 - 12px),180px);font-size:17px}}
 @media (min-width:641px) and (min-height:800px) and (orientation:portrait){.screen:has(.brawlpick) .arenarow.pics{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media (min-width:641px) and (min-height:501px){.sumbtn{display:none}}@media (min-width:1000px) and (min-height:501px){.smrules{grid-template-columns:auto auto;justify-content:start;gap:10px 60px}.smrules .opt>b:first-child{min-width:146px}.smrules .opt>span{display:none}}
+@media (min-width:641px) and (min-height:501px){}@media (min-width:1000px) and (min-height:501px){.smrules{grid-template-columns:auto auto;justify-content:start;gap:10px 60px}.smrules .opt>b:first-child{min-width:146px}.smrules .opt>span{display:none}}
 @media (max-height:500px){.places{--pz:2;gap:5px;padding-bottom:7px}.screen .btn.place{width:76px;min-height:67px;padding:6px 2px 6px;font-size:14px}.place small{font-size:10px}.screen .btn.place.add{width:50px;font-size:28px}.vs{font-size:20px}.linebtns{gap:7px;padding-bottom:7px}.linebtns .btn{min-height:50px;padding:3px 11px 6px;font-size:14px}.pickrow{grid-template-columns:minmax(0,1fr) 108px;gap:7px}.pickside{gap:7px}.pickside .btn{font-size:14px;min-height:46px}:is(.screen) .brawlpick .pickbtn img{width:auto;height:clamp(30px,34svh - 88px,62px)}#lobby .pickbtn[data-tag="net"] img{width:auto;height:38px}#lobby .pickbtn[data-tag="net"]>small:not(.pstats){display:none}.side{padding:3px;margin-bottom:-4px;gap:4px}}
-@media (max-width:640px) and (orientation:portrait){.brawlpick .lineup{flex-direction:column;gap:7px}.places{--pz:2;gap:5px;justify-content:center}.screen .btn.place{flex:1 1 0;width:auto;max-width:92px;min-height:76px;padding-top:7px;font-size:14px}.screen .btn.place.add{flex:.85 1 0;min-width:40px}.place small{font-size:10px;letter-spacing:0}.vs{font-size:18px}.linebtns{padding:0;gap:7px}.linebtns .btn{flex:1 1 0;min-height:46px;padding:4px 9px 7px;font-size:14px}.sumbtn{flex:1.35 1 0!important}
+@media (max-width:640px) and (orientation:portrait){.brawlpick .lineup{flex-direction:column;gap:7px}.places{--pz:2;gap:5px;justify-content:center}.screen .btn.place{flex:1 1 0;width:auto;max-width:92px;min-height:76px;padding-top:7px;font-size:14px}.screen .btn.place.add{flex:.85 1 0;min-width:40px}.place small{font-size:10px;letter-spacing:0}.vs{font-size:18px}.linebtns{padding:0;gap:7px}.linebtns .btn{flex:1 1 0;min-height:46px;padding:4px 9px 7px;font-size:14px}
 .pickrow{grid-template-columns:minmax(0,1fr);gap:8px}.screen .brawlpick .pickgrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.screen .brawlpick .pickbtn{padding:6px 1px 8px}.screen .brawlpick .pickbtn b{font-size:14.5px;letter-spacing:0}.brawlpick .pickbtn small{display:none}.brawlpick .pickbtn img{width:36px}.pickside{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.pickside .btn{min-height:44px;font-size:14px}.pickside .pickinfo{grid-column:1/-1;display:grid;justify-items:center;gap:3px;padding:7px 8px 8px;background:var(--sign);border:3px solid var(--ink)}
 .screen .pickinfo small{font:600 13.5px/1.25 var(--read);color:#e4e2f4}.pickinfo b{color:var(--gold)}.screen .pickinfo .kstat{display:grid;grid-template-columns:repeat(4,auto);gap:1px 9px;font-size:12.5px;justify-content:center;text-align:left}.kstat i{font-style:normal}.side{padding:3px;gap:3px;flex:var(--k) 1 0;min-width:0}.places.full{gap:4px}.places.full .vs{font-size:16px}.screen .places.full .btn.place:not(.add){font-size:11.5px;letter-spacing:0}}
-@media (max-width:350px) and (orientation:portrait){.screen:has(.brawlpick){padding-left:5px;padding-right:5px}.brawlpick .lineup{margin:0 -6px}.places,.side{gap:3px}.vs{font-size:14px}.screen .btn.place,.screen .brawlpick .pickbtn b{font-size:12.5px}.place small{font-size:9.5px}.places.full{gap:3px}.places.full .side{gap:2px;padding:1px;border-width:2px}.places.full .side~.vs{display:none}.screen .places.full .btn.place:not(.add){font-size:10.5px}.places.full small{font-size:8.5px}.screen .pickinfo .kstat{font-size:11.5px;gap:1px 6px}.linebtns .btn{font-size:13px}.sumbtn .uipic{display:none}}
+@media (max-width:350px) and (orientation:portrait){.screen:has(.brawlpick){padding-left:5px;padding-right:5px}.brawlpick .lineup{margin:0 -6px}.places,.side{gap:3px}.vs{font-size:14px}.screen .btn.place,.screen .brawlpick .pickbtn b{font-size:12.5px}.place small{font-size:9.5px}.places.full{gap:3px}.places.full .side{gap:2px;padding:1px;border-width:2px}.places.full .side~.vs{display:none}.screen .places.full .btn.place:not(.add){font-size:10.5px}.places.full small{font-size:8.5px}.screen .pickinfo .kstat{font-size:11.5px;gap:1px 6px}.linebtns .btn{font-size:13px}}
 @media (max-width:350px) and (max-height:600px) and (orientation:portrait){.brawlpick .lineup,.pickrow{gap:5px}.brawlpick.brawlpick{gap:5px}.places{--pz:1.5;padding-bottom:3px}.screen .btn.place{min-height:60px;padding:4px 1px 5px}.linebtns .btn,.pickside .btn{min-height:44px;padding:2px 6px 5px}.screen .brawlpick .pickbtn{padding:4px 1px 6px;gap:1px}.brawlpick .pickbtn img{width:auto;height:33px}.screen .pickside .pickinfo{display:none}}   /* (there his stars are on the page of his moves) */
-@media (max-height:380px){.screen .btn.place{min-height:62px}.brawlpick .pickbtn>small:not(.pstats){display:none}}@media (max-height:340px){.brawlpick .pickbtn>.pstats:not(.kstat){display:none}.linebtns .btn{font-size:12.5px;padding:2px 7px 5px}.sumbtn .uipic{display:none}}
+@media (max-height:380px){.screen .btn.place{min-height:62px}.brawlpick .pickbtn>small:not(.pstats){display:none}}@media (max-height:340px){.brawlpick .pickbtn>.pstats:not(.kstat){display:none}.linebtns .btn{font-size:12.5px;padding:2px 7px 5px}}
 @media (max-height:380px){.gcast{--z:2;--ph:48px}.gcast small{font-size:11.5px}.ghome .mitem.big{min-height:76px;padding:4px 6px 7px}.bnew .btn{padding:4px 12px 6px}}
 @media (max-height:340px){.pickbtn:not(.kartpick) small:not(.pstats){display:none}.gcast small,.bempty .uipic{display:none}.bempty{padding:3px 10px}}
 @media (hover:none){.mhint{display:none}}
@@ -1639,7 +1639,7 @@ html .homescr .htitle{margin:0;font:400 clamp(38px,min(10vh,5.5vw),92px)/.98 var
 .hplay{min-width:196px;padding:0 30px 0 24px;font-size:24px;color:#2a1c00;background:linear-gradient(180deg,#ffdf6e,#f6b62c);box-shadow:0 5px 0 #b27310,0 14px 26px rgba(8,10,30,.4)}
 .hplay svg{width:30px;height:30px;fill:currentColor;margin:0 -4px 0 -6px}.hplay .uipic{width:28px;height:28px}
 .hbtn{padding:0 18px 0 14px;color:#fff;background:rgba(13,16,46,.84);box-shadow:inset 0 0 0 1.5px var(--ring);white-space:nowrap}
-.hbtn .uipic{width:26px;height:26px}.hbtn.q{padding:0;width:56px;flex:none}.hbtn.q span{display:none}
+.hbtn .uipic{width:26px;height:26px}
 .hplay:hover,.hbtn:hover{filter:brightness(1.12);transform:translateY(-2px)}.hplay:active,.hbtn:active{transform:translateY(3px)}.hplay:active{box-shadow:0 2px 0 #b27310}
 /* the shelf: every game, always in the same order */
 .hshelf{position:absolute;left:0;right:0;bottom:0;height:var(--sh);display:flex;gap:14px;align-items:flex-start;padding:12px var(--sr) 0 var(--sl);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}
@@ -1663,17 +1663,17 @@ html .homescr .htitle.gold{background:linear-gradient(100deg,#ffd45a 20%,#fff6cf
 .hpop .toughrow{background:none;border:0;padding:0;margin:0}
 /* a phone held sideways */
 @media (orientation:landscape) and (max-height:500px){:root{--nav:46px}.navbar{gap:8px;font-size:14.5px;padding-top:calc(4px + var(--st));padding-bottom:2px}.navin button.can::after{left:20px;top:4px;width:10px;height:10px}.navbar button{min-height:40px;padding:0 13px 0 9px;gap:6px}.navin{padding:2px}.navbar button .uipic{width:20px;height:20px}.navcan{min-height:36px}
-html .screen.homescr{--sh:calc(104px + var(--sb) * .5);--cw:clamp(92px,calc((100vw - var(--sl) * 1.4 - var(--sr) - 54px)/7),128px);--ch:60px}.hshelf{gap:10px;padding-top:10px}.hcard{font-size:clamp(11px,1.5vw,13.5px);gap:7px}.hcard b{white-space:nowrap}.hcard .gtpic{border-radius:12px}.hcard.on .gtpic{box-shadow:0 0 0 2px var(--deck),0 0 0 5px #fff}
+html .screen.homescr{--sh:calc(104px + var(--sb) * .5);--cw:clamp(92px,calc((100vw - var(--sl) - var(--sr) - 8px * (var(--n,7) + 1))/var(--n,7) - .5px),128px);--ch:60px}.hshelf{gap:8px;padding-top:10px}.hcard{font-size:clamp(11px,1.5vw,13.5px);gap:7px}.hcard b{white-space:nowrap}.hcard .gtpic{border-radius:12px}.hcard.on .gtpic{box-shadow:0 0 0 2px var(--deck),0 0 0 5px #fff}
 .hinfo{gap:6px;bottom:calc(var(--sh) + 12px);max-width:72%}html .homescr .htitle{font-size:clamp(32px,11.5vh,46px)}.homescr .hline{font-size:15.5px}.hacts{gap:8px}.hplay,.hbtn{min-height:48px;border-radius:14px;font-size:15.5px}.hplay{min-width:140px;font-size:20px;padding:0 20px 0 16px}.hbtn{padding:0 13px 0 10px;gap:7px}.hbtn .uipic{width:22px;height:22px}
 .hshade{background:linear-gradient(0deg,var(--deck) calc(var(--sh) - 14px),rgba(11,14,38,.8) var(--sh),rgba(11,14,38,0) calc(var(--sh) + 48px)),linear-gradient(180deg,rgba(8,10,30,.34),rgba(8,10,30,0) 60px),radial-gradient(62% 84% at 2% calc(100% - var(--sh) - 40px),rgba(8,10,30,.8),rgba(8,10,30,.54) 45%,rgba(8,10,30,0))}
-.hpop{bottom:12px;max-height:calc(100% - 66px);z-index:40}.hpop h2{font-size:22px}.hbtn.q{width:48px;padding:0}.hpop .hbtn{min-height:46px}}
+.hpop{bottom:12px;max-height:calc(100% - 66px);z-index:40}.hpop h2{font-size:22px}.hpop .hbtn{min-height:46px}}
 @media (orientation:landscape) and (max-height:500px) and (max-width:720px){.hacts .hbtn:not(.q) .uipic{display:none}.hbtn{padding:0 10px}.hplay{min-width:122px;padding:0 14px 0 12px}}
 /* a tablet: bigger cards */
-@media (min-width:1000px) and (min-height:720px){html .screen.homescr{--sh:192px;--cw:clamp(140px,calc((100vw - 130px)/7),210px);--ch:126px}.hinfo{bottom:calc(var(--sh) + 26px);gap:13px}.hplay{min-height:66px;min-width:226px;font-size:28px}.hbtn{min-height:60px;font-size:19px}.hbtn.q{width:60px}}
-@media (orientation:landscape) and (min-width:1000px) and (max-width:1199px){.hcard{font-size:15px}.hacts{gap:8px}.hplay{min-width:190px;padding:0 22px 0 18px}.hbtn{font-size:17px;padding:0 13px 0 10px;gap:7px}.hbtn.q{padding:0}}
+@media (min-width:1000px) and (min-height:720px){html .screen.homescr{--sh:192px;--cw:clamp(120px,calc((100vw - var(--sl) - var(--sr) - 14px * (var(--n,7) + 1))/var(--n,7) - .5px),210px);--ch:126px}.hinfo{bottom:calc(var(--sh) + 26px);gap:13px}.hplay{min-height:66px;min-width:226px;font-size:28px}.hbtn{min-height:60px;font-size:19px}}
+@media (orientation:landscape) and (min-width:1000px) and (max-width:1199px){.hcard{font-size:15px}.hacts{gap:8px}.hplay{min-width:190px;padding:0 22px 0 18px}.hbtn{font-size:17px;padding:0 13px 0 10px;gap:7px}}
 /* a big screen: everything a size up */
 @media (min-width:1600px) and (min-height:900px){:root{--nav:68px}.navbar{font-size:20px}.navbar button{min-height:54px;padding:0 22px 0 16px}.navbar button .uipic{width:30px;height:30px}.navcan{min-height:48px;padding:0 20px 0 15px}
-html .screen.homescr{--sh:250px;--cw:clamp(180px,calc((100vw - 190px)/7),250px);--ch:168px}.hshelf{gap:20px;padding-top:16px}.hcard{font-size:20px}.hinfo{bottom:calc(var(--sh) + 34px);gap:16px;max-width:60%}html .homescr .htitle{font-size:clamp(92px,10.4vh,130px)}.homescr .hline{font-size:26px}.hplay{min-height:80px;min-width:280px;font-size:34px}.hbtn{min-height:70px;font-size:23px;padding:0 24px 0 19px}.hbtn.q{width:70px;padding:0}.hbtn .uipic{width:32px;height:32px}.hpop .hbtn{min-height:60px}}
+html .screen.homescr{--sh:250px;--cw:clamp(150px,calc((100vw - var(--sl) - var(--sr) - 20px * (var(--n,7) + 1))/var(--n,7) - .5px),250px);--ch:168px}.hshelf{gap:20px;padding-top:16px}.hcard{font-size:20px}.hinfo{bottom:calc(var(--sh) + 34px);gap:16px;max-width:60%}html .homescr .htitle{font-size:clamp(92px,10.4vh,130px)}.homescr .hline{font-size:26px}.hplay{min-height:80px;min-width:280px;font-size:34px}.hbtn{min-height:70px;font-size:23px;padding:0 24px 0 19px}.hbtn .uipic{width:32px;height:32px}.hpop .hbtn{min-height:60px}}
 /* held upright: the scene on top, the game's name and its yellow button under it, every game in rows of three, the bar at the bottom under the thumb */
 @media (orientation:portrait){html .screen.homescr{--ch:clamp(58px,9.4vh,150px);--sh:calc((var(--ch) + 36px) * var(--rows) + 26px);--in:clamp(168px,23vh,250px)}
 .hbg{height:calc((100% - var(--sh) - var(--in)) / .86)}.hcast{height:calc(100% - var(--sh) - var(--in))}
@@ -1685,12 +1685,12 @@ html .screen.homescr{--sh:250px;--cw:clamp(180px,calc((100vw - 190px)/7),250px);
 .navin{flex:1;justify-content:space-between;gap:2px;padding:0;background:none;box-shadow:none;border-radius:0}.navin button.can::after{left:calc(50% + 7px);top:5px}.navbar button{flex:1 1 0;min-width:0;flex-direction:column;justify-content:center;gap:3px;min-height:52px;padding:0;font-size:12.5px;border-radius:14px}
 .navcan{position:fixed;right:12px;top:calc(8px + var(--st));min-height:34px;margin:0;font-size:15px;padding:0 12px 0 9px}
 html .screen.homescr{--in:206px}.hinfo{height:calc(var(--in) - 4px);align-content:end;padding-bottom:4px}.homescr .hline{font-size:clamp(13.5px,4.1vw,18px);margin-bottom:0}
-.hacts{flex-wrap:wrap;width:100%;min-height:106px;align-content:flex-start}.hplay{flex:1 0 100%;height:52px;min-height:0}.hbtn.q{flex:0 0 46px;padding:0}.hbtn{flex:1 1 0;min-height:46px;font-size:15px;padding:0 8px;gap:6px}.hbtn .uipic{width:21px;height:21px}}
+.hacts{flex-wrap:wrap;width:100%;min-height:106px;align-content:flex-start}.hplay{flex:1 0 100%;height:52px;min-height:0}.hbtn{flex:1 1 0;min-height:46px;font-size:15px;padding:0 8px;gap:6px}.hbtn .uipic{width:21px;height:21px}}
 @media (orientation:portrait) and (max-width:640px) and (max-height:720px){html .screen.homescr{--in:194px;--ch:52px;--sh:calc((var(--ch) + 30px) * var(--rows) + 18px)}.hshelf{grid-auto-rows:calc(var(--ch) + 26px);gap:4px 10px;padding-top:12px}.hcard{gap:6px}.hacts{min-height:100px}.hplay{height:48px}.hbtn{min-height:44px}}
-@media (orientation:portrait) and (max-width:380px){.hbtn .uipic{display:none}.hbtn.q .uipic{display:block}.hbtn{font-size:14px;padding:0 4px}}
+@media (orientation:portrait) and (max-width:380px){.hbtn .uipic{display:none}.hbtn{font-size:14px;padding:0 4px}}
 @media (prefers-reduced-motion:reduce){.hlay,.hlay.now,.hinfo.in,.hpop,html .homescr .htitle.gold{animation:none}.hcard .gtpic,.hplay,.hbtn{transition:none}}
 /* a tablet held upright: the yellow button on a row of its own, in one place for every game, the small ones under it */
-@media (orientation:portrait) and (min-width:641px){html .screen.homescr{--in:clamp(236px,25vh,310px)}.hacts{flex-wrap:wrap;width:min(560px,100%);min-height:120px;align-content:flex-start;margin:0 auto}.hplay{flex:1 0 100%;height:58px;min-height:0}.hbtn{flex:1 1 0;height:52px;min-height:0}.hbtn.q{flex:0 0 56px}}
+@media (orientation:portrait) and (min-width:641px){html .screen.homescr{--in:clamp(236px,25vh,310px)}.hacts{flex-wrap:wrap;width:min(560px,100%);min-height:120px;align-content:flex-start;margin:0 auto}.hplay{flex:1 0 100%;height:58px;min-height:0}.hbtn{flex:1 1 0;height:52px;min-height:0}}
 /* phone held sideways: every name is one line of the same height, so every card is the same size; a long one stands a little closer */
 @media (orientation:landscape) and (max-height:500px){.hcard b{height:15px;line-height:15px}.hcard b.long{letter-spacing:-.35px}}
 @media (orientation:landscape) and (max-height:500px) and (max-width:830px){.hcard b.long{letter-spacing:-.6px}}
@@ -1870,6 +1870,60 @@ html .rfar{font-style:normal;color:#aeb4e2;font-weight:600;white-space:nowrap}
 @media (min-width:700px) and (min-height:900px){html .kstat.kstat{font-size:16px;gap:9px 9px}html .kstat.kstat span{height:13px}html .screen .brawlpick .pickbtn{padding-top:18px;padding-bottom:20px;gap:8px}html .screen .brawlpick .pickbtn img{height:clamp(84px,17vh - 78px,150px);width:100%;max-width:none;object-fit:contain}html .screen:has(.brawlpick) :is(.arenabtn:not(.picbtn),.pickgrid~.btn){min-height:clamp(48px,4.8vh,58px);font-size:16px}html .screen:has(.brawlpick) .opt{margin-block:clamp(2px,.5vh,7px)}}
 @media (orientation:landscape) and (max-height:359px){html.navon.navon.navtab .screen .scrhead:has(#petsBack){display:none}}
 @media (min-width:900px) and (min-height:700px) and (orientation:landscape){html .screen .brawlpick .pickbtn img{height:clamp(72px,17vh - 46px,120px);width:100%;max-width:none;object-fit:contain}}
+html .pickside .pickinfo{border:0;border-radius:14px;background:#1d2256;padding:10px 12px 11px}
+/* ---- the third review (2026-12-28, 7.3) ---- */
+/* choosing a ride or a fighter: the pages are tabs with names (a ride, the track; a fighter, the rules, the stage), under the sign on top; on a phone held sideways beside the yellow button */
+html .screen.named>.scrv{order:2}html .screen.named>.scrfoot{order:1;padding:0 0 10px;justify-content:flex-start;width:min(1180px,100%);margin:0 auto}html .screen.named .pager{justify-content:flex-start;margin:0;gap:12px;width:100%}
+html .ptabs{display:flex;gap:6px;padding:5px;border-radius:18px;background:rgba(255,255,255,.07)}html .screen .ptabs .btn.ptab{min-width:112px;min-height:44px;margin:0;padding:4px 18px;border-radius:13px;background:transparent;color:#d5d8f4;font:700 17px/1.1 var(--read)}html .screen .ptabs .btn.ptab.on{background:#fff;color:#14173a}
+html .pgstep{display:inline-flex;align-items:center;gap:6px}html .pgstep[hidden]{display:none}html .screen.named .pgstep .btn{min-width:44px;min-height:44px;margin:0}html .screen.named .pgw{display:none}html .screen.named .pgn{min-width:2.6em}
+@media (orientation:portrait) and (max-width:640px){html .screen.named>.scrfoot{padding:0 0 8px}html .ptabs{flex:1 1 auto}html .screen .ptabs .btn.ptab{flex:1 1 0;min-width:0;padding:4px 6px;font-size:16px}html .screen.named .pager{gap:6px}
+html .screen:has(.pgpart[data-tab]) .arenarow.pics{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}html .screen:has(.pgpart[data-tab]) .arenarow.pics .picbtn.picbtn{height:clamp(86px,calc((100svh - 288px - var(--sb))/6 - 7px),150px)}html .screen:has(.pgpart[data-tab]) .picbtn .pn{font-size:12.5px;line-height:1.1;padding:3px 6px}}
+@media (orientation:landscape) and (max-height:500px){html .screen.named>.scrhead.scrhead{padding-right:calc(var(--ptw,238px) + 8px)}html .screen.named>.scrhead~.scrfoot{position:absolute;top:8px;right:var(--sr);width:auto;margin:0;padding:0}html .screen.named .pager{width:auto;gap:6px}
+html .ptabs{padding:4px;gap:3px;border-radius:16px}html .screen .ptabs .btn.ptab{min-width:0;min-height:40px;padding:3px 12px;font-size:15px;border-radius:12px}html .screen.named .pgstep .btn{min-width:40px;min-height:40px}html .screen.named .pgn{min-width:2.2em}
+html .screen:has(.pgpart[data-tab]) .arenarow.pics{grid-template-columns:repeat(var(--pc,6),minmax(0,1fr));gap:7px}html .screen:has(.pgpart[data-tab]) .arenarow.pics .picbtn.picbtn{height:calc((100svh - 156px)/var(--pr,3) - 7px)}}
+@media (orientation:landscape) and (max-height:500px) and (max-width:760px){html .screen .ptabs .btn.ptab{padding:3px 9px;font-size:14px}html .screen .scrright .wherebtn canvas{display:none}html .screen .scrright .wherebtn{max-width:128px}html .screen.named .hgo.hgo{min-width:104px;padding-inline:14px}}
+/* a warning before something is lost has a colour of its own, and no line under it that says what the button does otherwise */
+html :is(.menu,.screen) :is(.btn,.mitem).sure.sure{--c:#d93a45;background:#d93a45;color:#fff}html .mitem.sure.sure::after{content:none}
+/* the map: MENU is always on the right; what he saves for is a button a thumb can hit; the sign that skips the talking says which key */
+html .hud .hud-r{margin-left:auto}html .hud #menuBtn{margin-left:auto}html .hud .nextup{position:relative}html .hud .nextup::after{content:'';position:absolute;inset:-14px -8px}
+@media (hover:hover) and (pointer:fine){html #storyLineMap:not([hidden])::after{content:'\2060Enter ⏭';font-weight:700;opacity:.85}}
+/* THE 2026 ORIGINAL's own map, in the same clothes as every other page: the picture, beside it (or under it) the stage he stands on with ◀ PLAY ▶, the stages, and the tools of that game.
+   Shop and Home are in MENU, as everywhere */
+html .mapscr .mtool:is(#shopBtnM,#titleBtn){display:none}
+html .screen.mapmode{padding:10px max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));background:linear-gradient(#1a1f57,#12163c 42%)}
+html .mapscr.mapscr{display:grid;gap:10px 14px;height:100%;max-width:1240px;margin:0 auto;grid-template-columns:minmax(0,1.62fr) 56px minmax(120px,1fr) 56px;grid-template-rows:auto auto auto minmax(0,1fr) auto;grid-template-areas:"top top top top" "can info info info" "can prev play next" "can chips chips chips" "can tools tools tools"}
+html .mapscr :is(.mapmain,.mapmain .wmap,.wmapbar){display:contents}html .mapscr .maptop{grid-area:top;min-width:0}html .mapscr .wmcan{grid-area:can;min-height:0;min-width:0;align-items:flex-start}html .mapscr .wmcan canvas{border:0;border-radius:18px;box-shadow:0 0 0 2px rgba(255,255,255,.12)}
+html .mapscr #wmPrev{grid-area:prev}html .mapscr #wmNext{grid-area:next}html .mapscr .wmplayrow{grid-area:play;margin:0;display:grid}html .mapscr .lvchips{grid-area:chips}html .mapscr .maptools{grid-area:tools;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0}
+html .mapscr .lockcard{grid-row:2/5;grid-column:2/5;align-self:start;border:0;border-radius:18px;background:#232a63;padding:16px 18px;font:600 16px/1.35 var(--read)}
+html .mapscr #wmInfo{grid-area:info;order:0;border:0;border-radius:18px;background:#232a63;padding:12px 16px 13px;min-height:0;gap:3px;text-align:left}html #wmInfo .wmk{font:700 13px/1.2 var(--read);letter-spacing:.02em;text-transform:none;color:#ffd873}html #wmInfo .wmt{font:700 21px/1.15 var(--read);color:#fff}html #wmInfo .wmd{font:600 14px/1.3 var(--read);color:#c9cdec}
+html .mapscr #wmPlay{min-height:54px;margin:0;width:100%;border:0;border-radius:16px;font:700 20px/1 var(--read);letter-spacing:0;background:linear-gradient(#ffdf6b,#ffb92e);color:#241a05;box-shadow:0 4px 0 #b27310;animation:none}html .mapscr :is(#wmPrev,#wmNext){min-width:0;min-height:54px;margin:0;border:0;border-radius:16px;background:#2f3780;color:#fff;font-size:18px}html .mapscr :is(#wmPrev,#wmNext):disabled{opacity:.35}
+html .mapscr .worldtabs{gap:7px;padding:2px 2px 5px;margin:0;scrollbar-width:none}html .mapscr .worldtabs::-webkit-scrollbar{display:none}html .mapscr .worldtab{min-width:0;min-height:44px;padding:5px 14px;border:0;border-radius:14px;background:rgba(255,255,255,.07);color:#d5d8f4;box-shadow:none;font:700 15px/1.15 var(--read)}html .mapscr .worldtab.on{background:#fff;color:#14173a;box-shadow:none}
+html .mapscr .worldtab :is(.wtnum,.wtn,.wtp){font:inherit;color:inherit}html .mapscr .worldtab :is(.wtn,.wtp){font-weight:600;font-size:12.5px;opacity:.85}
+html .mapscr .maphead{display:flex;align-items:baseline;gap:12px;margin:6px 2px 0;text-align:left}html .mapscr .maptitle{font-size:26px;color:#fff;text-shadow:none}html .mapscr .mapsub{margin:0;font:600 14px/1.3 var(--read);color:#aeb4e2;text-align:left}
+html .mapscr .lvchips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(44px,54px);align-content:start;gap:7px;overflow:hidden auto;padding:2px;scrollbar-width:thin}html .mapscr .lvchip{max-width:none;min-width:0;min-height:44px;padding:4px 10px;border:0;border-radius:12px;background:#232a63;box-shadow:none;color:#e4e6fb;font:600 14px/1.15 var(--read);text-align:left}html .mapscr .lvchip .cnum{font:700 17px/1 var(--read);color:#ffd873}html .mapscr .lvchip.on{background:#fff;color:#14173a;box-shadow:none}html .mapscr .lvchip.on .cnum{color:#a4600b}html .mapscr .lvchip .cname{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+html .mapscr .mtool{min-height:48px;padding:4px 8px;border:0;border-radius:14px;background:rgba(13,16,46,.6);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.16);color:#fff;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:7px}html .mapscr .mtool .ti{font-size:0;line-height:0}html .mapscr .mtool .uipic{width:24px;height:24px}html .mapscr .mtool .tl{font:700 14px/1 var(--read);color:inherit}
+@media (orientation:landscape) and (max-height:500px){html .screen.mapmode{padding-block:6px 8px}html .mapscr.mapscr{gap:7px 10px;grid-template-columns:minmax(0,1.35fr) 50px minmax(110px,1fr) 50px;grid-template-rows:auto auto auto minmax(0,1fr)}html .mapscr.mapscr{grid-template-areas:"top top top top" "can info info info" "can prev play next" "can tools tools tools"}html .mapscr :is(.maphead,.lvchips){display:none}
+html .mapscr .worldtab{min-height:40px;padding:3px 11px;font-size:14px}html .mapscr .worldtab :is(.wtn,.wtp){font-size:12px}html .mapscr .worldtab .wtp{display:none}html .mapscr #wmInfo{padding:8px 13px 9px;gap:1px}html #wmInfo .wmk{font-size:12.5px}html #wmInfo .wmt{font-size:18px}html #wmInfo .wmd{font-size:13px}html .mapscr #wmPlay{min-height:48px;font-size:17px}html .mapscr :is(#wmPrev,#wmNext){min-height:48px}
+html .mapscr .maptools{align-self:end}html .mapscr .mtool{min-height:46px;flex-direction:column;gap:3px;padding:3px 2px}html .mapscr .mtool .uipic{width:20px;height:20px}html .mapscr .mtool .tl{font-size:12.5px}}
+@media (orientation:portrait){html .mapscr.mapscr{align-content:start;grid-template-columns:56px minmax(0,1fr) 56px;grid-template-rows:auto auto auto auto minmax(0,1fr) auto;grid-template-areas:"top top top" "can can can" "info info info" "prev play next" "chips chips chips" "tools tools tools"}html .mapscr .wmcan{aspect-ratio:432/243;width:100%}html .mapscr .lockcard{grid-row:3/6;grid-column:1/-1}}
+@media (orientation:portrait) and (max-width:640px){html .screen.mapmode{padding:8px 12px calc(10px + var(--sb))}html .mapscr.mapscr{gap:9px}html .mapscr .maphead{flex-direction:column;gap:2px}html .mapscr .maptitle{font-size:22px}html .mapscr .mapsub{font-size:13px}html .mapscr .mtool{flex-direction:column;gap:4px;min-height:54px;padding:4px 2px}html .mapscr .mtool .tl{font-size:13px}}
+html .mapscr .wmplayrow.wmplayrow{justify-content:stretch;justify-items:stretch}
+html .plock{font:700 12px/1.15 var(--read)}
+@media (orientation:portrait) and (max-width:640px){html .screen:has(.pgpart[data-tab]) .phead>span{font-size:13.5px;line-height:1.25}html .screen:has(.pgpart[data-tab]) .arenarow.pics .picbtn.picbtn{height:clamp(74px,calc((100svh - 322px - var(--sb))/6 - 7px),150px)}
+html .screen.named .kopts{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}html .screen.named :is(.kopts,.smrules) .opt.opt{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:0}html .screen.named :is(.kopts,.smrules) .opt>b:first-child{flex:1 0 100%;font:700 15px/1.2 var(--read);color:#c9cdec}html .screen.named .kopts .opt small{display:none}
+html .screen.named :is(.kopts,.smrules) .opt .arenabtn{flex:0 1 auto;min-height:44px;padding:4px 12px;font-size:14.5px}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px){html .screen .ptabs .btn.ptab{padding:4px 3px;font-size:15px}html .screen.named .pager,html .pgstep{gap:3px}html .screen.named .pgstep .btn{min-width:40px;padding:0}html .screen.named .smrules .opt .arenabtn{padding-inline:8px;font-size:13.5px}html .screen.named .smrules .opt .arenabtn~:not(.arenabtn){display:none}}
+@media (orientation:landscape) and (max-height:500px){html .screen.named>.scrhead~.scrfoot{top:3px}html .screen.named .kopts{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;justify-content:stretch}html .screen.named .kopts .opt.opt{display:flex;align-items:center;gap:8px;margin:0}html .screen.named .kopts .opt>b:first-child{flex:0 0 150px;font:700 16px/1.15 var(--read)}html .screen.named .kopts .arenabtn.arenabtn{min-height:44px;padding:4px 14px;font-size:15px}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px){html .screen.named .smrules .opt>span{display:none}html .screen.named :is(.kopts,.smrules){gap:9px}html .screen.named :is(.kopts,.smrules) .opt.opt{gap:5px}html .screen.named :is(.kopts,.smrules) .opt.opt :is(.btn,.arenabtn){min-height:42px;padding:3px 8px;font-size:13.5px;margin:0;letter-spacing:0}}
+@media (orientation:landscape) and (max-height:500px){html .screen.named .kartpick.kartpick img{height:clamp(44px,calc(100svh - 312px),92px);width:auto}}
+/* everything a thumb has to hit is about as big as a thumb (2026-12-28) */
+html .hud .stat.nextup{overflow:visible}html .screen .bfolders .bktab.bktab{min-height:44px}
+@media (orientation:landscape) and (max-height:500px){html .btools .btool.btool{min-height:40px}}
+@media (orientation:portrait) and (max-width:640px){html .btools .btool.btool{min-height:42px}}
+/* the MENU button is whole on a map too: the bar over a map stands in front of it */
+html .hud:has(~.screen:is(.mapmode,.owmode):not([hidden])){position:relative;z-index:6}
+/* The 2026 Original's map on a short phone held upright: the world is named on its tab, the stages are under Stages */
+@media (orientation:portrait) and (max-width:640px) and (max-height:760px){html .mapscr :is(.maphead,.lvchips){display:none}html .mapscr.mapscr{grid-template-areas:"top top top" "can can can" "info info info" "prev play next" ". . ." "tools tools tools"}html .mapscr .worldtab .wtp{display:none}html .mapscr #wmPlay{font-size:18px;white-space:nowrap;padding-inline:8px}html .mapscr.mapscr{grid-template-columns:50px minmax(0,1fr) 50px}}
 /* ==== HOME CSS END ==== */
 </style>
 </head>
@@ -2031,7 +2085,7 @@ html .rfar{font-style:normal;color:#aeb4e2;font-weight:600;white-space:nowrap}
       <div class="settabs" id="setTabs" role="tablist" aria-label="Settings">
         <button class="settab" type="button" role="tab" data-tab="game">Game</button>
         <button class="settab" type="button" role="tab" data-tab="sound">Sound</button>
-        <button class="settab" type="button" role="tab" data-tab="picture">Picture</button>
+        <button class="settab" type="button" role="tab" data-tab="picture">Screen</button>
         <button class="settab" type="button" role="tab" data-tab="save">Save</button>
       </div>
       <div class="setgrid">
@@ -2054,7 +2108,7 @@ html .rfar{font-style:normal;color:#aeb4e2;font-weight:600;white-space:nowrap}
           <label class="arow check wide"><input type="checkbox" id="volNarr"> Device voice for lines with no recording (English only)</label>
         </section>
         <section class="mcol setgrp" data-grp="picture" aria-label="Picture">
-          <h3 class="setsign">Picture</h3>
+          <h3 class="setsign">Screen and buttons</h3>
           <button class="mitem" id="fullBtn" type="button">⛶ Fullscreen</button>
           <button class="mitem mtoggle" id="fxBtn" type="button">Effects: Auto</button>
           <button class="mitem mtoggle" id="buzzBtn" type="button" hidden>Vibration: ON</button>
@@ -11381,7 +11435,7 @@ window.addEventListener('keydown', (e) => {
   else if (k === 'Enter') { if (advance) advanceDialog(); else if (Story.cur && !el.stage.hidden) { if (talkByLine()) Story.next(); else Story.skip(); } else if (arenaLive() && L.arena.opening && !el.stage.hidden) arenaOpenNext(L.arena); else if (L && L.arena && L.arena.line && !L.arena.w10 && L.arena.K.xf !== 'bread' && L.arena.state !== 'fight' && !el.stage.hidden) arenaLineNext(L.arena); else if (L && L.arena && L.arena.w10 && !el.stage.hidden) w10Skip(L.arena); else if (L && L.arena && L.arena.K.xf === 'bread' && !el.stage.hidden) XF.bread.skip(L.arena); }   /* Enter: the story box moves on, or the story line in a level is skipped (World 10: a beat of a boss's ending) */
   else if (k === 'KeyP' || k === 'Escape') {
     /* Esc first leaves fullscreen (the browser's own job) — the pause comes on a second press */
-    if (k === 'Escape' && document.fullscreenElement) return;
+    if (k === 'Escape' && (document.fullscreenElement || el.stage.hidden && menuEl.hidden && el.screen.classList.contains('homescr') && !$('.hpop', el.screen))) return;   /* (on the front page there is nothing to go back to: it opened Settings, and the next Escape came back here) */
     togglePause();
   }
   else if (k === 'KeyM') setSound(!AudioSys.on);
@@ -12432,7 +12486,7 @@ function uiRoot() { return !$('#sheet').hidden ? $('#sheet') : !menuEl.hidden ? 
 let uiNavAt = -1e9;   /* when an arrow key or the cross of a gamepad last moved the light */
 function uiNav(dx, dy) {
   uiNavAt = performance.now(); let root = uiRoot(); if (!root) return false; if (root === el.screen) root = $('.hpop', root) || root;
-  const all = $$('button,input,a[href],textarea', root).concat(root === el.screen && !$('#navBar').hidden ? $$('button', $('#navBar')) : []).filter((b) => { if (b.disabled) return false; const r = b.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return false; const v = b.closest('.scrv'); if (!v) return true; const q = v.getBoundingClientRect(), P = v._pager, end = P && P.k + 1 < P.starts.length ? q.top + P.starts[P.k + 1] - v.scrollTop : q.bottom; return r.top >= q.top - 4 && r.top < Math.min(q.bottom, end) - 4; });
+  const all = $$('button,input,a[href],textarea', root).concat((root === el.screen || root === menuEl) && !$('#navBar').hidden ? $$('button', $('#navBar')) : []).filter((b) => { if (b.disabled) return false; const r = b.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return false; const v = b.closest('.scrv'); if (!v) return true; const q = v.getBoundingClientRect(), P = v._pager, end = P && P.k + 1 < P.starts.length ? q.top + P.starts[P.k + 1] - v.scrollTop : q.bottom; return r.top >= q.top - 4 && r.top < Math.min(q.bottom, end) - 4; });
   const at = all.indexOf(document.activeElement) >= 0 ? document.activeElement : null;
   let to = null;
   if (!at) to = all.find((b) => b.classList.contains('go')) || all.find((b) => b.classList.contains('here')) || all[0];
@@ -12446,6 +12500,7 @@ function uiNav(dx, dy) {
       const m = Math.max(0, far) + side * 3; if (m < best) { best = m; to = b; }
     }
   }
+  if (to && dy && to.closest('.navin') && at && !at.closest('.navin')) to = $('#navBar button.on') || to;   /* up into the bar: the page he is on, not whichever is nearest */
   if (!to) { const v = root.querySelector('.scrv'), P = v && v._pager; if (dy && P && P.starts.length > 1) { const k = P.k; pagerGo(P, k + dy); return P.k !== k; } return false; }
   to.focus({ preventScroll: true }); return true;
 }
@@ -12492,7 +12547,7 @@ function menuShow(on, page) {
     xMenu = inGame() && xLevel(); menuFrom = inGame() ? 'game' : owOn ? 'map' : curScreen === 'title' ? 'title' : 'other';
     menuRefresh();
     $('#galleryBtn').hidden = !owBonusFull;   /* the 3D World 12's memory gallery stays off the live site (the 3D bonus is the four-level sneak peek) */
-    menuDirect = !!page && page !== 'main' && !inGame() && !owOn; menuGo(page || 'main');
+    menuDirect = !!page && page !== 'main' && !inGame(); menuGo(page || 'main');
   }
   menuEl.hidden = !on; if (on) menuRoomFit();
   el.menuBtn.setAttribute('aria-expanded', String(!!on));
@@ -29519,8 +29574,7 @@ function pagerLayout(P) {
     const isHead = (e) => e.matches('.eyebrow,.phead'), foot = (q) => q.b || (q.b = q.e.getBoundingClientRect().bottom - base);
     while (starts.length < 60) {
       const s = starts[starts.length - 1];
-      if (s + H >= total - 1) break;
-      const br = news.map((e) => ({ t: e.getBoundingClientRect().top - base, e: e })).find((q) => q.t > s + 4 && q.t <= s + H && !(q.e.matches('.keep') && q.e.getBoundingClientRect().bottom - base <= s + H + 1)); if (br) { starts.push(Math.floor(br.t)); P.heads.push([starts.length - 1, br.e]); continue; }   /* where to race or fight: always a page of its own, with a name of its own (.keep: only when it does not fit on this one) */
+      const br = news.map((e) => ({ t: e.getBoundingClientRect().top - base, e: e })).find((q) => q.t > s + 4 && q.t <= s + H && !(q.e.matches('.keep') && q.e.getBoundingClientRect().bottom - base <= s + H + 1)); if (br) { starts.push(Math.floor(br.t)); P.heads.push([starts.length - 1, br.e]); continue; } if (s + H >= total - 1) break;   /* where to race or fight: always a page of its own, with a name of its own (.keep: only when it does not fit on this one) */
       let next = -1, ni = -1;
       cands.forEach((q, j) => { if (q.t > s + 4 && q.t <= s + H) { next = q.t; ni = j; } });
       if (ni >= 0 && ni + 1 < cands.length && cands.every((q, j) => j > ni || q.e._cut || foot(q) <= s + H - 3)) { ni++; next = cands[ni].t; }   /* the last thing fits whole and the next one begins just under the window: nothing has to go over */
@@ -29556,18 +29610,26 @@ function pagerSync(P) {   /* the page number and the cover follow the content (a
   P.curtain.style.top = Math.max(0, end) + 'px';
   P.curtain.style.height = (end < 0 ? 0 : Math.max(0, st + P.H - end)) + 'px';
   if (P.bar) {
-    P.bar.querySelector('.pgn').innerHTML = '<span class="pgw">Page </span>' + (k + 1) + ' / ' + n;
+    let from = 0, to = n; if (P.tabs) { let a = 0; P.tabs.forEach((q, i) => { if (q[0] <= k) a = i; }); from = P.tabs[a][0]; to = a + 1 < P.tabs.length ? P.tabs[a + 1][0] : n; P.bar.querySelectorAll('[data-ptab]').forEach((b, i) => { b.classList.toggle('on', i === a); b.setAttribute('aria-selected', String(i === a)); }); }
+    P.bar.querySelector('.pgstep').hidden = to - from < 2;   /* (one tab, one page: no numbers) */
+    P.bar.querySelector('.pgn').innerHTML = '<span class="pgw">Page </span>' + (k - from + 1) + ' / ' + (to - from);
     P.bar.querySelector('[data-pg="-1"]').disabled = k === 0;
     P.bar.querySelector('[data-pg="1"]').disabled = k === n - 1;
   }
 }
 function pagerBar(P) {
-  if (P.starts.length < 2 || !P.foot) { if (P.bar) { P.bar.remove(); P.bar = null; } return; }
-  if (P.bar) return;
+  /* pages with names (a ride, the track; a fighter, the rules, the stage) are tabs with those names, not "Page 1 / 3" (2026-12-28) */
+  const part = P.content && P.content.querySelector('.pgpart[data-tab]'), box = P.view.parentNode, named = P.starts.length > 1 && P.foot && part && P.heads && P.heads.length > 0;
+  P.tabs = named ? [[0, part.dataset.tab]].concat(P.heads.map((q) => [q[0], q[1].dataset.tab || q[1].dataset.title])) : null;
+  const key = P.tabs ? P.tabs.map((q) => q[1]).join('|') : ''; if (box) box.classList.toggle('named', !!P.tabs);
+  if (P.bar && (P.starts.length < 2 || !P.foot || P.barKey !== key)) { P.bar.remove(); P.bar = null; }
+  if (P.starts.length < 2 || !P.foot || P.bar) return;
+  P.barKey = key;
   P.bar = document.createElement('div');
   P.bar.className = 'pager';
-  P.bar.innerHTML = '<button type="button" class="btn" data-pg="-1" aria-label="Previous page">◀</button><span class="pgn" aria-live="polite"></span><button type="button" class="btn" data-pg="1" aria-label="Next page">▶</button>';
-  P.bar.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => pagerGo(P, P.k + Number(b.dataset.pg))));
+  P.bar.innerHTML = (P.tabs ? '<div class="ptabs" role="tablist">' + P.tabs.map((q, i) => '<button type="button" role="tab" class="btn ptab" data-ptab="' + i + '">' + q[1] + '</button>').join('') + '</div>' : '') + '<span class="pgstep"><button type="button" class="btn" data-pg="-1" aria-label="Previous page">◀</button><span class="pgn" aria-live="polite"></span><button type="button" class="btn" data-pg="1" aria-label="Next page">▶</button></span>';
+  P.bar.querySelectorAll('[data-ptab]').forEach((b) => b.addEventListener('click', () => { const q = P.tabs && P.tabs[Number(b.dataset.ptab)]; if (q) pagerGo(P, q[0]); }));
+  P.bar.querySelectorAll('[data-pg]').forEach((b) => b.addEventListener('click', () => pagerGo(P, P.k + Number(b.dataset.pg))));
   P.foot.appendChild(P.bar);
 }
 function pagerGo(P, k) {
@@ -45434,16 +45496,16 @@ let homeAt = '', homeTok = 0;
 function homeGames() {
   const go = (f) => () => { AudioSys.init(); SFX.click(); f(); }, n = Object.keys(progress.levelsBeaten || {}).length, made = (progress.builds || []).length, wm = progress.wmap, begun = !!wm || n > 0;
   const old = !!(progress.resume && LV[progress.resume.i]) || progress.beaten.length > 0 || progress.unlocked > 1, w = clamp(wm ? wm.w : 1, 1, 15), two = twoCan();
-  const tough = ['homeTough', toughWord(), 'tough-' + (TOUGH[progress.tough] ? progress.tough : 'medium'), () => homePop('tough')];
+  const tough = ['homeTough', toughWord() + ' mode', 'tough-' + (TOUGH[progress.tough] ? progress.tough : 'medium'), () => homePop('tough')];
   const list = [
     { id: 'mom', card: 'cardMom', gift: 'A birthday game from Shad', name: gameName(), line: titlePlaySub(), pic: 'w' + String(w).padStart(2, '0'), k: 5.2, r: 34,
       play: ['startBtn', begun ? 'Continue' : 'Play', go(playEntry)], more: [...(begun && !GUEST ? [['homeLevels', 'Levels', 'jump', go(() => { jumpWorld = 0; menuShow(true, 'jump'); })]] : []), tough, ['homeMore', 'More', 'menu', go(() => homePop('more'))]] },
     { id: 'xmas', card: 'xmasBtn', gift: 'A Christmas present from Shad', name: 'Christmas Special', line: !xmasOpen() ? 'Still wrapped. No peeking!' : xmasDone() ? xmasDone() + ' of ' + xmasShown().length + ' levels solved' : '4 mysteries · 24 levels · 4 big climbs', pic: 'xmas', k: 4.6, r: 66, c: 0.745,
-      play: ['xmasGo', xmasDone() ? 'Continue' : 'Play', go(xmasScreen)], more: [...(xmasOpen() ? [['homeBook', 'Book', 'book', go(() => menuShow(true, 'book'))]] : []), tough] },
+      play: ['xmasGo', xmasDone() ? 'Continue' : 'Play', go(xmasScreen)], more: [...(xmasOpen() ? [['homeBook', 'Book', 'book', go(() => menuShow(true, 'book'))]] : []), tough, ['xmHow', 'Help', 'how', () => { menuFrom = 'title'; $('#howBtn').click(); }]] },
     { id: 'kart', card: 'titleKart', name: 'Family Kart', line: "Race the family's real rides", pic: 'kart', k: 2, r: 9, right: cupShelf(),
-      play: ['kRace', 'Race', go(kartPickScreen)], more: [['kOnline', 'Online', 'globe', go(kartOnlineScreen)], ...(lapStory() ? [['kLap', 'The Last Lap', 'story', go(() => lapThen((M) => M.enter()))]] : []), ['kHow', 'How to play', 'how', go(() => gameHow('kHowBack', 'Family Kart', KART_HOW(), kartMenu))]] },
+      play: ['kRace', 'Race', go(kartPickScreen)], more: [['kOnline', 'Online', 'globe', go(kartOnlineScreen)], ...(lapStory() ? [['kLap', 'The Last Lap', 'story', go(() => lapThen((M) => M.enter()))]] : []), ['kHow', 'Help', 'how', go(() => gameHow('kHowBack', 'Family Kart', KART_HOW(), kartMenu))]] },
     { id: 'brawl', card: 'titleBrawl', name: 'Family Brawl', line: 'Bonk the family off the stage', pic: 'brawl', k: 4.6, r: 54, c: 0.785,
-      play: ['smCpu', 'Fight', go(() => smashPickScreen('cpu'))], more: [...(two ? [['smLocal', '2 players', 'glove', go(() => smashPickScreen('local'))]] : []), ['smOnline', 'Online', 'globe', go(smashOnlineScreen)], ['smPrac', 'Practice', 'spark', go(() => { picksLoad(); practiceStart(smashPicks.p1); })], ['smHow', 'How to play', 'how', go(() => gameHow('smHowBack', 'Family Brawl', BRAWL_HOW, smashMenu))]] },
+      play: ['smCpu', 'Fight', go(() => smashPickScreen('cpu'))], more: [...(two ? [['smLocal', '2 players', 'glove', go(() => smashPickScreen('local'))]] : []), ['smOnline', 'Online', 'globe', go(smashOnlineScreen)], ['smPrac', 'Practice', 'spark', go(() => { picksLoad(); practiceStart(smashPicks.p1); })], ['smHow', 'Help', 'how', go(() => gameHow('smHowBack', 'Family Brawl', BRAWL_HOW, smashMenu))]] },
     { id: 'build', card: 'titleBuild', name: 'World Builder', line: 'Make your own levels' + (made ? ' · ' + made + ' so far' : ''), full: 1, k: 5.4, play: ['buildGo', 'Build', go(builderMenu)], more: [] }
   ];
   if (nyeButton()) list.push(nyeOpen()
@@ -45455,7 +45517,7 @@ function homeGames() {
 /* a stage of the 2026 original left half-played: where he was */
 const oldSpot = () => { const r = progress.resume; return r && LV[r.i] ? stageName(r.i) + ' · ' + LV[r.i].place + (r.atBoss ? ' · at the boss' : r.cpHit ? ' · past the checkpoint' : '') : ''; };
 const toughWord = () => { const n = tough().name; return n[0] + n.slice(1).toLowerCase(); };
-const homeBtn = (id, words, pic, cls) => '<button class="hbtn' + (cls || '') + (pic === 'how' && !cls ? ' q' : '') + '" aria-label="' + words + '"' + (pic === 'how' && !cls ? ' title="' + words + '"' : '') + ' id="' + id + '" type="button">' + (pic ? uiImg(pic) : '') + '<span>' + words + '</span></button>';
+const homeBtn = (id, words, pic, cls) => '<button class="hbtn' + (cls || '') + '" aria-label="' + (words === 'Help' ? 'Help: how to play' : words) + '" id="' + id + '" type="button">' + (pic ? uiImg(pic) : '') + '<span>' + words + '</span></button>';
 const homeInfo = (G) => (G.gift ? '<p class="hgift">' + G.gift + '</p>' : '') + '<h1 class="htitle' + (G.id === 'mom' && roomDone() ? ' gold' : '') + '">' + escAttr(G.name) + '</h1><p class="hline"' + (G.id === 'mom' ? ' id="saveNote"' : '') + '>' + escAttr(G.line.replace(/ · /g, '\u00a0· ')) + (G.right || '') + '</p>' +
   '<div class="hacts"><button class="hplay go" id="' + G.play[0] + '" type="button">' + (G.play[3] ? uiImg(G.play[3]) : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.6v14.8a1.4 1.4 0 0 0 2.1 1.2l12-7.4a1.4 1.4 0 0 0 0-2.4l-12-7.4A1.4 1.4 0 0 0 7 4.6Z"/></svg>') + '<span>' + G.play[1] + '</span></button>' +
   G.more.map(([id, words, pic]) => homeBtn(id, words, pic)).join('') + '</div>';
@@ -45467,7 +45529,7 @@ function homeScreen(want) {
   applyGameName(); setHearts(maxHearts(), maxHearts()); refreshMenuCounters(); renderPetStat();
   const list = homeGames(); homeAt = want || homeAt || store.get(HOME_AT, 'mom'); if (!list.some((G) => G.id === homeAt)) homeAt = 'mom';
   showScreen('');
-  el.screen.classList.add('homescr'); el.screen.style.setProperty('--rows', Math.ceil(list.length / 3)); el.screen.style.setProperty('--n', list.length);
+  el.screen.classList.add('homescr'); el.screen.style.setProperty('--rows', Math.ceil(list.length / 3)); el.screen.style.setProperty('--n', list.length > 7 ? 6.5 : 7);   /* up to seven games fit side by side; from the eighth on half a card looks round the corner */
   el.screen.innerHTML = '<div class="hbg" aria-hidden="true"></div><canvas class="hcast" id="titleCv" aria-hidden="true"></canvas><div class="hshade" aria-hidden="true"></div>' +
     '<div class="hinfo" id="homeInfo" aria-live="polite"></div><div class="hshelf" id="homeShelf" role="group" aria-label="Games">' +
     list.map((G) => '<button class="hcard' + (G.id === 'mom' && roomDone() ? ' gold' : '') + '" id="' + G.card + '" data-game="' + G.id + '" type="button"><canvas class="gtpic" data-game="' + (G.shut ? 'shut' : G.id) + '" aria-hidden="true"></canvas><b' + (G.name.length > 17 ? ' class="long"' : '') + '>' + escAttr(G.name) + '</b></button>').join('') + '</div><i class="hedge l" aria-hidden="true" hidden>◀</i><i class="hedge r" aria-hidden="true" hidden>▶</i>';
@@ -45502,7 +45564,7 @@ function homePop(kind) {
   const x = document.createElement('button'); x.type = 'button'; x.className = 'hbtn hx'; x.textContent = 'Close'; x.addEventListener('click', () => { SFX.click(); homePopOff(); }); p.appendChild(x);
   x.classList.add('mback'); el.screen.appendChild(p);   /* (mback: B on a gamepad closes it) */
   { const b = $(kind === 'tough' ? '#homeTough' : '#homeMore'), R = b.getBoundingClientRect(), Q = el.screen.getBoundingClientRect(); if (Q.width > Q.height && Q.height > 500) { p.style.left = Math.max(20, Math.min(R.left - Q.left, Q.width - p.offsetWidth - 20)) + 'px'; p.style.bottom = Math.round(Q.bottom - R.top + 12) + 'px'; p.style.maxHeight = Math.round(R.top - Q.top - 82) + 'px'; } }
-  if (kind === 'tough') { toughPaint(); p.addEventListener('click', (e) => { if (e.target.closest('[data-tough]')) { const k = TOUGH[progress.tough] ? progress.tough : 'medium', c = $('#homeTough'); if (c) c.innerHTML = uiImg('tough-' + k) + '<span>' + toughWord() + '</span>'; } }); }
+  if (kind === 'tough') { toughPaint(); p.addEventListener('click', (e) => { if (e.target.closest('[data-tough]')) { const k = TOUGH[progress.tough] ? progress.tough : 'medium', c = $('#homeTough'); if (c) c.innerHTML = uiImg('tough-' + k) + '<span>' + toughWord() + ' mode</span>'; } }); }
   if (keyboardSeen) { const f = p.querySelector('[aria-checked="true"],button'); if (f) f.focus({ preventScroll: true }); }
 }
 window.addEventListener('pointerdown', (e) => { if ($('.hpop', el.screen) && !e.target.closest('.hpop,#homeTough,#homeMore')) homePopOff(); });
@@ -45827,7 +45889,7 @@ function backpackScreen(from) {
     const f = own ? 0 : Math.min(1, (progress.wallet || 0) / it.price);   /* a price in gold: he can pay it. Else a thin line that fills up */
     return '<button type="button" class="shopcard' + (on ? ' on' : '') + (own ? ' own' : f >= 1 ? ' can' : ' save') + '" data-item="' + it.id + '"' + (own || f >= 1 ? '' : ' style="--f:' + Math.round(f * 100) + '%"') + '>' + shopPreview(it) + '<b>' + it.name + '</b><small>' + label + '</small></button>';
   };
-  const cats = [['outfit', 'Outfits'], ['hat', 'Hats'], ['trail', 'Sparkles'], ['costume', 'For the Brawl'], ['mine', progress.friendsUnlocked.length ? 'Hats, friends' : 'My hats']]; if (!cats.some((c) => c[0] === shopCat)) shopCat = 'outfit';
+  const cats = [['outfit', 'Outfits'], ['hat', 'Hats'], ['mine', progress.friendsUnlocked.length ? 'My hats, friends' : 'My hats'], ['trail', 'Sparkles'], ['costume', 'For the Brawl']]; if (!cats.some((c) => c[0] === shopCat)) shopCat = 'outfit';
   const part = (id, html) => id === shopCat ? html : '<section class="shoppart" data-cat="' + id + '" hidden>' + html + '</section>';   /* (2026-12-28: one shelf at a time, with big pictures, like the tabs of How to play; it was two or three pages of small cards) */
   const cards = (c) => { const l = SHOP.filter((it) => it.cat === c[0]); return part(c[0], '<div class="shopgrid" data-n="' + l.length + '">' + l.map(card).join('') + '</div>' + (c[0] === 'outfit' ? earnHintHTML(shopX()) : '')); };
   const sx = shopX(), showCanes = sx ? caneWords : (h) => h;
@@ -45835,7 +45897,7 @@ function backpackScreen(from) {
     scrHead('petsBack', 'Party Shop <small class="bp">· Backpack</small>', (navAway ? '<button class="btn roomgo" id="roomSign" type="button">' + uiImg('bed') + '<span>Room</span></button>' : '') + '<p class="wallet"><i class="candle-ico"></i><b id="walletN">' + (progress.wallet || 0) + '</b><span> candles</span></p>') +
     '<p class="tiny" id="shopMsg">' + shopMsg + '</p>' + (navAway ? '' : roomSignHTML()) +
     '<div class="bktabs howtabs shoptabs" role="tablist" aria-label="Party Shop">' + cats.map(([k, n]) => '<button class="mitem bktab' + (k === shopCat ? ' on' : '') + '" type="button" role="tab" aria-selected="' + (k === shopCat) + '" data-shop="' + k + '"><b>' + n + '</b></button>').join('') + '</div>' +
-    cats.slice(0, 4).map(cards).join('') +
+    cats.filter((c) => c[0] !== 'mine').map(cards).join('') +
     part('mine', '<p class="eyebrow">Beat levels to unlock hats · ' + stars + ' so far</p><div class="hatrow">' + hats + '</div>' +
     (progress.friendsUnlocked.length ? '<p class="eyebrow">Friend Assist · choose at most one</p><div class="btnrow friendrow">' + friendLoadoutHTML() + '</div>' : ''))   /* (only a save from the old stages has them: "Unlock in World 2" never came true) */
   ));
@@ -46437,7 +46499,7 @@ function mapScreen() {
       '<span style="font-size:20px">' + (unlocked ? h.icon : '🔒') + '</span><span>' + h.name + (unlocked ? '' : ' · ' + h.need) + '</span></button>';
   }).join('');
   const petEditor = petLoadoutHTML();
-  const tool = (id, ico, label) => '<button type="button" class="mtool" id="' + id + '"><span class="ti">' + ico + '</span><span class="tl">' + label + '</span></button>';
+  const tool = (id, ico, label) => '<button type="button" class="mtool" id="' + id + '"><span class="ti">' + uiImg(ico) + '</span><span class="tl">' + label + '</span></button>';
   const panel = (id, cls, title, sub, body, foot) => '<div class="gpanel' + (cls ? ' ' + cls : '') + '" id="' + id + '" role="dialog" aria-label="' + escAttr(title) + '" hidden>' +
     '<div class="gphead"><b>' + title + '</b><span>' + sub + '</span><button type="button" class="gpx" aria-label="Close">✕</button></div>' +
     '<div class="scrv"><div class="scrc">' + body + '</div></div><div class="scrfoot">' + (foot || '') + '</div></div>';
@@ -46452,8 +46514,8 @@ function mapScreen() {
     '<div class="maptop">' + tabs + '<div class="maphead"><h2 class="maptitle">' + (worldOpen(mw) ? '' : '🔒 ') + 'World ' + mw + ' · ' + escAttr(wd.name) + '</h2>' +
     '<p class="mapsub">' + escAttr(wd.where) + ' · ' + clearedHere + ' of ' + here.length + ' cleared · ' + starsHere + ' of ' + here.length * 3 + ' ★</p></div></div>' +
     '<div class="mapmain">' + wmapHTML(mw) + lock + '</div>' +
-    '<div class="maptools">' + tool('stagesBtn', '📋', 'Stages') + tool('hatsBtn', '🎩', 'Hats') + tool('petsBtn', '🐾', 'Pets') + tool('shopBtnM', '🛍️', 'Shop') +
-    tool('wmCanada', '🗺️', 'Canada') + tool('titleBtn', '🏠', 'Home') + '</div>' +
+    '<div class="maptools">' + tool('stagesBtn', 'flag', 'Stages') + tool('hatsBtn', 'hat', 'Hats') + tool('petsBtn', 'paw', 'Pets') + tool('shopBtnM', 'bag', 'Shop') +
+    tool('wmCanada', 'map', 'Canada') + tool('titleBtn', 'home', 'Home') + '</div>' +
     '</div>' +
     panel('panStages', 'stagelist', 'World ' + mw + ' stages', clearedHere + ' of ' + here.length + ' cleared · ' + starsHere + ' of ' + here.length * 3 + ' stars',
       (list ? '<ul class="mapgrid">' + list + '</ul>' : '<p class="lede">' + worldStatus(wd) + '</p>') + '<p class="wrapnote">Tip: 3 stars needs a clean run — clear the boss, collect 70% of candles and lose zero hearts. 🎁 Bump gift blocks in a stage for powers — a Party Popper lights up the <b>POW</b> button.</p>',
@@ -47083,7 +47145,11 @@ function bindPartyRow(k) { const b = $('#partyMake'); if (b) b.addEventListener(
 const partyKey = (v) => (/^\d+$/.test(v) ? Number(v) : v);
 const arenaTheme = (i) => (ARENAS[i] && ARENAS[i].theme != null ? ARENAS[i].theme : i);
 const ARENAS_FREE = [0, 1, 2, 11];   /* open for everybody from the start, one of them sinks (2026-12-26: a new player had one single stage); the others open with the story */
-function arenaUnlocked(i) { return ARENAS_FREE.indexOf(i) >= 0 || arenaWon(i); }
+/* the others open with the levels he beats (2026-12-28: it said "Beat stage 4", a stage of the 2026 original, and somebody new cannot even see that game);
+   what the old stages opened stays open */
+const ARENA_AT = [0, 0, 0, 3, 6, 9, 13, 18, 24, 30, 36, 0, 12, 40, 45];
+const arenaNeed = (i) => ARENA_AT[i] || 0;
+function arenaUnlocked(i) { return ARENAS_FREE.indexOf(i) >= 0 || arenaWon(i) || (typeof i === 'number' && !!ARENAS[i] && Object.keys(progress.levelsBeaten || {}).length >= arenaNeed(i)); }
 function arenaWon(i) {
   if (typeof i === 'string') return !!mineArena(i);
   const a = ARENAS[i]; if (!a) return false;
@@ -49205,9 +49271,9 @@ function linePlayers(two) {
   return peopleOf(two).map((w, i) => one(w, i && q.teams === 1 ? 2 : 1)).concat(q.rivals.map((w, i) => one(w, mateOf(q, i, two) ? 1 : 2, 1)).sort((a, b) => a.team - b.team));
 }
 function arenaRowHTML(sel, own) {
-  return '<div class="pgnew" data-title="Pick a stage"><p class="tiny opt phead"><b>Stage</b> <span>' + (ARENAS.every((a, i) => arenaUnlocked(i)) ? '' : 'Beat stages in the story to open more · ') + '🌊 = a sinking stage</span></p>' + partyRowHTML('a', sel, ARENAS.map((a, i) => {
+  return '<div class="pgnew" data-title="Pick a stage" data-tab="Stage"><p class="tiny opt phead"><b>Stage</b> <span>' + (ARENAS.every((a, i) => arenaUnlocked(i)) ? '' : 'Beat levels in Kinan vs. Mom to open more · ') + '🌊 = a sinking stage</span></p>' + partyRowHTML('a', sel, ARENAS.map((a, i) => {
     const open = arenaUnlocked(i), need = a.unlock != null ? a.unlock : i;
-    return [i, (a.sink ? '🌊 ' : '') + a.name, open, { cls: a.sink ? ' sinkbtn' : '', title: a.about, tag: open ? '' : '<small class="plock">🔒 ' + (need > 10 ? 'World 2, stage ' + (need - 10) : 'Beat stage ' + (need + 1)) + '</small>' }];   /* (2026-12-25: its name too, so he knows what he plays for) */
+    return [i, (a.sink ? '🌊 ' : '') + a.name, open, { cls: a.sink ? ' sinkbtn' : '', title: a.about, tag: open ? '' : '<small class="plock">🔒 ' + arenaNeed(i) + ' levels</small>' }];   /* (2026-12-25: its name too, so he knows what he plays for) */
   }), own) + '</div>';
 }
 function bindArenaRow(root, onPick) {
@@ -49236,13 +49302,12 @@ function smashPickScreen(mode) {
   if (!arenaUnlocked(smashPicks.arena)) smashPicks.arena = newestArena();
   showScreen(
     scrHead('smBack', two ? 'Player 1' : 'Pick a fighter', whereStep('smWhere', 'a', smashPicks.arena) + '<button class="btn go hgo" id="smGo" type="button">FIGHT!</button>') +
-    '<div class="pgpart brawlpick"><div class="lineup"><div class="places" id="smPlaces"></div><div class="linebtns"><button class="btn" id="smSurprise" type="button" title="Other rivals, whoever comes up">🎲 Surprise me</button><button class="btn sumbtn" id="smSum" type="button" title="The rules of this fight"></button></div></div>' +
+    '<div class="pgpart brawlpick" data-tab="' + (two ? 'Fighters' : 'Fighter') + '"><div class="lineup"><div class="places" id="smPlaces"></div><div class="linebtns"><button class="btn" id="smSurprise" type="button" title="Other rivals, whoever comes up">🎲 Surprise me</button></div></div>' +
     '<div class="pickrow"><div class="pickgrid">' + SMASH_ORDER.map((w) => pickCard(w, '', '')).join('') + '</div><div class="pickside"><div class="pickinfo" id="smInfo"></div><button class="btn smmoves" type="button" id="smMoves">Moves</button><button class="btn smout" type="button" id="smOut">✕ Take out</button></div></div></div>' +
-    '<div class="pgnew keep smrules" id="smRules" data-title="The rules">' + levelRowHTML(smashPicks.level) + teamsRowHTML(lineOf(two).teams, two) + itemsRowHTML() + speedRowHTML() + '</div>' +
+    '<div class="pgnew keep smrules" id="smRules" data-title="The rules" data-tab="Rules">' + levelRowHTML(smashPicks.level) + teamsRowHTML(lineOf(two).teams, two) + itemsRowHTML() + speedRowHTML() + '</div>' +
     arenaRowHTML(smashPicks.arena, true)
   );
   const whoAt = () => (lineAt < m ? peopleOf(two)[lineAt] : lineOf(two).rivals[lineAt - m]);
-  const sum = () => { const q = lineOf(two); $('#smSum').innerHTML = uiImg('gear') + '<span>' + [q.rivals.length ? smashPicks.level.charAt(0).toUpperCase() + smashPicks.level.slice(1) : 'Rules', q.teams ? (q.teams === 2 ? 'Together' : 'Teams') : '', progress.smashItems === false ? 'No items' : 'Items', { relaxed: 'Relaxed', fast: 'Fast' }[smashSpeedPick()]].filter(Boolean).join(' · ') + '</span>'; };
   /* the line itself, whose card shines, his words, and what can be done with this place */
   const draw = (fresh) => {
     const q = lineOf(two), t = q.teams, n = m + q.rivals.length, box = $('#smPlaces'), held = box.contains(document.activeElement), cpus = q.rivals.map((w, i) => i + m), mate = (at) => !!mateOf(q, at - m, two);
@@ -49260,7 +49325,7 @@ function smashPickScreen(mode) {
     $$('.pickgrid .pickbtn', el.screen).forEach((o) => { o.classList.toggle('on', o.dataset.who === w); o.setAttribute('aria-pressed', String(o.dataset.who === w)); });
     $('#smInfo').innerHTML = '<small><b>' + SMASH_CHARS[w].name + '</b> ' + SMASH_DESC[w] + '</small>' + pickSuper(w) + pickStars(w); $('#smMoves').textContent = SMASH_CHARS[w].name + '’s moves';
     const out = $('#smOut'); out.classList.toggle('none', !cpu); out.disabled = !cpu || last; $('#smSurprise').hidden = !cpus.length; $('#smRules').classList.toggle('nocpu', !cpus.length);
-    headSay(cpu ? (t && (mate(lineAt) || t === 1 && two) ? 'Pick a helper' : 'Pick a rival') : two ? 'Player ' + (lineAt + 1) : 'Pick a fighter'); sum();
+    headSay(cpu ? (t && (mate(lineAt) || t === 1 && two) ? 'Pick a helper' : 'Pick a rival') : two ? 'Player ' + (lineAt + 1) : 'Pick a fighter');
   };
   $$('.pickgrid .pickbtn', el.screen).forEach((b) => b.addEventListener('click', () => { SFX.click(); linePut(two, lineAt, b.dataset.who); draw(); }));
   $('#smOut').addEventListener('click', () => { SFX.click(); const q = lineOf(two), i = lineAt - m; if (q.teams) q.mates = q.rivals.map((w, k) => mateOf(q, k, two)); q.rivals.splice(i, 1); q.mates.splice(i, 1); lineKeep(two); draw(); });
@@ -49270,9 +49335,9 @@ function smashPickScreen(mode) {
     lineKeep(two); draw(true);
   });
   bindArenaRow(el.screen, (i) => { picksKeep('arena', i); whereSet('smWhere', 'a', i); }); bindSteps('a'); bindPartyRow('a'); partyFrom = '';
-  $('#smWhere').addEventListener('click', () => pageTo($('.arenarow', el.screen))); $('#smSum').addEventListener('click', () => pageTo($('#smRules')));
-  bindItemsRow(el.screen); bindSpeedRow(el.screen); $$('#itemsBtn,[data-speed]', el.screen).forEach((b) => b.addEventListener('click', sum));
-  bindLevelTeams(el.screen, (l) => { picksKeep('level', l); sum(); }, (t, k) => {
+  $('#smWhere').addEventListener('click', () => pageTo($('.arenarow', el.screen)));
+  bindItemsRow(el.screen); bindSpeedRow(el.screen);
+  bindLevelTeams(el.screen, (l) => { picksKeep('level', l); }, (t, k) => {
     const q = lineOf(two); if (two) { q.teams = k; q.mates = []; } else { picksKeep('teams', t); if (t && q.rivals.length < 2) { q.rivals = q.rivals.concat(newRivals(1, q.rivals.concat(peopleOf(two)))); q.mates = [0, 1]; } }   /* (alone against one there is no team: a helper comes along) */
     lineKeep(two); draw();
   });
@@ -51613,14 +51678,14 @@ function kartBestTag(id) {
 }
 const kMirrorSay = () => '⇄ Mirror ' + (kartMirrorOn() ? 'ON' : 'OFF');
 function trackRowHTML(sel, own, cup) {   /* cup: the numbers of the cup's tracks, they get their place in it */
-  const all = KART_TRACKS.every((t, i) => trackUnlocked(i));
-  return '<div class="pgnew' + (own ? ' keep trk' : '') + (cup ? ' cuprow' : kartMirrorOn() ? ' kmirrored' : '') + '" data-title="' + (cup ? 'Family Cup' : 'Pick a track') + '"><p class="tiny opt phead' + (all && !cup && own ? ' bare' : '') + '"><b>' + (cup ? 'The cup' : 'Track') + '</b>' + (cup ? ' <span>' + cup.length + ' races with points, every second one mirrored. Tap a track for one race</span>' : (all ? '' : ' <span>Come home on a track to open the next one</span>') + (own ? '' : ' <button type="button" class="arenabtn" data-mirror title="The same road the other way round, as in a mirror">' + kMirrorSay() + '</button>')) + '</p>' + partyRowHTML('t', sel, KART_TRACKS.map((t, i) => {
-    const open = trackUnlocked(i); return [i, open ? t.name : '🔒 Finish track ' + i, open, cup && cup.indexOf(i) >= 0 ? { tag: '<b class="cupno">' + (cup.indexOf(i) + 1) + '</b>' + (kartBestTag(i) || { tag: '' }).tag, cls: ' incup' } : open ? kartBestTag(i) : null];
-  }).concat(own && !cup ? rallyList().map((n) => { const id = RALLY + n, open = rallyOpen(n); return [id, open ? lapMod.RACES[n].name : '🔒 Finish ' + (rallyOpen(n - 1) ? lapMod.RACES[n - 1].name : 'the one before'), open, open ? kartBestTag(id) : null]; }) : []), own) + '</div>';
+  const all = KART_TRACKS.every((t, i) => trackUnlocked(i)), LOCK = { tag: '<small class="plock">🔒</small>' }, next = KART_TRACKS.filter((t, i) => trackUnlocked(i) && KART_TRACKS[i + 1] && !trackUnlocked(i + 1)).map((t) => t.name).concat(own && !cup ? rallyList().filter((n) => rallyOpen(n) && lapMod.RACES[n + 1] && !rallyOpen(n + 1)).map((n) => lapMod.RACES[n].name) : []);
+  return '<div class="pgnew' + (own ? ' keep trk' : '') + (cup ? ' cuprow' : kartMirrorOn() ? ' kmirrored' : '') + '" data-tab="' + (cup ? 'Cup' : 'Track') + '" data-title="' + (cup ? 'Family Cup' : 'Pick a track') + '"><p class="tiny opt phead' + (all && !cup && own ? ' bare' : '') + '"><b>' + (cup ? 'The cup' : 'Track') + '</b>' + (cup ? ' <span>' + cup.length + ' races with points, every second one mirrored. Tap a track for one race</span>' : (next.length ? ' <span>Finish ' + next.slice(0, 2).join(' or ') + ' to open more</span>' : '') + (own ? '' : ' <button type="button" class="arenabtn" data-mirror title="The same road the other way round, as in a mirror">' + kMirrorSay() + '</button>')) + '</p>' + partyRowHTML('t', sel, KART_TRACKS.map((t, i) => {
+    const open = trackUnlocked(i); return [i, t.name, open, cup && cup.indexOf(i) >= 0 ? { tag: '<b class="cupno">' + (cup.indexOf(i) + 1) + '</b>' + (kartBestTag(i) || { tag: '' }).tag, cls: ' incup' } : open ? kartBestTag(i) : LOCK];
+  }).concat(own && !cup ? rallyList().map((n) => { const id = RALLY + n, open = rallyOpen(n); return [id, lapMod.RACES[n].name, open, open ? kartBestTag(id) : LOCK]; }) : []), own) + '</div>';
 }
 function bindTrackRow(root, onPick) {
   paintPicks(root);
-  $$('[data-mirror]', root).forEach((b) => b.addEventListener('click', () => { SFX.click(); kartMirrorSet(!kartMirrorOn()); b.textContent = kMirrorSay(); $('.pgnew', root).classList.toggle('kmirrored', kartMirrorOn()); }));   /* (and the little maps turn round with it) */
+  $$('[data-mirror]', root).forEach((b) => b.addEventListener('click', () => { SFX.click(); kartMirrorSet(!kartMirrorOn()); b.textContent = kMirrorSay(); $('.arenarow', root).closest('.pgnew').classList.toggle('kmirrored', kartMirrorOn()); }));   /* (and the little maps turn round with it) */
   $$('.arenabtn[data-track]', root).forEach((b) => b.addEventListener('click', () => {
     if (b.disabled) return;
     SFX.click(); onPick(partyKey(b.dataset.track));
@@ -51657,7 +51722,7 @@ function kartPickScreen(atTracks) {
   if (!trackUnlocked(kartPicks.track)) kartPicks.track = lastTrack(true);
   showScreen(
     scrHead('kBack', 'Pick a ride', (cup ? '<button type="button" class="btn wherebtn" id="kWhere" title="The tracks of the cup">' + uiImg('cup1') + '<span>Family Cup<small>' + T.length + ' races</small></span></button>' : whereStep('kWhere', 't', kartPicks.track)) + '<button class="btn go hgo" id="kGo" type="button">RACE!</button>') +
-    '<div class="pgpart"><div class="pickgrid">' + KART_ORDER.map((w) => kartPickCard(w, kartPicks.who, 'data-tag="kart"')).join('') + '</div><div class="kopts">' +
+    '<div class="pgpart" data-tab="Ride"><div class="pickgrid">' + KART_ORDER.map((w) => kartPickCard(w, kartPicks.who, 'data-tag="kart"')).join('') + '</div></div><div class="pgnew keep" id="kRules" data-title="The rules" data-tab="Rules"><div class="kopts">' +
     '<p class="tiny opt"><b>Race</b> <button type="button" class="arenabtn' + (mode === 'one' ? ' on' : '') + '" data-kmode="one">One race</button> <button type="button" class="arenabtn' + (cup ? ' on' : '') + '" data-kmode="cup">🏆 Family Cup</button> <button type="button" class="arenabtn' + (mode === 'alone' ? ' on' : '') + '" data-kmode="alone" title="Alone on the track: beat your own best time">⏱ Best time</button></p>' +
     '<p class="tiny opt"><b>Computer drivers<small>how fast they are</small></b> ' + ['easy', 'normal', 'hard'].map((l) => '<button type="button" class="arenabtn kartlvl' + (kartLevelNow() === l ? ' on' : '') + '" data-lvl="' + l + '">' + l[0].toUpperCase() + l.slice(1) + '</button>').join(' ') + '</p>' +
     '<p class="tiny opt"><b>Help</b> <button type="button" class="arenabtn" id="kAssist" title="Helps you stay on the road">' + kAssistSay() + '</button> <button type="button" class="arenabtn" id="kGas" title="The ride drives by itself, you only steer">' + kGasSay() + '</button>' + (tiltPossible() ? ' <button type="button" class="arenabtn" id="kTilt" title="Steer by turning your phone like a wheel">' + kTiltSay() + '</button>' : '') + '</p>' +
@@ -52809,7 +52874,7 @@ function wmapTap(e) {
 function wmapInfo() {
   const M = WM, box = $('#wmInfo'), play = $('#wmPlay'), cb = $('#wmCanada');
   if (!M || !box) return;
-  cb.innerHTML = '<span class="ti">' + (M.canada ? '↩' : '🗺️') + '</span><span class="tl">' + (M.canada ? 'World ' + M.world : 'Canada') + '</span>';
+  cb.innerHTML = '<span class="ti">' + uiImg(M.canada ? 'flag' : 'map') + '</span><span class="tl">' + (M.canada ? 'World ' + M.world : 'Canada') + '</span>';
   const chipsBox = $('#lvChips');
   if (chipsBox) {
     chipsBox.classList.toggle('off', !!M.canada);

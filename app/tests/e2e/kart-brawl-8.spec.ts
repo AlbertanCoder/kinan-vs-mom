@@ -20,7 +20,7 @@ test('sixteen tracks: three places of the rally are open for everybody, home on 
   const errs: string[] = []; page.on('pageerror', (e) => errs.push(e.message));
   await open(page); await page.evaluate(async () => { const K = (window as Any).__k11.kart, M = await K.lap(); M.S().race[5] = { place: 1, t: 4000, ok: 1 }; K.menu(); }); await page.locator('#kRace').click();
   await expect.poll(() => page.locator('.arenabtn[data-track^="lap:"]').count()).toBe(10);
-  expect(await page.evaluate(() => [...document.querySelectorAll('.arenabtn[data-track^="lap:"]:not([disabled])')].map((b) => (b as HTMLElement).dataset.track))).toEqual(['lap:1', 'lap:2', 'lap:3', 'lap:5']); await expect(page.locator('.arenabtn[data-track="lap:4"]')).toContainText('Finish');
+  expect(await page.evaluate(() => [...document.querySelectorAll('.arenabtn[data-track^="lap:"]:not([disabled])')].map((b) => (b as HTMLElement).dataset.track))).toEqual(['lap:1', 'lap:2', 'lap:3', 'lap:5']); await expect(page.locator('.arenabtn[data-track="lap:4"] .plock')).toBeVisible(); await expect(page.locator('.trk .phead')).toContainText('Finish');
   await page.evaluate(() => { const k = (window as Any).__k11, K = k.kart; k.freeze(true); K.cpuRace('kinan', 'lap:5'); K.autopilot(true); let g = 0; while (g++ < 700 && K.state() && K.state().endT >= 0) k.step(20, {}); k.freeze(false); });
   await expect(page.locator('.overwrap .eyebrow')).toContainText(/Family Kart.*Mall/, { timeout: 15000 }); expect(await page.evaluate(() => JSON.parse(localStorage.getItem('kinan-remaster-v1') || '{}').kartBest?.['lap:5']?.place)).toBeGreaterThan(0);
   await page.locator('#kLeave').click(); await page.locator('#kRace').click(); await expect(page.locator('.arenabtn[data-track="lap:6"]')).toBeEnabled(); await expect(page.locator('.arenabtn[data-track="lap:7"]')).toBeDisabled(); await page.locator('#kBack').click(); await expect(page.locator('#kRace')).toBeVisible(); expect(errs).toEqual([]);
@@ -28,7 +28,7 @@ test('sixteen tracks: three places of the rally are open for everybody, home on 
 
 test('the story of the old car is closed for now: no button leads to it, and no locked track talks about it', async ({ page }) => {
   await open(page); await page.evaluate(() => (window as Any).__k11.kart.menu()); await expect(page.locator('#kRace')).toBeVisible(); await expect(page.locator('#kLap')).toHaveCount(0); await expect(page.locator('#kHow')).toBeVisible();
-  await page.locator('#kRace').click(); await expect.poll(() => page.locator('.arenabtn[data-track^="lap:"]').count()).toBe(10); await expect(page.locator('.pgnew')).not.toContainText(/story|Last Lap/i);
+  await page.locator('#kRace').click(); await expect.poll(() => page.locator('.arenabtn[data-track^="lap:"]').count()).toBe(10); await expect(page.locator('.pgnew.trk')).not.toContainText(/story|Last Lap/i);
   await page.goto(URL_ + '&lastlap=1'); await page.waitForFunction(() => !!(window as Any).__k11?.kart); await page.evaluate(() => (window as Any).__k11.kart.menu()); await expect(page.locator('#kLap')).toBeVisible();
 });
 

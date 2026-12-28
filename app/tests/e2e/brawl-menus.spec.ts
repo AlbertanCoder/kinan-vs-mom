@@ -68,13 +68,13 @@ test('the line of places stays on the screen, however many there are, and every 
     expect(await bad(page, '.place'), `${width}x${height}, teams, room for one more`).toEqual([]); await page.locator('.s2 [data-add]').click(); await expect(page.locator('.place')).toHaveCount(5); expect(await bad(page, '.place,.pickbtn,#smOut,#smMoves'), `${width}x${height}, five`).toEqual([]); await page.locator('#smOut').click(); }
 });
 
-test('page 1 says the rules on a phone and leads to them; a stage that is locked says its name and how to open it', async ({ page }) => {
+test('on a phone the rules have a tab of their own; a stage that is locked says its name and how to open it', async ({ page }) => {
   await open(page);
   for (const [width, height] of [[844, 390], [390, 844], [320, 568]]) { const at = `${width}x${height}`; await page.setViewportSize({ width, height }); await pick(page); await page.waitForTimeout(150);
-    expect(await bad(page, '.pickbtn,.place,#smSurprise,#smSum,#smMoves'), at).toEqual([]); await expect(page.locator('#smSum')).toHaveText('Medium · Items'); await page.locator('#smSum').click(); await expect(page.locator('h1.title')).toHaveText('The rules'); await page.waitForTimeout(150); expect(await bad(page, '[data-level]'), at).toEqual([]); }
-  await page.setViewportSize({ width: 844, height: 390 }); await pick(page); await page.locator('#smSum').click(); await page.locator('[data-level="hard"]').click(); await page.locator('#itemsBtn').click(); await page.locator('[data-speed="fast"]').click(); await expect(page.locator('#smSum')).toHaveText('Hard · No items · Fast');
-  const lock = page.locator('.arenabtn[data-arena="4"]'); await expect(lock).toBeDisabled(); await expect(lock.locator('.pn')).toHaveText(/\w{4}/); await expect(lock.locator('.plock')).toContainText(/Beat stage 5/);
-  await page.setViewportSize({ width: 1366, height: 768 }); await pick(page); await expect(page.locator('#smSum')).toBeHidden(); await page.waitForTimeout(150); expect(await bad(page, '[data-level],[data-teams],[data-speed],#itemsBtn'), 'there they are on page 1').toEqual([]);
+    expect(await bad(page, '.pickbtn,.place,#smSurprise,#smMoves'), at).toEqual([]); await expect(page.locator('.ptab')).toHaveText(['Fighter', 'Rules', 'Stage']); await page.locator('.ptab', { hasText: 'Rules' }).click(); await expect(page.locator('h1.title')).toHaveText('The rules'); await page.waitForTimeout(150); expect(await bad(page, '[data-level]'), at).toEqual([]); }
+  await page.setViewportSize({ width: 844, height: 390 }); await pick(page); await page.locator('.ptab', { hasText: 'Rules' }).click(); for (const q of ['[data-level="hard"]', '#itemsBtn', '[data-speed="fast"]']) await page.locator(q).click(); await pick(page); await expect(page.locator('[data-level="hard"]')).toHaveClass(/\bgo\b/); await expect(page.locator('#itemsBtn')).toHaveText('OFF'); await expect(page.locator('[data-speed="fast"]')).toHaveClass(/\b(go|on)\b/);
+  const lock = page.locator('.arenabtn[data-arena="4"]'); await expect(lock).toBeDisabled(); await expect(lock.locator('.pn')).toHaveText(/\w{4}/); await expect(lock.locator('.plock')).toContainText(/6 levels/);
+  await page.setViewportSize({ width: 1366, height: 768 }); await pick(page); await page.waitForTimeout(150); expect(await bad(page, '[data-level],[data-teams],[data-speed],#itemsBtn'), 'there they are on page 1').toEqual([]);
 });
 
 test('the cards show speed, power, weight and reach, from the numbers they fight with', async ({ page }) => {
@@ -165,7 +165,7 @@ test('Button size in Settings counts in a fight: LARGE is bigger, SMALL smaller,
 test('a new player has four stages, one of them sinks, and begins in the bedroom; the others say how they open; an old save keeps what it had', async ({ page }) => {
   await open(page, { unlocked: 1, beaten: [], wallet: 0, totalCandles: 0 }); await pick(page); await expect(page.locator('#smWhere')).toContainText('Bedroom');
   const st = () => page.evaluate(() => [...document.querySelectorAll('.arenabtn[data-arena]')].filter((b) => !(b as HTMLButtonElement).disabled && /^\d+$/.test((b as HTMLElement).dataset.arena!)).map((b) => [Number((b as HTMLElement).dataset.arena), b.classList.contains('sinkbtn')]));
-  expect(await st()).toEqual([[0, false], [1, false], [2, false], [11, true]]); await expect(page.locator('.arenabtn[data-arena="3"] .plock')).toContainText('Beat stage 4');
+  expect(await st()).toEqual([[0, false], [1, false], [2, false], [11, true]]); await expect(page.locator('.arenabtn[data-arena="3"] .plock')).toContainText('3 levels');
   await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('kinan-remaster-v1')!); s.unlocked = 30; s.beaten = [0, 1, 2, 3, 4, 5]; for (const k of ['kinan-remaster-v1', 'kinan-remaster-v1-backup']) localStorage.setItem(k, JSON.stringify(s)); }); await page.reload(); await ready(page); await pick(page);
   expect((await st()).map((q) => q[0])).toEqual([0, 1, 2, 3, 4, 5, 11, 12]);
 });

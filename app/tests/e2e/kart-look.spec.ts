@@ -159,8 +159,8 @@ for (const [game, go, most] of [['kart', '#kRace', [3, 3]], ['smash', '#smCpu', 
     await open(page, '', { myTracks: [MINE], myArenas: [STAGE] }); await run(page, (k, g: Any) => { k[g].menu(); }, game); await page.locator(go).click();
     for (const [n, [width, height]] of [...PHONES, [667, 375], [390, 844], [1180, 820], [1440, 900]].entries()) {
       await page.setViewportSize({ width, height }); await page.waitForTimeout(250); const at = `${game} ${width}x${height}`, first = await cut(page); if (n < 2) expect(first.pages, at).toBeLessThanOrEqual(most[n]);
-      while (await page.locator('[data-pg="-1"]').count() && await page.locator('[data-pg="-1"]').isEnabled()) await page.locator('[data-pg="-1"]').click();
-      for (let i = 0; i < first.pages; i++) { if (i) await page.locator('[data-pg="1"]').click(); await page.waitForTimeout(60); const c = await cut(page); expect(c.bad, `${at}, page ${i + 1}`).toEqual([]); if (n < 2) expect(c.full, `${at}, page ${i + 1}: how far down it goes`).toBeGreaterThan(0.6); }
+      for (let i = 0; i < first.pages; i++) await page.keyboard.press('PageUp');   /* (the pages are tabs with names since 2026-12-28; the keys go through them one by one) */
+      for (let i = 0; i < first.pages; i++) { if (i) await page.keyboard.press('PageDown'); await page.waitForTimeout(60); const c = await cut(page); expect(c.k, at).toBe(i); const rules = (await page.locator('h1.title').textContent()) === 'The rules'; expect(c.bad, `${at}, page ${i + 1}`).toEqual([]); if (n < 2) expect(c.full, `${at}, page ${i + 1}: how far down it goes`).toBeGreaterThan(rules ? 0.45 : 0.6); }
     }
     /* the strengths are the numbers they really drive (or fight) with, and every picture is a picture of its own */
     const p = await page.evaluate(() => ({ stars: [...document.querySelectorAll('.pickbtn')].map((b) => ((b.textContent || '').match(/[★☆]{5}/g) || []).map((s) => s.split('★').length - 1)),
