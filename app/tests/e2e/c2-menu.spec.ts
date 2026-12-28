@@ -109,6 +109,7 @@ test.describe('C2 · one menu button, nothing scattered', () => {
 test.describe('C2 · every menu entry works', () => {
   test('from the map: Resume, World map, Pets, Shop, Settings, How to play and Title screen each do their job and come back to the map', async ({ page }) => {
     test.setTimeout(120_000);
+    page.setDefaultTimeout(15_000);   /* a step that hangs says so */
     const errors = watchErrors(page);
     await seed(page, SAVED);
     await boot(page);
@@ -132,15 +133,15 @@ test.describe('C2 · every menu entry works', () => {
     /* Pets */
     await openMenu(page); await page.locator('#petsBtnP').click();
     await expect(page.locator('.petcard')).toHaveCount(6);
-    await page.locator('#petsBack').click(); await mapUp(page);
+    await page.locator('#petsBack').click(); await expect(page.locator('#resumeBtn')).toBeVisible(); await page.locator('#resumeBtn').click(); await mapUp(page);   /* back in the menu he came from (2026-12-28) */
     /* Shop */
     await openMenu(page); await page.locator('#shopBtn').click();
     await expect(page.locator('#walletN')).toBeVisible();
-    await page.locator('#petsBack').click(); await mapUp(page);
+    await page.locator('#petsBack').click(); await expect(page.locator('#resumeBtn')).toBeVisible(); await page.locator('#resumeBtn').click(); await mapUp(page);   /* back in the menu he came from (2026-12-28) */
     /* How to play */
     await openMenu(page); await page.locator('#howBtn').click();
     await expect(page.locator('#screen .howto')).toBeVisible();
-    await page.locator('#backBtn').click(); await mapUp(page);
+    await page.locator('#backBtn').click(); await expect(page.locator('#resumeBtn')).toBeVisible(); await page.locator('#resumeBtn').click(); await mapUp(page);
     /* Settings: the sound switch, the three volumes, Auto-run, Install the app, credits */
     await openMenu(page); await page.locator('#settingsBtn').click();
     await expect(page.locator('#menuSettings')).toBeVisible();

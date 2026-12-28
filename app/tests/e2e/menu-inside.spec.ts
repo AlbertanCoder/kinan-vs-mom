@@ -55,3 +55,31 @@ test('drawings instead of emoji on the menus, and the words stay the same', asyn
 test('MENU in a game is big enough for a thumb', async ({ browser }) => {
   for (const [w, h] of [[844, 390], [390, 844], [1180, 820]]) { const c = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true }), page = await c.newPage(); await boot(page, w, h); await level(page); const r = (await page.locator('#menuBtn').boundingBox())!; expect(r.height, `${w}x${h}`).toBeGreaterThanOrEqual(40); expect(r.y).toBeGreaterThanOrEqual(0); expect(r.x + r.width).toBeLessThanOrEqual(w); await c.close(); }
 });
+
+/* the second blind review (7.9), 2026-12-28 */
+test('keyboard: Enter on the front page plays; in the shop a second Enter buys, a held one does not; the light stays on the pet', async ({ page }) => {
+  await boot(page); await expect(page.locator('.homescr')).toBeVisible(); await page.keyboard.press('Enter'); await expect(page.locator('#owHost .km-canvas')).toBeVisible(); await page.goto(URL); await page.waitForFunction(() => !!(window as any).__k11 && (window as any).KinanLevels.ready);
+  const purse = () => page.evaluate(() => JSON.parse(localStorage.getItem('kinan-remaster-v1')!).wallet), at = () => page.evaluate(() => { const f = document.activeElement as HTMLElement; return f.dataset.item || f.dataset.equip || f.id || f.tagName; });
+  await page.locator('#navShop').click(); await page.keyboard.press('ArrowDown'); await page.locator('.shopcard[data-item="outfit:hoodie"]').focus();
+  await page.keyboard.down('Enter'); await page.keyboard.down('Enter'); await page.keyboard.down('Enter'); await page.keyboard.up('Enter'); expect(await at()).toBe('outfit:hoodie'); expect(await purse()).toBe(482); await expect(page.locator('.shopcard[data-item="outfit:hoodie"]')).toContainText('Tap again');
+  await page.keyboard.press('Enter'); await expect.poll(purse).toBe(422); expect(await at()).toBe('outfit:hoodie');
+  await page.locator('#navPets').click(); await page.locator('.petcard[data-equip=cat1]').focus(); await page.keyboard.press('Enter'); expect(await at()).toBe('cat1'); await expect(page.locator('.petcard[data-equip=cat1]')).toContainText('Tap to take along'); await page.keyboard.press('Enter'); await expect(page.locator('.petcard[data-equip=cat1]')).toContainText('With you');
+});
+
+test('leaving goes where the button says: another ride, another fighter; a page of the map menu comes back to that menu', async ({ page }) => {
+  await boot(page); await page.locator('#titleBrawl').click(); await page.locator('#titleKart').click(); await page.waitForTimeout(250); await page.locator('#kRace').click(); await page.keyboard.press('Enter'); await expect(page.locator('#stage')).toBeVisible(); await page.waitForTimeout(400);
+  const leave = async () => { await page.locator('#menuBtn').click(); await page.locator('#mapBtnP').click(); await page.waitForTimeout(400); if (await page.locator('#menu').isVisible()) await page.locator('#mapBtnP').click(); };
+  await leave(); await expect(page.locator('#kGo')).toBeVisible(); await page.keyboard.press('Escape'); await expect(page.locator('.htitle')).toHaveText('Family Kart');
+  await page.locator('#titleBrawl').click(); await page.waitForTimeout(250); await page.locator('#smCpu').click(); await page.locator('#smGo').click(); await expect(page.locator('#stage')).toBeVisible(); await page.waitForTimeout(400); await leave(); await expect(page.locator('#smGo')).toBeVisible();
+  await page.evaluate(() => (window as any).__k11.worldMap()); await page.waitForFunction(() => { const s = (window as any).__k11.mapState(); return s.mounted && !s.busy; });
+  for (const [b, q] of [['#petsBtnP', '.petgrid'], ['#shopBtn', '.shoptabs'], ['#roomBtn', '#roomCv']]) { if (!(await page.locator('#menu').isVisible())) await page.locator('#menuBtn').click(); await page.locator(b).click(); await expect(page.locator(q)).toBeVisible(); await page.keyboard.press('Escape'); await expect(page.locator('#resumeBtn')).toBeVisible(); await expect(page.locator('#owHost .km-canvas')).toBeVisible(); }
+});
+
+test('small phones: all five riders and what they are good at on the first page, nothing out of its card; more games than fit show an arrow', async ({ browser }) => {
+  test.setTimeout(120000);
+  for (const [w, h] of [[360, 640], [390, 844], [667, 375], [844, 390]]) { const c = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true }), page = await c.newPage(); await boot(page, w, h);
+    const shelf = await page.evaluate(() => { const s = document.querySelector('#homeShelf')!; return [s.scrollWidth - s.clientWidth > 12, [...document.querySelectorAll('.hedge')].filter((e) => e.getBoundingClientRect().width > 1).length > 0]; }); if (w > h) expect(shelf[1], `${w}x${h}`).toBe(shelf[0]);
+    for (const [game, go] of [['kart', '#kRace'], ['smash', '#smCpu']]) { await page.evaluate((g) => (window as any).__k11[g].menu(), game); await page.locator(go).click(); await expect(page.locator('.pickbtn').first()).toBeVisible(); await page.waitForTimeout(300);
+      const bad = await page.evaluate(() => { const v = document.querySelector('.scrv')!.getBoundingClientRect(), out: string[] = []; const l = [...document.querySelectorAll('.pickbtn')]; if (l.length !== 5) out.push('cards ' + l.length); for (const b of l) { const r = b.getBoundingClientRect(); if (r.bottom > v.bottom + 1) out.push((b as HTMLElement).dataset.who + ' on another page'); for (const e of b.querySelectorAll('.kstat span,.kstat i')) { const q = e.getBoundingClientRect(); if (q.width && (q.right > r.right + 1 || q.left < r.left - 1)) out.push((b as HTMLElement).dataset.who + ' out of the card'); } } return out; }); expect(bad, `${w}x${h} ${go}`).toEqual([]); }
+    await c.close(); }
+});

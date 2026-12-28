@@ -123,7 +123,7 @@ test.describe('Friend Assist and checkpoint loadout', () => {
     await expect(page.locator('#menu')).toBeVisible();
     await expect(page.locator('#petsBtnP')).toBeEnabled();
     await page.locator('#petsBtnP').click();
-    await expect(page.locator('#screen h1.title')).toHaveText('Pets');
+    await expect(page.locator('#screen h1.title')).toHaveText(/^Pets/);
     await page.locator('[data-equip="cat2"]').click();
     await page.locator('#petsBack').click();
     await expect(page.locator('#menu')).toBeVisible();

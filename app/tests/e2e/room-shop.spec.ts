@@ -38,8 +38,8 @@ test('the whole room costs 60 to 70 % of the candles that lie in Worlds 1 to 15,
 
 test('a thing is a shadow until its castle is beaten; the first tap shows it, the second buys it, and it is still there after a reload', async ({ page }) => {
   const errors = await boot(page, saveOf(2, 250, { owned: ['hat:cap'] })); await room(page);
-  await spot(page, 'scope').click(); await expect(page.locator('#rbLine')).toHaveText('Beat World 9 and it goes on sale.'); await expect(page.locator('#roomGo')).toBeHidden();
-  await expect(spot(page, 'moose').locator('i')).toHaveText('World 3');   /* the next world says which one it is */
+  await spot(page, 'scope').click(); await expect(page.locator('#rbLine')).toHaveText(/^Beat World 9 and it goes on sale\./); await expect(page.locator('#roomGo')).toHaveText(/Play$/);
+  await expect(page.locator('.rspot i').filter({ hasText: /^World 3$/ })).toHaveCount(1); await expect(page.locator('.rspot i').filter({ hasText: /^World/ })).toHaveCount(1);   /* the next world says which one it is */
   await spot(page, 'globe').click(); await expect(page.locator('#rbName')).toHaveText('Snow globe'); expect((await saved(page)).wallet).toBe(250);
   await page.waitForTimeout(300); await spot(page, 'globe').click();
   await expect(spot(page, 'globe')).toHaveClass(/own/); await expect(page.locator('#roomN')).toHaveText('1 of 30'); await expect(page.locator('#cnt b')).toHaveText('130');

@@ -1696,6 +1696,7 @@ html .screen.homescr{--in:206px}.hinfo{height:calc(var(--in) - 4px);align-conten
 @media (orientation:landscape) and (max-height:500px) and (max-width:830px){.hcard b.long{letter-spacing:-.6px}}
 @media (orientation:portrait) and (max-width:350px){.hcard b,.hcard b.long{height:15px;line-height:15px}.hcard b{font-size:11px;letter-spacing:-.2px}.hcard b.long{font-size:11px;letter-spacing:-.75px}}
 @media (orientation:portrait) and (max-width:640px){.hacts:has(>:nth-child(5)) .hbtn:not(.q) .uipic{display:none}.hacts:has(>:nth-child(5)) .hbtn:not(.q){flex:1 1 auto;padding:0 6px}}
+.hedge{position:absolute;z-index:4;right:calc(6px + var(--sr) * .4);bottom:calc(var(--sh) - 12px - var(--ch) / 2 - 20px);width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:#fff;color:#141a4a;font:700 16px/1 var(--read);font-style:normal;box-shadow:0 4px 14px rgba(5,6,24,.5);cursor:pointer;-webkit-tap-highlight-color:transparent}.hedge.l{right:auto;left:calc(6px + var(--sl) * .4)}.hedge[hidden]{display:none}@media (orientation:portrait) and (max-width:640px){.hedge{display:none}}
 /* ---- every other page and the menu in a level: the same clean look. White = what is chosen, yellow = go, everything else quiet blue ---- */
 html :is(.menu,.sheet,.screen:not(.owmode)){--px:none;--pxl:none;--blk:#2b3172;--wood:#2b3172;--sign:rgba(9,11,32,.5);--signb:transparent}
 html.menus .screen.win:not(.homescr):not(.owmode):not(.scened){border:0;border-image:none;border-radius:0;box-shadow:none;background:radial-gradient(70% 110px at 50% 0,#252c70,rgba(37,44,112,0)),var(--page)}
@@ -1822,7 +1823,7 @@ html.mapfill .hud:has(~.screen.owmode:not([hidden])) .stat:not(.nextup){display:
 /* a phone held upright in a level: the level's number is enough up there, its name was shown at the start (it was cut in half) */
 @media (orientation:portrait) and (max-width:599px){html .app:has(.stage:not([hidden]):not(.smashmode):not(.kartmode)) .hud .lvl[data-short]{font-size:0!important;-webkit-line-clamp:none!important}html .app:has(.stage:not([hidden]):not(.smashmode):not(.kartmode)) .hud .lvl[data-short]::after{content:attr(data-short);font-size:13px;white-space:nowrap}}
 /* a low phone: one pair of page arrows; the track's own sign leads to all the tracks */
-@media (max-height:500px) and (orientation:landscape){html .screen .scrright .btn.whs{display:none}html .screen .wherebtn{padding-right:12px}}
+@media (max-height:500px) and (orientation:landscape){html .screen .wherebtn{padding-right:12px}}
 /* turn the phone */
 html .portraitgatebox{border:0;border-radius:26px;background:rgba(27,33,84,.96);box-shadow:inset 0 0 0 1.5px var(--ring),0 24px 80px rgba(4,5,18,.7);font-family:var(--read);gap:12px}html .portraitgate h2{font-size:30px;color:#fff}html .portraitgate p{font:500 17px/1.4 var(--read);color:#dfe2fa}html .portraitgate .rotatehelp{font:500 14.5px/1.45 var(--read);color:#c3c8ee}html .portraitgate small{font:500 14px/1.4 var(--read);color:#aeb4e2}
 html .portraitgate .rotatego{width:100%;min-height:54px;margin:0;border:0;border-image:none;border-radius:16px;box-shadow:none;font:700 19px/1 var(--read);letter-spacing:0;text-transform:none}html .portraitgate .rotatego.go{background:linear-gradient(#ffe06a,#f5b62b);color:#241a05;box-shadow:0 4px 0 #b97a12}html .portraitgate .rotatego.quiet{background:rgba(255,255,255,.12);color:#fff}
@@ -1833,6 +1834,42 @@ html.navaway .scrright{display:flex;align-items:center;gap:8px}html.navaway .scr
 .toast.menutoast{z-index:140}
 @media (min-width:641px) and (min-height:600px){html:not(.navon) .menubox:has(#menuMain:not([hidden])){height:auto}html:not(.navon) .menuwrap{height:min(max(620px,68vh),760px,100%);max-height:100%;justify-content:flex-start}html:not(.navon) .menubox{max-height:100%}html:not(.navon) .menubox:not(:has(#menuMain:not([hidden]))){height:100%}html:not(.navon) #menuMain{gap:14px}html:not(.navon) #menuMain .mbig{flex:none;height:clamp(230px,34vh,300px)}html:not(.navon) #menuMain>*{margin-top:0;margin-bottom:0}}
 html .menu .arow.check{display:flex;align-items:center;gap:12px;min-height:44px}html .menu .arow.check input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;order:2;width:44px;height:26px;margin:0 0 0 auto;border:0;border-radius:999px;cursor:pointer;background:radial-gradient(circle at 13px 50%,#fff 0 9px,rgba(255,255,255,0) 9.7px),rgba(255,255,255,.2);image-rendering:auto}html .menu .arow.check input[type=checkbox]:checked{background:radial-gradient(circle at 31px 50%,#fff 0 9px,rgba(255,255,255,0) 9.7px),#2fb36b}@media (max-width:900px){html .menu .arow.check input[type=checkbox]{width:36px;height:22px;background:radial-gradient(circle at 11px 50%,#fff 0 7.5px,rgba(255,255,255,0) 8.2px),rgba(255,255,255,.2)}html .menu .arow.check input[type=checkbox]:checked{background:radial-gradient(circle at 25px 50%,#fff 0 7.5px,rgba(255,255,255,0) 8.2px),#2fb36b}}
+/* ---- the second review (2026-12-28, 7.9) ---- */
+/* what each one is good at: five blocks, not ten little stars (they ran out of the cards on a small phone) */
+html .kstat.kstat{grid-template-columns:auto minmax(30px,1fr);justify-content:stretch;align-items:center;gap:3px 7px;width:100%;max-width:210px;margin-inline:auto;font-size:13px;line-height:1.1}html .kstat.kstat i{letter-spacing:0;font-size:inherit}
+html .kstat.kstat span{display:block;overflow:hidden;height:9px;min-width:0;font-size:0;letter-spacing:0;background:linear-gradient(#ffc93a,#ffc93a) 0 0/calc(var(--v,0)*20%) 100% no-repeat,rgba(255,255,255,.16);-webkit-mask:repeating-linear-gradient(90deg,#000 0 calc(20% - 2px),transparent calc(20% - 2px) 20%);mask:repeating-linear-gradient(90deg,#000 0 calc(20% - 2px),transparent calc(20% - 2px) 20%)}
+html .pickinfo .kstat.kstat{grid-template-columns:auto minmax(50px,1fr) auto minmax(50px,1fr);max-width:320px}
+@media (min-width:1000px) and (min-height:600px){html .kstat.kstat{font-size:15px;gap:4px 9px}html .kstat.kstat span{height:11px}html .screen .pickbtn>small,html .screen .pickbtn .pstats:not(.kstat){font-size:14.5px}html .screen .picbtn .pn{font-size:14.5px}}
+@media (max-height:500px){html .kstat.kstat{gap:2px 6px;font-size:12px}html .kstat.kstat span{height:8px}}
+@media (orientation:portrait) and (max-width:640px){html .kstat.kstat{gap:2px 5px;font-size:12px}html .kstat.kstat span{height:8px}html .pickbtn.kartpick .pstats:not(.kstat) i{display:none}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px){html .screen .pickbtn.kartpick .pstats:not(.kstat){display:none}html .screen .pickbtn.kartpick img{height:42px;width:auto;max-width:88%}html .screen .pickbtn.kartpick{gap:2px;padding:5px 5px 7px}}
+/* the head of every page of the bar has its name, and the candles are always in the same corner */
+html.navon.navon.navtab .screen .scrhead:has(#petsBack){display:grid}html.navon.navtab .scrright .wallet{display:none!important}
+@media (orientation:portrait) and (max-width:640px){html.navon.navtab:not(:has(.homescr:not([hidden]))) .navcan{display:flex}html.navon.navtab .scrhead,html.navon.navtab .mhead{padding-right:86px}html.navon.navtab .scrhead h1.title .t2 small{line-height:1.25}}
+@media (orientation:landscape) and (max-height:500px){html.navon.navtab .screen .scrhead:has(#petsBack){min-height:32px;padding-bottom:4px}html.navon.navtab .screen .scrhead:has(#petsBack) h1.title .t2 small{display:inline;margin-left:12px}}
+html .screen .scrright .wallet .candle-ico{margin-top:0;align-self:center}
+/* pets he has not met: a shape he can see */
+html .screen .petcard.locked img{filter:brightness(0) invert(1);opacity:.24}html .screen .petcard.locked b{color:#c9cdec}html .screen .petcard.locked em{color:#ffd873}html .screen .petcard:not(.locked):not(.on) em{color:#aeb4e2}
+/* Settings, Sound: every line is a box of the same width */
+html .menu .arow{padding:4px 14px;border-radius:14px;background:#2a3070;min-height:46px}html .menu .arow input[type=range]{flex:1 1 auto;min-width:0}
+@media (orientation:landscape) and (max-height:500px){html.navon .menu .setgrp[data-grp=sound].on{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:none;grid-auto-flow:row;gap:7px 9px}html.navon .menu .setgrp[data-grp=sound] :is(.mitem.mtoggle,#volCapsRow){grid-column:auto;grid-row:auto}html.navon .menu .setgrp[data-grp=sound] .arow:not(#volCapsRow){grid-column:span 2}html .menu .arow{min-height:42px;padding:2px 12px}}
+/* Levels, opened from a level: the cards begin under the words */
+html:not(.navon) .menu .jgrid:not(.many){align-content:start;grid-auto-rows:auto;flex:none}
+/* the door with the passcode */
+html .screen:has(.nylock) .scrc.midscr{width:100%;justify-items:center;grid-template-columns:minmax(0,1fr)}html .nylock.nylock{width:min(100%,760px)}
+@media (orientation:landscape) and (max-height:560px){html .nylock{gap:8px 12px}html .nylock .xpcanvas{grid-row:1/3}html .nylock p{align-self:end;font-size:16px}}
+/* the room: how far he is, and the way there */
+html .rfar{font-style:normal;color:#aeb4e2;font-weight:600;white-space:nowrap}
+/* the World Builder's buttons */
+.btools .ep{width:24px;height:24px;margin:-4px 0 -5px}.btools .bopt .ep{width:20px;height:20px}.btools .btour .ep,.btools .bhint .ep{width:18px;height:18px}.btools #bDone{white-space:nowrap}@media (max-height:500px),(max-width:500px){.btools #bDone .ep{display:none}.btools #bDone{padding-left:4px;padding-right:4px}}
+/* words on the map a boy can read at arm's length */
+@media (max-width:640px),(max-height:500px){html .hud .lvl.lvl{font-size:12.5px}html #storyLineMap.storysub,html #storyLineMap.storysub b{font-size:13px;line-height:1.25}}
+@media (max-height:500px) and (orientation:landscape) and (max-width:760px){html .screen .scrright .btn.whs{display:none}}
+/* the Moves page: the four bars in one row where the picture is low; bigger bars where there is room */
+@media (max-height:500px) and (min-width:560px){html .kstat.mvstars.mvstars{grid-template-columns:repeat(4,auto minmax(40px,1fr));max-width:640px;gap:0 9px}}
+@media (min-width:700px) and (min-height:900px){html .kstat.kstat{font-size:16px;gap:9px 9px}html .kstat.kstat span{height:13px}html .screen .brawlpick .pickbtn{padding-top:18px;padding-bottom:20px;gap:8px}html .screen .brawlpick .pickbtn img{height:clamp(84px,17vh - 78px,150px);width:100%;max-width:none;object-fit:contain}html .screen:has(.brawlpick) :is(.arenabtn:not(.picbtn),.pickgrid~.btn){min-height:clamp(48px,4.8vh,58px);font-size:16px}html .screen:has(.brawlpick) .opt{margin-block:clamp(2px,.5vh,7px)}}
+@media (orientation:landscape) and (max-height:359px){html.navon.navon.navtab .screen .scrhead:has(#petsBack){display:none}}
+@media (min-width:900px) and (min-height:700px) and (orientation:landscape){html .screen .brawlpick .pickbtn img{height:clamp(72px,17vh - 46px,120px);width:100%;max-width:none;object-fit:contain}}
 /* ==== HOME CSS END ==== */
 </style>
 </head>
@@ -12118,8 +12155,8 @@ $('#mapBtnP').addEventListener('click', () => {
   if (L && L.explorer) { setPaused(false); return; }   /* already on the world map: close the pause (round-2 M1) */
   setPaused(false); running = false; Music.stop();
   if (partyFrom && (smash || kart)) { if (smash) endSmash(); else endKart(); partyBuild(partyFrom); return; }   /* trying his own stage or track: back to building it */
-  if (smash) { const online = smash.online; endSmash(); if (online) netLeave(); smashMenu(); return; }
-  if (kart) { const online = kart.online, lap = kart.lap; endKart(); if (online) netLeave(); if (lap && !lap.free && lapMod) lapMod.garage(); else kartMenu(); return; }
+  if (smash) { const online = smash.online, prac = !!smash.practice, two = smash.players && smash.players.filter((p) => !p.cpu).length > 1; endSmash(); if (online) netLeave(); smashMenu(); if (!online && !prac) smashPickScreen(two ? 'local' : 'cpu'); return; }
+  if (kart) { const online = kart.online, lap = kart.lap; endKart(); if (online) netLeave(); if (lap && !lap.free && lapMod) lapMod.garage(); else { kartMenu(); if (!online && !lap) kartPickScreen(); } return; }   /* ("Another ride, another track": there, and not on the front page) */
   if (L && L.authored && isNye(L.levelId)) { nyeScreen(); return; }
   if (L && L.opts && L.opts.world && BE) { BE.worlds.map(L.opts.world); return; }   /* a level of his own world: back to its map */
   if (L && (L.custom || L.mine)) { builderMenu(); return; }
@@ -12291,13 +12328,39 @@ Object.assign(UI_ART, {
 { const short = () => { const q = el.stageLbl.textContent.split(' · '); if (q.length > 1 && /^(LEVEL|WORLD|STAGE|CHRISTMAS|SECRET|BONUS)/i.test(q[0])) el.stageLbl.dataset.short = q[0]; else delete el.stageLbl.dataset.short; }; new MutationObserver(short).observe(el.stageLbl, { childList: true, characterData: true, subtree: true }); short(); }
 const EMO = { '🎉': 'popper', '🔨': 'hammer', '🍽': 'plate', '🧺': 'basket', '💨': 'puff', '🏆': 'cup1', '⏱': 'clock', '🛞': 'wheel', '⛽': 'pump', '📱': 'phone', '🔒': 'lock', '🎲': 'dice', '⭐': 'star', '🔴': 'dotred', '🔵': 'dotblue', '🎁': 'gift', '🍰': 'cake', '❤': 'heart', '⛑': 'hat',
   '🎈': 'balloon', '🍭': 'lolly', '🌊': 'wave', '💾': 'disk', '📤': 'share', '📥': 'inbox', '✅': 'check', '✨': 'spark', '👣': 'feet', '🏃': 'shoe', '🧱': 'brick', '🛠': 'story', '📜': 'scroll', '🏁': 'finish', '🗺': 'map', '🎬': 'film', '✋': 'hand' };
-const EMO_RE = new RegExp('(?:' + Object.keys(EMO).join('|') + ')\uFE0F?', 'u');
-function emoPics(root) {
-  const all = [], go = (n) => { if (n.nodeType === 3) { if (EMO_RE.test(n.data) && n.parentNode && !n.parentNode.closest('.ep,option,textarea,script,style,.owmode')) all.push(n); } else if (n.nodeType === 1 && !n.classList.contains('ep')) n.childNodes.forEach(go); };
+let EMO_RE = null, EMO_REB = null;
+function emoPics(root, build) {
+  if (!EMO_RE) { const re = (o) => new RegExp('(?:' + Object.keys(o).join('|') + ')\\uFE0F?', 'u'); EMO_RE = re(EMO); EMO_REB = re(Object.assign({}, EMO, EMO_BUILD)); } const RE = build ? EMO_REB : EMO_RE;
+  const all = [], go = (n) => { if (n.nodeType === 3) { if (RE.test(n.data) && n.parentNode && !n.parentNode.closest('.ep,option,textarea,script,style,.owmode')) all.push(n); } else if (n.nodeType === 1 && !n.classList.contains('ep')) n.childNodes.forEach(go); };
   go(root);
-  for (let n of all) for (let m; (m = EMO_RE.exec(n.data));) { const at = n.splitText(m.index), rest = at.splitText(m[0].length), i = document.createElement('i'); i.className = 'ep'; i.style.backgroundImage = 'url(' + uiPic(EMO[m[0].replace(/\uFE0F/, '')]) + ')'; at.replaceWith(i); i.appendChild(at); n = rest; }
+  for (let n of all) for (let m; (m = RE.exec(n.data));) { const at = n.splitText(m.index), rest = at.splitText(m[0].length), i = document.createElement('i'); i.className = 'ep'; i.style.backgroundImage = 'url(' + uiPic(build && EMO_BUILD[m[0].replace(/\uFE0F/, '')] || EMO[m[0].replace(/\uFE0F/, '')]) + ')'; at.replaceWith(i); i.appendChild(at); n = rest; }
 }
-new MutationObserver((L0) => { for (const r of L0) { if (r.type === 'characterData') emoPics(r.target); else r.addedNodes.forEach(emoPics); } }).observe(el.screen, { childList: true, subtree: true, characterData: true });
+/* the World Builder's own buttons (it had thirty emoji, which look different on every phone) */
+Object.assign(UI_ART, {
+  'b-ground': [['#6cc644', 1, 4, 14, 3], ['#9be36a', 1, 4, 14, 1], ['#8a5a34', 1, 7, 14, 7], ['#6b4024', 3, 9, 2, 1], ['#6b4024', 9, 11, 3, 1], ['#b87a48', 6, 8, 2, 1], ['#b87a48', 12, 9, 2, 1]],
+  'b-shelf': [['#c98a4a', 0, 6, 16, 3], ['#e8b070', 0, 6, 16, 1], ['#8a5a34', 0, 9, 16, 1], ['#6b4024', 2, 10, 2, 3], ['#6b4024', 12, 10, 2, 3]],
+  'b-jump': [['#4a8fe0', 1, 4, 14, 3], ['#9fd0ff', 1, 4, 14, 1], ['#e8364b', 0, 5, 2, 2], ['#e8364b', 14, 5, 2, 2], ['#8f9aa8', 3, 7, 1, 7], ['#8f9aa8', 12, 7, 1, 7], ['#c9d2dd', 5, 8, 6, 1], ['#c9d2dd', 6, 10, 4, 1], ['#8f9aa8', 2, 14, 12, 1]],
+  'b-foe': [['#9b5de5', 3, 4, 10, 8], ['#9b5de5', 2, 6, 12, 5], ['#b98af0', 4, 4, 8, 1], ['#fff', 4, 6, 3, 3], ['#fff', 9, 6, 3, 3], ['#1b1220', 5, 7, 2, 2], ['#1b1220', 9, 7, 2, 2], ['#1b1220', 5, 10, 6, 1], ['#fff', 6, 10, 1, 1], ['#fff', 9, 10, 1, 1], ['#6b3aa8', 3, 12, 3, 2], ['#6b3aa8', 10, 12, 3, 2], ['#f6c445', 4, 2, 1, 2], ['#f6c445', 11, 2, 1, 2]],
+  'b-erase': [['#f6c445', 3, 5, 11, 6], ['#fff3b0', 3, 5, 11, 1], ['#d99a24', 5, 7, 2, 1], ['#d99a24', 10, 8, 2, 1], ['#6cc644', 3, 11, 11, 3], ['#4a9a34', 3, 13, 11, 1], ['#cfeeff', 1, 2, 2, 2], ['#cfeeff', 4, 1, 1, 1]],
+  'b-fill': [['#8f9aa8', 3, 5, 9, 9], ['#c9d2dd', 4, 5, 2, 9], ['#5f6a78', 3, 14, 9, 1], ['#4a8fe0', 2, 4, 11, 2], ['#9fd0ff', 3, 4, 5, 1], ['#4a8fe0', 12, 6, 2, 5], ['#c9d2dd', 4, 1, 7, 1], ['#c9d2dd', 3, 2, 1, 2], ['#c9d2dd', 11, 2, 1, 2]],
+  'b-copy': [['#c9d2dd', 4, 1, 2, 4], ['#c9d2dd', 5, 4, 2, 3], ['#aeb8c6', 10, 1, 2, 4], ['#aeb8c6', 9, 4, 2, 3], ['#8f9aa8', 7, 6, 2, 3], ['#e8364b', 2, 10, 5, 4], ['#1b2152', 4, 11, 2, 2], ['#e8364b', 9, 10, 5, 4], ['#1b2152', 10, 11, 2, 2], ['#e8364b', 6, 8, 2, 2], ['#e8364b', 8, 8, 2, 2]],
+  'b-undo': [['#fff', 3, 5, 8, 2], ['#fff', 11, 6, 2, 2], ['#fff', 12, 8, 2, 3], ['#fff', 10, 11, 3, 2], ['#fff', 6, 12, 5, 2], ['#fff', 4, 3, 2, 2], ['#fff', 4, 7, 2, 2], ['#fff', 2, 5, 2, 2], ['#fff', 6, 1, 1, 3], ['#fff', 6, 8, 1, 3]],
+  'b-redo': [['#fff', 5, 5, 8, 2], ['#fff', 3, 6, 2, 2], ['#fff', 2, 8, 2, 3], ['#fff', 3, 11, 3, 2], ['#fff', 5, 12, 5, 2], ['#fff', 10, 3, 2, 2], ['#fff', 10, 7, 2, 2], ['#fff', 12, 5, 2, 2], ['#fff', 9, 1, 1, 3], ['#fff', 9, 8, 1, 3]],
+  'b-zoom': [['#c9d2dd', 4, 1, 5, 1], ['#c9d2dd', 4, 11, 5, 1], ['#c9d2dd', 1, 4, 1, 5], ['#c9d2dd', 11, 4, 1, 5], ['#c9d2dd', 2, 2, 2, 2], ['#c9d2dd', 9, 2, 2, 2], ['#c9d2dd', 2, 9, 2, 2], ['#c9d2dd', 9, 9, 2, 2], ['#6fc8ff', 3, 3, 7, 7], ['#cfeeff', 4, 4, 2, 2], ['#c98a4a', 11, 11, 2, 2], ['#c98a4a', 12, 12, 3, 3]],
+  'b-look': [['#e8b070', 3, 2, 10, 12], ['#e8b070', 1, 4, 14, 8], ['#1b2152', 9, 9, 3, 3], ['#e8364b', 4, 4, 3, 2], ['#f6c445', 9, 3, 3, 2], ['#6cc644', 3, 8, 2, 3], ['#4a8fe0', 11, 6, 2, 2], ['#ff6fae', 6, 11, 2, 2]],
+  'b-size': [['#f6c445', 1, 5, 14, 6], ['#fff3b0', 1, 5, 14, 1], ['#8a5a1c', 3, 6, 1, 3], ['#8a5a1c', 5, 6, 1, 2], ['#8a5a1c', 7, 6, 1, 3], ['#8a5a1c', 9, 6, 1, 2], ['#8a5a1c', 11, 6, 1, 3], ['#8a5a1c', 13, 6, 1, 2]],
+  'b-scale': [['#f6c445', 7, 2, 2, 11], ['#f6c445', 4, 13, 8, 2], ['#f6c445', 2, 3, 12, 1], ['#c9d2dd', 3, 4, 1, 4], ['#c9d2dd', 12, 4, 1, 4], ['#aeb8c6', 1, 8, 5, 2], ['#aeb8c6', 10, 8, 5, 2]],
+  'b-pin': [['#e8364b', 5, 1, 6, 6], ['#e8364b', 4, 2, 8, 4], ['#fff', 7, 3, 2, 2], ['#e8364b', 6, 7, 4, 2], ['#e8364b', 7, 9, 2, 5]],
+  'b-bolt': [['#f6c445', 8, 1, 4, 4], ['#f6c445', 6, 4, 4, 4], ['#f6c445', 5, 7, 7, 2], ['#f6c445', 7, 9, 3, 3], ['#f6c445', 5, 11, 3, 4]],
+  'b-cap': [['#2b2f5c', 1, 5, 14, 3], ['#3d4488', 4, 3, 8, 3], ['#2b2f5c', 4, 8, 8, 4], ['#5a65c0', 1, 5, 14, 1], ['#f6c445', 13, 7, 1, 5], ['#f6c445', 12, 12, 3, 2]],
+  'b-ask': [['#ff6fae', 4, 1, 8, 3], ['#ff6fae', 3, 2, 3, 4], ['#ff6fae', 10, 3, 3, 4], ['#ff6fae', 7, 7, 4, 2], ['#ff6fae', 7, 8, 3, 3], ['#ff6fae', 7, 12, 3, 3]],
+  'b-kid': [['#4a2b1a', 4, 1, 8, 4], ['#4a2b1a', 3, 3, 10, 6], ['#e0a878', 5, 4, 6, 5], ['#1b1220', 6, 6, 1, 1], ['#1b1220', 9, 6, 1, 1], ['#e8364b', 4, 9, 8, 4], ['#f6c445', 7, 10, 2, 2], ['#4a8fe0', 5, 13, 2, 2], ['#4a8fe0', 9, 13, 2, 2]],
+  'b-flag': [['#c9d2dd', 3, 1, 2, 14], ['#e8364b', 5, 2, 9, 6], ['#ff7a8a', 5, 2, 9, 1], ['#a81f34', 5, 7, 9, 1]]
+});
+Object.assign(EMO, { '🟫': 'b-ground', '➖': 'b-shelf', '👾': 'b-foe', '🧒': 'b-kid', '🚩': 'b-flag', '🧽': 'b-erase', '🪣': 'b-fill', '✂': 'b-copy', '🔍': 'b-zoom', '🎨': 'b-look', '📏': 'b-size', '🛡': 'shield', '⚖': 'b-scale', '📍': 'b-pin', '🎓': 'b-cap', '❓': 'b-ask' });
+const EMO_BUILD = { '🔵': 'b-jump', '↩': 'b-undo', '↪': 'b-redo', '⚡': 'b-bolt' };   /* (these only on the builder's buttons) */
+new MutationObserver((L0) => { for (const r of L0) { if (r.type === 'characterData') emoPics(r.target); else r.addedNodes.forEach((n) => emoPics(n)); } }).observe(el.screen, { childList: true, subtree: true, characterData: true });
+new MutationObserver((L0) => { for (const r of L0) if (r.type === 'characterData') emoPics(r.target, true); else r.addedNodes.forEach((n) => emoPics(n, true)); }).observe($('#btools'), { childList: true, subtree: true, characterData: true });
 function uiIco(q, url) { const e = typeof q === 'string' ? $(q) : q; if (e) { e.style.setProperty('--ico', 'url(' + url + ')'); e.classList.add('pi'); } }
 /* the pictures that never change */
 Object.entries({ jumpBtnP: 'jump', bookBtn: 'book', settingsBtn: 'gear', howBtn: 'how', introBtn: 'film', endingBtn: 'star', finaleBtn: 'globe', galleryBtn: 'gift', partyBtn: 'pad', titleBtnP: 'home', restartBtn: 'again', movesBtn: 'spark', s2QuitBtn: 'flag', resetKartBtn: 'road',
@@ -12393,6 +12456,12 @@ function uiArrow(e) {
   if (dx && t.closest && t.closest('.toughrow')) return;   /* its own ◀ ▶ (toughPaint) */
   if (uiNav(dx, dy)) e.preventDefault();
 }
+window.addEventListener('keydown', (e) => {   /* Enter with nothing lit is the yellow button: PLAY, RACE!, FIGHT!; Enter held down is one press, not many (it bought on its own) */
+  if (e.key !== 'Enter' && e.key !== ' ') return; const f = document.activeElement, b = f && f.tagName === 'BUTTON' && f;
+  if (e.repeat) { if (b && uiRoot() && uiRoot().contains(b)) { e.preventDefault(); e.stopPropagation(); } return; }
+  if (e.ctrlKey || e.metaKey || e.altKey || f && f !== document.body && f !== document.documentElement && f.isConnected || uiRoot() !== el.screen || $('.hpop', el.screen)) return;
+  const go = $('.hplay,#kGo,#smGo', el.screen); if (go && !go.disabled && go.getBoundingClientRect().width > 1) { e.preventDefault(); e.stopPropagation(); go.click(); }
+}, true);
 window.addEventListener('keydown', uiArrow);   /* (with ☰ Menu open the menu's own key handler calls it: the keys go no further) */
 /* the same with a gamepad, while a menu is up: the stick or the cross moves, A taps, B goes back, Start closes (in a level its own
    pollGamepad sees Start first, and pauses) */
@@ -12409,7 +12478,7 @@ function uiPadPoll() {
   if (!uiRoot()) { uiPadFree = performance.now(); return; }
   padPrev = Object.assign({}, padPrev, { start: st.s, jump: st.a, fire: st.b, atk: st.a, adv: st.a || st.b || st.s }); padPrev2 = Object.assign({}, padPrev2, { start: st.s, fire: st.b, atk: st.a });   /* the press that leaves the menu is not a press in the level too */
   if (hit('l')) uiNav(-1, 0); else if (hit('r')) uiNav(1, 0); else if (hit('u')) uiNav(0, -1); else if (hit('d')) uiNav(0, 1);
-  else if (hit('a')) { const f = document.activeElement; if (f && uiRoot().contains(f) && f.click) f.click(); else uiNav(0, 1); }
+  else if (hit('a')) { const f = document.activeElement; if (f && uiRoot().contains(f) && f.click) f.click(); else { const go = uiRoot() === el.screen && !$('.hpop', el.screen) && $('.hplay,#kGo,#smGo', el.screen); if (go) go.click(); else uiNav(0, 1); } }
   else if (hit('b')) { const root = uiRoot(), b = $$('.mback,#sheetX', root).filter((q) => q.getBoundingClientRect().width > 1)[0]; if (b) b.click(); else if (root === menuEl) menuClose(); else navHome(); }
   else if (hit('s')) { if (!inGame()) menuButton(); else if (performance.now() - uiPadFree > 250) menuClose(); }   /* (not the same press that has just paused the level) */
 }
@@ -12836,7 +12905,7 @@ function menuBackTo() {
     return () => { showGame(true); run(); if (song) Music.play(song); setPaused(true, true); };
   }
   if (cupOn()) return cupTable;   /* between two races of a cup: back to the standing */
-  return menuFrom === 'map' ? worldMapScreen : titleScreen;
+  return menuFrom === 'map' ? () => { worldMapScreen(); if (owOn) menuShow(true, 'main'); } : titleScreen;   /* (as from a level: back in the menu he came from) */
 }
 /* leave the game that runs (a level, a race, a fight) the way the Title screen entry always did */
 function leaveGame() {
@@ -29337,7 +29406,12 @@ if (window.ResizeObserver) new ResizeObserver(() => fitPicture()).observe($('#st
   });
 })();
 let curScreen = '';   /* 'title' while the title screen shows (THE MENU's way back) */
+function lightKey() {   /* what the keyboard or the gamepad stands on, so that the light is still there after the page has drawn itself again (Enter on a coat: "Tap again: buy", and a second Enter did nothing) */
+  const f = document.activeElement; if (!f || f.tagName !== 'BUTTON' || !el.screen.contains(f) || !(keyboardSeen || performance.now() - uiNavAt < 60000)) return '';
+  const d = Object.entries(f.dataset).filter((q) => q[1] !== '' && /^[\w:.-]+$/.test(q[1])).map(([k, v]) => '[data-' + k.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase()) + '="' + v + '"]').join(''); return d ? 'button' + d : f.id ? '#' + f.id : '';
+}
 function showScreen(html) {
+  const light = lightKey();
   owLeave();   /* any other screen replaces the world map (worldMapScreen opens it again after this) */
   running = false; fxIdle();
   curScreen = '';
@@ -29359,6 +29433,7 @@ function showScreen(html) {
   pinActions(el.screen);
   pagerFor(el.screen.querySelector('.scrv'));
   window.scrollTo(0, 0);
+  const lit = light && el.screen.querySelector(light); if (lit && !lit.disabled) lit.focus({ preventScroll: true });
 }
 /* ---- pages (Shad, 2026-10-21): nothing in the game scrolls. A screen or panel that does not fit flips through
    pages: ◀ ▶ in its foot, a swipe, the mouse wheel or Page Up / Page Down move a whole page, and whatever belongs to
@@ -42077,11 +42152,10 @@ Object.assign(NYE_LINES, {
 function nyeLockScreen() {
   Story.stop(); owLeave(); nyRoomsWarm();
   const abc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-  showScreen('<p class="eyebrow">🔒 Top secret</p><h1 class="title"><span class="t2">What is the passcode?</span></h1>' +
+  showScreen(scrHead('nlBack', 'What is the passcode?') +
     '<div class="xpwrap nylock"><canvas id="nlPic" class="xpcanvas" width="260" height="84" role="img" aria-label="A door with a big padlock on it"></canvas>' +
     '<p id="nlSay" aria-live="polite">Tap the letters. <b>Shad</b> has the passcode.</p><div id="nlWord" class="nlword" role="status" aria-label="What you typed"></div>' +
-    '<div class="nlkeys">' + abc.split('').map((c) => '<button type="button" data-k="' + c + '">' + c + '</button>').join('') + '<button type="button" id="nlDel" aria-label="Take the last letter away">⌫</button><button type="button" id="nlGo" class="go">OK</button></div>' +
-    '<button class="btn titlebtn" id="nlBack" type="button">◀ Back to the game</button></div>');
+    '<div class="nlkeys">' + abc.split('').map((c) => '<button type="button" data-k="' + c + '">' + c + '</button>').join('') + '<button type="button" id="nlDel" aria-label="Take the last letter away">⌫</button><button type="button" id="nlGo" class="go">OK</button></div></div>');
   { const sc = el.screen.querySelector('.scrc'); if (sc) sc.classList.add('midscr'); }
   curScreen = 'nyelock'; el.stageLbl.textContent = gameLabel() + ' · TOP SECRET';
   const say = $('#nlSay'), word = $('#nlWord'), cv = $('#nlPic'), g = cv.getContext('2d'), id = ++xpLoop, D = document, on = () => curScreen === 'nyelock' && word.isConnected, busy = () => !$('#menu').hidden;
@@ -45166,6 +45240,7 @@ function roomHouse(g, VW, VH, O, t, V) {
 }
 /* ---- the page ---- */
 let roomTok = 0;
+const roomFar = (w) => { const n = Object.keys(progress.levelsBeaten || {}).filter((id) => id.split('-')[0] === String(w)).length; return n ? ' <i class="rfar">' + n + (n === 1 ? ' level' : ' levels') + ' done so far.</i>' : ''; };
 const ROOM_TALK = {   /* what the family says when the room is half full, and when it is full: read and heard (roomSay) */
   half: [['m', 'MOM', 'Half full, mister! And I can STILL see the floor. I am impressed.'], ['s', 'SHAD', "Looking good, bud. I'll put up more shelves."]],
   full: [['s', 'SHAD', 'That is everything, bud! The best room in all fifteen worlds.'], ['c', 'CHENOA', 'Okay, little bro. We are trading rooms.'], ['m', 'MOM', 'I am so proud of you. ...Now, who is going to dust all this?'], ['k', 'KINAN', 'My own golden flag! It flies over our house now. Look at the title screen!']]
@@ -45192,22 +45267,22 @@ function roomScreen(back, cane) {   /* cane: opened from the shop of a Christmas
     spots.forEach((e) => { const q = ROOM_BY[e.dataset.id], x = O.x + (O.rows === 1 ? q.b * (ROOM_W + 4) : 0) + q.r[0], y = O.y + (O.rows === 2 ? q.b * (ROOM_H + 4) : 0) + q.r[1]; e.style.left = x * s + 'px'; e.style.top = y * s + 'px'; e.style.width = q.r[2] * s + 'px'; e.style.height = q.r[3] * s + 'px'; });
     return true;
   };
-  const next = () => { const o = ROOM.filter((q) => !roomOpen(q)); return o.length ? o[0].w : 0; };
+  const next = () => { const o = ROOM.filter((q) => !roomOpen(q)); return o.length ? o[0].w : 0; }, tag1 = () => { const w = next(), o = ROOM.find((q) => !roomOpen(q) && q.w === w && (!O || O.rows || q.b === V.room)); return o ? o.id : ''; };
   const draw = () => {
-    const q = ROOM_BY[V.sel], own = roomHas(q.id), open = roomOpen(q), have = progress.wallet || 0, can = open && !own && have >= q.price, nw = next(), Q = V.talk && V.talk[0];
+    const q = ROOM_BY[V.sel], own = roomHas(q.id), open = roomOpen(q), have = progress.wallet || 0, can = open && !own && have >= q.price, tg = tag1(), Q = V.talk && V.talk[0];
     if (O && !O.rows) spots.forEach((e) => { e.hidden = ROOM_BY[e.dataset.id].b !== V.room; }); else spots.forEach((e) => { e.hidden = false; });
     $('#walletN').textContent = have; $('#roomN').textContent = roomN() + ' of ' + ROOM.length; refreshMenuCounters(cane);
-    spots.forEach((e) => { const p = ROOM_BY[e.dataset.id], o = roomHas(p.id), b = roomOpen(p), c = b && !o && have >= p.price; e.className = 'rspot' + (o ? ' own' : b ? ' sale' : ' shut') + (c ? ' can' : '') + (p.id === V.sel ? ' on' : ''); e.firstChild.textContent = o ? '' : c && V.tap === p.id ? 'Tap again!' : b ? p.price : p.w === nw ? (box.clientWidth / (el.screen.querySelector('.oneroom') ? 1 : 2) < 300 ? '🔒' : 'World ') + p.w : '';   /* (on the smallest phones the word lay over the price beside it) */
+    spots.forEach((e) => { const p = ROOM_BY[e.dataset.id], o = roomHas(p.id), b = roomOpen(p), c = b && !o && have >= p.price; e.className = 'rspot' + (o ? ' own' : b ? ' sale' : ' shut') + (c ? ' can' : '') + (p.id === V.sel ? ' on' : ''); e.firstChild.textContent = o ? '' : c && V.tap === p.id ? 'Tap again!' : b ? p.price : p.id === tg ? (box.clientWidth / (el.screen.querySelector('.oneroom') ? 1 : 2) < 300 ? '🔒' : 'World ') + p.w : '';   /* (on the smallest phones the word lay over the price beside it) */
       e.setAttribute('aria-label', o ? p.name + ', yours' : b ? p.name + ', ' + p.price + W0(' candles') : 'Beat World ' + p.w); });
     const pic = $('#rbPic'), x = pic.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 44, 44); x.imageSmoothingEnabled = false; bar.classList.toggle('says', !!Q);
     if (Q) { const im = new Image(); im.onload = () => { if (V.talk && V.talk[0] === Q) x.drawImage(im, 0, 0, 44, 44); }; im.src = portraitFor(Q[0], 'h'); }
-    else { const k = Math.min(1, 40 / Math.max(q.r[2] + 4, q.r[3] + 4)); x.setTransform(k, 0, 0, k, 22 - q.r[2] * k / 2, 22 - q.r[3] * k / 2 + 1); roomThing(x, q.wide ? Object.assign({}, q, { id: q.id + '_', wide: 0, paint: (R, D, t, c, p, on) => q.paint(R, D, t, c, p, on, true) }) : q, 0, 0, 0, 0, open || own ? '' : '#0b0f2c'); }
+    else { const k = Math.min(1, 40 / Math.max(q.r[2] + 4, q.r[3] + 4)); x.setTransform(k, 0, 0, k, 22 - q.r[2] * k / 2, 22 - q.r[3] * k / 2 + 1); roomThing(x, q.wide ? Object.assign({}, q, { id: q.id + '_', wide: 0, paint: (R, D, t, c, p, on) => q.paint(R, D, t, c, p, on, true) }) : q, 0, 0, 0, 0, open || own ? '' : '#6f7ad0'); }
     $('#rbName').textContent = Q ? Q[1] : open || own ? q.name : ROOM_BIG[q.id] || 'Something from World ' + q.w;
-    $('#rbLine').innerHTML = W0(Q ? escAttr(Q[2]) : !open && !own ? '<b>Beat World ' + q.w + '</b> and it goes on sale.' : escAttr(q.wish || q.say));
+    $('#rbLine').innerHTML = W0(Q ? escAttr(Q[2]) : !open && !own ? '<b>Beat World ' + q.w + '</b> and it goes on sale.' + roomFar(q.w) : escAttr(q.wish || q.say));
     const need = $('#rbNeed'), go = $('#roomGo'), goal = progress.roomGoal === q.id;
     need.innerHTML = Q || own ? '' : !open ? '' : W0(can ? '<b>' + q.price + '</b><i class="candle-ico"></i>' : '<b>' + (q.price - have) + ' more</b><i class="candle-ico"></i><u style="--f:' + Math.round(have / q.price * 100) + '%"></u>'); need.hidden = !need.innerHTML;
-    go.hidden = !Q && !own && !open; go.disabled = !Q && own && !q.wish; go.className = 'btn' + (Q || can ? ' go' : ''); go.setAttribute('aria-pressed', String(!!(!Q && (own && q.wish ? roomOn(q.id) : !own && !can && goal))));
-    go.textContent = Q ? (V.talk.length > 1 ? 'Next ▶' : 'Thank you!') : own ? (q.wish ? (roomOn(q.id) ? 'It is ON' : 'It is OFF') : 'Yours ✓') : can ? 'Buy it!' : goal ? 'Saving for it ✓' : 'Save for this';
+    go.hidden = false; go.disabled = !Q && own && !q.wish; go.className = 'btn' + (Q || can || !own && !open ? ' go' : ''); go.setAttribute('aria-pressed', String(!!(!Q && (own && q.wish ? roomOn(q.id) : !own && !can && goal))));
+    go.textContent = Q ? (V.talk.length > 1 ? 'Next ▶' : 'Thank you!') : own ? (q.wish ? (roomOn(q.id) ? 'It is ON' : 'It is OFF') : 'Yours ✓') : !open ? '▶ Play' : can ? 'Buy it!' : goal ? 'Saving for it ✓' : 'Save for this';
   };
   const pick = (id, quiet) => { if (V.sel === id && !V.talk) return; V.sel = id; V.tap = ''; V.room = ROOM_BY[id].b; V.at = performance.now(); if (V.talk) { V.talk = null; roomSay(); } if (!quiet) SFX.click(); draw(); };
   const burst = (q, n) => { for (let k = 0; k < n; k++) V.bits.push({ b: q.b, x: q.r[0] + q.r[2] / 2, y: q.r[1] + q.r[3] / 2, vx: rand(-1.6, 1.6), vy: rand(-2.6, -0.4), c: k % 3 ? '#fff3b0' : pick2(), s: ri(1, 2), n: ri(26, 54) }); }, pick2 = () => RAINBOW[ri(0, 5)];
@@ -45223,7 +45298,7 @@ function roomScreen(back, cane) {   /* cane: opened from the shop of a Christmas
     const q = ROOM_BY[V.sel]; if (performance.now() - V.got < 500) return;   /* (a double tap on Buy it! must not switch the new thing off, or skip what Mom says) */
     if (V.talk) { SFX.click(); V.talk.shift(); if (!V.talk.length) V.talk = null; roomSay(); draw(); return; }
     if (roomHas(q.id)) { if (!q.wish) return; const off = Object.assign({}, progress.roomOff); if (off[q.id]) delete off[q.id]; else off[q.id] = 1; progress.roomOff = off; save(); SFX.save(); draw(); return; }
-    if (!roomOpen(q)) return; if ((progress.wallet || 0) >= q.price) { buy(q); return; } if (progress.roomGoal === q.id) delete progress.roomGoal; else progress.roomGoal = q.id; save(); SFX.save(); draw();
+    if (!roomOpen(q)) { SFX.click(); worldMapScreen(); return; } if ((progress.wallet || 0) >= q.price) { buy(q); return; } if (progress.roomGoal === q.id) delete progress.roomGoal; else progress.roomGoal = q.id; save(); SFX.save(); draw();
   };
   $('#roomGo').addEventListener('click', act);
   spots.forEach((e) => {
@@ -45395,12 +45470,14 @@ function homeScreen(want) {
   el.screen.classList.add('homescr'); el.screen.style.setProperty('--rows', Math.ceil(list.length / 3)); el.screen.style.setProperty('--n', list.length);
   el.screen.innerHTML = '<div class="hbg" aria-hidden="true"></div><canvas class="hcast" id="titleCv" aria-hidden="true"></canvas><div class="hshade" aria-hidden="true"></div>' +
     '<div class="hinfo" id="homeInfo" aria-live="polite"></div><div class="hshelf" id="homeShelf" role="group" aria-label="Games">' +
-    list.map((G) => '<button class="hcard' + (G.id === 'mom' && roomDone() ? ' gold' : '') + '" id="' + G.card + '" data-game="' + G.id + '" type="button"><canvas class="gtpic" data-game="' + (G.shut ? 'shut' : G.id) + '" aria-hidden="true"></canvas><b' + (G.name.length > 17 ? ' class="long"' : '') + '>' + escAttr(G.name) + '</b></button>').join('') + '</div>';
+    list.map((G) => '<button class="hcard' + (G.id === 'mom' && roomDone() ? ' gold' : '') + '" id="' + G.card + '" data-game="' + G.id + '" type="button"><canvas class="gtpic" data-game="' + (G.shut ? 'shut' : G.id) + '" aria-hidden="true"></canvas><b' + (G.name.length > 17 ? ' class="long"' : '') + '>' + escAttr(G.name) + '</b></button>').join('') + '</div><i class="hedge l" aria-hidden="true" hidden>◀</i><i class="hedge r" aria-hidden="true" hidden>▶</i>';
   curScreen = 'title';
   for (const G of list) $('#' + G.card).addEventListener('click', () => { AudioSys.init(); if (homeAt === G.id && el.screen.dataset.game === G.id) { homeNow().play[2](); return; } SFX.click(); homePick(G.id); });
   let press = -1e9; $('#homeShelf').addEventListener('pointerdown', () => { press = performance.now(); });
   $('#homeShelf').addEventListener('focusin', (e) => { const b = e.target.closest('.hcard'); if (b && performance.now() - press > 700 && (keyboardSeen || performance.now() - uiNavAt < 300) && b.dataset.game !== homeAt) homePick(b.dataset.game); });   /* the arrow keys walk along the shelf: the game under them is shown at once */
   homePick(homeAt, true); homeLive(); toughPaint();
+  const sh = $('#homeShelf'), [hl, hr] = $$('.hedge', el.screen), edge = () => { const far = sh.scrollWidth - sh.clientWidth; hl.hidden = far < 12 || sh.scrollLeft < 12; hr.hidden = far < 12 || sh.scrollLeft > far - 12; };   /* more games than fit: an arrow at that end */
+  sh.addEventListener('scroll', edge, { passive: true }); if (window.ResizeObserver) new ResizeObserver(edge).observe(sh); edge(); hl.addEventListener('click', () => sh.scrollBy({ left: -sh.clientWidth * 0.7, behavior: 'smooth' })); hr.addEventListener('click', () => sh.scrollBy({ left: sh.clientWidth * 0.7, behavior: 'smooth' }));
 }
 const homeNow = () => homeGames().find((G) => G.id === homeAt) || homeGames()[0];
 function homePick(id, first) {
@@ -45775,6 +45852,8 @@ function backpackScreen(from) {
 /* THE PETS SCREEN — Shad: "There's too much going on. It's too crowded. Just keep it simple and
    easy like the pets names, their abilities". Each pet: a picture, the name and one line for the
    power. Tap one cat and one dog to take them along (tap again to leave one home). Nothing else. */
+const PET_HOME = { cat1: '1-1', dog1: '1-5', cat2: '2-4', dog2: '3-3', cat3: '4-castle', cat4: '5-fort' };   /* the level each of them hides in (levels/: pet) */
+const petWhere = (id) => { const at = PET_HOME[id], w = at.split('-')[0]; return (progress.levelsBeaten || {})[at] ? 'Look again in ' + (/fort|castle/.test(at) ? 'the ' + at.split('-')[1] + ' of World ' + w : at) : 'Hides in World ' + w; };
 function petCardsHTML() {
   return PET_DEFS.map((d) => {
     const own = ownsPet(d.id), on = hasPet(d.id);
@@ -45782,14 +45861,13 @@ function petCardsHTML() {
       '<img alt="" src="' + PET_SPRITES[d.id].toDataURL() + '">' +
       '<b>' + escAttr(own ? petName(d.id) : d.label) + '</b>' +
       '<span>' + escAttr(d.perk) + '</span>' +
-      '<em>' + (on ? '✓ With you' : (own ? '' : '🔒 Not found yet')) + '</em></button>';
+      '<em>' + (on ? '✓ With you' : (own ? 'Tap to take along' : '🔒 ' + petWhere(d.id))) + '</em></button>';
   }).join('');
 }
 function petsScreen(back) {
   Music.play('title');
   showScreen(
-    scrHead('petsBack', 'Pets') +
-    '<p class="lede mid">Take one cat and one dog. Their powers work all by themselves.</p>' +
+    scrHead('petsBack', 'Pets <small>Take one cat and one dog. Their powers work by themselves.</small>') +
     '<div class="petgrid">' + petCardsHTML() + '</div>'
   );
   curScreen = 'pets';
@@ -48999,7 +49077,7 @@ const starRow = (n) => '★'.repeat(n) + '☆'.repeat(5 - n);
 /* what each fighter is really good at, 1 to 5 stars (2026-12-25, the review: the stars were typed in, and reach and weight stood in a tooltip no thumb ever sees): straight from
    SMASH_CHARS, the numbers they fight with. weight there is how far a hit throws them: less is heavier */
 const BRAWL_GOOD = (() => { const L = SMASH_ORDER.map((w) => SMASH_CHARS[w]), out = {}; for (const w of SMASH_ORDER) out[w] = [['speed', 'spd', 1], ['power', 'power', 1], ['weight', 'weight', -1], ['reach', 'reach', 1]].map(([n, k, d]) => { const v = L.map((c) => c[k] * d), lo = Math.min(...v), hi = Math.max(...v); return [n, hi > lo ? 1 + Math.round((SMASH_CHARS[w][k] * d - lo) / (hi - lo) * 4) : 3]; }); return out; })();
-const pickStars = (who) => '<small class="pstats kstat">' + BRAWL_GOOD[who].map((q) => '<i>' + q[0] + '</i><span>' + starRow(q[1]) + '</span>').join('') + '</small>';
+const pickStars = (who) => '<small class="pstats kstat">' + BRAWL_GOOD[who].map((q) => '<i>' + q[0] + '</i><span style="--v:' + q[1] + '">' + starRow(q[1]) + '</span>').join('') + '</small>';
 const pickSuper = (who) => '<small class="pstats"><i>⭐ </i><b>' + escAttr(SMASH_CHARS[who].superName) + '</b></small>';
 const standPic = (who) => fighterImage({ who: who, vx: 0, onGround: true, anim: 0, look: lookFor(who) });
 function pickCard(who, sel, attr) {
@@ -51519,7 +51597,7 @@ const KART_GOOD = (() => { const L = Object.values(KART_DRIVERS), out = {}; for 
 function kartPickCard(who, sel, attr) {
   const d = KART_DRIVERS[who];
   return '<button type="button" class="pickbtn kartpick' + (sel === who ? ' on' : '') + '" ' + attr + ' data-who="' + who + '">' + imgOf(kartCard(who), 1) +
-    '<b>' + d.name + '</b><small>' + d.ride + '</small><small class="pstats"><i>' + KART_SPECIALS[who].icon + ' </i><b>' + KART_SPECIALS[who].name + '</b></small><small class="pstats kstat">' + KART_GOOD[who].map((q) => '<i>' + q[0] + '</i><span>' + starRow(q[1]) + '</span>').join('') + '</small></button>';
+    '<b>' + d.name + '</b><small>' + d.ride + '</small><small class="pstats"><i>' + KART_SPECIALS[who].icon + ' </i><b>' + KART_SPECIALS[who].name + '</b></small><small class="pstats kstat">' + KART_GOOD[who].map((q) => '<i>' + q[0] + '</i><span style="--v:' + q[1] + '">' + starRow(q[1]) + '</span>').join('') + '</small></button>';
 }
 /* HIS BEST ON A TRACK: kartTime { track: { t: the whole race, lap: his fastest lap, len: how long his own track was then (built differently it is another
    track) } }, in frames. A save from before has the time of his best place. null: he has not finished there yet */
