@@ -1599,6 +1599,157 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
 .roombar .btn{min-height:48px;min-width:112px;padding:4px 14px 7px;font-size:17px;line-height:1.05}.roombar .btn[disabled]{opacity:1;--c:#2f7d45}.roombar .btn[aria-pressed=true]{--c:#2f7d45}
 .roomscr.slim>.scrhead{grid-template-columns:auto auto minmax(0,1fr);gap:8px;padding-bottom:5px}.slim>.scrhead h1.title{grid-column:auto}.slim>.scrhead h1.title .t2{font-size:15px;padding:3px 7px 4px;max-width:96px;line-height:1}.slim .roombar{min-height:0;padding:2px 8px;gap:2px 8px}.slim .roombar canvas{width:36px;height:36px}.slim .rbw b{font-size:15px}.slim .rbw span{font-size:13px;line-height:1.12}.slim .rbgo{gap:8px}.slim .rbneed{font-size:14px}.slim .roombar .btn{min-height:42px;min-width:84px;padding:3px 9px 5px;font-size:14.5px}.roomscr.slim .scrright,.roomscr.oneroom .scrright .wallet{display:none}.rspot[hidden]{display:none}@media (max-width:340px){.oneroom>.scrhead h1.title .t2{font-size:17px;padding:5px 7px 6px}}#roomSwap{padding:3px 9px 6px;min-height:46px;font-size:14px;line-height:1.05;max-width:86px}
 @media (max-width:640px) and (orientation:portrait){.roombar{grid-template-columns:auto minmax(0,1fr);min-height:132px;align-content:center}.rbgo{grid-column:1/-1;justify-content:space-between}.rbgo .btn{flex:0 1 auto;min-width:150px}.rbgo .rbneed[hidden]+.btn{flex:1}.nextup{display:none}}
+/* ==== HOME CSS START ==== the new front door and the bar (2026-12-28): the game's own world full screen, clean rounded glass on top of it */
+:root{--deck:#0b0e26;--glass:rgba(13,16,44,.66);--glass2:rgba(255,255,255,.13);--ring:rgba(255,255,255,.2);--nav:54px;--sl:max(20px,env(safe-area-inset-left,0px));--sr:max(20px,env(safe-area-inset-right,0px));--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
+html.navon.navon .hud{display:none!important}
+html.navon.navon body{padding:0!important;background:var(--deck)}
+html.navon.navon .app{max-width:none!important;gap:0;position:relative}
+.navbar{flex:none;position:relative;z-index:30;display:flex;align-items:center;gap:12px;min-height:calc(var(--nav) + var(--st));padding:calc(6px + var(--st)) var(--sr) 6px var(--sl);background:var(--deck);font:700 16px/1 var(--read);color:#fff}
+.navbar[hidden]{display:none}
+.navin{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--glass);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.navbar button{display:flex;align-items:center;gap:8px;min-height:44px;min-width:44px;padding:0 16px 0 12px;border:0;border-radius:999px;background:none;color:#d9dcf6;font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.navbar button .uipic{width:24px;height:24px}
+.navbar button:hover{background:rgba(255,255,255,.1);color:#fff}
+.navbar button.on{background:#fff;color:#14173a}
+.navbar button:focus-visible,.homescr button:focus-visible{outline:4px solid #ffe45c;outline-offset:2px}
+.navcan{margin-left:auto;display:flex;align-items:center;gap:7px;min-height:40px;padding:0 15px 0 11px;border-radius:999px;background:var(--glass);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+html.navon .app:has(.homescr:not([hidden])) .navbar{position:absolute;left:0;right:0;top:0;background:none}
+/* the home screen */
+html .screen.homescr{--sh:176px;--cw:172px;--ch:104px;display:block;padding:0;border:0;border-image:none;border-radius:0;box-shadow:none;background:var(--deck)!important;overflow:hidden;font-family:var(--read);color:#fff}
+.hbg{position:absolute;left:0;right:0;top:0;height:calc((100% - var(--sh)) / .86);overflow:hidden;background:#101538}
+.hlay{position:absolute;top:0;bottom:0;left:-4%;width:108%;background:50% 100%/cover no-repeat;image-rendering:pixelated;animation:hpan 36s ease-in-out infinite alternate,hfade .38s ease-out both}
+.hlay.now{animation:hpan 36s ease-in-out infinite alternate}
+@keyframes hpan{from{transform:translateX(-3%)}to{transform:translateX(3%)}}
+@keyframes hfade{from{opacity:0}}
+.hcast{position:absolute;left:0;top:0;width:100%;height:calc(100% - var(--sh));image-rendering:pixelated;display:block}
+.hshade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,var(--deck) calc(var(--sh) - 26px),rgba(11,14,38,.82) var(--sh),rgba(11,14,38,0) calc(var(--sh) + 74px)),linear-gradient(180deg,rgba(8,10,30,.34),rgba(8,10,30,0) 84px),radial-gradient(58% 74% at 4% calc(100% - var(--sh) - 60px),rgba(8,10,30,.8),rgba(8,10,30,.56) 45%,rgba(8,10,30,0))}
+.hinfo{position:absolute;left:var(--sl);bottom:calc(var(--sh) + 16px);max-width:min(60%,680px);display:grid;gap:10px;justify-items:start}
+.hinfo.in{animation:hin .26s ease-out both}@keyframes hin{from{opacity:0;transform:translateY(10px)}}
+html .homescr .htitle{margin:0;font:400 clamp(38px,10vh,92px)/.98 var(--display);letter-spacing:.01em;color:#fff;text-align:left;text-shadow:0 3px 0 rgba(8,10,30,.55),0 0 26px rgba(8,10,30,.5);text-wrap:balance}
+.homescr .hline{margin:0 0 4px;font:700 clamp(16px,2.5vh,21px)/1.25 var(--read);color:#eef0ff;text-shadow:0 1px 3px rgba(8,10,30,.9);display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+.homescr .hline .cups{margin:0}
+.hacts{display:flex;flex-wrap:wrap;gap:10px}
+.hplay,.hbtn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;border:0;border-radius:16px;font:700 18px/1.05 var(--read);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .12s,filter .12s}
+.hplay{min-width:196px;padding:0 30px 0 24px;font-size:24px;color:#2a1c00;background:linear-gradient(180deg,#ffdf6e,#f6b62c);box-shadow:0 5px 0 #b27310,0 14px 26px rgba(8,10,30,.4)}
+.hplay svg{width:30px;height:30px;fill:currentColor;margin:0 -4px 0 -6px}.hplay .uipic{width:28px;height:28px}
+.hbtn{padding:0 18px 0 14px;color:#fff;background:var(--glass);box-shadow:inset 0 0 0 1.5px var(--ring)}
+.hbtn .uipic{width:26px;height:26px}
+.hplay:hover,.hbtn:hover{filter:brightness(1.12);transform:translateY(-2px)}.hplay:active,.hbtn:active{transform:translateY(3px)}.hplay:active{box-shadow:0 2px 0 #b27310}
+/* the shelf: every game, always in the same order */
+.hshelf{position:absolute;left:0;right:0;bottom:0;height:var(--sh);display:flex;gap:14px;align-items:flex-start;padding:12px var(--sr) 0 var(--sl);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}
+.hshelf::-webkit-scrollbar{display:none}
+.hshelf::before,.hshelf::after{content:'';flex:1 0 0}
+.hcard{flex:0 0 var(--cw);width:var(--cw);display:grid;gap:7px;justify-items:center;padding:0;border:0;background:none;color:#c9cdec;font:700 16px/1.15 var(--read);text-align:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border-radius:18px}
+.hcard .gtpic{display:block;width:100%;height:var(--ch);border:0;border-radius:16px;image-rendering:pixelated;filter:brightness(.84);box-shadow:0 0 0 2px rgba(255,255,255,.14);transition:filter .16s,box-shadow .16s,transform .16s}
+.hcard b{font:inherit;text-wrap:balance}
+.hcard:hover .gtpic{filter:none}
+.hcard.on{color:#fff}.hcard.on .gtpic{filter:none;box-shadow:0 0 0 3px var(--deck),0 0 0 7px #fff;transform:translateY(-2px)}
+.hcard:active .gtpic{transform:scale(.97)}
+/* the small list over the buttons */
+.hpop{position:absolute;z-index:8;left:var(--sl);bottom:calc(var(--sh) + 14px);width:min(430px,calc(100% - var(--sl) - var(--sr)));max-height:calc(100% - var(--sh) - 80px);overflow:auto;display:grid;gap:8px;padding:14px;border-radius:20px;background:rgba(15,18,50,.97);box-shadow:inset 0 0 0 1.5px var(--ring),0 18px 50px rgba(4,5,18,.6);animation:hin .18s ease-out both}
+.hpop .hbtn{justify-content:flex-start;min-height:50px;background:var(--glass2);box-shadow:none}.hpop .hx{justify-content:center;background:none;min-height:44px;color:#c9cdec;font-size:16px}
+@media (orientation:landscape){.hpop[data-kind=more]{grid-template-columns:1fr 1fr;width:560px}.hpop[data-kind=more] :is(.hgold,.hx){grid-column:1/-1}}
+.hpop .hgold{margin:2px 4px;font:700 15px/1.3 var(--read);color:#c9cdec}
+.hpop .toughrow{background:none;border:0;padding:0;margin:0}
+/* a phone held sideways */
+@media (orientation:landscape) and (max-height:500px){:root{--nav:46px}.navbar{gap:8px;font-size:14.5px;padding-top:calc(4px + var(--st));padding-bottom:2px}.navbar button{min-height:40px;padding:0 13px 0 9px;gap:6px}.navin{padding:2px}.navbar button .uipic{width:20px;height:20px}.navcan{min-height:36px}
+html .screen.homescr{--sh:calc(104px + var(--sb) * .5);--cw:clamp(92px,calc((100vw - var(--sl) - var(--sr) - 62px)/7),128px);--ch:60px}.hshelf{gap:10px;padding-top:10px}.hcard{font-size:clamp(11.5px,1.5vw,13.5px);gap:7px}.hcard b{white-space:nowrap}.hcard .gtpic{border-radius:12px}.hcard.on .gtpic{box-shadow:0 0 0 2px var(--deck),0 0 0 5px #fff}
+.hinfo{gap:6px;bottom:calc(var(--sh) + 12px);max-width:72%}html .homescr .htitle{font-size:clamp(32px,11.5vh,46px)}.homescr .hline{font-size:15.5px}.hacts{gap:8px}.hplay,.hbtn{min-height:48px;border-radius:14px;font-size:15.5px}.hplay{min-width:140px;font-size:20px;padding:0 20px 0 16px}.hbtn{padding:0 13px 0 10px;gap:7px}.hbtn .uipic{width:22px;height:22px}
+.hshade{background:linear-gradient(0deg,var(--deck) calc(var(--sh) - 14px),rgba(11,14,38,.8) var(--sh),rgba(11,14,38,0) calc(var(--sh) + 48px)),linear-gradient(180deg,rgba(8,10,30,.34),rgba(8,10,30,0) 60px),radial-gradient(62% 84% at 2% calc(100% - var(--sh) - 40px),rgba(8,10,30,.8),rgba(8,10,30,.54) 45%,rgba(8,10,30,0))}
+.hpop{bottom:12px;max-height:calc(100% - 70px);z-index:40}.hbtn.q{padding:0 12px}.hbtn.q span{display:none}.hpop .hbtn{min-height:46px}}
+@media (orientation:landscape) and (max-height:500px) and (max-width:720px){.hacts .hbtn:not(.q) .uipic{display:none}.hbtn{padding:0 13px}.hplay{min-width:128px}}
+/* a tablet: bigger cards */
+@media (min-width:1000px) and (min-height:720px){html .screen.homescr{--sh:192px;--cw:clamp(140px,calc((100vw - 130px)/7),210px);--ch:126px}.hinfo{bottom:calc(var(--sh) + 26px);gap:13px}.hplay{min-height:66px;min-width:226px;font-size:28px}.hbtn{min-height:60px;font-size:19px}}
+/* a big screen: everything a size up */
+@media (min-width:1600px) and (min-height:900px){:root{--nav:68px}.navbar{font-size:20px}.navbar button{min-height:54px;padding:0 22px 0 16px}.navbar button .uipic{width:30px;height:30px}.navcan{min-height:48px;padding:0 20px 0 15px}
+html .screen.homescr{--sh:250px;--cw:clamp(180px,calc((100vw - 190px)/7),250px);--ch:168px}.hshelf{gap:20px;padding-top:16px}.hcard{font-size:20px}.hinfo{bottom:calc(var(--sh) + 34px);gap:16px;max-width:60%}html .homescr .htitle{font-size:clamp(92px,10.4vh,130px)}.homescr .hline{font-size:26px}.hplay{min-height:80px;min-width:280px;font-size:34px}.hbtn{min-height:70px;font-size:23px;padding:0 24px 0 19px}.hbtn .uipic{width:32px;height:32px}.hpop .hbtn{min-height:60px}}
+/* held upright: the scene on top, the game's name and its yellow button under it, every game in rows of three, the bar at the bottom under the thumb */
+@media (orientation:portrait){html .screen.homescr{--ch:clamp(58px,9.4vh,150px);--sh:calc((var(--ch) + 36px) * var(--rows) + 26px);--in:clamp(168px,23vh,250px)}
+.hbg{height:calc((100% - var(--sh) - var(--in)) / .86)}.hcast{height:calc(100% - var(--sh) - var(--in))}
+.hshade{background:linear-gradient(0deg,var(--deck) calc(var(--sh) + var(--in) - 40px),rgba(11,14,38,0) calc(var(--sh) + var(--in) + 40px)),linear-gradient(180deg,rgba(8,10,30,.45),rgba(8,10,30,0) 90px)}
+.hinfo{left:var(--sl);right:var(--sr);max-width:none;height:calc(var(--in) - 8px);bottom:var(--sh);justify-items:center;align-content:center;text-align:center;gap:8px}html .homescr .htitle{text-align:center;font-size:clamp(32px,10vw,72px)}.homescr .hline{justify-content:center}.hacts{justify-content:center;gap:8px}
+.hshelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:calc(var(--ch) + 30px);gap:6px 10px;align-content:start;overflow:hidden auto;padding-top:14px}.hshelf::before,.hshelf::after{display:none}.hcard{width:100%;gap:8px;font-size:clamp(12.5px,3.4vw,18px)}.hcard .gtpic{border-radius:13px}.hcard b{white-space:nowrap}
+.hpop{left:var(--sl);right:var(--sr);width:auto;margin:auto;max-width:520px;bottom:16px;max-height:calc(100% - 40px)}}
+@media (orientation:portrait) and (max-width:640px){:root{--sl:14px;--sr:14px}.navbar,html.navon .app:has(.homescr:not([hidden])) .navbar{order:9;position:relative;min-height:0;padding:5px 8px calc(6px + var(--sb));background:#11142f;box-shadow:0 -1px 0 rgba(255,255,255,.1)}
+.navin{flex:1;justify-content:space-between;gap:2px;padding:0;background:none;box-shadow:none;border-radius:0}.navbar button{flex:1 1 0;min-width:0;flex-direction:column;justify-content:center;gap:3px;min-height:52px;padding:0;font-size:12.5px;border-radius:14px}
+.navcan{position:fixed;right:12px;top:calc(8px + var(--st));min-height:34px;margin:0;font-size:15px;padding:0 12px 0 9px}
+html .screen.homescr{--in:206px}.hinfo{height:calc(var(--in) - 4px);align-content:end;padding-bottom:4px}.homescr .hline{font-size:clamp(13.5px,4.1vw,18px);margin-bottom:0}
+.hacts{flex-wrap:wrap}.hplay{flex:1 0 100%;min-height:52px}.hbtn{flex:1 1 0;min-height:46px;font-size:15px;padding:0 8px;gap:6px}.hbtn .uipic{width:21px;height:21px}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px){html .screen.homescr{--in:194px;--ch:52px;--sh:calc((var(--ch) + 30px) * var(--rows) + 18px)}.hshelf{grid-auto-rows:calc(var(--ch) + 26px);gap:4px 10px;padding-top:12px}.hcard{gap:6px}.hplay{min-height:48px}.hbtn{min-height:44px}}
+@media (prefers-reduced-motion:reduce){.hlay,.hlay.now,.hinfo.in,.hpop{animation:none}.hcard .gtpic,.hplay,.hbtn{transition:none}}
+/* ---- every other page and the menu in a level: the same clean look. White = what is chosen, yellow = go, everything else quiet blue ---- */
+html :is(.menu,.sheet,.screen:not(.owmode)){--px:none;--pxl:none;--blk:#2b3172;--wood:#2b3172;--sign:rgba(9,11,32,.5);--signb:transparent}
+html.menus .screen.win:not(.homescr):not(.owmode):not(.scened){border:0;border-image:none;border-radius:0;box-shadow:none;background:radial-gradient(70% 110px at 50% 0,#252c70,rgba(37,44,112,0)),var(--page)}
+html{--page:#12163c}html .scrcurtain{background:var(--page)}
+html .menu{background:rgba(5,6,18,.72)}
+html :is(.menubox,.sheetbox){border:0;border-image:none;border-radius:26px;background:radial-gradient(130% 100% at 50% -10%,#232a6b,#161a48 60%,#101339);box-shadow:inset 0 0 0 1.5px var(--ring),0 24px 80px rgba(4,5,18,.7)}
+html :is(.mbunt,.menuart){display:none!important}
+html :is(.menu,.sheet,.screen) :is(.btn,.mitem,.modebtn,.shopcard,.hatbtn,.petcard,.settab,.sheetx,.pickbtn,.arenabtn),html .toughb,html :is(.menu,.screen) :is(.roomsign,.bopt){border:0;border-image:none;border-radius:14px;box-shadow:none;font-family:var(--read);font-weight:700;letter-spacing:0;text-transform:none;padding-top:6px;padding-bottom:6px;transition:transform .12s,filter .12s}
+html :is(.menu,.sheet,.screen) :is(.btn,.mitem,.modebtn,.shopcard,.hatbtn,.petcard,.settab,.sheetx,.pickbtn,.arenabtn):not(:disabled):active,html .toughb:active{transform:translateY(2px);box-shadow:none}
+html :is(.menu,.sheet,.screen) :is(.btn,.mitem,.modebtn,.shopcard,.hatbtn,.petcard,.settab,.sheetx,.pickbtn,.arenabtn,.toughb,input,textarea,a):focus-visible{outline:4px solid #ffe45c;outline-offset:2px}
+html :is(.menu,.sheet,.screen) :is(.btn,.mitem,.modebtn).go,html .screen .mitem.c-go{--c:#f9c240;background:linear-gradient(180deg,#ffdf6e,#f6b62c);color:#2a1c00;box-shadow:0 4px 0 #b27310}
+html .screen :is(.btn,.mitem).go.hgo{min-width:128px;font-size:19px}
+html :is(.menu,.sheet,.screen) :is(.btn,.mitem):is(.c-map,.c-pets,.c-shop,.c-story,.c-xmas){--c:#2b3172}
+html :is(.menu,.sheet,.screen) :is(.btn,.mitem).c-red{--c:#5a2546;color:#ffd5df}
+html :is(.menu,.screen) .mback{--c:rgba(255,255,255,.1);min-width:0;min-height:46px;padding:4px 18px 4px 14px;border-radius:999px;font-size:16px}
+/* chosen */
+html :is(.menu,.sheet,.screen) :is(.arenabtn,.settab,.bktab,.toughb).on,html .toughb.on:is(.t-easy,.t-medium,.t-hard){--c:#fff;background:#fff;color:#14173a;box-shadow:none}
+html :is(.menu,.sheet,.screen) :is(.arenabtn,.settab,.bktab,.toughb).on :is(b,span,small){color:inherit}
+html .screen :is(.btn.place,.pickbtn,.petcard,.shopcard,.hatbtn,.friendbtn).on,html .screen .friendbtn[aria-pressed="true"],html .menu .jgrid .mitem.here{--c:#3a45a6;box-shadow:0 0 0 3px #fff}
+/* the sign over a page is its name, in the game's own letters */
+html .mtitle,html .scrhead h1.title .t2,html .askscr h1.title .t2{padding:0;border:0;background:none;box-shadow:none;color:#fff;font-size:34px;line-height:1.05;letter-spacing:.01em;text-align:left;text-shadow:none}
+html .askscr h1.title .t2{text-align:center}
+html :is(.mhead,.scrhead){grid-template-columns:auto minmax(0,1fr) auto;gap:14px}
+html .scrhead h1.title{text-align:left}html :is(.mhead,.scrhead)>:is(.mtitle,h1.title){grid-column:2;justify-self:start}
+html .scrhead h1.title .t2 small,html .mtitle small{font-size:16px;color:#aeb4e2;margin-left:6px}
+html .scrright .wallet{padding:8px 14px;border:0;border-radius:999px;background:rgba(9,11,32,.5);box-shadow:none;font:700 17px/1 var(--read)}
+html.menus .screen:not(.owmode) :is(.eyebrow:not(.xpeye),.opt>b:first-child){font:700 17px/1.15 var(--read);letter-spacing:0;color:#aeb4e2}
+html.menus .screen .bnew>b{font:700 17px/1.15 var(--read);letter-spacing:0;color:#aeb4e2}html .screen .picbtn .pn{font-family:var(--read)}html .screen .picbtn canvas{border-bottom:0}html .screen .bnew .btn.go,html .screen .opt .btn.go{background:#fff;color:#14173a;box-shadow:none}
+html .menu .setsign{font:700 17px/1.2 var(--read);color:#aeb4e2;border:0;letter-spacing:0}
+html .menu .sheetx{border-radius:999px;--c:rgba(255,255,255,.1)}
+html .howto li{border:0;border-radius:16px;background:rgba(255,255,255,.07)}
+html .bempty{border-radius:16px}
+html .screen .shopcard small{border-radius:999px!important}
+html .roombox{border:0;border-radius:18px}html .roombar{border:0;border-radius:18px;background:rgba(9,11,32,.55);box-shadow:none}html .rbw b{font:700 18px/1.15 var(--read)}
+html .menu .jworld{border-radius:16px;--c:rgba(9,11,32,.55)}
+html.navon.menus .menu .mbig .mitem.big{background:var(--c)}
+/* the thin bar over a level and the map: the same dark glass, no frame */
+html .hud.hud.hud{border-color:transparent!important;border-image:none;border-radius:16px;box-shadow:none!important;background:rgba(11,14,38,.6)}html.menus .hud.hud:has(~.screen:not(.owmode):not([hidden])){background:rgba(9,11,32,.55)}
+html .hud .menubtn{border:0;border-image:none;border-radius:999px;background:#fff;color:#14173a;box-shadow:none;font:700 14px/1 var(--read);letter-spacing:.02em}
+html .hud .lvl{font-family:var(--read);font-weight:700;letter-spacing:.01em;color:#fff;text-transform:none}html .hud .stat{border:0;box-shadow:none;border-radius:999px;background:rgba(255,255,255,.12)}
+#owHost.owHost,#owHost{--px:none}#owHost .km-btn.km-btn{border:0!important;border-image:none!important;border-radius:18px!important;background:rgba(13,16,44,.78)!important;box-shadow:inset 0 0 0 1.5px var(--ring)!important;color:#fff;font-family:var(--read);font-weight:700;letter-spacing:0}
+#owHost .km-btn.km-play{background:linear-gradient(180deg,#ffdf6e,#f6b62c)!important;box-shadow:0 5px 0 #b27310!important;color:#2a1c00}#owHost .km-btn.km-jump.km-new{background:#fff!important;color:#14173a}#owHost .km-btn.km-btn:active{transform:translateY(3px)}
+html.menus .menu .mgrid.jworlds.jworlds:not(.many){margin:0}
+html.menus .screen:not(.owmode) .scrhead h1.title.title{justify-self:start;text-align:left}
+@media (orientation:landscape) and (max-height:380px){html.navon .menu .settab{min-height:40px;padding-block:4px}html.navon .menu .toughb{min-height:42px}html.navon .menu #toughNote,html.navon .menu .toughnote{display:none}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px){html .screen .kartpick .pickbtn{padding:4px 3px 6px;gap:1px}html .screen .kartpick .pickbtn img,html .screen .kartpick .pickbtn canvas{max-height:50px;width:auto}html .screen .kartpick .pickbtn .kstat{line-height:1.15}}
+/* the online pages and the passcode door */
+html .screen .roomcard{border:0;border-image:none;border-radius:18px;background:rgba(9,11,32,.5);box-shadow:none}html .screen .roomcard>b{font:700 20px/1.15 var(--read);color:#fff}html .screen .codein{border:0;border-image:none;border-radius:14px;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1.5px var(--ring);color:#fff}
+html .nylock .nlword{border:0;border-radius:14px;box-shadow:none}html .nylock .nlkeys button{border:0;border-radius:12px;background:#2a3070;box-shadow:none;font:700 19px/1 var(--read)}html .nylock .nlkeys .go{background:linear-gradient(180deg,#ffdf6e,#f6b62c);color:#2a1c00}html .nylock #nlPic{border:0;border-radius:14px}html .nylock #nlSay{font-family:var(--read)}
+/* out of a level the bar is always there: a page fills everything beside it */
+html.navon.navon .screen.win:not(.homescr){padding:6px var(--sr) max(12px,var(--sb)) var(--sl)}
+html.navon.navon .menu{top:calc(var(--nav) + var(--st));padding:0;background:none}
+html.navon.navon .menuwrap{width:100%;max-width:none}
+html.navon.navon .menubox{width:100%;max-width:none;height:100%;max-height:none;border-radius:0;box-shadow:none}
+html.navon.navon .menubox>.mpage{width:min(1180px,100%);margin:0 auto;padding:10px var(--sr) max(12px,var(--sb)) var(--sl)}
+html.navon.navon #menuX{display:none}
+html.navon.navon.navtab .screen .scrhead .mback,html.navon.navon.navtab .menu #menuBack{display:none}
+html.navon.navtab .scrhead>h1.title,html.navon.navtab .mhead>.mtitle{grid-column:1/3}html.navon.navtab .slim>.scrhead h1.title .t2{max-width:none;white-space:nowrap}html.navon.navtab .slim>.scrhead h1.title{grid-column:1/3}
+html.navon .scrright .wallet,html.navon .roomsign,html.menus .scrhead .t2 .bp.bp{display:none!important}
+html.navon .scrc{padding-top:6px}html.navon .scrc.fillscr{align-content:start}html.navon .scrc>.lede.mid,html.navon .menu .jtip{text-align:left;margin:0 0 4px;font-size:17px;color:#cfd3f4}
+html.navon .menu .jgrid:not(.many){grid-auto-rows:auto;flex:none;align-content:start}html.menus .menu .jworlds.jworlds.many{grid-auto-rows:minmax(50px,176px);flex:1 1 auto;align-content:start;margin:0}html.navon:has(.menu:not([hidden])) .navbar{background:var(--deck)!important}
+html.navon .menubox>.mpage{flex:0 1 1180px}html.navon .setgrid{align-content:start;gap:14px}html.navon .setgrp{padding:14px 16px;border-radius:20px;background:rgba(255,255,255,.05)}
+html.navon:not(.uprightplay) .screen.pages>.scrhead~.scrfoot{right:var(--sr)}html.navon.navon .screen.pages>.scrhead h1.title{justify-self:start}
+html.navon.menus .scrhead{width:min(1180px,100%);margin:0 auto;padding-bottom:10px}
+@media (orientation:portrait) and (max-width:640px){
+html.navon.navon .menu{top:0;bottom:calc(63px + var(--sb))}html.navon.navon .screen.win:not(.homescr){padding-top:calc(10px + var(--st))}html.navon.navon .menubox>.mpage{padding-top:calc(14px + var(--st))}html.navon .setgrp{padding:4px 0;background:none}
+html.navon:not(:has(.homescr:not([hidden]))) .navcan{display:none}html.navon .scrright .wallet{display:flex}
+html .mtitle,html .scrhead h1.title .t2{font-size:28px}
+html .scrhead h1.title .t2 small{display:block;margin:0;font-size:13.5px}
+html :is(.mhead,.scrhead){gap:10px}}
+@media (orientation:landscape) and (max-height:500px){html .mtitle,html .scrhead h1.title .t2{font-size:25px}html .scrhead h1.title .t2 small{font-size:13.5px}html :is(.mhead,.scrhead){min-height:42px;gap:10px}html :is(.menu,.screen) .mback{min-height:42px;font-size:15px;padding:2px 14px 2px 11px}
+html.navon.navon .screen.win:not(.homescr){padding:4px var(--sr) 6px var(--sl)}html.navon.navon .menubox>.mpage{padding:4px var(--sr) 6px var(--sl)}html.navon .setgrp{padding:2px 0;background:none}html.navon .setgrid{gap:8px}html.navon.menus .scrhead{padding-bottom:6px}html :is(.menubox,.sheetbox){border-radius:20px}}
+/* ==== HOME CSS END ==== */
 </style>
 </head>
 <body>
@@ -1682,6 +1833,7 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
   <p class="keys" id="keys" hidden></p>
   <p class="rotatehint" id="rotateHint">↻ Rotate your device for a bigger view</p>
 
+  <nav class="navbar" id="navBar" aria-label="Main menu" hidden></nav>
   <section class="screen win" id="screen"></section>
   <aside class="chat" id="chat" hidden>
     <button class="chattab" id="chatTab" type="button" aria-label="Open the room chat" aria-expanded="false">💬<b id="chatBadge" hidden>0</b></button>
@@ -1737,7 +1889,7 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
         <button class="mitem c-red" id="s2QuitBtn" type="button" hidden title="Stop the test level here and send Shad your feedback">I'm done: send feedback</button>
         <button class="mitem c-pets" id="movesBtn" type="button" hidden>Moves</button>
         <button class="mitem c-map" id="resetKartBtn" type="button" hidden>Back on the road</button>
-        <button class="mitem" id="jumpBtnP" type="button" title="Go straight to any world or level you have reached">Jump to a level</button>
+        <button class="mitem" id="jumpBtnP" type="button" title="Go straight to any world or level you have reached">Levels</button>
         <button class="mitem c-xmas" id="bookBtn" type="button" hidden>Christmas book</button>
         <button class="mitem" id="settingsBtn" type="button">Settings</button>
         <button class="mitem" id="padBtnP" type="button" title="How big and how high the buttons on the screen are" hidden>Buttons</button>
@@ -1747,7 +1899,7 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
         <button class="mitem" id="endingBtn" type="button" hidden>Watch the ending</button>
         <button class="mitem" id="finaleBtn" type="button" hidden>Watch the finale</button>
         <button class="mitem" id="galleryBtn" type="button" hidden>Memory gallery</button>
-        <button class="mitem" id="titleBtnP" type="button">Title screen</button>
+        <button class="mitem" id="titleBtnP" type="button">All games</button>
       </div>
       <p class="tiny" id="pauseNote" hidden></p>
       <p class="tiny mhint" id="menuHint">Esc or P opens and closes the menu · M mutes</p>
@@ -1801,7 +1953,7 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
     <div class="mpage" id="menuMove" hidden>
       <div class="mhead"><button class="btn mback" id="moveBack" type="button">◀ Back</button><h2 class="mtitle">Move my save</h2></div>
       <div id="moveOut">
-        <p class="tiny movetip">On the other device: Menu › Settings › Move my save › <b>Enter a save code</b>. Scan the QR code with that device's camera, or copy the code across.</p>
+        <p class="tiny movetip">On the other device: <b>Settings</b> › Move my save › <b>Enter a save code</b>. Scan the QR code with that device's camera, or copy the code across.</p>
         <div class="movebox"><canvas id="moveQr" class="moveqr" width="1" height="1" role="img" aria-label="QR code of this save"></canvas><textarea id="moveCode" class="movecode" readonly rows="5" aria-label="This save's code"></textarea></div>
         <div class="btnrow"><button class="btn" id="moveCopy" type="button">Copy the code</button><button class="btn" id="moveEnter" type="button">Enter a save code</button></div>
       </div>
@@ -1864,22 +2016,22 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
      file; registry.js holds the data contract and loads them (window.KinanLevels). -->
 <!-- KV_BUILD: this build's number, the same as sw.js CACHE (app/tests/unit/levels-registry.test.ts checks). Every script is
      asked for with ?v=KV_BUILD, so an old copy kept by the browser is never mixed with a new page. Bump both together. -->
-<script>window.KV_BUILD='130';
+<script>window.KV_BUILD='131';
 /* a script of the page that did not arrive is asked for again, three times */
 window.kvAgain=function(s,n){n=n||1;if(n>3)return;setTimeout(function(){var t=document.createElement('script');t.src=s.src.replace(/&r=.*$/,'')+'&r='+n;t.onerror=function(){window.kvAgain(t,n+1);};document.head.appendChild(t);},400*n);};</script>
 <!-- World 12, the Bahamas: the sea (docs/BAHAMAS-KIT.md). BEFORE levels/registry.js: the level files of World 12 build on it while they are read (one of the
      three that does not arrive is asked for again there, and World 12 waits for it) -->
-<script src="sea/core.js?v=130"></script>
-<script src="sea/scenes.js?v=130"></script>
-<script src="sea/folk.js?v=130"></script>
-<script src="levels/manifest.js?v=130" onerror="kvAgain(this)"></script>
-<script src="levels/registry.js?v=130" onerror="kvAgain(this)"></script>
+<script src="sea/core.js?v=131"></script>
+<script src="sea/scenes.js?v=131"></script>
+<script src="sea/folk.js?v=131"></script>
+<script src="levels/manifest.js?v=131" onerror="kvAgain(this)"></script>
+<script src="levels/registry.js?v=131" onerror="kvAgain(this)"></script>
 <!-- V1: the Worlds 1-5 story lines (GENERATED by tools/story-lines.mjs; block "STORY LINES" plays them) -->
-<script src="audio/lines/lines.js?v=130" onerror="kvAgain(this)"></script>
-<script src="audio/dad-lines.js?v=130" onerror="kvAgain(this)"></script>
-<script src="audio/story-fixes.js?v=130" onerror="kvAgain(this)"></script>
-<script src="audio/talk/clips.js?v=130" onerror="kvAgain(this)"></script>
-<script src="audio/talk/clips-all.js?v=130" onerror="kvAgain(this)"></script>
+<script src="audio/lines/lines.js?v=131" onerror="kvAgain(this)"></script>
+<script src="audio/dad-lines.js?v=131" onerror="kvAgain(this)"></script>
+<script src="audio/story-fixes.js?v=131" onerror="kvAgain(this)"></script>
+<script src="audio/talk/clips.js?v=131" onerror="kvAgain(this)"></script>
+<script src="audio/talk/clips-all.js?v=131" onerror="kvAgain(this)"></script>
 <script>
 /* ============================================================
    M1 QUARANTINE — legacy 3D experiment (reference only)
@@ -12089,8 +12241,8 @@ setTab('game');
 function uiRoot() { return !$('#sheet').hidden ? $('#sheet') : !menuEl.hidden ? menuEl : el.stage.hidden && !owOn && !Cut.on && !el.screen.hidden ? el.screen : null; }
 function uiNav(dx, dy) {
   const root = uiRoot(); if (!root) return false;
-  const all = $$('button,input,a[href],textarea', root).filter((b) => { if (b.disabled) return false; const r = b.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return false; const v = b.closest('.scrv'); if (!v) return true; const q = v.getBoundingClientRect(), P = v._pager, end = P && P.k + 1 < P.starts.length ? q.top + P.starts[P.k + 1] - v.scrollTop : q.bottom; return r.top >= q.top - 4 && r.top < Math.min(q.bottom, end) - 4; });
-  const at = root.contains(document.activeElement) && all.indexOf(document.activeElement) >= 0 ? document.activeElement : null;
+  const all = $$('button,input,a[href],textarea', root).concat(root === el.screen && !$('#navBar').hidden ? $$('button', $('#navBar')) : []).filter((b) => { if (b.disabled) return false; const r = b.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return false; const v = b.closest('.scrv'); if (!v) return true; const q = v.getBoundingClientRect(), P = v._pager, end = P && P.k + 1 < P.starts.length ? q.top + P.starts[P.k + 1] - v.scrollTop : q.bottom; return r.top >= q.top - 4 && r.top < Math.min(q.bottom, end) - 4; });
+  const at = all.indexOf(document.activeElement) >= 0 ? document.activeElement : null;
   let to = null;
   if (!at) to = all.find((b) => b.classList.contains('go')) || all.find((b) => b.classList.contains('here')) || all[0];
   else {
@@ -12134,7 +12286,7 @@ function uiPadPoll() {
 }
 window.addEventListener('gamepadconnected', () => { if (!uiPadOn) { uiPadOn = true; requestAnimationFrame(uiPadPoll); } });
 for (const w of ['gamepadconnected', 'gamepaddisconnected']) window.addEventListener(w, () => { if (!smash && !el.screen.hidden && $('#smCpu') && !!$('#smLocal') !== twoCan()) smashMenu(); });   /* the second gamepad: now the brawl's front page has "Two players" */
-let menuPage = 'main', menuFrom = 'title';
+let menuPage = 'main', menuFrom = 'title', menuDirect = false;   /* menuDirect: one page was opened by its own button (Settings in the bar, Levels, the Christmas book): Back closes it */
 const inGame = () => !!(running && !el.stage.hidden && !builder);   /* a level, a race or a fight on screen */
 const menuIsOpen = () => !menuEl.hidden;
 function menuShow(on, page) {
@@ -12142,13 +12294,14 @@ function menuShow(on, page) {
     xMenu = inGame() && xLevel(); menuFrom = inGame() ? 'game' : owOn ? 'map' : curScreen === 'title' ? 'title' : 'other';
     menuRefresh();
     $('#galleryBtn').hidden = !owBonusFull;   /* the 3D World 12's memory gallery stays off the live site (the 3D bonus is the four-level sneak peek) */
-    menuGo(page || 'main');
+    menuDirect = !!page && page !== 'main' && !inGame() && !owOn; menuGo(page || 'main');
   }
   menuEl.hidden = !on; if (on) menuRoomFit();
   el.menuBtn.setAttribute('aria-expanded', String(!!on));
   if (on && keyboardSeen) { const f = menuEl.querySelector('.mpage:not([hidden]) button:not([hidden])'); if (f) f.focus({ preventScroll: true }); }
 }
 function menuGo(page) {
+  if (page === 'main' && menuDirect && !menuEl.hidden) { menuShow(false); return; }
   menuPage = page;
   $('#menuMain').hidden = page !== 'main'; $('#menuSettings').hidden = page !== 'settings'; $('#menuParty').hidden = page !== 'party';
   $('#menuMove').hidden = page !== 'move';   /* Settings › Move my save (block "MOVE MY SAVE") */
@@ -12180,18 +12333,26 @@ function menuFight(on) {
   else if (R.parentNode !== more) { more.insertBefore(R, more.firstChild); more.insertBefore(M, $('#s2QuitBtn').nextSibling); }
   for (const b of [R, M]) b.classList.toggle('big', on);
 }
+/* the menu opened on the map: "World map" would only close it again, as Resume does. Its big place is the Levels button's then */
+function menuOnMap(on) {
+  const J = $('#jumpBtnP'), way = $('#mapBtnP');
+  way.hidden = on;
+  if (on) way.parentNode.insertBefore(J, way); else if (J.parentNode !== $('#menuMore')) $('#menuMore').insertBefore(J, $('#bookBtn'));
+  J.classList.toggle('big', on); J.dataset.sub = on ? 'Go back to any you know' : '';
+}
 function menuRefresh() {
   const g = inGame();
   $('#restartBtn').hidden = !g || !!((smash && smash.online && smash.online.role === 'client') || (kart && kart.online && kart.online.role === 'client'));   /* a joined online player can't restart for the room */
   $('#resetKartBtn').hidden = !(g && kart); $('#movesBtn').hidden = !(g && smash); menuEl.classList.toggle('racing', !!(g && kart)); menuFight(!!(g && smash)); ['#restartBtn', ...CUP_WAYS].forEach((q) => sureOff($(q)));
   $('#padBtnP').hidden = !(g && !kart && !smash && touchFirst()); $('#introBtn').hidden = !$('#padBtnP').hidden || !!(g && smash);   /* in a level, on a phone or a tablet: how big his buttons are (the intro is on the title's menu and the map's) */
   const mb = $('#mapBtnP'); mb.textContent = g ? mb.textContent.replace(/^[^A-Za-z]+/, '') : 'World map';   /* (its picture is on the button: uiDress) */
-  $('#jumpBtnP').hidden = !jumpAllowed(); $('#bookBtn').hidden = !(jumpXmas() || xmasDone() || xjN()) || !xmasOpen();
+  $('#jumpBtnP').hidden = !jumpAllowed(); menuOnMap(!g && menuFrom === 'map' && jumpAllowed()); $('#bookBtn').hidden = !(jumpXmas() || xmasDone() || xjN()) || !xmasOpen();
   $('#nyeMenuBtn').hidden = !nyeOpen();
   $('#xmasMenuBtn').dataset.sub = xmasOpen() ? 'Four snowy mysteries' : 'Still wrapped. No peeking!';
   $('#s2QuitBtn').hidden = !s2CanQuit();   /* only in a Season 2 test level, while it is being played */   /* a level from the map, the map, the title: yes; a race, a fight, the builder, a cutscene: no */
   const br = beltRank();   /* taekwondo: the belt he has earned (block "BELTS") */
   $('#menuBelt').innerHTML = beltIconSvg(br) + '<span>' + escAttr(beltLabel(br)) + '</span>';
+  for (const q of ['#partyBtn', '#introBtn', '#endingBtn', '#finaleBtn']) $(q).hidden = true;   /* (the films are under More on the home screen, the games are the home screen) */
   uiDress(g);
 }
 /* the Settings page shows the saved values and the switches this device has */
@@ -12478,8 +12639,8 @@ function moveView(enter) {
     moveDrawQr($('#moveQr'), q);
     /* a save too big for one QR code: say so instead of promising a picture */
     const tip = document.querySelector('#moveOut .movetip');
-    if (tip) tip.innerHTML = q ? 'On the other device: Menu › Settings › Move my save › <b>Enter a save code</b>. Scan the QR code with that device\'s camera, or copy the code across.'
-      : 'On the other device: Menu › Settings › Move my save › <b>Enter a save code</b>, then paste this code (it is too long for a QR picture).';
+    if (tip) tip.innerHTML = q ? 'On the other device: <b>Settings</b> › Move my save › <b>Enter a save code</b>. Scan the QR code with that device\'s camera, or copy the code across.'
+      : 'On the other device: <b>Settings</b> › Move my save › <b>Enter a save code</b>, then paste this code (it is too long for a QR picture).';
   });
 }
 $('#moveSaveBtn').addEventListener('click', () => { SFX.click(); moveOpen(false); });
@@ -12535,6 +12696,7 @@ function menuClose() {
 }
 /* the way back from Pets / Shop / How to play / Watch the intro to where the menu was opened */
 function menuBackTo() {
+  navAway = menuFrom === 'game' || menuFrom === 'map';
   if (menuFrom === 'game') {
     const song = Music.name;
     return () => { showGame(true); run(); if (song) Music.play(song); setPaused(true, true); };
@@ -12553,7 +12715,8 @@ function menuButton() {
   if (Cut.on) return;
   if (inGame()) { if (!menuIsOpen()) togglePause(); else menuClose(); return; }
   SFX.click();
-  if (menuIsOpen()) menuShow(false); else menuShow(true);
+  if ($('.hpop', el.screen)) { homePopOff(); return; }
+  if (menuIsOpen()) menuShow(false); else menuShow(true, document.documentElement.classList.contains('navon') ? 'settings' : 'main');   /* (out of a level and off the map everything else is in the bar) */
 }
 el.menuBtn.addEventListener('click', menuButton);
 $('#menuX').addEventListener('click', () => { SFX.click(); menuClose(); });
@@ -22631,7 +22794,7 @@ function s2CardHtml(sn) {
     '<table class="s2tab"><tr><th>Act</th><th>Time</th><th>Tries lost</th></tr>' + rows + '</table>' +
     '<p>❤ Hearts lost: <b>' + sn.hearts + '</b> · 🕳 Falls: <b>' + sn.falls + '</b> · 🔍 Secrets: <b>' + sn.secrets + '</b> · ' +
     '<i class="candle-ico gold"></i> Golden candle: <b>' + sn.golden + '</b> · <i class="candle-ico"></i> Candles: <b>' + sn.candles + '</b></p>' +
-    '<div class="btnrow"><button class="btn" type="button" id="s2Again">▶ Play again</button><button class="btn" type="button" id="s2Title">🏠 Title screen</button></div></div>';
+    '<div class="btnrow"><button class="btn" type="button" id="s2Again">▶ Play again</button><button class="btn" type="button" id="s2Title">All games</button></div></div>';
 }
 function s2Card(o) {
   const sn = s2Snapshot(o);
@@ -22692,7 +22855,7 @@ function s2FbSend() {
   showScreen('<div class="s2card s2q"><h2 class="title s2qt">Thank you! 💛</h2><p>Send this to Shad (he pastes it to Claude):</p>' +
     '<div class="btnrow">' + (canShare ? '<button class="btn go" type="button" id="s2Share">📤 Send to Shad</button>' : '') + '<button class="btn' + (canShare ? '' : ' go') + '" type="button" id="s2Copy">📋 Copy</button></div>' +
     '<textarea id="s2Out" class="movecode s2out" readonly rows="9">' + escAttr(text) + '</textarea>' +
-    '<div class="btnrow"><button class="btn ghost" type="button" id="s2Again">▶ Play again</button><button class="btn ghost" type="button" id="s2Title">🏠 Title screen</button></div></div>');
+    '<div class="btnrow"><button class="btn ghost" type="button" id="s2Again">▶ Play again</button><button class="btn ghost" type="button" id="s2Title">All games</button></div></div>');
   const copy = () => {
     const done = () => toast('📋 <b>Copied!</b> Paste it in a message to Shad.', 2200);
     try { navigator.clipboard.writeText(text).then(done, () => { const t = $('#s2Out'); t.select(); document.execCommand('copy'); done(); }); }
@@ -29718,7 +29881,7 @@ function ending3() {
     '<li><b>Mom</b> and <b>Dad</b> as the family group chat</li>' +
     '</ul>' +
     '<div class="btnrow"><button class="btn go" type="button" id="mapBtn">Stage map</button>' +
-    '<button class="btn" type="button" id="titleBtn">Title screen</button>' +
+    '<button class="btn" type="button" id="titleBtn">All games</button>' +
     '<button class="btn ghost" type="button" id="againBtn">Play the bridge again</button></div>'
   );
   el.stageLbl.textContent = 'KINAN · LV 11';
@@ -29768,7 +29931,7 @@ function ending4() {
     '<li><b>Dad</b>, <b>Shad</b> and <b>Chenoa</b> as the cheering section</li>' +
     '</ul>' +
     '<div class="btnrow"><button class="btn go" type="button" id="mapBtn">Stage map</button>' +
-    '<button class="btn" type="button" id="titleBtn">Title screen</button>' +
+    '<button class="btn" type="button" id="titleBtn">All games</button>' +
     '<button class="btn ghost" type="button" id="againBtn">Play the rodeo again</button></div>'
   );
   el.stageLbl.textContent = 'KINAN · LV 11';
@@ -32896,7 +33059,7 @@ async function ending5() {
     '</ul>' +
     '<div class="btnrow"><button class="btn go" type="button" id="galaxyBtn">▶ Continue to World 6</button>' +
     '<button class="btn" type="button" id="mapBtn">Stage map</button>' +
-    '<button class="btn" type="button" id="titleBtn">Title screen</button>' +
+    '<button class="btn" type="button" id="titleBtn">All games</button>' +
     '<button class="btn ghost" type="button" id="againBtn">Face the storm again</button></div>'
   );
   el.stageLbl.textContent = 'KINAN · LV 11';
@@ -32942,7 +33105,7 @@ function ending2() {
     '<li><b>Mom</b>, <b>Chenoa</b> and <b>Big Bro Shad</b> as the family group chat</li>' +
     '</ul>' +
     '<div class="btnrow"><button class="btn go" type="button" id="mapBtn">Stage map</button>' +
-    '<button class="btn" type="button" id="titleBtn">Title screen</button>' +
+    '<button class="btn" type="button" id="titleBtn">All games</button>' +
     '<button class="btn ghost" type="button" id="againBtn">Play the rig again</button></div>'
   );
   el.stageLbl.textContent = 'KINAN · LV 11';
@@ -44943,7 +45106,7 @@ function roomSignHTML() {
 function titlePlaySub() {
   const wm = progress.wmap, n = Object.keys(progress.levelsBeaten || {}).length;
   if (GUEST && !progress.introSeen) return 'World 9 · Montreal';   /* Annie's link: her save starts there */
-  if (wm || n > 0) return 'Continue · World ' + (wm ? wm.w : 1) + ' · ' + n + (n === 1 ? ' level' : ' levels') + ' cleared';
+  if (wm || n > 0) return 'World ' + (wm ? wm.w : 1) + ' · ' + n + (n === 1 ? ' level' : ' levels') + ' cleared';
   const worlds = owReleased;
   return worlds + (worlds === 1 ? ' world' : ' worlds') + ' · 1 birthday · 4 cats · 2 dogs';
 }
@@ -44964,147 +45127,7 @@ function applyGameName() {
   if (eb) eb.hidden = !progress.endingSeen;   /* the menu replays the ending once it has been seen */
   const fb = document.getElementById('finaleBtn'); if (fb) fb.hidden = !progress.s2FinalSeen;
 }
-/* the four games of the opening screen: [button, its picture, its name, its line, what a tap does] */
-function titleGames(playSub) {
-  const made = (progress.builds || []).length;
-  return [
-    ['startBtn', 'mom', gameName(), playSub, playEntry],
-    ['titleKart', 'kart', 'Family Kart', "Race the family's real rides", kartMenu],
-    ['titleBrawl', 'brawl', 'Family Brawl', 'Bonk the family off the stage', smashMenu],
-    ['titleBuild', 'build', 'World Builder', 'Make your own levels' + (made ? ' · ' + made + ' so far' : ''), builderMenu]
-  ];
-}
-function titleScreen() {
-  if (smash) endSmash();
-  if (kart) endKart();
-  Story.stop();   /* V1: leaving the map flow quiets its story lines (unheard ones come back on the map) */
-  Music.play('title');
-  el.stageLbl.textContent = gameLabel() + ' · BIRTHDAY REMASTER';   /* World 11: "KINAN vs. WORLDS" once the 11-castle is won */
-  applyGameName();
-  setHearts(maxHearts(), maxHearts());
-  refreshMenuCounters();   /* the header shows the REAL wallet and star count (round-2 P8) */
-  renderPetStat();
-  curScreen = '';
-  const cont = !!(progress.resume && LV[progress.resume.i]) || progress.beaten.length > 0 || progress.unlocked > 1;   /* the classic stages: in THE MENU's All games */
-  /* PLAY: the overworld map (Producer ruling 2026-10-27) */
-  const wm = progress.wmap, mapGo = GUEST ? !!progress.introSeen : !!wm || Object.keys(progress.levelsBeaten || {}).length > 0;   /* Annie's link: START until her World 9 opening */
-  const playSub = titlePlaySub();
-  /* the front door (Shad, 2026-10-28: simple and obvious): PLAY / CONTINUE, Start over, and the Menu. Everything else
-     (Pets, the Shop, Settings, How to play, the intro, all games) is in THE MENU. 2026-12-27: the party games stand beside PLAY too (Shad, playing the live game) */
-  /* Shad, 2026-10-29 (phone screenshots, upright and sideways): the same things both ways (sideways had lost Kinan's
-     picture and the golden-candle line), the PLAY line never cut short, and the screen filled: centred upright;
-     sideways the title row on top and the buttons stretched wide below (Shad's suggestion) */
-  const xs = xmasSeason();
-  showScreen(
-    '<div class="titlewrap"><div class="titlehead">' +
-    '<img class="logo" src="apple-touch-icon.png" alt="' + gameName() + ' icon">' +
-    '<p class="eyebrow titleeye">' + (xs ? 'A Christmas present from Shad' : 'A birthday game from Shad · Saskatoon, Saskatchewan') + '</p>' +
-    '<h1 class="title"><span class="t1">' + gameName() + '</span><span class="t2">Birthday Remaster</span></h1>' +
-    '</div><div class="titleside">' +
-    '<p class="titleask" id="titleAsk">What do you want to play?</p>' +
-    '<div class="titlego' + (xs || nyeButton() ? ' two' : '') + '">' +
-    /* THE FOUR GAMES, side by side and all the same size (2026-12-27, Shad: "it deserves its own title"; they were two taps deep in the menu) */
-    '<div class="gpick" role="group" aria-labelledby="titleAsk">' + titleGames(playSub).map(([id, pic, name, sub]) =>
-      '<button class="gtile g-' + pic + '" id="' + id + '" type="button"><canvas class="gtpic" data-game="' + pic + '" aria-hidden="true"></canvas><span class="gtx"><b>' + name + '</b><small' + (id === 'startBtn' ? ' id="saveNote"' : '') + '>' + escAttr(sub.replace(/ · /g, '\u00a0· ')) + '</small></span></button>').join('') + '</div>' +
-    (xs ? '<button class="modebtn xmasbtn" id="xmasBtn" type="button"><span class="mico">' + uiImg(xmasOpen() ? 'tree' : 'gift') + '</span><span class="mt"><b>CHRISTMAS SPECIAL</b><small>' + (!xmasOpen() ? 'Still wrapped. No peeking!' : xmasDone() ? xmasDone() + ' of ' + xmasShown().length + ' levels solved' : '<span class="wide">4 mysteries · </span>' + XMAS_LEVELS.filter(([id]) => !isXBonus(id)).length + ' new levels + ' + Object.keys(XMAS_BONI).filter((id) => !XMAS_BONI[id].secret).length + ' big climbs') + '</small></span></button>' : '') +
-    (nyeButton() ? '<button class="modebtn xmasbtn nyebtn' + (nyeOpen() ? '' : ' shut') + '" id="nyeBtn" type="button"><span class="mico">' + (nyeOpen() ? uiImg('spark') : uiImg('lock')) + '</span><span class="mt"><b>' + (nyeOpen() ? "PAST MOM'S BEDTIME" : 'TOP SECRET') + '</b><small>' + (nyeOpen() ? escAttr(nyeSub()) : 'You need the passcode') + '</small></span></button>' : '') +
-    '<div class="toughrow" id="toughTitle" role="radiogroup" aria-label="How tough?"></div>' +
-    '<div class="titlerow">' +
-    '<button class="btn titlebtn" id="titleMenuBtn" type="button" aria-haspopup="dialog" aria-controls="menu">☰ Menu</button>' +
-    (cont || mapGo || hasGameToStartOver() ? '<button class="btn titlebtn quiet" id="newBtn" type="button">Start over</button>' : '') +
-    '</div></div>' +
-    '<p class="tiny titletip" id="goldTip"' + (!goldenTotal() && innerWidth < 500 && innerHeight < 720 ? ' style="visibility:hidden"' : '') + '>' + goldenTipHTML() + '</p>' +   /* (on a small phone nothing found yet is no reason to cover the family) */
-    '</div></div>'
-  );
-  titleScene(xs); toughPaint();
-  { const sc = el.screen.querySelector('.scrc'); if (sc) sc.classList.add('titlescr'); }
-  curScreen = 'title'; nextChip();
-  for (const [id, , , , go] of titleGames('')) $('#' + id).addEventListener('click', () => { AudioSys.init(); SFX.click(); go(); });
-  { const xb = $('#xmasBtn'); if (xb) xb.addEventListener('click', () => { AudioSys.init(); SFX.click(); xmasScreen(); }); }
-  { const nb = $('#nyeBtn'); if (nb) nb.addEventListener('click', () => { AudioSys.init(); SFX.click(); nyeScreen(); }); }
-  $('#titleMenuBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); menuShow(true); });
-  const nb = $('#newBtn');
-  if (nb) nb.addEventListener('click', () => { AudioSys.init(); SFX.click(); startOverScreen(); });
-  /* the golden-candle tip names the total once the level files are in */
-  if (window.KinanLevels && !window.KinanLevels.ready) window.KinanLevels.whenReady(() => { const t = $('#goldTip'); if (t) t.innerHTML = goldenTipHTML(); });
-}
-/* THE TITLE'S PICTURE (2026-12-22, Shad: "cleaner, easier to navigate, and more professional"): the family in front of the house,
-   behind the buttons, drawn with the game's own sprites; at Christmas it snows, the tree is lit and everybody has a toque */
-let titleTok = 0;
-function titleScene(xmas) {
-  const cv = document.createElement('canvas'); cv.className = 'titlecv'; cv.id = 'titleCv'; cv.setAttribute('aria-hidden', 'true');
-  el.screen.insertBefore(cv, el.screen.firstChild); el.screen.classList.add('scened');
-  const g = cv.getContext('2d'), tok = ++titleTok, still = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
-  let VW = 0, VH = 0, last = -99, low = -1, lowAt = 0, treeK = 1, homeK = 1, treeAt = -1;
-  const hash = (n) => { const v = Math.sin(n * 127.1) * 43758.5; return v - Math.floor(v); };
-  const paint = (t) => {
-    const bw = el.screen.clientWidth, bh = el.screen.clientHeight; if (!bw || !bh) return;
-    const s = Math.max(1.6, Math.min(4, bh / 210, bw / 185)), nw = Math.ceil(bw / s), nh = Math.ceil(bh / s), d = Math.min(3, Math.max(1, Math.round(s * Math.min(2, window.devicePixelRatio || 1))));
-    if (nw !== VW || nh !== VH) { VW = nw; VH = nh; cv.width = VW * d; cv.height = VH * d; low = -1; }
-    if (low < 0 || t - lowAt > 700) { lowAt = t; const top = cv.getBoundingClientRect().top; low = Math.max(0, ...[...el.screen.querySelectorAll('button')].map((b) => b.getBoundingClientRect()).filter((r) => r.width).map((r) => r.bottom - top)); }   /* (how far down the buttons reach) */
-    g.setTransform(d, 0, 0, d, 0, 0); g.imageSmoothingEnabled = false;
-    const crowd = low < (VH - 28) * s,   /* the family steps out of the picture where the buttons would stand on their faces (a small phone held sideways) */
-      fy = VH - 15, cx = Math.round(VW / 2), R = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
-    ['#0b1038', '#101848', '#17215a', '#20306e', '#2c4284', '#3d5798'].forEach((c, k) => R(c, 0, VH * k / 6, VW, VH / 6 + 1));
-    for (let k = 0; k < 70; k++) if ((Math.floor(t / 500) + k * 7) % 9) R(k % 4 ? '#8fa2dc' : '#ffffff', hash(k) * VW, hash(k + 90) * VH * 0.62, 1, 1);
-    /* the northern lights: curtains that fade out below and at both ends (they had hard edges on a tablet) */
-    if (xmas) for (let k = 0; k < 3; k++) for (let x = 0; x < VW; x += 3) {
-      const e = Math.min(1, Math.min(x, VW - x) / (VW * 0.22)), f = (0.55 + 0.45 * Math.sin(x / 17 + t / 900 + k * 2)) * e, y = 14 + k * 11 + Math.sin(x / 40 + t / 1900 + k) * 9, h = 30 + Math.sin(x / 23 + t / 1300 + k) * 9; if (f < 0.06) continue;
-      g.fillStyle = ['rgb(90,255,170)', 'rgb(120,190,255)', 'rgb(230,130,255)'][k];
-      for (let q = 0; q < 5; q++) { g.globalAlpha = 0.2 * f * [0.45, 1, 0.75, 0.45, 0.2][q]; g.fillRect(x, Math.round(y + h * q / 5), 3, Math.ceil(h / 5)); }
-    }
-    g.globalAlpha = 1;
-    if (VW > VH) { g.fillStyle = '#f7efc8'; g.beginPath(); g.arc(VW - 24, 24, 10, 0, 6.284); g.fill(); g.fillStyle = '#e4d9a4'; g.fillRect(VW - 28, 20, 4, 3); g.fillRect(VW - 21, 27, 3, 2); }   /* (upright it would sit behind the name) */
-    const far = xmas ? '#5f78b8' : '#24405c', near = xmas ? '#a9bfe6' : '#2c5a3c', top = xmas ? '#eef4ff' : '#4f9a4a';
-    for (const [c, y, a, q] of [[far, 34, 12, 61], [near, 18, 8, 43]]) { g.fillStyle = c; g.beginPath(); g.moveTo(0, VH); for (let x = 0; x <= VW + 6; x += 6) g.lineTo(x, fy - y + Math.sin(x / q + y) * a * 0.6); g.lineTo(VW, VH); g.fill(); }
-    for (let k = 0; k < Math.ceil(VW / 26); k++) { const x = k * 26 + hash(k) * 16, y = fy - 14 + hash(k + 5) * 8, h = 20 + hash(k + 9) * 12; g.fillStyle = xmas ? '#2b5a6e' : '#1f4a34'; for (let q = 0; q < 3; q++) { g.beginPath(); g.moveTo(x - 8 + q * 1.6, y - q * h / 4); g.lineTo(x, y - q * h / 4 - h / 2); g.lineTo(x + 8 - q * 1.6, y - q * h / 4); g.fill(); } if (xmas) R('#dfeaff', x - 2, y - h - 1, 4, 2); }
-    R(top, 0, fy, VW, VH - fy); R(xmas ? '#c3d3f0' : '#3a7a38', 0, fy + 7, VW, VH - fy); R('#ffffff', 0, fy, xmas ? VW : 0, 2);
-    /* home */
-    const side = VW > 380 && VH < 235, hx = side ? 14 : Math.round(cx - Math.min(VW * 0.46, 168)), tx = side ? VW - 44 : Math.round(cx + Math.min(VW * 0.40, 142));   /* side: a phone sideways, the house and the tree stand left and right of the buttons, not behind them */
-    if (lowAt !== treeAt) {   /* the star stays in sight: a tree that would reach behind a button or the candles' line is a little smaller (2026-12-25) */
-      treeAt = lowAt; const cr = cv.getBoundingClientRect(), roof = (x, w) => Math.max(0, ...[...el.screen.querySelectorAll('button,#goldTip')].map((b) => b.getBoundingClientRect()).filter((r) => r.width && r.left - cr.left < (x + w) * s && r.right - cr.left > (x - w) * s).map((r) => (r.bottom - cr.top) / s));
-      treeK = clamp((fy - roof(tx, 13) - 5) / 121, 0.38, side ? 0.84 : 1);
-      homeK = clamp((fy - roof(hx + 36, 30) - 3) / 77, 0.6, 1);   /* (and the house: no roof between two rows of buttons) */
-    }
-    const atHome = () => { g.save(); if (homeK < 1) { g.translate(hx + 36, fy); g.scale(homeK, homeK); g.translate(-hx - 36, -fy); } }; atHome();
-    R('#1b1220', hx - 1, fy - 45, 74, 46); R('#c98a5a', hx, fy - 44, 72, 44); R('#b4764a', hx, fy - 4, 72, 4);
-    g.fillStyle = '#1b1220'; g.beginPath(); g.moveTo(hx - 8, fy - 43); g.lineTo(hx + 36, fy - 76); g.lineTo(hx + 80, fy - 43); g.fill(); g.fillStyle = xmas ? '#f4f8ff' : '#a8323e'; g.beginPath(); g.moveTo(hx - 5, fy - 44); g.lineTo(hx + 36, fy - 74); g.lineTo(hx + 77, fy - 44); g.fill(); if (xmas) { g.fillStyle = '#a8323e'; g.beginPath(); g.moveTo(hx + 6, fy - 44); g.lineTo(hx + 36, fy - 66); g.lineTo(hx + 66, fy - 44); g.fill(); }
-    [[8, -34], [48, -34], [48, -18]].forEach(([a, b]) => { R('#1b1220', hx + a - 1, fy + b - 1, 17, 13); R('#ffd98a', hx + a, fy + b, 15, 11); R('#8a5a34', hx + a + 7, fy + b, 1, 11); }); R('#1b1220', hx + 23, fy - 23, 15, 23); R('#7a3024', hx + 24, fy - 22, 13, 22); R('#f6c445', hx + 34, fy - 12, 2, 2);
-    if (roomDone()) { if (VW > VH) roomPennant(R, hx + 35, fy - 73, t); else roomPennant(R, hx + 3, fy - 36, t); }   /* KINAN'S ROOM is complete: his golden pennant on the house (upright, the golden-candle line stands on the top of the roof) */
-    if (xmas) for (let q = 0; q < 17; q++) R(['#e8364b', '#f6c445', '#44c55a', '#6fc8ff'][(q + Math.floor(t / 360)) % 4], hx - 4 + q * 5, fy - 42 + (q % 2), 3, 3);
-    g.restore();
-    const keep = ctx, f0 = frame; ctx = g; frame = Math.floor(t / 16.7);
-    try {
-      glowDisc(hx + 36 + 20 * homeK, fy - 24 * homeK, 34 * homeK, 'rgba(255,205,120,.45)', 0.5);
-      if (xmas) { g.save(); g.translate(tx, fy + 1); g.scale(treeK, treeK); xcastDraw({ who: 'tree', o: {} }, 0, 0); g.restore(); }
-      const fam = [['grandpa', -92], ['grandma', -74], ['dad', -52], ['mom', -31], ['cat2', -14], ['dog1', 24], ['shad', 42], ['annie', 62], ['chenoa', 82]], sp = Math.min(1, VW / 215);
-      if (crowd) fam.forEach(([w, x], k) => xcastDraw({ who: w, o: { hat: xmas ? undefined : false }, face: x < 0 ? 1 : -1, seed: k * 3, hop: Math.floor(t / 17 + k * 97) % 380 < 26 ? 26 - Math.floor(t / 17 + k * 97) % 380 : 0 }, Math.round(cx + x * sp), fy + 5));
-      const im = kinanSprites(progress.outfit).kStand, kb = Math.floor(t / 440) % 2; if (crowd) { g.save(); g.translate(cx + 5, fy + 9); g.scale(1.35, 1.35); g.drawImage(im, -im.width / 2, -im.height + kb); if (xmas) xToque(1, -im.height + 1 + kb, 0.9, -1); g.restore(); }
-      if (xmas) { g.save(); g.translate(tx + 2, fy + 8); g.scale(0.7, 0.7); xcastDraw({ who: 'presents', o: {} }, 0, 0); g.restore(); }
-    } finally { ctx = keep; frame = f0; }
-    if (xmas) for (let k = 0; k < 80; k++) { const v = 0.012 + hash(k) * 0.016; R('rgba(255,255,255,.9)', (hash(k + 3) * VW + Math.sin(t / 1100 + k) * 7 + VW) % VW, (hash(k + 7) * VH + t * v) % VH, k % 4 ? 1 : 2, k % 4 ? 1 : 2); }
-    if (roomDone()) roomFrame(R, VW, VH, t);
-  };
-  const tick = (t) => {
-    if (tok !== titleTok || !cv.isConnected) return;
-    if (t - last > (menuEl.hidden ? 32 : 120) && !el.screen.hidden) { last = t; paint(t); gamePics(t, still); }
-    if (!still) requestAnimationFrame(tick); else setTimeout(() => tick(performance.now()), 600);
-  };
-  tick(performance.now());
-  if (introDue() && newCuts()) setTimeout(() => { if (tok === titleTok && cv.isConnected) xfilmWarm('intro'); }, 1500);   /* (the opening film is fetched while the title is up) */
-}
-/* THE PICTURES ON THE FOUR GAMES (2026-12-27): a small moving scene each, painted with the game's own figures: Mom after Kinan, the family's rides, the two
-   of them in a fight, and a level that is being built block by block */
-let gamePicsAt = 0;
-function gamePics(t, still) {
-  if (t - gamePicsAt < 45 && gamePicsAt <= t) return; gamePicsAt = t;
-  for (const c of $$('.gtpic', el.screen)) {
-    const w = c.clientWidth, h = c.clientHeight; if (!w || !h) continue;
-    const d = Math.min(2, window.devicePixelRatio || 1), W1 = Math.round(w * d), H1 = Math.round(h * d); if (c.width !== W1 || c.height !== H1) { c.width = W1; c.height = H1; }
-    const k = Math.max(1, Math.round(H1 / 44)), g = c.getContext('2d'); g.setTransform(k, 0, 0, k, 0, 0); g.imageSmoothingEnabled = false;
-    GAME_PICS[c.dataset.game](g, W1 / k, H1 / k, still ? 5200 : t, k);
-  }
-}
+const titleScreen = () => homeScreen();
 const GAME_PICS = (() => {
   const box = (g, c, x, y, w, h) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); }, wrap = (v, n) => ((v % n) + n) % n;
   const sky = (g, W1, H1, cs) => cs.forEach((c, i) => box(g, c, 0, H1 * i / cs.length, Math.ceil(W1), Math.ceil(H1 / cs.length) + 1));
@@ -45155,16 +45178,16 @@ const GAME_PICS = (() => {
       man(g, who[2], who[3], hit ? 'hurt' : 'guard', bx, f - up * 13, side, hit ? -side * up * 0.5 : 0); man(g, who[0], who[1], pose, ax, f, -side);
       if (q > 420 && q < 640) POW(g, c - side * 6, f - 12, 6 + (q - 420) / 55);
     },
-    build(g, W1, H1, t) {
+    build(g, W1, H1, t, k, big) {
       const f = Math.floor((H1 - 3) / 8) * 8 - 5, n = Math.floor(W1 / 8), x0 = Math.round((W1 - n * 8) / 2), q = t % 7600; box(g, '#1d3f7a', 0, 0, Math.ceil(W1), Math.ceil(H1));
       for (let x = x0; x <= W1; x += 8) box(g, 'rgba(143,190,255,.28)', x, 0, 1, Math.ceil(H1)); for (let y = f % 8; y < H1; y += 8) box(g, 'rgba(143,190,255,.28)', 0, y, Math.ceil(W1), 1);
-      const m = Math.floor(n / 2), list = []; for (let i = 0; i < n; i++) list.push([GRASS, i, 0]);
+      const m = big === 2 ? n - 5 : Math.floor(n / 2), list = []; for (let i = 0; i < n; i++) list.push([GRASS, i, 0]);
       list.push([BRICK, m - 2, 1], [BRICK, m - 1, 1], [BRICK, m - 1, 2], [GIFT, m + 1, 4], [SPRING, m + 2, 1], ['candle', m - 1, 3], ['candle', m + 1, 1], ['flag', n - 2, 1]);
       const per = 2600 / list.length, on = q > 7000 ? list.length * (1 - (q - 7000) / 600) : Math.min(list.length, q / per); let last = null;
       list.forEach(([b, i, r], j) => { if (j >= on) return; const x = x0 + i * 8, y = f - r * 8, fresh = q < 7000 && on - j < 1.6 && on < list.length; last = [x, y]; if (b === 'candle') g.drawImage(SP.candle, x + 1, y - 1); else if (b === 'flag') g.drawImage(SP.flag, x, y + 8 - SP.flag.height); else b(g, x, y); if (fresh) box(g, 'rgba(255,255,255,.55)', x, y, 8, 8); });
       if (q < 2700 && last) { const [x, y] = [last[0] + 5, last[1] + 5]; [1, 2, 3, 4, 5, 6, 7, 4].forEach((n, i) => box(g, '#1b1220', x - 1, y - 1 + i, n + 2, 3)); box(g, '#1b1220', x + 2, y + 5, 5, 6); [1, 2, 3, 4, 5, 6, 3].forEach((n, i) => box(g, '#ffffff', x, y + i, n, 1)); box(g, '#ffffff', x + 3, y + 7, 2, 2); }
       else if (q < 7000) {   /* and he tries it at once */
-        const p = (q - 2700) / 4300, x = -8 + p * (x0 + (n - 1) * 8 + 4), i = (x - x0) / 8, high = i > m - 2.4 && i < m - 1.2 ? 8 : i >= m - 1.2 && i < m + 0.3 ? 16 : 0, jump = i >= m + 0.3 && i < m + 3.4 ? Math.sin((i - m - 0.3) / 3.1 * Math.PI) * 15 + 6 * (1 - (i - m - 0.3) / 3.1) : 0;
+        const p = (q - 2700) / 4300, xs = big === 2 ? x0 + (m - 5) * 8 : -8, x = xs + p * (x0 + (n - 1) * 8 - 4 - xs), i = (x - x0) / 8, high = i > m - 2.4 && i < m - 1.2 ? 8 : i >= m - 1.2 && i < m + 0.3 ? 16 : 0, jump = i >= m + 0.3 && i < m + 3.4 ? Math.sin((i - m - 0.3) / 3.1 * Math.PI) * 15 + 6 * (1 - (i - m - 0.3) / 3.1) : 0;
         man(g, 'kinan', me(), jump > 3 ? 'leap' : 'run' + Math.floor(t / 70) % 8, x, f - high - jump, 1);
       }
     }
@@ -45173,6 +45196,208 @@ const GAME_PICS = (() => {
 
 /* PLAY: a new save (never on the map, nothing beaten, the opening not seen yet) watches the opening cutscene first,
    which lands on World 1, stop 1 (block "CUTSCENES"); everyone else goes straight to the map at the saved spot */
+/* ==== HOME START ====
+   THE NEW FRONT DOOR (2026-12-28, Shad: "it has to be very, very easy to navigate. Each game has its own button ... it'll be easy to find each game ... a brand new,
+   beautiful, modern game UI"). One screen for every game: a shelf with a card for each, always in the same order, and over it the whole screen is the chosen game's
+   own world with ONE yellow button to play it, always in the same place, and beside it whatever else that game can do. A tap on a card shows the game, a tap on the
+   chosen card (or the yellow button) plays it. A new game is one more line in homeGames(); the shelf slides when it is full.
+   The bar (Games, Shop, Room, Pets, Settings) is on every page outside a level: always the same five, always in the same place. */
+const HOME_AT = 'kinan-home-v1';   /* which game was chosen last on this device */
+let homeAt = '', homeTok = 0;
+/* a way in: [button id, its words, its picture, what it does] */
+function homeGames() {
+  const go = (f) => () => { AudioSys.init(); SFX.click(); f(); }, n = Object.keys(progress.levelsBeaten || {}).length, made = (progress.builds || []).length, wm = progress.wmap, begun = !!wm || n > 0;
+  const old = !!(progress.resume && LV[progress.resume.i]) || progress.beaten.length > 0 || progress.unlocked > 1, w = clamp(wm ? wm.w : 1, 1, 15), two = twoCan();
+  const tough = ['homeTough', toughWord(), 'tough-' + (TOUGH[progress.tough] ? progress.tough : 'medium'), () => homePop('tough')];
+  const list = [
+    { id: 'mom', card: 'cardMom', name: gameName(), line: titlePlaySub(), pic: 'w' + String(w).padStart(2, '0'), k: 5.2, r: 34,
+      play: ['startBtn', begun ? 'Continue' : 'Play', go(playEntry)], more: [...(begun && !GUEST ? [['homeLevels', 'Levels', 'jump', go(() => { jumpWorld = 0; menuShow(true, 'jump'); })]] : []), tough, ['homeMore', 'More', 'menu', go(() => homePop('more'))]] },
+    { id: 'xmas', card: 'xmasBtn', name: 'Christmas Special', line: !xmasOpen() ? 'Still wrapped. No peeking!' : xmasDone() ? xmasDone() + ' of ' + xmasShown().length + ' levels solved' : '4 mysteries · 24 levels · 4 big climbs', pic: 'xmas', k: 4.6, r: 66, c: 0.745,
+      play: ['xmasGo', xmasDone() ? 'Continue' : 'Play', go(xmasScreen)], more: [...(xmasOpen() ? [['homeBook', 'Book', 'book', go(() => menuShow(true, 'book'))]] : []), tough] },
+    { id: 'kart', card: 'titleKart', name: 'Family Kart', line: "Race the family's real rides", pic: 'kart', k: 2, r: 9, right: cupShelf(),
+      play: ['kRace', 'Race', go(kartPickScreen)], more: [['kOnline', 'Race online', 'globe', go(kartOnlineScreen)], ...(lapStory() ? [['kLap', 'The Last Lap', 'story', go(() => lapThen((M) => M.enter()))]] : []), ['kHow', 'How to play', 'how', go(() => gameHow('kHowBack', 'Family Kart', KART_HOW(), kartMenu))]] },
+    { id: 'brawl', card: 'titleBrawl', name: 'Family Brawl', line: 'Bonk the family off the stage', pic: 'brawl', k: 4.6, r: 54, c: 0.785,
+      play: ['smCpu', 'Fight', go(() => smashPickScreen('cpu'))], more: [...(two ? [['smLocal', 'Two players', 'glove', go(() => smashPickScreen('local'))]] : []), ['smOnline', 'Play online', 'globe', go(smashOnlineScreen)], ['smPrac', 'Practice', 'spark', go(() => { picksLoad(); practiceStart(smashPicks.p1); })], ['smHow', 'How to play', 'how', go(() => gameHow('smHowBack', 'Family Brawl', BRAWL_HOW, smashMenu))]] },
+    { id: 'build', card: 'titleBuild', name: 'World Builder', line: 'Make your own levels' + (made ? ' · ' + made + ' so far' : ''), full: 1, k: 5.4, play: ['buildGo', 'Build', go(builderMenu)], more: [] }
+  ];
+  if (nyeButton()) list.push(nyeOpen()
+    ? { id: 'nye', card: 'nyeBtn', name: "Past Mom's Bedtime", line: nyeSub(), full: 1, k: 4, play: ['nyeGo', 'Play', go(nyeScreen)], more: [tough] }
+    : { id: 'nye', card: 'nyeBtn', name: 'Top Secret', line: 'You need the passcode', full: 1, k: 4, shut: 1, play: ['nyeGo', 'Passcode', go(nyeScreen), 'lock'], more: [] });
+  if (old) list.push({ id: 'classic', card: 'cardOld', name: 'The 2026 Original', line: 'The very first birthday game', pic: 'classic', k: 4.8, r: 40, play: ['classicGo', 'Play', () => $('#classicBtn').click()], more: [] });
+  return list;
+}
+const toughWord = () => { const n = tough().name; return n[0] + n.slice(1).toLowerCase(); };
+const homeBtn = (id, words, pic, cls) => '<button class="hbtn' + (cls || '') + (pic === 'how' && !cls ? ' q' : '') + '" aria-label="' + words + '" id="' + id + '" type="button">' + (pic ? uiImg(pic) : '') + '<span>' + words + '</span></button>';
+const homeInfo = (G) => '<h1 class="htitle">' + escAttr(G.name) + '</h1><p class="hline"' + (G.id === 'mom' ? ' id="saveNote"' : '') + '>' + escAttr(G.line.replace(/ · /g, '\u00a0· ')) + (G.right || '') + '</p>' +
+  '<div class="hacts"><button class="hplay go" id="' + G.play[0] + '" type="button">' + (G.play[3] ? uiImg(G.play[3]) : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.6v14.8a1.4 1.4 0 0 0 2.1 1.2l12-7.4a1.4 1.4 0 0 0 0-2.4l-12-7.4A1.4 1.4 0 0 0 7 4.6Z"/></svg>') + '<span>' + G.play[1] + '</span></button>' +
+  G.more.map(([id, words, pic]) => homeBtn(id, words, pic)).join('') + '</div>';
+function homeScreen(want) {
+  if (smash) endSmash();
+  if (kart) endKart();
+  Story.stop(); Music.play('title');
+  el.stageLbl.textContent = gameLabel() + ' · BIRTHDAY REMASTER';
+  applyGameName(); setHearts(maxHearts(), maxHearts()); refreshMenuCounters(); renderPetStat();
+  const list = homeGames(); homeAt = want || homeAt || store.get(HOME_AT, 'mom'); if (!list.some((G) => G.id === homeAt)) homeAt = 'mom';
+  showScreen('');
+  el.screen.classList.add('homescr'); el.screen.style.setProperty('--rows', Math.ceil(list.length / 3)); el.screen.style.setProperty('--n', list.length);
+  el.screen.innerHTML = '<div class="hbg" aria-hidden="true"></div><canvas class="hcast" id="titleCv" aria-hidden="true"></canvas><div class="hshade" aria-hidden="true"></div>' +
+    '<div class="hinfo" id="homeInfo" aria-live="polite"></div><div class="hshelf" id="homeShelf" role="group" aria-label="Games">' +
+    list.map((G) => '<button class="hcard" id="' + G.card + '" data-game="' + G.id + '" type="button"><canvas class="gtpic" data-game="' + (G.shut ? 'shut' : G.id) + '" aria-hidden="true"></canvas><b>' + escAttr(G.name) + '</b></button>').join('') + '</div>';
+  curScreen = 'title';
+  for (const G of list) $('#' + G.card).addEventListener('click', () => { AudioSys.init(); if (homeAt === G.id && el.screen.dataset.game === G.id) { homeNow().play[2](); return; } SFX.click(); homePick(G.id); });
+  $('#homeShelf').addEventListener('focusin', (e) => { const b = e.target.closest('.hcard'); if (b && keyboardSeen && b.dataset.game !== homeAt) homePick(b.dataset.game); });   /* the arrow keys walk along the shelf: the game under them is shown at once */
+  homePick(homeAt, true); homeLive(); toughPaint();
+}
+const homeNow = () => homeGames().find((G) => G.id === homeAt) || homeGames()[0];
+function homePick(id, first) {
+  homeAt = id; const G = homeNow(), bg = $('.hbg', el.screen); if (!bg) return; store.set(HOME_AT, G.id); el.screen.dataset.game = G.id; homePopOff();
+  for (const b of $$('.hcard', el.screen)) { const on = b.dataset.game === G.id; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); if (on) { const s = $('#homeShelf'), x = b.offsetLeft - (s.clientWidth - b.offsetWidth) / 2; s.scrollTo({ left: x, behavior: first ? 'auto' : 'smooth' }); } }
+  const lay = document.createElement('i'); lay.className = 'hlay' + (first ? ' now' : ''); if (G.pic) lay.style.backgroundImage = 'url(home/' + G.pic + '.webp?v=' + window.KV_BUILD + ')'; bg.appendChild(lay);
+  setTimeout(() => { while (bg.children.length > 1) bg.removeChild(bg.firstChild); }, 420);
+  const box = $('#homeInfo'); box.innerHTML = homeInfo(G); if (!first) { box.classList.remove('in'); void box.offsetWidth; box.classList.add('in'); }
+  $('#' + G.play[0]).addEventListener('click', G.play[2]); for (const [q, , , f] of G.more) $('#' + q).addEventListener('click', f);
+}
+/* a small list over the yellow button: how tough, or everything else of the main game */
+function homePopOff() { const p = $('.hpop', el.screen); if (p) p.remove(); }
+function homePop(kind) {
+  const was = $('.hpop', el.screen); homePopOff(); if (was && was.dataset.kind === kind) return; SFX.click();
+  const p = document.createElement('div'); p.className = 'hpop'; p.dataset.kind = kind; p.setAttribute('role', 'dialog');
+  if (kind === 'tough') { p.innerHTML = '<div class="toughrow" id="toughTitle" role="radiogroup" aria-label="How tough?"></div>'; }
+  else {
+    const L0 = [['homeHow', 'How to play', 'how', '#howBtn'], ['homeIntro', 'Watch the opening', 'film', '#introBtn'], ...(progress.endingSeen ? [['homeEnd', 'Watch the ending', 'film', '#endingBtn']] : []), ...(progress.s2FinalSeen ? [['homeFin', 'Watch the finale', 'film', '#finaleBtn']] : []), ...(hasGameToStartOver() ? [['newBtn', 'Start over', 'again', '']] : [])];
+    p.innerHTML = L0.map(([id, words, pic]) => homeBtn(id, words, pic, ' row')).join('') + '<p class="hgold" id="goldTip">' + goldenTipHTML() + '</p>';
+    setTimeout(() => { for (const [id, , , q] of L0) { const b = $('#' + id); if (b) b.addEventListener('click', () => { homePopOff(); if (q) { menuFrom = 'title'; $(q).click(); } else { AudioSys.init(); SFX.click(); startOverScreen(); } }); } }, 0);
+  }
+  const x = document.createElement('button'); x.type = 'button'; x.className = 'hbtn hx'; x.textContent = 'Close'; x.addEventListener('click', () => { SFX.click(); homePopOff(); }); p.appendChild(x);
+  x.classList.add('mback'); el.screen.appendChild(p);   /* (mback: B on a gamepad closes it) */
+  { const b = $(kind === 'tough' ? '#homeTough' : '#homeMore'), R = b.getBoundingClientRect(), Q = el.screen.getBoundingClientRect(); if (Q.width > Q.height && Q.height > 500) { p.style.left = Math.max(20, Math.min(R.left - Q.left, Q.width - p.offsetWidth - 20)) + 'px'; p.style.bottom = Math.round(Q.bottom - R.top + 12) + 'px'; p.style.maxHeight = Math.round(R.top - Q.top - 82) + 'px'; } }
+  if (kind === 'tough') { toughPaint(); p.addEventListener('click', (e) => { if (e.target.closest('[data-tough]')) { const k = TOUGH[progress.tough] ? progress.tough : 'medium', c = $('#homeTough'); if (c) c.innerHTML = uiImg('tough-' + k) + '<span>' + toughWord() + '</span>'; } }); }
+  if (keyboardSeen) { const f = p.querySelector('[aria-checked="true"],button'); if (f) f.focus({ preventScroll: true }); }
+}
+window.addEventListener('pointerdown', (e) => { if ($('.hpop', el.screen) && !e.target.closest('.hpop,#homeTough,#homeMore')) homePopOff(); });
+/* what moves: the family in front of the picture, cut out of paper like in the levels, and the chosen card's little scene */
+function homeLive() {
+  const cv = $('#titleCv'), tok = ++homeTok, still = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches; let last = -99, seen = '', cards = 0;
+  const tick = (t) => {
+    if (tok !== homeTok || !cv.isConnected) return;
+    if (t - last > (menuEl.hidden ? 32 : 160) && !el.screen.hidden) {
+      last = t; const now = still ? 5200 : t; homeCast(cv, now);
+      const all = seen !== homeAt || t - cards > 4000; for (const c of $$('.hcard .gtpic', el.screen)) if (all || c.parentNode.classList.contains('on')) homeCard(c, c.parentNode.classList.contains('on') ? now : 5200);
+      if (all) { seen = homeAt; cards = t; }
+    }
+    if (still) setTimeout(() => tick(performance.now()), 600); else requestAnimationFrame(tick);
+  };
+  tick(performance.now());
+  if (introDue() && newCuts()) setTimeout(() => { if (tok === homeTok && cv.isConnected) xfilmWarm('intro'); }, 1500);
+}
+function homeCard(c, t) {
+  const w = c.clientWidth, h = c.clientHeight; if (!w || !h) return; const d = Math.min(2, window.devicePixelRatio || 1), W1 = Math.round(w * d), H1 = Math.round(h * d); if (c.width !== W1 || c.height !== H1) { c.width = W1; c.height = H1; }
+  const k = Math.max(1, Math.round(H1 / 40)), g = c.getContext('2d'); g.setTransform(k, 0, 0, k, 0, 0); g.imageSmoothingEnabled = false; GAME_PICS[c.dataset.game](g, W1 / k, H1 / k, t, k);
+}
+const homeInk = [0, 1].map(() => document.createElement('canvas'));
+function homeCast(cv, t) {
+  const G = homeNow0(), W0 = cv.clientWidth, H0 = cv.clientHeight; if (!W0 || !H0) return;
+  const wide = el.screen.clientWidth > el.screen.clientHeight, big = Math.min(H0 / 300, W0 / (wide ? 640 : 330)), k = Math.max(G.id === 'kart' ? 1 : 2, Math.min(G.k * big, G.r && G.id !== 'kart' ? W0 * (wide ? 1 - (G.c || 0.75) : 0.48) / G.r : 99)), W1 = Math.round(W0 / k), H1 = Math.round(H0 / k);
+  if (cv.width !== W1 || cv.height !== H1) { cv.width = W1; cv.height = H1; }
+  const v = cv.getContext('2d'); v.imageSmoothingEnabled = false; v.clearRect(0, 0, W1, H1);
+  if (G.full) { GAME_PICS[G.shut ? 'shut' : G.id](v, W1, H1, t, 1, wide ? 2 : 1); return; }
+  const [a, b] = homeInk; for (const c of homeInk) if (c.width !== W1 || c.height !== H1) { c.width = W1; c.height = H1; }
+  const g = a.getContext('2d'), s = b.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; g.clearRect(0, 0, W1, H1);
+  const mid = Math.round(W1 * (wide ? G.c || 0.75 : 0.5)), foot = Math.round(H1 * 0.93); HOME_CAST[G.id](g, mid, foot, t, big / k);
+  /* the light paper edge round them, and a soft shadow */
+  s.globalCompositeOperation = 'copy'; s.drawImage(a, 0, 0); s.globalCompositeOperation = 'source-in'; s.fillStyle = '#fff6e0'; s.fillRect(0, 0, W1, H1);
+  const e = Math.max(1, Math.round(4 * big / k)); v.save(); v.globalAlpha = 0.28; v.filter = 'brightness(0)'; v.drawImage(b, e * 2, e * 2); v.restore();
+  for (let q = 1; q <= e; q++) for (const [x, y] of [[-q, 0], [q, 0], [0, -q], [0, q], [-q, -q], [q, -q], [-q, q], [q, q]]) v.drawImage(b, x, y); v.drawImage(a, 0, 0);
+  if (G.id === 'xmas') for (let i = 0; i < 70; i++) { const q = Math.sin(i * 127.1) * 43758.5, r = q - Math.floor(q), y = (r * 977 + t * (0.008 + r * 0.012)) % H1, x = (r * 7919 + Math.sin(t / 1400 + i) * 5) % W1; v.fillStyle = 'rgba(255,255,255,.9)'; v.fillRect(Math.round(x), Math.round(y), i % 5 ? 1 : 2, i % 5 ? 1 : 2); }
+}
+const homeNow0 = (() => { let at = '', G = null, f = 0; return () => { if (at !== homeAt || performance.now() - f > 3000) { at = homeAt; f = performance.now(); G = homeNow(); } return G; }; })();   /* (thirty times a second: not built anew each time) */
+const HOME_CAST = (() => {
+  const man = (g, who, img, pose, x, y, face, turn) => { const im = pose ? poseImage(who, img, pose) : img, fx = im.kp ? im.kp.x + 8 : im.width / 2, fy = im.kp ? im.kp.y + im.kp.h : im.height; g.save(); g.translate(Math.round(x), Math.round(y)); if (turn) { g.translate(0, -9); g.rotate(turn); g.translate(0, 9); } if (face < 0) g.scale(-1, 1); g.drawImage(im, -fx, -fy); g.restore(); };
+  const me = () => kinanSprites(progress.outfit).kStand, arc = (q, a, b, h) => (q > a && q < b ? Math.sin((q - a) / (b - a) * Math.PI) * h : 0);
+  const pets = (g, x, y, t, d = 40) => { const cat = PET_SPRITES[progress.pets.equippedCat], dog = PET_SPRITES[progress.pets.equippedDog]; if (cat) g.drawImage(cat, x, y - cat.height + (Math.floor(t / 520) % 2)); if (dog) g.drawImage(dog, x + d, y - dog.height + (Math.floor(t / 430) % 2)); };
+  return {
+    /* Mom swings, he is already in the air */
+    mom(g, c, y, t) {
+      if (c > g.canvas.width * 0.6 && progress.pets.equippedCat && innerWidth >= 800) c -= 11;
+      const q = t % 5200, up = arc(q, 3500, 4300, 17), pose = q < 3250 ? 'guard' : q < 3600 ? 'broom_a' : q < 4000 ? 'broom_b' : 'guard';
+      man(g, 'mom', SP.mStand, pose, c + 19, y - (q < 3200 && Math.floor(t / 260) % 2 ? 0 : 0), -1); man(g, 'kinan', me(), up > 0 ? (q < 3900 ? 'leap' : 'fallA') : q > 1500 && q < 2300 ? 'stretch' : '', c - 11, y - up, 1); const w = c > g.canvas.width * 0.6; const x = w ? Math.min(c + 34, g.canvas.width - 24) : c - 44; pets(g, x, y, t, w ? c - 4 - x : 40);
+    },
+    xmas(g, c, y, t) {
+      const keep = ctx, f0 = frame; ctx = g; frame = Math.floor(t / 16.7);
+      try { const n = Math.floor(t / 17), hop = (i) => ((n + i * 97) % 380 < 26 ? 26 - (n + i * 97) % 380 : 0); g.save(); g.translate(c + 47, y); g.scale(0.55, 0.55); xcastDraw({ who: 'tree', o: {} }, 0, 0); g.restore();
+        [['mom', 22], ['dad', -34], ['chenoa', -52]].forEach(([w, x], i) => xcastDraw({ who: w, o: {}, face: x < 0 ? 1 : -1, seed: i * 3, hop: hop(i) }, c + x, y - 2)); const b = Math.floor(t / 440) % 2, im = me(); g.drawImage(im, c - 14, y - im.height + b); xToque(c - 6, y - im.height + 1 + b, 0.72, -1); }
+      finally { ctx = keep; frame = f0; }
+    },
+    kart(g, c, y, t, z0) {
+      const ride = (who, x, z, f, dy) => { const R1 = kartRideSprites(who), im = R1.frames[f], w = im.width * z, h = im.height * z, b = Math.floor(t / 90 + x) % 2 * 2; g.drawImage(im, Math.round(x - w / 2), Math.round(y - dy - R1.ay * z - b), Math.round(w), Math.round(h)); return w; };
+      const sway = Math.sin(t / 1100) * 14, u = z0 * 1.2; ride('dad', c + 62 * u + sway * 0.5, 0.92 * u, 6, 56 * u); ride('chenoa', c - 84 * u - sway * 0.6, 0.86 * u, 6, 66 * u); const x = c - 6 * u + sway * 1.6, w = ride('kinan', x, 1.5 * u, 6, 0);
+      for (let i = 0; i < 5; i++) { const q = (t / 34 + i * 9) % 46; g.fillStyle = i % 2 ? '#fff3b0' : '#ff8a3d'; g.fillRect(Math.round(x - w * 0.42 - q * u), Math.round(y - 18 * u - (i % 3) * 7 * u), Math.max(2, Math.round((9 - q / 6) * u)), Math.max(2, Math.round(4 * u))); }
+    },
+    brawl(g, c, y, t) {
+      const turn = Math.floor(t / 1700) % 2, q = t % 1700, hit = q > 520 && q < 1100, e = clamp((q - 520) / 580, 0, 1), up = hit ? Math.sin(e * Math.PI) : 0, step = q < 520 ? q / 520 : q > 1250 ? 1 - (q - 1250) / 450 : 1, K = me(), side = turn ? 1 : -1;
+      const ax = c + side * (19 - 8 * step), bx = c - side * (12 + 15 * (hit ? e : q >= 1100 ? 1 - Math.min(1, (q - 1100) / 600) : 0)), who = turn ? ['mom', SP.mStand, 'kinan', K] : ['kinan', K, 'mom', SP.mStand], pose = q < 400 ? 'run' + Math.floor(q / 60) % 8 : q < 520 ? (turn ? 'broom_a' : 'jab3_a') : q < 880 ? (turn ? 'broom_b' : 'jab3_b') : 'guard';
+      man(g, 'shad', SP.sStand, 'guard', c + 38, y - 1, -1); man(g, 'dad', SP.dStand, 'guard', c - 38, y - 1, 1);
+      man(g, who[2], who[3], hit ? 'hurt' : 'guard', bx, y - up * 16, side, hit ? -side * up * 0.5 : 0); man(g, who[0], who[1], pose, ax, y, -side);
+      if (q > 520 && q < 740) for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + 0.3; for (let r = 3; r < 6 + (q - 520) / 50; r++) { g.fillStyle = i % 2 ? '#ffffff' : '#ffe45c'; g.fillRect(Math.round(c - side * 6 + Math.cos(a) * r), Math.round(y - 13 + Math.sin(a) * r), 2, 2); } }
+    },
+    classic(g, c, y, t) { const b = Math.floor(t / 440) % 2; g.drawImage(SP.kStand || me(), c - 8, y - 18 + b); for (let i = 0; i < 3; i++) g.drawImage(SP.candle, c + 18 + i * 12, y - 13 + Math.round(Math.sin(t / 260 + i))); }
+  };
+})();
+/* the cards that had no picture yet */
+Object.assign(GAME_PICS, (() => {
+  const box = (g, c, x, y, w, h) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.ceil(w), Math.ceil(h)); }, hash = (n) => { const v = Math.sin(n * 127.1) * 43758.5; return v - Math.floor(v); };
+  const night = (g, W1, H1, cs) => cs.forEach((c, i) => box(g, c, 0, H1 * i / cs.length, W1, H1 / cs.length + 1));
+  return {
+    xmas(g, W1, H1, t) {
+      night(g, W1, H1, ['#0f1742', '#16205a', '#213074', '#33488f']); const f = H1 - 8; for (let i = 0; i < 24; i++) box(g, '#fff', hash(i) * W1, hash(i + 40) * H1 * 0.6, 1, 1);
+      box(g, '#eef4ff', 0, f, W1, 8); box(g, '#c3d3f0', 0, f + 4, W1, 4); const hx = Math.round(W1 * 0.14); box(g, '#1b1220', hx - 1, f - 15, 22, 15); box(g, '#b8453c', hx, f - 14, 20, 14); for (let i = 0; i < 9; i++) box(g, '#f4f8ff', hx - 3 + i * 1.5, f - 15 - i, 26 - i * 3, 1.2); box(g, '#ffd98a', hx + 3, f - 10, 5, 4); box(g, '#ffd98a', hx + 12, f - 10, 5, 4);
+      const tx = Math.round(W1 * 0.7); for (let q = 0; q < 4; q++) for (let r = 0; r < 7; r++) box(g, r === 6 ? '#e9f2ff' : '#2f8f4e', tx - (2 + q * 2) - r * 0.9, f - 30 + q * 6 + r, (2 + q * 2) * 2 + r * 1.8, 1); box(g, '#7a4a28', tx - 1, f - 2, 3, 2); box(g, '#ffe45c', tx - 2, f - 34, 4, 4);
+      for (let i = 0; i < 9; i++) box(g, ['#e8364b', '#f6c445', '#6fc8ff', '#ff6fae'][(i + Math.floor(t / 400)) % 4], tx - 7 + (i * 5) % 14, f - 24 + i * 2.4, 2, 2);
+      const im = kinanSprites(progress.outfit).kStand, b = Math.floor(t / 440) % 2, x = Math.round(W1 * 0.45); g.drawImage(im, x, f - im.height + 3 + b); box(g, '#e8364b', x + 3, f - im.height + 1 + b, 10, 4); box(g, '#fff', x + 2, f - im.height + 5 + b, 12, 2); box(g, '#fff', x + 7, f - im.height - 1 + b, 3, 3);
+      for (let i = 0; i < 22; i++) box(g, '#fff', hash(i + 9) * W1, (hash(i + 70) * H1 + t * 0.006) % H1, 1, 1);
+    },
+    classic(g, W1, H1, t) {
+      night(g, W1, H1, ['#3b2a68', '#44307a', '#4d378a']); const f = H1 - 9; box(g, '#1b1220', W1 * 0.12 - 1, 5, 20, 16); box(g, '#ffb06a', W1 * 0.12, 6, 18, 14); box(g, '#ffdc9a', W1 * 0.12, 13, 18, 7); box(g, '#1b1220', W1 * 0.12 + 8, 6, 2, 14);
+      box(g, '#8a5628', 0, f, W1, 9); box(g, '#c98a5a', 0, f, W1, 2); const im = kinanSprites(0).kStand, x = Math.round(W1 * 0.5) - 8; g.drawImage(im, x, f - im.height + Math.floor(t / 440) % 2); for (let i = 0; i < 3; i++) g.drawImage(SP.candle, x + 22 + i * 9, f - 13 + Math.round(Math.sin(t / 260 + i)));
+      for (let y = 0; y < H1; y += 2) box(g, 'rgba(10,8,30,.16)', 0, y, W1, 1);
+    },
+    /* a door that is still shut: nothing says what is behind it */
+    shut(g, W1, H1, t, k, big) {
+      night(g, W1, H1, ['#14122c', '#181534', '#1c183c', '#201b44']); const f = H1 - (big ? 5 : 6), c = Math.round(W1 * (big === 2 ? 0.75 : 0.5)), h = Math.min(42, H1 - 10), w = Math.round(h * 0.62), glow = 0.55 + 0.25 * Math.sin(t / 700);
+      box(g, '#2a2350', 0, f, W1, H1 - f); for (let i = 0; i < 6; i++) box(g, 'rgba(255,214,120,' + (glow * (0.32 - i * 0.05)).toFixed(3) + ')', c - w / 2 - i * 3, f + i * 0.8, w + i * 6, 1);
+      box(g, '#0d0b1e', c - w / 2 - 3, f - h - 3, w + 6, h + 3); box(g, '#5b3a8c', c - w / 2, f - h, w, h); box(g, '#6d49a6', c - w / 2, f - h, w, 2); box(g, '#48307a', c - w / 2 + 3, f - h + 5, w - 6, h * 0.34); box(g, '#48307a', c - w / 2 + 3, f - h * 0.48, w - 6, h * 0.38); box(g, 'rgba(255,228,140,' + glow.toFixed(2) + ')', c - w / 2, f - 1, w, 1);
+      box(g, '#1b1220', c - 6, f - h * 0.55 - 1, 12, 11); box(g, '#f6c445', c - 5, f - h * 0.55, 10, 9); box(g, '#fff3b0', c - 5, f - h * 0.55, 10, 1); box(g, '#1b1220', c - 1, f - h * 0.55 + 3, 2, 4); g.strokeStyle = '#d9dbe8'; g.lineWidth = 2; g.beginPath(); g.arc(c, f - h * 0.55 - 1, 3.6, Math.PI, 0); g.stroke();
+    },
+    nye(g, W1, H1, t, k, big) {
+      night(g, W1, H1, ['#0c1034', '#141a4c', '#1f2566', '#2e347c']); const f = H1 - 6; for (let i = 0; i < 40; i++) box(g, '#c9d4ff', hash(i) * W1, hash(i + 50) * H1 * 0.7, 1, 1);
+      for (let b = 0; b < (big ? 5 : 2); b++) { const p = (t / 1900 + b * 0.37) % 1, x = W1 * (big === 2 ? 0.5 + hash(b + Math.floor(t / 1900 + b * 0.37) * 7) * 0.45 : 0.3 + b * 0.4), y = H1 * (0.2 + 0.2 * hash(b + 3)), r = p * (big ? 20 : 10); for (let i = 0; i < 14; i++) { const a = i * Math.PI / 7; g.globalAlpha = 1 - p; box(g, ['#ffe45c', '#ff6fae', '#6fc8ff', '#7be3a3'][b % 4], x + Math.cos(a) * r, y + Math.sin(a) * r + p * p * 5, 1.4, 1.4); } g.globalAlpha = 1; }
+      for (let i = 0; i < W1 / 9; i++) { const h = 6 + hash(i + 20) * 12; box(g, '#0a0c26', i * 9, f - h, 8, h + 6); for (let q = 0; q < 3; q++) if (hash(i * 3 + q) > 0.4) box(g, '#ffd98a', i * 9 + 1 + q * 2.4, f - h + 2 + q, 1, 1); } box(g, '#dfe8ff', 0, f, W1, 6);
+      const x = W1 * (big === 2 ? 0.75 : 0.5), im = kinanSprites(progress.outfit).kStand; g.drawImage(im, Math.round(x - 8), f - im.height + 1 + Math.floor(t / 440) % 2);
+    }
+  };
+})());
+/* THE BAR: on every page that is not a level, a map or a film */
+UI_ART.paw = [['#ffb45e', 2, 5, 3, 4], ['#ffb45e', 5, 2, 3, 4], ['#ffb45e', 8, 2, 3, 4], ['#ffb45e', 11, 5, 3, 4], ['#ffb45e', 5, 8, 6, 5], ['#ffb45e', 4, 10, 8, 4], ['#ffe0b0', 5, 2, 2, 1], ['#ffe0b0', 8, 2, 2, 1], ['#ffe0b0', 6, 8, 3, 1]];
+const NAV = [['navGames', 'Games', 'pad', () => homeScreen()], ['navShop', 'Shop', 'bag', () => backpackScreen(titleScreen)], ['navRoom', 'Room', 'bed', () => roomScreen(titleScreen)], ['navPets', 'Pets', 'paw', () => petsScreen(titleScreen)], ['navSet', 'Settings', 'gear', () => menuShow(true, 'settings')]];
+let navAway = false;   /* a page opened from the menu of a level or of the map: only Back is there, and it leads back to the level (menuBackTo) */
+function navPaint() {
+  const bar = $('#navBar'), root = document.documentElement, home = el.screen.classList.contains('homescr'), head = !!el.screen.querySelector('.scrhead,.askscr,.nylock');
+  if (home) navAway = false;
+  const on = el.stage.hidden && !owOn && !el.screen.hidden && !el.screen.classList.contains('owmode') && !Cut.on && (home || head) && !navAway && !cupOn() && !el.screen.querySelector('.smlobby');
+  if (root.classList.contains('navon') !== on) { root.classList.toggle('navon', on); bar.hidden = !on; } if (!on) return;
+  if (!bar.firstChild) {
+    bar.innerHTML = '<div class="navin">' + NAV.map(([id, words, pic]) => '<button type="button" id="' + id + '">' + uiImg(pic) + '<span>' + words + '</span></button>').join('') + '</div><span class="navcan" id="navCan" title="Candles for the Shop"></span>';
+    NAV.forEach(([id, , , f]) => $('#' + id).addEventListener('click', () => { AudioSys.init(); SFX.click(); netLeave(); if (id !== 'navSet') menuShow(false); f(); navPaint(); }));
+  }
+  const set = !menuEl.hidden && ['settings', 'move'].includes(menuPage), at = set ? 'navSet' : curScreen === 'room' ? 'navRoom' : curScreen === 'shop' ? 'navShop' : curScreen === 'pets' ? 'navPets' : 'navGames';
+  for (const b of bar.querySelectorAll('button')) { const q = b.id === at; if (b.classList.contains('on') !== q) { b.classList.toggle('on', q); if (q) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); } }
+  root.classList.toggle('navtab', at !== 'navGames');
+  const n = String(progress.wallet || 0), c = $('#navCan'); if (c.dataset.n !== n) { c.dataset.n = n; c.innerHTML = '<i class="candle-ico"></i><b>' + n + '</b>'; }
+}
+setInterval(navPaint, 200);
+new MutationObserver(navPaint).observe(el.screen, { attributes: true, childList: true, attributeFilter: ['class', 'hidden'] });   /* (at once when a page changes, so nothing jumps) */
+new MutationObserver(navPaint).observe(menuEl, { attributes: true, attributeFilter: ['hidden', 'data-page'] });
+/* ==== HOME END ==== */
 function introDue() { return !progress.introSeen && !progress.wmap && !Object.keys(progress.levelsBeaten || {}).length; }
 function playEntry() { if (GUEST && !progress.introSeen) cutGuestIntro(); else if (introDue()) cutIntro(); else worldMapScreen(); }
 /* the title's tip: golden candles found, of every numbered level's one (QA 2026-10-28) */
@@ -45224,17 +45449,7 @@ function startOver() {
 function scrHead(id, title, right, back) {
   return '<div class="scrhead"><button class="btn mback" id="' + id + '" type="button">◀ ' + (back || 'Back') + '</button><h1 class="title"><span class="t2">' + title + '</span></h1><div class="scrright">' + (right || '') + '</div></div>';
 }
-/* the front page of a party game (2026-12-24: it was a page of small print, two or three pages on a phone): who is in it on a stage, one
-   line, the big buttons. Its rules are cards on a page of their own. cast: [picture, name, a few words]; tiles: [id, colour, picture, words, small line] */
 const gamePic = (c, fig) => '<img alt="" src="' + c.toDataURL() + '" style="--w:' + c.width + ';--h:' + c.height + '" class="' + (fig ? 'fig' : 'ride') + '">';   /* a figure: whole screen pixels to one of the game's (--z) */
-function gameHome(back, name, right, cast, line, tiles) {
-  showScreen(scrHead(back, name, right) +
-    '<ul class="gcast">' + cast.map(([pic, n, w]) => '<li><span class="gpic">' + pic + '</span><b>' + n + '</b><small>' + w + '</small></li>').join('') + '</ul>' +
-    '<p class="lede mid">' + line + '</p>' +
-    '<div class="mgrid mbig ghome" style="--n:' + tiles.length + '">' + tiles.map(([id, cls, , words, sub]) => '<button class="mitem big ' + cls + '" id="' + id + '" type="button" data-sub="' + sub + '">' + words + '</button>').join('') + '</div>');
-  tiles.forEach(([id, , pic]) => uiIco('#' + id, uiPic(pic)));
-  el.screen.querySelector('.scrc').classList.add('fillscr');
-}
 function gameHow(back, name, cards, go) {
   showScreen(scrHead(back, name + ' <small>How to play</small>') + '<ul class="howto">' + cards.map(([pic, words, cls]) => '<li' + (cls ? ' class="' + cls + '"' : '') + '>' + uiImg(pic) + '<span>' + words + '</span></li>').join('') + '</ul>');
   el.screen.querySelector('.scrc').classList.add('fillscr');
@@ -45265,7 +45480,7 @@ function howToScreen(back, tab) {   /* back: where Back goes (the title by defau
       li(uiImg('glove'), '<b>Family Brawl:</b> knock everybody else off the stage. 👊 (Z) hits, ✨ (X) is a special move, 🛡 (C) blocks.') +
       li(uiImg('kart'), '<b>Family Kart:</b> race the family. Hold <b>HOP</b> in a corner to drift, and let go when it sparks: boost! <b>ITEM</b> uses what a gift box gave you.') +
       li(uiImg('brick'), '<b>World Builder:</b> make your own levels, up to 3 screens tall, and play them. It keeps 50.') +
-      li(uiImg('menu'), 'They all wait on the <b>title screen</b>, and in <b>Menu</b> under <b>All games</b>. Beat more levels to open more stages and tracks.') + '</ul>' +
+      li(uiImg('menu'), 'They all wait on the first screen, side by side (<b>Games</b>). Beat more levels to open more stages and tracks.') + '</ul>' +
       '<p class="tiny">Phone or tablet: turn it sideways, the big buttons are in the corners. Keyboard: ← → move · SPACE jump · X kick · Esc or P opens the menu. A gamepad works too (B runs).</p>',
     story: () => "<p class='lede'>It's Kinan's <b>11th birthday</b> in <b>Saskatoon</b>. In his bedroom sits a present from big bro <b>Shad</b>, and the card says: &quot;Don't open this until I get there!&quot;</p>" +
       "<p class='lede'>Kinan peeks. A scared little glitch named <b>Glitchy</b> bursts out of the box and out of the window, and everything he touches goes wild: walking socks, toy-brick monsters, candles everywhere.</p>" +
@@ -45362,6 +45577,7 @@ function backpackScreen(from) {
     '<p class="eyebrow">Hat locker · beat levels to unlock hats · ' + stars + ' so far</p><div class="hatrow">' + hats + '</div>' +
     (progress.friendsUnlocked.length ? '<p class="eyebrow">Friend Assist · choose at most one</p><div class="btnrow friendrow">' + friendLoadoutHTML() + '</div>' : '')   /* (only a save from the old stages has them: "Unlock in World 2" never came true) */
   ));
+  curScreen = 'shop';
   shopMsg = ''; $('#roomSign').addEventListener('click', () => { SFX.click(); shopConfirm = null; roomScreen(() => backpackScreen(backpackFrom), sx); });
   bindPetLoadout(el.screen, () => backpackScreen(from));
   refreshMenuCounters(shopX());   /* the header wallet follows the shop (round-2 P8/M7) */
@@ -45390,6 +45606,7 @@ function petsScreen(back) {
     '<p class="lede mid">Take one cat and one dog. Their powers work all by themselves.</p>' +
     '<div class="petgrid">' + petCardsHTML() + '</div>'
   );
+  curScreen = 'pets';
   el.screen.querySelector('.scrc').classList.add('fillscr');
   $$('.petcard[data-equip]', el.screen).forEach((b) => b.addEventListener('click', () => {
     if (b.disabled) return;
@@ -46172,7 +46389,7 @@ function ending() {
     '<li><b>Big Bro (Shad)</b> as The Construction Slammer (carpenter apprentice, and the guy who made this game)</li>' +
     '</ul>' +
     '<div class="btnrow"><button class="btn go" type="button" id="mapBtn">Stage map</button>' +
-    '<button class="btn" type="button" id="titleBtn">Title screen</button>' +
+    '<button class="btn" type="button" id="titleBtn">All games</button>' +
     '<button class="btn ghost" type="button" id="againBtn">Play final again</button></div>' +
     '<p class="tiny">Made with love, pixels and far too many candles. 💛</p>'
   );
@@ -48687,15 +48904,7 @@ function smashMenu() {
   endSmash();
   Music.play('title');
   el.stageLbl.textContent = 'FAMILY BRAWL';
-  gameHome('smBack', 'Family Brawl', '', SMASH_ORDER.map((w) => [gamePic(fighterImage({ who: w, vx: 0, onGround: true, anim: 0, look: lookFor(w) }), 1), SMASH_CHARS[w].name, SMASH_DESC[w]]),
-    '<b>Knock everyone else off the stage.</b> 3 hearts each; last one standing wins.', [['smCpu', 'c-go', 'robot', 'Fight the computer', 'Up to ' + (SMASH_MAX - 1) + ' at once']]
-      .concat(twoCan() ? [['smLocal', 'c-map', 'glove', 'Two players', padList().length > 1 ? 'Two gamepads' : 'On one keyboard']] : [], [['smPrac', 'c-red', 'spark', 'Practice', 'Try every move']], [['smOnline', 'c-pets', 'globe', 'Play online', 'Up to 5 players'], ['smHow', 'c-shop', 'how', 'How to play', 'Moves and items']]));
-  $('#smHow').addEventListener('click', () => { SFX.click(); gameHow('smHowBack', 'Family Brawl', BRAWL_HOW, smashMenu); });
-  $('#smOnline').addEventListener('click', () => { AudioSys.init(); SFX.click(); smashOnlineScreen(); });
-  $('#smPrac').addEventListener('click', () => { SFX.click(); picksLoad(); practiceStart(smashPicks.p1); });
-  const lb = $('#smLocal'); if (lb) lb.addEventListener('click', () => { AudioSys.init(); SFX.click(); smashPickScreen('local'); });
-  $('#smCpu').addEventListener('click', () => { AudioSys.init(); SFX.click(); smashPickScreen('cpu'); });
-  $('#smBack').addEventListener('click', () => { SFX.click(); netLeave(); titleScreen(); });
+  homeScreen('brawl');
 }
 /* what the pick page starts with: his last choices (progress.brawl), and the game's own difficulty for the computers until he chose there (2026-12-25, the review:
    EASY on the title screen started two Medium computers) */
@@ -51174,14 +51383,7 @@ function kartMenu() {
   Music.play('title');
   el.stageLbl.textContent = 'FAMILY KART';
   kartCup = null;
-  gameHome('kBack', 'Family Kart', cupShelf(), KART_ORDER.map((w) => [gamePic(kartCard(w), 0), KART_DRIVERS[w].name, KART_DRIVERS[w].ride]),
-    '<b>Five drivers. Five very different rides.</b> Three laps, gift boxes full of birthday items, and candles for the Party Shop.',
-    [['kRace', 'c-go', 'flag', 'Race the computer', 'You against the family'], ['kOnline', 'c-pets', 'globe', 'Race online', 'Up to 5 players'], ...(lapStory() ? [['kLap', 'c-story', 'story', 'The Last Lap', 'The story: fix the old car']] : []), ['kHow', 'c-shop', 'how', 'How to play', 'Driving and items']]);
-  if ($('#kLap')) $('#kLap').addEventListener('click', () => { AudioSys.init(); SFX.click(); lapThen((M) => M.enter()); });
-  $('#kHow').addEventListener('click', () => { SFX.click(); gameHow('kHowBack', 'Family Kart', KART_HOW(), kartMenu); });
-  $('#kRace').addEventListener('click', () => { AudioSys.init(); SFX.click(); kartPickScreen(); });
-  $('#kOnline').addEventListener('click', () => { AudioSys.init(); SFX.click(); kartOnlineScreen(); });
-  $('#kBack').addEventListener('click', () => { SFX.click(); netLeave(); titleScreen(); });
+  homeScreen('kart');
 }
 /* the three helps: what each one does is in its name (title: in a sentence) */
 const kAssistSay = () => '🛞 Steering ' + (progress.kartAssist === false ? 'OFF' : 'ON'), kGasSay = () => '⛽ Auto GAS ' + (kartAutoGas() ? 'ON' : 'OFF'), kTiltSay = () => '📱 Tilt ' + (progress.kartTilt ? 'ON' : 'OFF');
