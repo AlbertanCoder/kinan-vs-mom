@@ -123,7 +123,7 @@ const TOOLS = {
   a: [['shelf', '➖', 'Shelf'], ['block', '🧱', 'Block'], ['spring', '🔴', 'Spring'], ['thing', '🌳', 'Things'], ['rub', '🧽', 'Rub out']],
   t: [['draw', '✏️', 'Draw'], ['move', '✋', 'Bend'], ['up', '⛰️', 'Hill'], ['ramp', '🚧', 'Ramp'], ['boost', '⏩', 'Boost'], ['ice', '🧊', 'Ice'], ['thing', '🌳', 'Things'], ['start', '🏁', 'Start']]
 };
-const HELP = { shelf: 'Drag to make a shelf. You can jump up through it.', block: 'Blocks are solid, like a wall.', spring: 'Put a spring on the floor or on a block. Boing!', rub: 'Drag over things to take them off.', draw: 'Draw a loop with your finger. Go all the way round!', move: 'Drag a white dot to bend the road.', up: 'Tap the road for a hill. Tap it again: bigger, huge, gone.', ramp: 'Tap the road for a jump. Tap it again to take it off.', boost: 'Tap the road for a speed boost. Tap it again to take it off.', ice: 'Tap the road for slippery ice. Tap it again to take it off.', start: 'Tap the road where the race starts.', thing: 'Tap to put it there. Tap it again: bigger, smaller, gone.' };
+const HELP = { shelf: 'Drag to make a shelf. You can jump up through it.', block: 'Blocks are solid, like a wall.', spring: 'Put a spring on the floor or on a block. Boing!', rub: 'Drag over things to take them off.', draw: 'Draw a loop. Go all the way round!', move: 'Drag a white dot to bend the road.', up: 'Tap the road for a hill. Tap it again: bigger, huge, gone.', ramp: 'Tap the road for a jump. Tap it again to take it off.', boost: 'Tap the road for a speed boost. Tap it again to take it off.', ice: 'Tap the road for slippery ice. Tap it again to take it off.', start: 'Tap the road where the race starts.', thing: 'Tap to put it there. Tap it again: bigger, smaller, gone.' };
 const MOVN = { roomba: 'Robot vacuums', orange: 'Rolling oranges', brick: 'Toy bricks', ball: 'Bouncy balls', gumdrop: 'Gumdrops', plow: 'A snowplow', geyser: 'Frosting geysers' };
 function edit(id) { const o = find(id); if (!o) { X.menu('party'); return; } el.stage.classList.remove('smashmode', 'kartmode'); view = { id: id, tool: id[0] === 'a' ? 'shelf' : o.pts.length ? 'move' : 'draw', hist: [], twin: true }; Music.play('title'); screen(); }
 const learned = () => G.progress.bLearn || {};
@@ -167,8 +167,8 @@ function again(d, i) { const n = next(d[i]); if (n < 0) { d.splice(i, 1); SFX.po
 /* the 30-second lesson: one real stage or track, step by step */
 function guide(o) {
   if (view.tool === 'thing' && !learned().thing) return o.d ? 'Now tap it again to make it <b>bigger</b>!' : view.id[0] === 'a' ? '<b>Pick a thing</b>, then tap your stage.' : '<b>Pick a thing</b>, then tap next to the road.';
-  if (view.id[0] === 'a') { if (learned().arena) return ''; if (!o.t.some((q) => q[2] === 7)) return '<b>Drag your finger</b> up here to make a shelf.'; if (!o.t.some((q) => q[2] === 6)) return 'Nice! Now press <b>🔴 Spring</b> and tap the floor.'; return 'Ready! Press <b>▶ Fight!</b>'; }
-  if (learned().track) return ''; if (!o.pts.length) return '<b>Draw a loop</b> with your finger. All the way round!'; if (!o.ramp.length) return 'Wow, a race track! Press <b>🚧 Ramp</b> and tap the road.'; return 'Ready! Press <b>▶ Race!</b>';
+  if (view.id[0] === 'a') { if (learned().arena) return ''; if (!o.t.some((q) => q[2] === 7)) return '<b>Drag</b> up here to make a shelf.'; if (!o.t.some((q) => q[2] === 6)) return 'Nice! Now press <b>🔴 Spring</b> and tap the floor.'; return 'Ready! Press <b>▶ Fight!</b>'; }
+  if (learned().track) return ''; if (!o.pts.length) return '<b>Draw a loop</b>, all the way round!'; if (!o.ramp.length) return 'Wow, a race track! Press <b>🚧 Ramp</b> and tap the road.'; return 'Ready! Press <b>▶ Race!</b>';
 }
 function screen() {
   const o = find(view.id); if (!o) { view = null; X.menu('party'); return; } const k = o.id[0];

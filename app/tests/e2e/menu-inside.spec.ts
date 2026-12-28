@@ -28,14 +28,14 @@ test('the same places in a level, a race and a fight: Resume, start over first, 
   await expect(page.locator('#petsBtnP')).toBeHidden(); await expect(page.locator('#padBtnP')).toBeHidden(); expect(await page.evaluate(() => [...document.querySelectorAll('#menuMore .mitem')].filter((e) => e.getBoundingClientRect().width > 1).map((e) => e.id))).toEqual(['jumpBtnP', 'howBtn', 'roomBtn']);   /* (only what can be done here) */ await page.keyboard.press('Escape'); await expect(page.locator('#resumeBtn')).toBeVisible(); await page.keyboard.press('Escape');
   await page.evaluate(() => (window as any).__k11.kart.start({ track: 'bedroom', players: [{ who: 'kinan' }] })); await page.waitForTimeout(5500);   /* (after the countdown: before it nothing is lost, so nothing asks) */ await page.locator('#menuBtn').click();
   expect(await big(page)).toEqual(['resumeBtn', 'restartBtn', 'resetKartBtn', 'mapBtnP', 'settingsBtn', 'howBtn', 'titleBtnP']); await expect(page.locator('#petsBtnP')).toBeHidden(); await expect(page.locator('#jumpBtnP')).toBeHidden(); expect(await page.locator('#mapBtnP').getAttribute('data-sub')).toBe('Another ride, another track');
-  await page.locator('#titleBtnP').click(); await expect(page.locator('#titleBtnP')).toHaveText(/^Sure\? (Tap|Press) again$/); await page.waitForTimeout(400); await page.locator('#titleBtnP').click(); await expect(page.locator('.homescr')).toBeVisible();
+  await page.locator('#titleBtnP').click(); await expect(page.locator('#titleBtnP')).toHaveText(/^Sure\? (Tap|Press) (again|to (restart|leave))$/); await page.waitForTimeout(400); await page.locator('#titleBtnP').click(); await expect(page.locator('.homescr')).toBeVisible();
   await page.evaluate(() => (window as any).__k11.smash.start({ arena: 0, players: [{ who: 'kinan' }, { who: 'mom', cpu: true }] })); await page.waitForTimeout(400); await page.locator('#menuBtn').click();
   expect(await big(page)).toEqual(['resumeBtn', 'restartBtn', 'movesBtn', 'mapBtnP', 'settingsBtn', 'howBtn', 'titleBtnP']); await expect(page.locator('#resetKartBtn')).toBeHidden();
 });
 
 test('leaving a level before its first flag asks once, starting over always does', async ({ page }) => {
   await boot(page); await level(page); await page.keyboard.press('Escape');
-  for (const q of ['#restartBtn', '#titleBtnP', '#mapBtnP']) { await page.locator(q).click(); await expect(page.locator(q)).toHaveText(/^Sure\? (Tap|Press) again$/); await expect(page.locator('#menu')).toBeVisible(); }
+  for (const q of ['#restartBtn', '#titleBtnP', '#mapBtnP']) { await page.locator(q).click(); await expect(page.locator(q)).toHaveText(/^Sure\? (Tap|Press) (again|to (restart|leave))$/); await expect(page.locator('#menu')).toBeVisible(); }
   await page.waitForTimeout(400); await page.locator('#mapBtnP').click(); await expect(page.locator('#screen.owmode')).toBeVisible();
 });
 
@@ -127,7 +127,7 @@ test('The 2026 Original: its map is one of the pages, nothing lies over anything
 
 test('a warning is red, not the gold of Resume; the seven games fit on a phone held sideways without an arrow', async ({ browser }) => {
   const { c, page } = await phone(browser, 844, 390); expect(await page.evaluate(() => [...document.querySelectorAll('.hedge')].filter((e) => e.getBoundingClientRect().width > 1).length)).toBe(0); expect(await page.evaluate(() => [...document.querySelectorAll('.hcard')].every((e) => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; }))).toBe(true);
-  await level(page); await page.locator('#menuBtn').click(); await page.locator('#restartBtn').click(); await expect(page.locator('#restartBtn')).toHaveText(/^Sure\? (Tap|Press) again$/); await page.waitForTimeout(250); const [r, g, b] = await page.evaluate(() => getComputedStyle(document.querySelector('#restartBtn')!).backgroundColor.match(/\d+/g)!.map(Number)); expect(r).toBeGreaterThan(180); expect(g).toBeLessThan(90); expect(b).toBeLessThan(100); await c.close();
+  await level(page); await page.locator('#menuBtn').click(); await page.locator('#restartBtn').click(); await expect(page.locator('#restartBtn')).toHaveText(/^Sure\? (Tap|Press) (again|to (restart|leave))$/); await page.waitForTimeout(250); const [r, g, b] = await page.evaluate(() => getComputedStyle(document.querySelector('#restartBtn')!).backgroundColor.match(/\d+/g)!.map(Number)); expect(r).toBeGreaterThan(180); expect(g).toBeLessThan(90); expect(b).toBeLessThan(100); await c.close();
 });
 
 test('closed stages and tracks say their name and what opens them, and beating levels opens the stages (somebody new never sees The 2026 Original)', async ({ page }) => {

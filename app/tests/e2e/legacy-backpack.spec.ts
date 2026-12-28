@@ -15,7 +15,7 @@ test.describe('The Backpack and the Pets screen', () => {
     const errors = watchErrors(page);
     await page.goto(GAME_URL);
     await page.locator('#navPets').click();
-    await expect(page.locator('#screen h1.title')).toHaveText('Pets');
+    await expect(page.locator('#screen h1.title')).toHaveText(/^Pets/);   /* (its one line of help stands beside it) */
     await expect(page.locator('.petcard')).toHaveCount(6);
     await expect(page.locator('#screen .hatrow, #screen .shopgrid, #screen input')).toHaveCount(0);
     await page.locator('#navGames').click();   /* (2026-12-28: a page of the bar, so the bar is the way home) */

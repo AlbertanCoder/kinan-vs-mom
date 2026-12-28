@@ -367,20 +367,20 @@ function openCard(h) {
     if (openCard.fromIdx !== h.idx || !B.pick) { openCard.fromIdx = h.idx; openCard.from = v; }
     wire(p, () => { B.g[h.idx] = 0; delete b.gifts[h.idx]; }); return;
   }
-  if (h.k === 'candle') { wire(card('<i class="candle-ico"></i> Candle', '<p>Drag it with your finger to move it.</p>', del), () => b.candles.splice(h.i, 1)); return; }
-  if (h.k === 'checkpoint') { wire(card('🚩 Checkpoint', '<p>When you lose all your hearts, you come back here. Drag it with your finger to move it.</p>', del), () => { delete b.checkpoint; }); return; }
+  if (h.k === 'candle') { wire(card('<i class="candle-ico"></i> Candle', '<p>Drag it to move it.</p>', del), () => b.candles.splice(h.i, 1)); return; }
+  if (h.k === 'checkpoint') { wire(card('🚩 Checkpoint', '<p>When you lose all your hearts, you come back here. Drag it to move it.</p>', del), () => { delete b.checkpoint; }); return; }
   if (h.k === 'old') {   /* the boss that came along with a copied stage */
     const p = card('👑 ' + escAttr(LV[b.boss].boss.title), '<p>It came along from the story. Beat it and you win the level.</p><p class="tiny">Do you want your own boss? Take this one away, or put your boss room down: it takes its place.</p>', (X.open('boss') ? '<button type="button" class="bopt" id="cdMake">🛠 Make my own boss</button>' : '') + del);
     wire(p, () => { if (!b.goal) b.goal = [Math.min(b.w - 4, b.bossAt + 13), GROUND - 1]; delete b.boss; delete b.bossAt; toast('Boss gone! A 🚩 finish flag is there now: move it anywhere.', 2400); });
     const m = $('#cdMake', p); if (m) m.addEventListener('click', () => { SFX.click(); start('boss'); }); return;
   }
-  if (h.k === 'goal') { card('🚩 Finish flag', '<p>Touch it and you win. Drag it with your finger to move it.</p>'); return; }
+  if (h.k === 'goal') { card('🚩 Finish flag', '<p>Touch it and you win. Drag it to move it.</p>'); return; }
   if (h.k === 'start') {
     const p = card('🧒 Kinan', '<p class="tiny">Drag him to start somewhere else. What can he do in this level?</p>' + X.moveRows());
     X.bindMoves(p, () => openCard(h)); wire(p, () => {}); return;
   }
   const t = b.x.t[h.i], tool = X.tool(t[0]), box = tool.how === 'box', set = (f) => { X.push(); const q = t.slice(); f(q); b.x.t[h.i] = q; X.commit(); X.sync(); SFX.click(); openCard(h); };
-  let body = '<p class="tiny">Drag it with your finger to move it.</p>'; const step = (label, k) => '<div class="mrow"><b>' + label + '</b><div class="mchips">' + chip(false, 'data-len="' + k + ':-1"', '−') + '<span class="mnumb">' + t[k] + '</span>' + chip(false, 'data-len="' + k + ':1"', '+') + '</div></div>';
+  let body = '<p class="tiny">Drag it to move it.</p>'; const step = (label, k) => '<div class="mrow"><b>' + label + '</b><div class="mchips">' + chip(false, 'data-len="' + k + ':-1"', '−') + '<span class="mnumb">' + t[k] + '</span>' + chip(false, 'data-len="' + k + ':1"', '+') + '</div></div>';
   if (box && tool.dir !== 'v') body += step(t[0] === 'mover' ? 'How far' : 'Wide', 3); if (box && tool.dir !== 'h') body += step(tool.dir === 'v' ? 'Long' : 'Tall', 4);
   const sp = t[0] === 'mover' ? (Number.isInteger(t[5]) ? t[5] : 1) : Number.isInteger(t[6]) ? t[6] : 1;
   if (t[0] === 'mover' || t[0] === 'belt') body += row('Speed', 'sp', nums(['Slow', 'Normal', 'Fast']), sp);

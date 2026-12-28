@@ -15,7 +15,7 @@ const {
   stageName, stopTyping, T, themesOpen, tileAt, titleScreen, toast, uiImg, W, worldOpen, xmasOpen, FX, fxSet, mineSig, applyAutoRun, screenPage, talkEnd
 } = G;
 const BTOOLS = [
-  { id: 'ground', icon: '🟫', name: 'Ground', tile: 1, what: 'ground', help: 'The ground you walk on. Tap to put one down, or drag your finger to paint lots at once.' },
+  { id: 'ground', icon: '🟫', name: 'Ground', tile: 1, what: 'ground', help: 'The ground you walk on. Tap to put one down, or drag to paint lots at once.' },
   { id: 'brick', icon: '🧱', name: 'Bricks', tile: 2, what: 'bricks', help: 'Solid blocks. Stand on them or bump them with your head. Drag to paint a wall, a bridge or a tower.' },
   { id: 'gift', icon: '🎁', name: 'Gift block', tile: 3, what: 'gift blocks', help: 'Bump it from below and something pops out. Tap a gift block again to change what is inside: a candle, a Party Popper, cake or a heart.' },
   { id: 'shelf', icon: '➖', name: 'Shelf', tile: 7, what: 'a shelf', help: 'You can jump up through a shelf from below and land on top. Great for climbing up high.' },
@@ -274,7 +274,7 @@ function builderMenu() {
     const b = all[Number(x.dataset.del)]; if (!b) return; SFX.click();
     sure(x, () => {   /* two taps, like the shop's buy: no browser popup that a harness can swallow */
       const k = all.indexOf(b); if (k < 0) return; all.splice(k, 1); save();
-      toast('<b>' + escAttr(b.name) + '</b> deleted · ' + all.length + ' of ' + BMAXN + ' levels left', 1800);
+      toast('<b>' + escAttr(b.name) + '</b> deleted. You have ' + all.length + ' of ' + BMAXN + ' levels', 1800);
       menuAgain();
     });
   }));
@@ -960,7 +960,7 @@ function drawBuilder() {
    cases are solved. Every piece has a lesson of about 30 seconds in a little level of its own (LESSONS).
    ============================================================ */
 const XTOOLS = [
-  { id: 'hill', name: 'Hill', how: 'hill', group: 'Ground', help: 'Put your finger where the hill starts and drag along the way it should go: up or down. The ground under it fills in by itself. Pick a gentle or a steep hill in the row under the tools.' },
+  { id: 'hill', name: 'Hill', how: 'hill', group: 'Ground', help: 'Start where the hill starts and drag along the way it should go: up or down. The ground under it fills in by itself. Pick a gentle or a steep hill in the row under the tools.' },
   { id: 'ice', name: 'Ice', how: 'paint', tile: 20, what: 'ice', group: 'Ground', help: 'Slippery ground. Drag to paint it. Kinan is slow to start on it and slow to stop.' },
   { id: 'crate', name: 'Crate', how: 'paint', tile: 23, what: 'crates', group: 'Ground', help: 'A wooden box you can stand on. A butt slam from above (▼ in the air) smashes it.' },
   { id: 'crack', name: 'Cracked floor', how: 'paint', tile: 22, what: 'cracked floor', group: 'Ground', help: 'It looks like floor, but a butt slam (▼ in the air) breaks through it. Good for hiding a way down.' },
@@ -1556,7 +1556,7 @@ const drawIt = (id, say, m, drag) => ({ say: say, mark: m, paint: !!toolOf(id).t
 const tapIt = (id, say, m) => ({ say: say, mark: m, done: () => xCount(id, m) > 0 });
 const wall = (F, x, top) => F(x, top, x + 1, 10, 1), hole = (F, x0, x1) => F(x0, 11, x1, 14, 0);
 const LESSONS = {
-  hill: { lay: (F) => { F(20, 6, 43, 10, 1); }, goal: [34, 5], steps: [{ say: 'A wall! Put your finger on the grass and <b>drag up</b> to the top.', mark: [10, 6, 19, 10], drag: [10, 10, 19, 6], done: () => xFilled((v) => v >= 10 && v <= 13, [17, 5, 20, 7]) > 0 }], tip: 'Run up your hill!' },
+  hill: { lay: (F) => { F(20, 6, 43, 10, 1); }, goal: [34, 5], steps: [{ say: 'A wall! Start on the grass and <b>drag up</b> to the top.', mark: [10, 6, 19, 10], drag: [10, 10, 19, 6], done: () => xFilled((v) => v >= 10 && v <= 13, [17, 5, 20, 7]) > 0 }], tip: 'Run up your hill!' },
   ladder: { lay: (F) => { F(20, 4, 43, 10, 1); }, goal: [34, 3], steps: [drawIt('ladder', 'Too high to jump! <b>Drag up</b> the wall to make a ladder.', [19, 4, 19, 10], [19, 10, 19, 4])], tip: 'Hold ▲ to climb your ladder.' },
   vine: { lay: (F) => { F(20, 4, 43, 10, 1); }, goal: [34, 3], steps: [drawIt('vine', 'Grow a vine: <b>drag up</b> along the wall.', [19, 4, 19, 10], [19, 10, 19, 4])], tip: 'Hold ▲ to climb your vine.' },
   water: { lay: (F) => { F(14, 11, 26, 13, 0); }, things: { candles: [[17, 13], [20, 12], [23, 13]] }, steps: [drawIt('water', 'An empty pool. <b>Drag a box</b> over it to fill it up.', [14, 11, 26, 13])], tip: 'Press JUMP again and again to swim.' },
