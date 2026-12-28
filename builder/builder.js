@@ -150,6 +150,39 @@ function bThumb(c, b) {
   if (b.goal) dot(b.goal[0], b.goal[1], '#ff3b5c', true);
   if (b.boss != null) dot(b.bossAt + 13, GROUND - 2, '#ff2d55', true);
 }
+/* A LEVEL'S CARD SHOWS THE LEVEL ITSELF (Shad, 2026-12-28: "like a real game UI"): its start, drawn by the game's own hand, dot for dot. One card at a time, only for cards on the
+   page he sees, and kept until the level changes. Until it is there, and if it cannot be drawn, the simple picture above stays */
+const bScenes = new Map(); let bSceneQ = [], bSceneT = 0;
+const bSceneKey = (b) => { let h = 7; const s = JSON.stringify(b, (k, v) => (k === 'name' || k === 'best' || k === 'won' || k === 'at' ? undefined : v)); for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return h + '|' + s.length + '|' + cv.width + 'x' + cv.height; };
+function bScenePic(b) {
+  const key = bSceneKey(b); if (bScenes.has(key)) return bScenes.get(key);
+  const F = ['L', 'P', 'foes', 'candles', 'items', 'bosses', 'shots', 'camX', 'camY', 'viewW', 'viewH', 'builder'], keep = {}; F.forEach((k) => { keep[k] = G[k]; });
+  let pic = null;
+  try {
+    const g = isNew(b) ? mineCells(b) : gridUnpack(b.g, b.w * bRows(b)); if (!g) return null;
+    const B = { b: b, g: g, tool: 'move', block: 'ground', recent: [], undo: [], redo: [], zoom: 1, map: false, pic: true, cam: Math.max(0, Math.min(b.start[0] * T - 56, b.w * T - cv.width)), camY: Math.min(b.start[1] * T + 72, ROWS * T) - cv.height };
+    G.P = null; G.foes = []; G.candles = []; G.items = []; G.bosses = []; G.shots = []; G.builder = B; bSyncL(); G.picFrame();
+    pic = document.createElement('canvas'); pic.width = cv.width; pic.height = cv.height; pic.getContext('2d').drawImage(cv, 0, 0); pic.foot = Math.round((b.start[1] + 1) * T - B.camY); pic.at = Math.round(b.start[0] * T - B.cam);
+  } catch (e) { pic = null; if (window.console) console.warn('card', e); }
+  F.forEach((k) => { G[k] = keep[k]; }); G.ctx.clearRect(0, 0, cv.width, cv.height);
+  if (bScenes.size > 24) bScenes.delete(bScenes.keys().next().value); bScenes.set(key, pic); return pic;
+}
+function bSceneCard(c, b) {
+  const pic = bScenePic(b); if (!pic || !c.isConnected) return;
+  const dpr = Math.min(3, window.devicePixelRatio || 1), w = Math.round(c.clientWidth * dpr), h = Math.round(c.clientHeight * dpr); if (w < 20 || h < 20) return;
+  const f = Math.max(1, Math.round(dpr * 0.7), Math.ceil(w / pic.width)), sw = Math.min(pic.width, Math.ceil(w / f)), sh = Math.min(pic.height, Math.ceil(h / f)), x = c.getContext('2d');
+  const sx = Math.max(0, Math.min(pic.at - Math.round(sw * 0.16), pic.width - sw)), sy = Math.max(0, Math.min(pic.foot + Math.round(sh * 0.2) - sh, pic.height - sh));   /* he stands at the left, on ground a fifth of the picture high */
+  c.width = w; c.height = h; x.imageSmoothingEnabled = false; x.drawImage(pic, sx, sy, sw, sh, 0, 0, sw * f, sh * f); c.classList.add('real');
+}
+function bSceneRun() {
+  bSceneT = 0; if (G.builder || el.screen.hidden) { bSceneQ = []; return; }   /* he is in a level by now */
+  let q; while ((q = bSceneQ.shift()) && !q[0].isConnected); if (q) bSceneCard(q[0], q[1]); if (bSceneQ.length) bSceneT = setTimeout(bSceneRun, 30);
+}
+function bSceneCards(list) {
+  bSceneQ = []; if (!window.IntersectionObserver) return;
+  const see = new IntersectionObserver((en) => { en.forEach((e) => { if (!e.isIntersecting) return; see.unobserve(e.target); bSceneQ.push([e.target, list(e.target)]); }); if (bSceneQ.length && !bSceneT) bSceneT = setTimeout(bSceneRun, 60); });
+  $$('canvas[data-thumb]', el.screen).forEach((c) => see.observe(c));
+}
 /* what a card says about its level: beaten the way it is now, a boss even the robot can't beat, a heavy one */
 function bBadges(b) {
   const sig = b.won || b.x && b.x.boss ? mineSig(b) : '', won = b.won && b.won === sig, d = b.x && BO.roomOf(b) && b.x.boss && b.x.boss.bot;
@@ -188,7 +221,7 @@ function builderMenu() {
       const k = all.indexOf(b), own = LV[b.theme].place;
       return '<li class="bcard"><canvas width="180" height="60" data-thumb="' + k + '" aria-hidden="true"></canvas>' +
         '<input class="bname" data-k="' + k + '" maxlength="24" value="' + escAttr(b.name) + '" aria-label="Level name">' +
-        '<span class="tiny">' + (own === b.name ? '' : escAttr(own) + ' · ') + bSizeName(b) + (isNew(b) ? ' · ✨ new pieces' : '') + bBadges(b) + '</span>' +
+        '<span class="tiny">' + (own === b.name ? '' : escAttr(own) + ' · ') + bSizeName(b) + bBadges(b) + '</span>' +
         '<span class="bcardbtns"><button class="btn small go" type="button" data-play="' + k + '">▶ Play</button> <button class="btn small" type="button" data-edit="' + k + '">🔨 Build</button> <button class="btn small bdots" type="button" data-more="' + k + '" aria-expanded="false" aria-label="More for ' + escAttr(b.name) + '">•••</button></span>' +
         '<span class="bcardmore"><button class="btn small" type="button" data-share="' + k + '">📤 Share</button> <button class="btn small" type="button" data-move="' + k + '">' + (bFolder === 'done' ? '↩ Work on it' : '✅ Finished') + '</button> ' +
         (isNew(b) || full ? '' : '<button class="btn small" type="button" data-renew="' + k + '">✨ New copy</button> ') + '<button class="btn small bdel" type="button" data-del="' + k + '">Delete</button> <button class="btn small ghost" type="button" data-less>◀ Back</button></span></li>';
@@ -223,6 +256,7 @@ function builderMenu() {
   const kk = $('#kkGo'); if (kk) kk.addEventListener('click', () => { SFX.click(); KP.open(); });
   if (bFolder === 'worlds') WD.listBind(el.screen, builderMenu); if (bFolder === 'party') PT.listBind(el.screen, builderMenu); if (bFolder === 'learn') FM.listBind(el.screen);
   $$('canvas[data-thumb]', el.screen).forEach((c) => bThumb(c, all[Number(c.dataset.thumb)]));
+  bSceneCards((c) => all[Number(c.dataset.thumb)]);
   $$('[data-folder]', el.screen).forEach((x) => x.addEventListener('click', () => { SFX.click(); bFolder = x.dataset.folder; builderMenu(); }));
   $$('[data-hkeep]', el.screen).forEach((x) => x.addEventListener('click', () => { SFX.click(); if (isFull()) { toast(FULL, 2200); return; } const b = held.splice(Number(x.dataset.hkeep), 1)[0]; if (!b) return; pracKeep(b); builderMenu(); toast(keptSay(b), 2600); }));
   $$('[data-hthrow]', el.screen).forEach((x) => x.addEventListener('click', () => { SFX.click(); sure(x, () => { held.splice(Number(x.dataset.hthrow), 1); menuAgain(); }); }));
@@ -418,6 +452,7 @@ function bUndo() { const B = G.builder; if (!B || !B.undo.length) return; B.redo
 function bRedo() { const B = G.builder; if (!B || !B.redo.length) return; B.undo.push(bSnap()); bRestore(B.redo.pop()); SFX.click(); }
 /* ---- the toolbar: tools along the top, what the tool can do under them, and the big buttons along the bottom.
    On a small screen the bottom buttons show only their pictures (.bl words hidden, .bs short words shown). ---- */
+const BSHORT = { gift: 'Gift', spring: 'Bouncer', goal: 'Finish', copy: 'Copy' };   /* the word under a tool's picture, where there is room for it */
 function builderToolbar() {
   const B = G.builder, bt = $('#btools');
   if (!B) return;
@@ -434,7 +469,7 @@ function builderToolbar() {
   if (lesson) {   /* a lesson: only its one piece, what to do, undo and play (nothing in the way of his finger) */
     bt.innerHTML = '<div class="brow">' + (power ? powerRow(B) : '<span class="bhint">' + (piece ? xIconTag(tool.id) : tool.icon) + ' ' + tool.name + '</span>') + '</div>' + bubble + '<div class="brow bbot"><button type="button" class="bopt" id="bUndo" aria-label="Undo"' + (B.undo.length ? '' : ' disabled') + '>↩</button><span class="bgap"></span><button type="button" class="bopt go" id="bPlay" aria-label="Play">▶ Play</button></div>';
   } else bt.innerHTML =
-    '<div class="brow">' + (power ? powerRow(B) + '</div>' : BTOOLS.map((t) => '<button type="button" class="btool' + (B.tool === t.id ? ' on' : '') + '" data-tool="' + t.id + '" title="' + t.name + '" aria-label="' + t.name + '">' + t.icon + '</button>').join('') +
+    '<div class="brow">' + (power ? powerRow(B) + '</div>' : BTOOLS.map((t) => '<button type="button" class="btool' + (B.tool === t.id ? ' on' : '') + '" data-tool="' + t.id + '" data-s="' + (BSHORT[t.id] || t.name) + '" title="' + t.name + '" aria-label="' + t.name + '">' + t.icon + '</button>').join('') +
       '<button type="button" class="btool bmorebtn' + (piece ? ' on' : '') + '" id="bMore" title="More pieces" aria-label="More pieces">+<span> More</span></button></div>') +
     '<div class="brow bopts">' + (tool.id === 'point' ? '' : '<span class="bhint">' + (piece ? xIconTag(tool.id) : tool.icon) + '<span class="bl"> ' + tool.name + '</span></span>') + '<button type="button" class="bopt" id="bHelpBtn" aria-label="How does this tool work?">❓</button>' + opts +
     '<span class="bgap"></span><span class="barrows"><button type="button" class="bopt" id="bLeft" aria-label="Scroll left">◀</button><button type="button" class="bopt" id="bRight" aria-label="Scroll right">▶</button>' +
@@ -899,6 +934,7 @@ function drawBuilder() {
   G.viewW = W; G.viewH = H;
   drawDaylight(th);
   if (isNew(b) && b.x.place) MK.weather(b, true);
+  if (B.pic) return;   /* a card's picture: no grid, nothing of the editor's */
   /* a faint grid (screen space), the copy box and where a paste would land */
   const sx = (tx) => Math.round((tx * T - G.camX) * z), sy = (ty) => Math.round((ty * T - G.camY) * z);
   if (z >= 0.5) {

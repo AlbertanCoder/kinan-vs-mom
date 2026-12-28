@@ -56,3 +56,16 @@ test('"Move my save" has its Back, its name and both buttons in sight on every s
     await page.locator('#moveBack').click(); await expect(page.locator('#moveSaveBtn')).toBeVisible();
   }
 });
+
+test("a level's card shows the level itself, a change shows on it too, and with room every piece has its word", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 }); await boot(page);
+  await page.evaluate(() => { const k = (window as any).__k11; k.builder.make('short'); k.builder.menu(); });
+  const card = page.locator('.bcard:not(.bcnew) canvas'); await expect(card).toHaveClass(/real/);
+  const look = () => card.evaluate((c) => { const x = c as HTMLCanvasElement, d = x.getContext('2d')!.getImageData(0, 0, x.width, x.height).data, s = new Set<number>(); let h = 0; for (let i = 0; i < d.length; i += 4) { const v = d[i] << 16 | d[i + 1] << 8 | d[i + 2]; s.add(v); h = (h * 31 + v) | 0; } return { colours: s.size, h }; });
+  const one = await look(); expect(one.colours, 'the room, not a few flat colours').toBeGreaterThan(60); expect(await page.evaluate(() => (window as any).__k11.builder.state()), 'nothing is left open behind the list').toBeFalsy();
+  await page.locator('[data-edit]').click(); await expect(page.locator('#btools')).toBeVisible();
+  const words = await page.locator('.btools [data-tool]').evaluateAll((l) => l.map((e) => { const r = e.getBoundingClientRect(); return [getComputedStyle(e, '::after').content.replace(/"/g, ''), r.width >= 60 && r.height >= 60, e.scrollWidth <= e.clientWidth + 1]; }));
+  expect(words.map((w) => w[0])).toEqual(['Ground', 'Bricks', 'Gift', 'Shelf', 'Bouncer', 'Candle', 'Enemy', 'Start', 'Finish', 'Eraser', 'Fill', 'Copy', 'Scroll']); expect(words.every((w) => w[1] && w[2])).toBe(true);
+  await page.locator('.btools [data-tool=brick]').click(); const box = (await page.locator('#cv').boundingBox())!; await page.mouse.move(box.x + box.width * 0.35, box.y + box.height * 0.5); await page.mouse.down(); await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.5, { steps: 4 }); await page.mouse.up();
+  await page.locator('#bDone').click(); await expect(card).toHaveClass(/real/); expect((await look()).h).not.toBe(one.h);
+});
