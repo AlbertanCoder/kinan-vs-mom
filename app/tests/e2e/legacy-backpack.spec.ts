@@ -11,14 +11,14 @@ function watchErrors(page: Page): string[] {
 /* Shad's ruling (27 Oct): the pet screen was "too crowded" — pets moved to their own simple 🐾 Pets
    screen (picture, name, one power line); the Backpack keeps friends, hats and the Party Shop. */
 test.describe('The Backpack and the Pets screen', () => {
-  test('the 🐾 Pets button opens only the pets: six cards and Done', async ({ page }) => {
+  test('the 🐾 Pets button opens only the pets: six cards, and the bar goes home', async ({ page }) => {
     const errors = watchErrors(page);
     await page.goto(GAME_URL);
     await page.locator('#navPets').click();
     await expect(page.locator('#screen h1.title')).toHaveText('Pets');
     await expect(page.locator('.petcard')).toHaveCount(6);
     await expect(page.locator('#screen .hatrow, #screen .shopgrid, #screen input')).toHaveCount(0);
-    await page.locator('#petsBack').click();
+    await page.locator('#navGames').click();   /* (2026-12-28: a page of the bar, so the bar is the way home) */
     await expect(page.locator('#startBtn')).toBeVisible();
     expect(errors).toEqual([]);
   });
@@ -32,9 +32,8 @@ test.describe('The Backpack and the Pets screen', () => {
     await expect(page.locator('.shopgrid').first()).toBeVisible();
     await expect(page.locator('#walletN')).toBeVisible();
     await expect(page.locator('#screen .petcard, #screen .petedit')).toHaveCount(0);
-    await expect(page.locator('#petsBack')).toBeVisible();
-    await page.locator('#petsBack').click();
-    await expect(page.locator('#startBtn')).toBeVisible();   /* Done comes back to the title */
+    await page.locator('#navGames').click();
+    await expect(page.locator('#startBtn')).toBeVisible();
     expect(errors).toEqual([]);
   });
 });

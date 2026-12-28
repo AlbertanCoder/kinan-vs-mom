@@ -32,7 +32,7 @@ test.describe('Natural audio — channel controls, captions, clips-first voice',
     await expect(page.locator('#volVo')).toBeVisible();
     await expect(page.locator('#volNarr')).toBeChecked();   /* 2026-10-31 (Shad): the device voice is ON by default, so an unrecorded line is never a silent subtitle */
     await expect(page.locator('#volCaps')).not.toBeChecked();   /* 2026-11-03 (Shad, audit answer 12): sound captions start OFF */
-    await page.locator('#menuX').click();
+    await page.locator('#navGames').click();
     await expect(page.locator('#menu')).toBeHidden();
     expect(errors).toEqual([]);
   });
@@ -45,7 +45,7 @@ test.describe('Natural audio — channel controls, captions, clips-first voice',
     await page.locator('#volSfx').fill('60');
     await page.locator('#volVo').fill('20');
     await page.locator('#volNarr').uncheck();   /* 2026-10-31: ON by default, so the switch that must persist is turning it OFF */
-    await page.locator('#menuX').click();
+    await page.locator('#navGames').click();
     await page.reload();
     await openAudioBox(page);
     await expect(page.locator('#volMusic')).toHaveValue('40');
@@ -67,14 +67,14 @@ test.describe('Natural audio — channel controls, captions, clips-first voice',
     await openAudioBox(page);
     await expect(page.locator('#volCaps')).not.toBeChecked();
     await page.locator('#volCaps').check();
-    await page.locator('#menuX').click();
+    await page.locator('#navGames').click();
     expect(await page.evaluate(() => (window as unknown as { __k11: Dev }).__k11.audioCue('win'))).toMatchObject({ caption: '(victory jingle)' });
     await page.reload();
     await page.waitForFunction(() => typeof (window as unknown as { __k11?: Dev }).__k11 === 'object');
     expect(await page.evaluate(() => (window as unknown as { __k11: Dev }).__k11.audioCue('win')), 'the choice is kept').toMatchObject({ caption: '(victory jingle)' });
     await openAudioBox(page);
     await page.locator('#volCaps').uncheck();
-    await page.locator('#menuX').click();
+    await page.locator('#navGames').click();
     expect(await page.evaluate(() => (window as unknown as { __k11: Dev }).__k11.audioCue('win'))).toMatchObject({ caption: null });
     expect(errors).toEqual([]);
   });

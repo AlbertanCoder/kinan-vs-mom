@@ -418,8 +418,7 @@ test.describe('V1 · no robot voice', () => {
     expect(r.saved.narration).toBeUndefined();
     expect(r.kid).toEqual({ name: 'Daniel', lang: 'en-GB' });   /* "natural" matches the French voice first: skipped, it is not English */
     expect(r.mom).toEqual({ name: 'Daniel', lang: 'en-GB' });
-    await page.locator('#menuBtn').click();   /* 2026-10-28: the audio settings are THE MENU's Settings page */
-    await page.locator('#settingsBtn').click();
+    await page.locator('#navSet').click();
     await expect(page.locator('#volNarr')).toBeChecked();
     /* the player turns it off: that choice sticks (deviceVoiceSet), through a reload as well */
     await page.locator('#volNarr').uncheck();

@@ -158,7 +158,7 @@ test.describe('QA fix: the six pets can be rescued', () => {
     await page.locator('#navPets').click();
     await expect(page.locator('.petcard')).toHaveCount(6);
     await expect(page.locator('.petcard.locked')).toHaveCount(6);
-    await page.locator('#petsBack').click();
+    await page.locator('#navGames').click();
     await page.evaluate((PETS) => {
       const k = (window as unknown as Win).__k11;
       for (const [id] of PETS) {

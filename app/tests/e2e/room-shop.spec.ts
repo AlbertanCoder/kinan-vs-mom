@@ -49,7 +49,7 @@ test('a thing is a shadow until its castle is beaten; the first tap shows it, th
   await page.reload(); await page.waitForFunction(() => (window as any).__k11 && (window as any).KinanLevels?.ready);
   await expect(page.locator('#nextUp')).toHaveText('Light-up shoes: 270 more');
   await page.locator('#nextUp').click(); await expect(spot(page, 'globe')).toHaveClass(/own/);
-  await page.locator('#roomBack').click(); await expect(page.locator('#startBtn')).toBeVisible();
+  await page.locator('#navGames').click(); await expect(page.locator('#startBtn')).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -67,7 +67,7 @@ test('an old save with thousands of candles buys everything in one go; the famil
   for (let i = 0; i < 4; i++) { await page.waitForTimeout(520); await page.locator('#roomGo').click(); }
   await expect(page.locator('#roomBar')).not.toHaveClass(/says/);
   const s = await saved(page); expect(s.owned.length).toBe(30); expect(s.wallet).toBe(20000 - 14690);
-  await page.locator('#roomBack').click(); await expect.poll(gold).toBeGreaterThan(0);
+  await page.locator('#navGames').click(); await expect.poll(gold).toBeGreaterThan(0);
   expect(errors).toEqual([]);
 });
 
@@ -129,9 +129,11 @@ test('the shop leads to the room and back; a price he can pay is marked; its own
   await page.locator('#navShop').click();
   await expect(page.locator('.shopcard[data-item="outfit:hoodie"]')).toHaveClass(/can/); await expect(page.locator('.shopcard[data-item="outfit:dino"]')).toHaveClass(/save/);
   expect(await page.locator('.shopcard small').evaluateAll((l) => l.reduce((s, e) => s + parseInt(e.textContent!, 10), 0))).toBe(2030);
-  await expect(page.locator('#roomSign')).toContainText('Brick dinosaur: 15 more');
-  await page.locator('#roomSign').click(); await expect(page.locator('#roomN')).toHaveText('0 of 30');
-  await page.locator('#roomBack').click(); await expect(page.locator('#roomSign')).toBeVisible(); await page.locator('#petsBack').click(); await expect(page.locator('#startBtn')).toBeVisible();
+  await page.locator('#navRoom').click(); await expect(page.locator('#roomN')).toHaveText('0 of 30'); await page.locator('#navShop').click(); await expect(page.locator('.shopcard').first()).toBeVisible();   /* (side by side in the bar) */
+  await page.locator('#navGames').click(); await expect(page.locator('#nextUp')).toHaveText('Brick dinosaur: 15 more'); await page.locator('#nextUp').click(); await expect(page.locator('#roomN')).toBeVisible(); await page.keyboard.press('Escape'); await expect(page.locator('#startBtn')).toBeVisible();
+  /* from the map the sign in the shop leads to the room, and Back goes the same way home */
+  await page.locator('#startBtn').click(); await expect(page.locator('#owHost .km-canvas')).toBeVisible(); await page.locator('#menuBtn').click(); await page.locator('#shopBtn').click(); await page.locator('#roomSign').click(); await expect(page.locator('#roomN')).toBeVisible();
+  await page.locator('#roomBack').click(); await expect(page.locator('#roomSign')).toBeVisible(); await page.locator('#petsBack').click(); await expect(page.locator('#owHost .km-canvas')).toBeVisible();
   expect(errors).toEqual([]);
 });
 
