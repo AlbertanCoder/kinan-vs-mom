@@ -44,6 +44,9 @@ const FILM_VOICES = ['024c3e21', '62079307', 'fce071f2', '14286494', '941ce8a3',
 const LOOK_FILES = ['scenery', 'kit', 'maps', 'w01', 'w02', 'w03', 'w04', 'w05', 'w06', 'w07', 'w08', 'w09', 'w10', 'w11', 'w12', 'w13', 'w14', 'w15'].concat(['1', '2', '3', '4', 'fort', '5', '6', 'secret', '7', '8', 'castle'].map((k) => 'w12/' + k), ['1', '2', '3', '4', '5', '6', '6.5', '7', '8', '9', '9.5', '10', '11', '12', '13', '14', '15', 'x1', 'x2', 'x3', 'x4'].map((n) => 'maps/' + n)).map((f) => './looks/' + f + '.js').concat(['./looks/places-new.jpg', './looks/places-old.jpg', './looks/world-pics.jpg']);
 /* the New Year's Eve special: its painted places and rooms */
 const NYE_FILES = ['paint', 'rooms', 'look1', 'look2', 'look3', 'look4', 'look5', 'look6', 'look7', 'look8'].map((f) => './nye/' + f + '.js');
+/* Worlds 16 to 18: their map, the space engines and their levels (index.html block "WORLDS 16 TO 18") */
+const SPACE_FILES = ['map', 'moon-a', 'moon-b', 'moon-c', 'moon-d', 'moon-f', 'moon-g', 'moon-h', 'moon-z'].map((f) => './space/' + f + '.js')
+  .concat([16, 17, 18].flatMap((w) => ['1', '2', '3', '4', 'fort', '5', '6', '7', '8', 'castle', 'secret'].concat(w > 16 ? ['turn'] : []).map((k) => './levels/lab/w' + w + '-' + k + '.js')));
 const ASSETS = [
   './',
   './index.html',
@@ -65,7 +68,7 @@ const ASSETS = [
   './audio/story-fixes.js',
   './audio/talk/clips.js',
   './audio/talk/clips-all.js'   /* every other line's recording (2026-11-03): the list only; each clip is kept after it first plays */
-].concat((self.KINAN_LEVEL_FILES || []).map((f) => './levels/' + f)).concat(MAP_FILES).concat(LOOK_FILES).concat(NYE_FILES).concat(BELT_FILES).concat(FILM_VOICES)
+].concat((self.KINAN_LEVEL_FILES || []).map((f) => './levels/' + f)).concat(MAP_FILES).concat(LOOK_FILES).concat(NYE_FILES).concat(SPACE_FILES).concat(BELT_FILES).concat(FILM_VOICES)
   .concat((self.KINAN_STORY_FILES || []).map((f) => './' + f)).concat((self.KINAN_TALK_FILES || []).map((f) => './' + f));
 /* big files that only change with a new cache version: served from the cache first (no 7 MB refetch on a phone) */
 const BIG = /\/(map\/worlds\/w12_models\.js|map\/worlds\/vendor\/.*|3d\/assets\/models\.js|fonts\/.*)$/;
