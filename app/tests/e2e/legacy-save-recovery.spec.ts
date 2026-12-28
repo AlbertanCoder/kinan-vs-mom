@@ -158,6 +158,7 @@ test.describe('legacy save backup and recovery', () => {
 
     expect(await page.evaluate(() => typeof (window as unknown as { __k11?: unknown }).__k11)).toBe('undefined');
     await page.locator('#navSet').click();
+    await page.locator('.settab[data-tab=sound]').click();
     await page.locator('#snd').click();
 
     const current = JSON.parse((await readKey(page, CURRENT)) as string) as Progress & { sound: boolean };

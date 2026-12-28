@@ -29,7 +29,7 @@ async function tap(page: Page, x: number, y: number, to?: number[]) {
 /* a small level in the Power view, with x (enemies, power-ups...) and more put in */
 async function make(page: Page, o: Any = {}) {
   await run(page, (k, q: Any) => { k.builder.make('short'); const b = k.builder.build(); Object.assign(b.x, q.x || {}); if (q.foes) b.foes = q.foes; if (q.candles) b.candles = q.candles; k.builder.view(0, 0); }, o);
-  await page.locator('#bMode').waitFor();
+  await page.locator('#bMode').waitFor({ state: 'attached' });
   if (!(await page.locator('#pwPoint').count())) await press(page, '#bMode');
   await expect(page.locator('#pwPoint')).toBeVisible();
 }

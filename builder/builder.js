@@ -176,43 +176,54 @@ function builderMenu() {
   /* "New level" stands above his levels: under them it was on the second page as soon as there was one. The level he worked on last comes first (b.at),
      then the newest. When his list is full the row stays, and says why it can't make one (2026-12-25: it was just gone) */
   const wait = bFolder === 'work' ? held.map((b, k) => '<div class="bnew bnewt bheld"><b>🎓 ' + escAttr(b.name.replace('Practice level: ', '')) + ' practice is waiting</b><button class="btn go" type="button" data-hkeep="' + k + '">Keep it</button><button class="btn" type="button" data-hthrow="' + k + '">Throw it away</button></div>').join('') : '';
-  /* "Or copy a stage" is the last card of the list, beside his levels (2026-12-28: on a phone held sideways it was alone on a second page, and half of the first one was empty) */
-  const copy = (tag, cls) => '<' + tag + ' class="' + cls + '"><b>Or copy a stage</b><select id="bCopyPick" aria-label="Story stage to copy">' + copyableStages().map((i) => '<option value="' + i + '">' + escAttr(stageName(i) + ' · ' + LV[i].place) + '</option>').join('') +
-    '</select><button class="btn" type="button" id="bCopyGo">Copy it</button><button class="btn ghost" type="button" id="bTourGo">Show me how</button></' + tag + '>';
-  const make = wait + (full ? '<div class="bnew bnewt bfull"><b>New level</b><span>' + FULL + '</span></div>' : '<div class="bnew' + (list.length ? ' bnewt' : '') + '"><b>New level</b>' + BSIZE_NAMES.map((s, i) => '<button class="btn' + (s[0] === 'medium' ? ' go' : '') + '" type="button" data-new="' + s[0] + '"><i class="blen" style="--n:' + [1, 2, 3, 5][i] + '" aria-hidden="true"></i><span>+ ' + s[1] + '</span></button>').join('') + '</div>');
+  /* everything that makes a level is in one box (2026-12-28, Shad: "way too busy"): on the page itself while he has none, behind the first tile of the list afterwards */
+  const box = () => '<div class="bmake bnew"><h2>New level</h2><p class="bmk">How long should it be?</p><div class="bsizes">' + BSIZE_NAMES.map((s, i) => '<button class="btn' + (s[0] === 'medium' ? ' go' : '') + '" type="button" data-new="' + s[0] + '"><i class="blen" style="--n:' + [1, 2, 3, 5][i] + '" aria-hidden="true"></i><span>' + s[1] + '</span></button>').join('') + '</div>' +
+    '<p class="bmk">Or start from a stage of the game</p><div class="bcopyrow"><select id="bCopyPick" aria-label="Story stage to copy">' + copyableStages().map((i) => '<option value="' + i + '">' + escAttr(stageName(i) + ' · ' + LV[i].place) + '</option>').join('') +
+    '</select><button class="btn" type="button" id="bCopyGo">Copy it</button></div><button class="btn ghost" type="button" id="bTourGo">Show me how</button></div>';
+  const make = wait + (full ? '<div class="bnew bnewt bfull"><b>New level</b><span>' + FULL + '</span></div>' : '');
   showScreen(
     scrHead('bBack', 'World Builder <small' + (list.length || !/work|done/.test(bFolder) ? ' class="bsub"' : '') + '>Build it. Play it. Make it harder.</small>', KP.button()) +
     '<div class="bktabs bfolders">' + BFOLDERS.map((f) => '<button class="mitem bktab' + (bFolder === f[0] ? ' on' : '') + '" type="button" data-folder="' + f[0] + '"><b>' + f[1] + ((n) => n ? ' <i class="bcount">' + n + '</i>' : '')(f[0] === 'worlds' ? WD.worlds().length : f[0] === 'party' ? PT.count() : f[0] === 'learn' ? FM.count() : all.filter((b) => (b.folder || 'work') === f[0]).length) + '</b></button>').join('') + '</div>' +
-    (bFolder === 'worlds' ? WD.listHtml() : bFolder === 'party' ? PT.listHtml() : bFolder === 'learn' ? (bookMake(), FM.listHtml()) : (list.length ? make + '<ul class="buildgrid">' + list.map((b) => {
-      const k = all.indexOf(b);
+    (bFolder === 'worlds' ? WD.listHtml() : bFolder === 'party' ? PT.listHtml() : bFolder === 'learn' ? (bookMake(), FM.listHtml()) : (list.length ? make + '<ul class="buildgrid">' + (full ? '' : '<li class="bcard bcnew"><button class="btn" type="button" id="bNewGo"><i aria-hidden="true">+</i><b>New level</b></button></li>') + list.map((b) => {
+      const k = all.indexOf(b), own = LV[b.theme].place;
       return '<li class="bcard"><canvas width="180" height="60" data-thumb="' + k + '" aria-hidden="true"></canvas>' +
         '<input class="bname" data-k="' + k + '" maxlength="24" value="' + escAttr(b.name) + '" aria-label="Level name">' +
-        '<span class="tiny">' + escAttr(LV[b.theme].place) + ' · ' + bSizeName(b) + (isNew(b) ? ' · ✨ new pieces' : '') + bBadges(b) + '</span>' +
-        '<span class="bcardbtns"><button class="btn small go" type="button" data-play="' + k + '">▶ Play</button> <button class="btn small" type="button" data-edit="' + k + '">🔨 Build</button> <button class="btn small" type="button" data-share="' + k + '">📤 Share</button> ' +
-        (isNew(b) || full ? '' : '<button class="btn small" type="button" data-renew="' + k + '">✨ <span class="wd">Copy with new pieces</span><span class="nw">New copy</span></button> ') + '<button class="btn small" type="button" data-move="' + k + '">' + (bFolder === 'done' ? '↩ <span class="wd">Move to Working on it</span><span class="nw">Work on it</span>' : '✅ <span class="wd">Move to Finished</span><span class="nw">Finished</span>') + '</button> <button class="btn small ghost" type="button" data-del="' + k + '">Delete</button></span></li>';
-    }).join('') + (full ? '' : copy('li', 'bcopyc')) + '</ul>'
-      : '<p class="lede mid bempty">' + uiImg('brick') + (bFolder === 'done' ? 'No finished levels yet. When a level is ready, press ✅ Move to Finished on it.' : (all.length ? 'Nothing in here right now.' : 'No levels yet. Make your first one!')) + '</p>') +
-    (list.length ? '' : make) + (full ? (practice ? '<div class="btnrow"><button class="btn ghost" type="button" id="bTourGo">Show me how</button></div>' : '')
-      : list.length ? '' : copy('div', 'bnew bcopy')))
+        '<span class="tiny">' + (own === b.name ? '' : escAttr(own) + ' · ') + bSizeName(b) + (isNew(b) ? ' · ✨ new pieces' : '') + bBadges(b) + '</span>' +
+        '<span class="bcardbtns"><button class="btn small go" type="button" data-play="' + k + '">▶ Play</button> <button class="btn small" type="button" data-edit="' + k + '">🔨 Build</button> <button class="btn small bdots" type="button" data-more="' + k + '" aria-expanded="false" aria-label="More for ' + escAttr(b.name) + '">•••</button></span>' +
+        '<span class="bcardmore"><button class="btn small" type="button" data-share="' + k + '">📤 Share</button> <button class="btn small" type="button" data-move="' + k + '">' + (bFolder === 'done' ? '↩ Work on it' : '✅ Finished') + '</button> ' +
+        (isNew(b) || full ? '' : '<button class="btn small" type="button" data-renew="' + k + '">✨ New copy</button> ') + '<button class="btn small bdel" type="button" data-del="' + k + '">Delete</button> <button class="btn small ghost" type="button" data-less>◀ Back</button></span></li>';
+    }).join('') + '</ul>'
+      : (bFolder === 'done' || all.length ? '<p class="lede mid bempty">' + uiImg('brick') + (bFolder === 'done' ? 'No finished levels yet. When a level is ready, press ••• on it, then ✅ Finished.' : 'Nothing in here right now.') + '</p>' : '') + make + (full ? (practice ? '<div class="btnrow"><button class="btn ghost" type="button" id="bTourGo">Show me how</button></div>' : '') : box())))
   );
+  const bindMake = (r) => {
+    $$('[data-new]', r).forEach((x) => x.addEventListener('click', () => { AudioSys.init(); SFX.click(); const b = newBuild(x.dataset.new); saveBuild(b); bFolder = 'work'; editBuild(b); }));
+    const cg = $('#bCopyGo', r), tg = $('#bTourGo', r);
+    if (cg) cg.addEventListener('click', () => {
+      AudioSys.init(); SFX.click();
+      const b = copyStage(Number($('#bCopyPick').value)); saveBuild(b); bFolder = 'work'; editBuild(b);
+      toast('A copy of <b>' + escAttr(LV[b.from].place) + '</b>: ' + (b.boss != null ? 'enemies, boss and all' : 'enemies, candles and all') + '. Change anything you like!', 2800);
+    });
+    if (tg) tg.addEventListener('click', () => {   /* the guide runs in one practice level, used again each time */
+      AudioSys.init(); SFX.click(); G.progress.bTour = 0;
+      let b = practice;
+      if (!b) { b = newBuild('short'); b.name = bFreeName('Practice level', false); b.practice = true; saveBuild(b); }
+      bFolder = b.folder || 'work'; editBuild(b);
+    });
+  };
+  bindMake(el.screen);
+  const ng = $('#bNewGo'); if (ng) ng.addEventListener('click', () => {
+    AudioSys.init(); SFX.click(); const p = document.createElement('div'); p.className = 'hpop bpop'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'New level');
+    p.innerHTML = box() + '<button class="btn ghost mback" type="button" id="bNewX">Close</button>'; el.screen.appendChild(p); bindMake(p); $('#bNewX', p).addEventListener('click', () => { SFX.click(); p.remove(); ng.focus({ preventScroll: true }); });
+    $('[data-new=medium]', p).focus({ preventScroll: true });
+  });
+  /* what he needs less often (share, finished, a new copy, delete) lies on the card itself, behind its three dots; one card at a time */
+  const less = () => $$('.bcard.open', el.screen).forEach((c) => { c.classList.remove('open'); $('[data-more]', c).setAttribute('aria-expanded', 'false'); });
+  $$('[data-more]', el.screen).forEach((x) => x.addEventListener('click', () => { SFX.click(); less(); const c = x.closest('.bcard'); c.classList.add('open'); x.setAttribute('aria-expanded', 'true'); $('.bcardmore button', c).focus({ preventScroll: true }); }));
+  $$('[data-less]', el.screen).forEach((x) => x.addEventListener('click', () => { SFX.click(); const b = $('[data-more]', x.closest('.bcard')); less(); b.focus({ preventScroll: true }); }));
   const kk = $('#kkGo'); if (kk) kk.addEventListener('click', () => { SFX.click(); KP.open(); });
   if (bFolder === 'worlds') WD.listBind(el.screen, builderMenu); if (bFolder === 'party') PT.listBind(el.screen, builderMenu); if (bFolder === 'learn') FM.listBind(el.screen);
   $$('canvas[data-thumb]', el.screen).forEach((c) => bThumb(c, all[Number(c.dataset.thumb)]));
   $$('[data-folder]', el.screen).forEach((x) => x.addEventListener('click', () => { SFX.click(); bFolder = x.dataset.folder; builderMenu(); }));
-  $$('[data-new]', el.screen).forEach((x) => x.addEventListener('click', () => { AudioSys.init(); SFX.click(); const b = newBuild(x.dataset.new); saveBuild(b); bFolder = 'work'; editBuild(b); }));
-  const cg = $('#bCopyGo');
-  if (cg) cg.addEventListener('click', () => {
-    AudioSys.init(); SFX.click();
-    const b = copyStage(Number($('#bCopyPick').value)); saveBuild(b); bFolder = 'work'; editBuild(b);
-    toast('A copy of <b>' + escAttr(LV[b.from].place) + '</b>: ' + (b.boss != null ? 'enemies, boss and all' : 'enemies, candles and all') + '. Change anything you like!', 2800);
-  });
-  const tg = $('#bTourGo');
-  if (tg) tg.addEventListener('click', () => {   /* the guide runs in one practice level, used again each time */
-    AudioSys.init(); SFX.click(); G.progress.bTour = 0;
-    let b = practice;
-    if (!b) { b = newBuild('short'); b.name = bFreeName('Practice level', false); b.practice = true; saveBuild(b); }
-    bFolder = b.folder || 'work'; editBuild(b);
-  });
   $$('[data-hkeep]', el.screen).forEach((x) => x.addEventListener('click', () => { SFX.click(); if (isFull()) { toast(FULL, 2200); return; } const b = held.splice(Number(x.dataset.hkeep), 1)[0]; if (!b) return; pracKeep(b); builderMenu(); toast(keptSay(b), 2600); }));
   $$('[data-hthrow]', el.screen).forEach((x) => x.addEventListener('click', () => { SFX.click(); sure(x, () => { held.splice(Number(x.dataset.hthrow), 1); menuAgain(); }); }));
   $$('[data-play]', el.screen).forEach((x) => x.addEventListener('click', () => { SFX.click(); const b = bLast = all[Number(x.dataset.play)], go = () => playCustom(b); if (!heavyAsk(b, go)) go(); }));
@@ -432,17 +443,20 @@ function builderToolbar() {
     '<div class="brow bbot">' +
     '<button type="button" class="bopt" id="bUndo" aria-label="Undo"' + (B.undo.length ? '' : ' disabled') + '>↩</button><button type="button" class="bopt" id="bRedo" aria-label="Redo"' + (B.redo.length ? '' : ' disabled') + '>↪</button>' +
     '<button type="button" class="bopt" id="bZoom" aria-label="Zoom out">🔍' + (bZoomName().replace('+', '') || '−') + '</button><button type="button" class="bopt" id="bZoomIn" aria-label="Zoom in"' + (B.map || bStepAt() ? '' : ' disabled') + '>🔍+</button>' +
-    '<button type="button" class="bopt" id="bLook" aria-label="Look">🎨<span class="bl"> Look</span></button><button type="button" class="bopt" id="bSize" aria-label="Size">📏<span class="bl"> Size</span></button>' +
-    '<button type="button" class="bopt' + (G.progress.bSafe ? ' on' : '') + '" id="bSafe" aria-pressed="' + !!G.progress.bSafe + '" aria-label="Can\'t get hurt">🛡<span class="bl"> ' + (G.progress.bSafe ? 'Can\'t get hurt: ON' : 'Can\'t get hurt: off') + '</span><span class="bs">' + (G.progress.bSafe ? 'ON' : 'off') + '</span></button><i class="bbr"></i>' +
-    '<span class="bgap"></span><button type="button" class="bopt" id="bHere" aria-label="Play from here">▶<span class="bl"> Here</span><span class="bs">📍</span></button><button type="button" class="bopt go" id="bPlay" aria-label="Play">▶<span class="bl"> Play</span></button><button type="button" class="bopt" id="bDone" aria-label="Done">💾<span class="bw"> Done</span></button></div>';
+    '<button type="button" class="bopt' + (B.lvOpen ? ' on' : '') + '" id="bLevelGo" aria-expanded="' + !!B.lvOpen + '" aria-label="This level">⚙️<span> Level</span></button><i class="bbr"></i>' +
+    '<span class="bgap"></span><button type="button" class="bopt" id="bHere" aria-label="Play from here">▶<span class="bl"> Here</span><span class="bs">📍</span></button><button type="button" class="bopt go" id="bPlay" aria-label="Play">▶<span class="bl"> Play</span></button><button type="button" class="bopt" id="bDone" aria-label="Done">💾<span class="bw"> Done</span></button></div>' +
+    /* the level's own things, one tap away (2026-12-28: they were six more buttons among the tools, "too busy") */
+    ('<div class="blevel" role="dialog" aria-label="This level"' + (B.lvOpen ? '' : ' hidden') + '><b class="blvt">This level</b><button type="button" class="bopt" id="bLook" aria-label="Look">🎨<span> Look</span></button><button type="button" class="bopt" id="bSize" aria-label="Size">📏<span> Size</span></button>' +
+      '<button type="button" class="bopt bsafe' + (G.progress.bSafe ? ' on' : '') + '" id="bSafe" aria-pressed="' + !!G.progress.bSafe + '" aria-label="Can\'t get hurt">🛡<span> Can\'t get hurt</span></button><span class="blvm"></span></div>');
   if (B.b.temp && B.b.lesson) bt.insertAdjacentHTML('beforeend', '<span class="btag">🎓 Practice level</span>');   /* all the time: what he builds here is not in his list (2026-12-25) */
-  if (!lesson) { const w = BO.weigh(B.b).lv, q = document.createElement('button'); q.type = 'button'; q.className = 'bweigh w' + w; q.innerHTML = '⚖️<span class="bwl"> ' + BO.WEIGHTS[w] + '</span>'; q.setAttribute('aria-label', 'Weight: ' + BO.WEIGHTS[w]); q.addEventListener('click', () => { SFX.click(); BO.weightPanel(); }); bt.querySelector('.bbot .bgap').after(q); }
-  $$('.btool[data-tool]', bt).forEach((x) => x.addEventListener('click', () => { SFX.click(); B.tool = x.dataset.tool; B.sel = null; B.pair = null; builderToolbar(); bTourCheck(); }));
-  if (!lesson) { const q = document.createElement('button'); q.type = 'button'; q.className = 'bmode'; q.id = 'bMode'; q.setAttribute('aria-label', power ? 'Power view. Tap for Easy' : 'Easy view. Tap for Power'); q.innerHTML = '<i class="' + (power ? '' : 'on') + '">Easy</i><i class="' + (power ? 'on' : '') + '">⚡ Power</i>'; q.addEventListener('click', () => { SFX.click(); powerSet(!powerOn()); }); bt.querySelector('.bbot .bgap').before(q); }
+  if (!lesson) { const w = BO.weigh(B.b).lv, q = document.createElement('button'); q.type = 'button'; q.className = 'bweigh w' + w; q.innerHTML = '⚖️<span class="bwl"> ' + BO.WEIGHTS[w] + '</span>'; q.setAttribute('aria-label', 'Weight: ' + BO.WEIGHTS[w]); q.addEventListener('click', () => { SFX.click(); B.lvOpen = false; builderToolbar(); BO.weightPanel(); }); const m = bt.querySelector('.blvm'); if (m) m.appendChild(q); }
+  $$('.btool[data-tool]', bt).forEach((x) => x.addEventListener('click', () => { SFX.click(); B.lvOpen = false; B.tool = x.dataset.tool; B.sel = null; B.pair = null; builderToolbar(); bTourCheck(); }));
+  if (!lesson) { const q = document.createElement('button'); q.type = 'button'; q.className = 'bmode'; q.id = 'bMode'; q.setAttribute('aria-label', power ? 'Power view. Tap for Easy' : 'Easy view. Tap for Power'); q.innerHTML = '<i class="' + (power ? '' : 'on') + '">Easy</i><i class="' + (power ? 'on' : '') + '">⚡ Power</i>'; q.addEventListener('click', () => { SFX.click(); powerSet(!powerOn()); }); const m = bt.querySelector('.blvm'); if (m) m.prepend(q); }
   xIconsIn(bt); xOptsBind(bt);
   $$('[data-foe]', bt).forEach((x) => x.addEventListener('click', () => { SFX.click(); B.foe = x.dataset.foe; builderToolbar(); }));
   $$('[data-block]', bt).forEach((x) => x.addEventListener('click', () => { SFX.click(); B.block = x.dataset.block; builderToolbar(); }));
   const on = (id, f) => { const n = $('#' + id, bt); if (n) n.addEventListener('click', f); };
+  on('bLevelGo', () => { SFX.click(); B.lvOpen = !B.lvOpen; builderToolbar(); });
   const scroll = (dx, dy) => { if (B.map) return; const k = B.zoom * B.near; B.cam += dx * T * 8 / k; B.camY += dy * T * 4 / k; bClampCam(); };
   on('bClipNew', () => { SFX.click(); B.clip = null; builderToolbar(); });
   on('pwPoint', () => { SFX.click(); B.tool = 'point'; B.sel = null; B.pair = null; bPanelClose(); builderToolbar(); }); on('pwBuild', () => { SFX.click(); if (!lesson) xMorePanel('pieces'); }); on('pwMake', () => { SFX.click(); if (!lesson) MK.makersPanel(); }); on('pwWorld', () => { SFX.click(); B.pick = null; MK.worldPanel(); bTourCheck(); }); on('pwRules', () => { SFX.click(); B.pick = null; RL.panel(); });
@@ -451,8 +465,8 @@ function builderToolbar() {
   on('bLeft', () => scroll(-1, 0)); on('bRight', () => scroll(1, 0)); on('bUp', () => scroll(0, -1)); on('bDown', () => scroll(0, 1));
   on('bTourSkip', () => { SFX.click(); if (lesson) pracAsk(bTourEnd); else sure($('#bTourSkip', bt), () => bTourEnd()); });   /* the first guide ends for good: it asks once (its Skip stood where step 3 says to tap) */
   on('bUndo', bUndo); on('bRedo', bRedo); on('bZoom', bZoom); on('bZoomIn', bZoomIn);
-  on('bLook', () => { SFX.click(); bLookPanel(); });
-  on('bSize', () => { SFX.click(); bSizePanel(); });
+  on('bLook', () => { SFX.click(); B.lvOpen = false; builderToolbar(); bLookPanel(); });
+  on('bSize', () => { SFX.click(); B.lvOpen = false; builderToolbar(); bSizePanel(); });
   on('bSafe', () => { SFX.click(); G.progress.bSafe = !G.progress.bSafe; save(); builderToolbar(); });
   on('bHere', () => { SFX.click(); bPlayFrom(true); });
   on('bPlay', () => { SFX.click(); bPlayFrom(false); });
