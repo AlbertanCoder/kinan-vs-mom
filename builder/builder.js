@@ -468,7 +468,7 @@ function phoneBar(B, tool, piece, power, opts, bubble) {
     '<div class="phsheet"' + (B.lvOpen ? '' : ' hidden') + '><div class="phbox" role="dialog" aria-label="Building menu"><b class="pht1">' + escAttr(B.b.name || 'My level') + '</b><button type="button" class="phb phgo" id="bKeep"><b>Keep building</b></button><div class="phgrid">' +
       phBtn('bHere', '▶', 'Play here', { at: 'aria-label="Play from here"' }) + phBtn('bLook', '🎨', 'Look') + phBtn('bSize', '📏', 'Size') +
       phBtn('bZoom', '🔍', 'Zoom out') + phBtn('bZoomIn', '🔍', 'Zoom in', { off: !(B.map || bStepAt()) }) + phBtn('bRedo', '↪', 'Redo', { off: !B.redo.length }) +
-      phBtn('bSafe', '🛡', 'No hurting', { cls: 'phsw' + (G.progress.bSafe ? ' on' : ''), at: sw(G.progress.bSafe) }) + phBtn('bMode', '⚡', 'Power tools', { cls: 'phsw' + (power ? ' on' : ''), at: sw(power) }) + phBtn('bWeigh', '⚖️', 'Weight: ' + BO.WEIGHTS[w]) +
+      phBtn('bSafe', '🛡', 'No hurting', { cls: 'phsw' + (G.progress.bSafe ? ' on' : ''), at: sw(G.progress.bSafe) }) + phBtn('bMode', '⚡', 'Power', { cls: 'phsw' + (power ? ' on' : ''), at: sw(power) }) + phBtn('bWeigh', '⚖️', 'Weight: ' + BO.WEIGHTS[w]) +
       phBtn('bHelpBtn', '❓', 'Help') + phBtn('bBarMenu', '🎮', 'Game menu') + phBtn('bDone', '💾', 'Save and leave') + '</div></div></div>';
 }
 let phWas = null;

@@ -95,7 +95,7 @@ const buttons = (page: Page) => page.evaluate(() => {
 for (const power of [0, 1]) test(`a phone held sideways: every button of the ${power ? 'Power' : 'Easy'} view is 40 px for his finger, and the picture is as big as it was`, async ({ browser }) => {
   for (const [w, h, pw] of [[844, 390, 674], [740, 360, 620], [667, 375, 640]] as const) {
     const { page, done } = await phone(browser, w, h, { bPower: power }); await K(page, (k) => k.builder.make('short')); await page.waitForTimeout(250);
-    for (const t of power ? ['point', 'hill'] : ['ground', 'foe', 'fill', 'gift']) { await K(page, (k, q) => k.builder.tool(q), t); await page.waitForTimeout(60); const r = await buttons(page); expect(r.bad, `${w}x${h} ${t}`).toEqual([]); expect(r.n).toBeGreaterThan(18 - power * 4); expect(r.pic[0], 'the picture').toBeGreaterThanOrEqual(pw); }
+    for (const t of power ? ['point', 'hill'] : ['ground', 'foe', 'fill', 'gift']) { await K(page, (k, q) => k.builder.tool(q), t); await page.waitForTimeout(60); const r = await buttons(page); expect(r.bad, `${w}x${h} ${t}`).toEqual([]); expect(r.n, 'few buttons (2026-12-28: they were 28)').toBeGreaterThan(7); expect(r.n).toBeLessThanOrEqual(t === 'fill' ? 20 : 17); expect(r.pic[0], 'the picture').toBeGreaterThanOrEqual(pw); }
     await done();
   }
 });
@@ -289,7 +289,7 @@ for (const [w, h] of [[844, 390], [390, 844]] as const) test(`zoomed in the grou
   const rows = (y: number) => page.evaluate((q) => new Promise<Any>((ok) => { const B = (window as Any).__k11.builder; B.view(200, q); requestAnimationFrame(() => requestAnimationFrame(() => { const c = document.querySelector<HTMLCanvasElement>('#cv')!, s = B.state(), o: Any = {}, d = c.getContext('2d')!.getImageData(Math.round(210 - s.cam), 0, 90, c.height).data; for (let r = 0; r < c.height; r++) { let n = 0; for (let i = r * 360; i < r * 360 + 360; i += 4) n += d[i] + d[i + 1] + d[i + 2]; o[Math.round(r + s.camY)] = n; } ok(o); })); }), y);
   const far = await rows(0); await tap(page, '#bZoomIn'); await page.waitForTimeout(150); const near = await rows(100), k: number[] = [];   /* (the rows of the grid's lines are left out) */
   for (let y = 180; y < 236; y++) if (y % 16 > 1 && far[y] > 1000 && near[y]) k.push(near[y] / far[y]);
-  expect(k.length).toBeGreaterThan(20); expect(Math.max(...k) / Math.min(...k)).toBeLessThan(1.12); await done();
+  expect(k.length).toBeGreaterThan(20); for (let i = 1; i < k.length; i++) expect(Math.max(k[i], k[i - 1]) / Math.min(k[i], k[i - 1]), 'no step from one row to the next (the soft shade at the edge of the picture is even)').toBeLessThan(1.06); await done();
 });
 
 for (const [w, h] of [[1180, 820], [1024, 768], [820, 1180]] as const) test(`a tablet (${w}x${h}): the level fills the screen, and a tap lands where he taps`, async ({ browser }) => {

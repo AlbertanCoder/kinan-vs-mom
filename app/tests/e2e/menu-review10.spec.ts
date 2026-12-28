@@ -44,9 +44,9 @@ test('the Original: candles, also right after a visit to Christmas; one press of
 test('building: every piece has its name on a phone too, and there is a way to the menu on every size', async ({ browser }) => {
   for (const [w, h] of [[844, 390], [667, 375], [390, 844], [360, 640], [1180, 820], [1366, 768]] as const) {
     const { c, page } = await open(browser, w, h); await page.evaluate(() => (window as any).__k11.builder.make('short')); await page.waitForTimeout(400);
-    const names = await page.evaluate(() => [...document.querySelectorAll('.btool[data-tool]')].map((e) => { const s = getComputedStyle(e, '::after'); return s.display === 'none' ? '' : s.content.replace(/"/g, ''); })); expect(names.filter(Boolean).length, w + ' names').toBe(13);
-    const ways = await page.evaluate(() => ['#menuBtn', '#bBarMenu'].filter((q) => { const e = document.querySelector(q); return !!e && e.getBoundingClientRect().width > 1; })); expect(ways, w + ' one menu button').toHaveLength(1);
-    await page.locator(ways[0]).click(); await expect(page.locator('#menu')).toBeVisible(); await c.close();
+    const ph = Math.min(w, h) < 500, names = await page.evaluate(() => [...document.querySelectorAll('#btools [data-tool]')].map((e) => { const s = getComputedStyle(e, '::after'); return e.classList.contains('pht') ? e.textContent!.replace(/\W/g, '') : s.display === 'none' ? '' : s.content.replace(/"/g, ''); })); expect(names.filter(Boolean).length, w + ' names').toBe(ph ? 7 : 13);
+    const ways = await page.evaluate(() => ['#menuBtn', '#bBarMenu', '.phm'].filter((q) => { const e = document.querySelector(q); return !!e && e.getBoundingClientRect().width > 1; })); expect(ways, w + ' one menu button').toHaveLength(1);
+    await page.locator(ways[0]).click(); if (ph) await page.locator('#bBarMenu').click(); await expect(page.locator('#menu')).toBeVisible(); await c.close();
   }
 });
 
