@@ -239,10 +239,10 @@ function raceStep(K) {
   }
 }
 /* who the Dust Devil is: nobody says it before the last race is done */
-const known = () => { const s = S(); if (DR.lapdust) DR.lapdust.name = isDone(12) || s.seen.lap4 ? 'Grandma' : '???'; };
+const known = () => { const s = S(); if (DR.lapdust) { const k = isDone(12) || s.seen.lap4; DR.lapdust.name = k ? 'Grandma' : '???'; DR.lapdust.ride = k ? 'The Dust Devil' : 'Nobody knows'; } };
 const PAY = [100, 70, 50, 40, 30], FIRST = 60;
 function go(n) {
-  known(); const q = R[n], s = S(), lv = G.KART_LEVELS[G.kartLevelNow()], ease = { easy: 0.9, normal: 1, hard: 1.045 }[G.kartLevelNow()] || 1; s.seen.hello = 1; trying = null; dress(); shut(); warm(q.shout.concat(['bonk']));
+  known(); const q = R[n], s = S(), lv = G.KART_LEVELS[G.kartLevelNow()], ease = { easy: 0.9, normal: 0.96, hard: 1.015 }[G.kartLevelNow()] || 1; s.seen.hello = 1; trying = null; dress(); shut(); warm(q.shout.concat(['bonk']));
   G.playKart({ players: [{ who: s.car }].concat(q.rivals.map(([who, k]) => ({ who, cpu: true, skill: k * ease }))), track: 'lap:' + n, mirror: false }); void lv;
 }
 /* home: the coins, and what it opened */

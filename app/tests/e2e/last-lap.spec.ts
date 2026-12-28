@@ -225,3 +225,19 @@ test('on Easy the rivals of the story wait for somebody who steers', async ({ pa
   const soft = await page.evaluate(() => { const g = (window as any).__k11; g.freeze(true); (window as any).M.go(9); const K = g.kart.raw(); for (let k = 0; k < 90; k++) g.step(10, { left: k % 2 === 0, right: k % 2 === 1 }); const s = [g.kart.soft(), K.karts[K.me].place]; g.freeze(false); return s; });
   expect(soft[0]).toBeGreaterThan(0.1);
 });
+
+/* what the Inspector found on 2026-12-28 */
+for (const level of ['easy', 'normal', 'hard']) test(`the breakdown (${level}): nobody stands on his car, and her helmet stays on her own`, async ({ page }) => {
+  await page.addInitScript(([k, lv]) => localStorage.setItem(k, JSON.stringify({ unlocked: 30, introSeen: true, portraitOk: true, kartLevel: lv })), [KEY, level]);
+  await garage(page, { ...CH3, seen: { ...CH3.seen, four: 1 }, race: { ...WON10, 11: WON } }); await hush(page);
+  const r = await page.evaluate(() => {
+    const g = (window as any).__k11, C = CanvasRenderingContext2D.prototype as any, kept: any = {}; for (const k of ['drawImage', 'fill', 'stroke', 'fillRect', 'fillText', 'strokeText']) { kept[k] = C[k]; C[k] = () => {}; }
+    try { g.freeze(true); (window as any).M.go(12); (window as any).__kartAuto = true; g.step(260, {}); let K = g.kart.raw(); const me = K.karts[K.me], len = K.path.len, skill = K.karts.find((k: any) => k.who === 'lapdust').skill; for (const k of K.karts) { k.lap = 3; k.prog += len * 2; }
+      /* the worst there is: all of them right beside him when the engine quits */
+      let near = 1e9, off = 0, hood = 0, seen: any = {}; for (let i = 0; i < 9000; i++) { g.step(1, {}); K = g.kart.raw(); if (!K) break; const Q = K.quit; if (!Q) { for (const k of K.karts) if (k !== me && me.prog > len * 3 - 480) { k.x = me.x + 6 * k.slot; k.y = me.y; } continue; } seen[Q.ph] = 1;
+        const dv = K.karts.find((k: any) => k.who === 'lapdust'); for (const k of K.karts) if (k !== me) near = Math.min(near, Math.hypot(k.x - me.x, k.y - me.y)); if (Q.ph === 'push' || Q.ph === 'over') { const h = K.movers.find((m: any) => m.id === 'helm' && m.f && m.f.on); if (h) { hood++; off = Math.max(off, Math.hypot(h.x - dv.x, h.y - dv.y)); } } }
+      return { near, off, hood, seen, skill }; } finally { Object.assign(C, kept); g.freeze(false); }
+  });
+  expect(r.skill, 'the level he chose').toBeCloseTo(0.985 * ({ easy: 0.9, normal: 0.96, hard: 1.015 } as any)[level], 3);
+  expect(r.seen).toEqual({ roll: 1, quiet: 1, dust: 1, helm: 1, push: 1, over: 1 }); expect(r.near).toBeGreaterThan(30); expect(r.hood).toBeGreaterThan(100); expect(r.off).toBeLessThan(24);
+});
