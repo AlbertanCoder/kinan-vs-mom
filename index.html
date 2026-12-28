@@ -2832,7 +2832,92 @@ html.sideways:root:root .stage.buildmode .btools:not(.teach) .brow:first-child:n
 @media (orientation:landscape){:root:root .homescr .hlines{flex-wrap:nowrap;width:max-content;max-width:none;white-space:nowrap}}
 @media (orientation:portrait){:root:root .homescr .hlines{justify-content:flex-start;min-height:42px}}
 @media (orientation:portrait) and (min-width:641px){:root:root .homescr .hlines{min-height:58px}}
+/* === 2026-12-28, the eighth look at the menus === */
+/* tabs are one strip on every page, like the ones of Settings: a dark bar, the chosen one cream (their words stood bare on the picture) */
+:root:root .screen:not(.owmode) :is(.shoptabs,.howtabs,.ptabs,.bfolders){width:fit-content;max-width:100%;box-sizing:border-box;gap:0;padding:0;background:var(--ink);box-shadow:var(--edge4)}
+:root:root .screen:not(.owmode) :is(.shoptabs,.howtabs,.ptabs) :is(.bktab,.btn.ptab):not(.on){color:#dcdcff;text-shadow:none}
+/* How to play: every line on its own solid board, in letters he can read from the couch */
+:root:root .screen .howto.howto{gap:10px}
+:root:root .screen .howto.howto li{background:var(--deck);box-shadow:var(--edge4);font-size:18px;line-height:1.4;padding:13px 16px}
+:root:root .screen .howto.howto li b{color:var(--gof)}
+/* the words under his pets and over the fighters */
+:root:root .screen .petcard.petcard :is(small,em,.tiny){font-size:max(13.5px,.74em)}
+:root:root .screen .btn.place :is(small,em){font-size:12.5px!important;letter-spacing:0}
+/* the building screen on a phone: every piece has its name under it, and "play from here" says so */
+:root:root .btools .bopt.bmenu[hidden]{display:none!important}
+@media (max-width:759px),(max-height:599px){
+:root:root .stage.buildmode .btools:not(.teach) .brow:first-child .btool.btool[data-tool]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:3px 0 5px;min-height:46px;line-height:1}
+:root:root .stage.buildmode .btools:not(.teach) .brow:first-child .btool.btool[data-tool]::after{content:attr(data-s);font:600 clamp(10.5px,1.45vw,12.5px)/1 var(--display);color:#e9e4ff;white-space:nowrap;letter-spacing:-.02em}
+:root:root .stage.buildmode .btools:not(.teach) .brow:first-child .btool.btool[data-tool].on::after{color:var(--ink2)}
+:root:root .stage.buildmode .btools:not(.teach) .brow:first-child .btool.btool[data-tool] :is(.ep,img,canvas){width:22px;height:22px;margin:0}
+:root:root .stage.buildmode .btools:not(.teach) .brow:first-child .btool.btool[data-tool] .candle-ico{transform:scale(.95);margin:6px 0 1px}
+:root:root .btools .bhint.bnamed{display:none}:root:root .btools #bHere .bl{display:inline!important}:root:root .btools #bHere .bs{display:none!important}
+}
+@media (orientation:portrait) and (max-width:640px){:root:root .stage.buildmode .btools:not(.teach) .brow:first-child .btool.btool[data-tool]::after{font-size:11px}}
+/* an empty list on a phone held sideways: the box still says what it is for */
+@media (orientation:landscape) and (max-height:500px){:root:root .screen.screen .scrc .bmake>h2{display:block;font-size:21px;line-height:1}}
+/* a tablet held upright: the pages use the height it has */
+@media (orientation:portrait) and (min-width:700px) and (min-height:960px){
+:root:root .screen .petgrid{gap:16px}:root:root .screen .petgrid .petcard.petcard{min-height:27vh;padding:22px 12px;align-content:center;font-size:21px}:root:root .screen .petgrid .petcard.petcard img{width:auto;height:11vh}:root:root .screen .petgrid .petcard.petcard :is(small,em,.tiny){font-size:18px}
+:root:root .screen .howto.howto{grid-template-columns:minmax(0,1fr);gap:14px}:root:root .screen .howto.howto li{font-size:23px;padding:20px 24px;gap:20px}:root:root .screen .howto.howto li>:is(img,.uiimg,.uipic,svg){width:44px;height:44px}
+:root:root .menu #menuSettings .setgrp.setgrp>:is(.toughrow,.lookrow,.mitem,.arow){font-size:26px;padding-block:20px;min-height:92px}:root:root .menu #menuSettings .setgrp :is(.toughb,.lookb).toughb.toughb{min-height:66px;font-size:23px}
+:root:root .screen .sheets .pickbtn.brawlbtn,:root:root .screen .brawlpick .pickbtn.pickbtn{min-height:46vh;font-size:22px}
+}
+@media (max-height:500px) and (orientation:landscape){
+:root:root .screen.screen .sheets #smRules.smrules{margin:7px 10px 9px!important}:root:root .screen.screen .sheets #smRules.smrules>.opt:not(.phead){padding-block:3px 5px;min-height:0}
+:root:root .screen.screen .scrc .bmake.bmake{margin-top:6px}:root:root .screen.screen .scrc .bmake>h2{grid-row:1;grid-column:1/-1}:root:root .screen.screen .scrc .bmake>h2+.bmk{grid-row:1;grid-column:1/-1;margin:0 0 0 118px;align-self:end;line-height:1.3}
+}
+@media (max-height:500px) and (orientation:landscape) and (max-width:760px){:root:root .screen:has(.bfolders) .scrhead h1 small{display:none}}
+@media (max-width:640px) and (max-height:700px) and (orientation:portrait){:root:root .screen.screen .sheets #smRules.smrules>.opt:first-child{padding-top:9px}}
+@media (orientation:portrait) and (min-width:700px) and (min-height:960px){
+:root:root .screen.screen .sheets :is(.kopts,#smRules)>.opt:not(.phead){min-height:112px;padding:18px 24px}:root:root .screen.screen .sheets :is(.kopts,#smRules)>.opt>b:first-child{font-size:27px}:root:root .screen.screen .sheets :is(.kopts,#smRules)>.opt :is(.btn,.arenabtn){min-height:62px;font-size:21px;padding-inline:20px}
+:root:root .screen .sheets .brawlpick .pickgrid.pickgrid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px}:root:root .screen .sheets .brawlpick .pickgrid .pickbtn.pickbtn.pickbtn{height:29vh!important;min-height:0}
+:root:root .screen .sheets .brawlpick .pickgrid .pickbtn.pickbtn:not(.on) img{height:15vh!important}:root:root .screen .sheets .brawlpick .pickgrid .pickbtn.pickbtn.on img{height:9.5vh!important}:root:root .screen .sheets .brawlpick .pickgrid .pickbtn.pickbtn>b{font-size:27px}
+}
+/* a message never covers the bar: it stands under it, over nothing he can press */
+@media (min-width:641px) and (min-height:501px){:root:root.menus.navon.navon .toast.menutoast.menutoast{top:auto!important;bottom:max(26px,env(safe-area-inset-bottom))!important;left:50%!important;right:auto!important;transform:translateX(-50%)}}
+@media (min-height:501px) and (min-width:1000px){:root:root:root .screen.screen .howto.howto{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:1200px}:root:root:root .screen.screen .howto.howto li{font-size:21px;padding:18px 22px;gap:18px}:root:root:root .screen.screen .howto.howto li>:is(img,.uiimg,.uipic,svg){width:40px;height:40px}}
+@media (max-height:500px),(max-width:640px){:root:root:root .screen.screen .howto.howto{gap:8px}:root:root:root .screen.screen .howto.howto li{font-size:15.5px;line-height:1.3;padding:8px 12px}}
+@media (max-width:640px) and (orientation:portrait){:root:root .screen.screen .sheets :is(.kopts,#smRules)>.opt:first-child{padding-top:12px!important}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:700px){:root:root .screen.screen .scrc .bmake>h2{display:block;font-size:20px;line-height:1.1;grid-row:1;grid-column:1/-1}:root:root .screen.screen .scrc .bmake>h2+.bmk{grid-row:1;grid-column:1/-1;margin:0 0 0 104px;align-self:end}}
+@media (orientation:portrait) and (min-width:700px) and (min-height:960px){:root:root:root .screen.screen .sheets :is(.kopts,#smRules)>.opt :is(.btn,.arenabtn){font-size:19px;padding-inline:13px}:root:root .screen.screen .sheets :is(.kopts,#smRules)>.opt{gap:8px!important;flex-wrap:nowrap}:root:root .screen.screen .sheets :is(.kopts,#smRules)>.opt.phead{flex-wrap:wrap}}
+@media (orientation:portrait) and (min-width:700px) and (min-height:960px){:root:root .screen.screen .sheets #smRules>.opt>span:has(.ep),:root:root .screen.screen .sheets #smRules>.opt>.tiny{display:none}:root:root .screen.screen .sheets :is(.kopts,#smRules)>.opt>b:first-child{white-space:nowrap}}
 /* ==== HOME CSS END ==== */
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
 .hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
 @media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
 @media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
@@ -3211,6 +3296,7 @@ html.sideways:root:root .stage.buildmode .btools:not(.teach) .brow:first-child:n
           <button class="mitem mtoggle" id="autoRunBtn" type="button" title="On: Kinan runs as soon as you hold a direction (hold SHIFT or X to walk). Off: hold SHIFT to run">Auto-run: ON</button>
           <div class="lookrow" id="lookSet" role="radiogroup" aria-label="The look of Worlds 1 to 15"></div>
           <button class="mitem mtoggle" id="tiltBtnP" type="button" hidden>Tilt to steer: OFF</button>
+          <button class="mitem" id="setHowBtn" type="button">How to play</button>
         </section>
         <section class="mcol setgrp" data-grp="sound" aria-label="Sound">
           <h3 class="setsign">Sound</h3>
@@ -13565,7 +13651,7 @@ new MutationObserver((L0) => { for (const r of L0) { if (r.type === 'characterDa
 new MutationObserver((L0) => { for (const r of L0) if (r.type === 'characterData') emoPics(r.target, true); else r.addedNodes.forEach((n) => emoPics(n, true)); }).observe($('#btools'), { childList: true, subtree: true, characterData: true });
 function uiIco(q, url) { const e = typeof q === 'string' ? $(q) : q; if (e) { e.style.setProperty('--ico', 'url(' + url + ')'); e.classList.add('pi'); } }
 /* the pictures that never change */
-Object.entries({ jumpBtnP: 'jump', bookBtn: 'book', settingsBtn: 'gear', howBtn: 'how', introBtn: 'film', endingBtn: 'star', finaleBtn: 'globe', galleryBtn: 'gift', partyBtn: 'pad', titleBtnP: 'pad', restartBtn: 'again', movesBtn: 'spark', s2QuitBtn: 'flag', resetKartBtn: 'road',
+Object.entries({ jumpBtnP: 'jump', bookBtn: 'book', settingsBtn: 'gear', howBtn: 'how', setHowBtn: 'how', introBtn: 'film', endingBtn: 'star', finaleBtn: 'globe', galleryBtn: 'gift', partyBtn: 'pad', titleBtnP: 'pad', restartBtn: 'again', movesBtn: 'spark', s2QuitBtn: 'flag', resetKartBtn: 'road',
   mapBtnP: 'map', moreBtn: 'menu', shopBtn: 'bag', roomBtn: 'bed', xmasMenuBtn: 'tree', nyeMenuBtn: 'spark', spaceMenuBtn: 'globe', smashBtn: 'glove', kartBtn: 'kart', buildBtn: 'brick', classicBtn: 'stick', autoRunBtn: 'shoe', tiltBtnP: 'kart', snd: 'sound', voicesBtn: 'talk', subsBtn: 'words',
   fxBtn: 'spark', buzzBtn: 'buzz', padSizeBtn: 'btns', padLightBtn: 'btns', padUpBtn: 'btns', padBtnP: 'btns', moveSaveBtn: 'box', moveCopy: 'copy', moveEnter: 'pen', installBtnP: 'phone' }).forEach(([id, pic]) => uiIco('#' + id, uiPic(pic)));
 document.documentElement.style.setProperty('--lit', 'url(' + uiPic('candle') + ')'); document.documentElement.style.setProperty('--unlit', 'url(' + uiPic('out') + ')');
@@ -13665,17 +13751,18 @@ function uiNav(dx, dy) {
     for (const b of all) {
       if (b === at || row(b) && row(b) === row(at)) continue; const r = box(b);
       const far = dx ? (dx > 0 ? r.left - a.right : a.left - r.right) : (dy > 0 ? r.top - a.bottom : a.top - r.bottom); if (far < -8) continue;
-      const side = dx ? Math.max(0, r.top - ay, ay - r.bottom) + Math.abs(r.top + r.height / 2 - ay) * 0.05 : Math.max(0, r.left - ax, ax - r.right) + Math.abs(r.left + r.width / 2 - ax) * 0.05;
+      if (dx && b.closest('.navin') && !at.closest('.navin')) continue;   /* left and right never jump up into the bar */
+      const side = dx ? (r.bottom <= a.top + 4 || r.top >= a.bottom - 4 ? 400 : 0) + Math.max(0, r.top - ay, ay - r.bottom) + Math.abs(r.top + r.height / 2 - ay) * 0.05 : Math.max(0, r.left - ax, ax - r.right) + Math.abs(r.left + r.width / 2 - ax) * 0.05;
       const m = Math.max(0, far) + side * 3 + (row(b) && !b.matches('.on') ? 0.5 : 0); if (m < best) { best = m; to = b; }
     }
   }
   if (to && dy && to.closest('.navin') && at && !at.closest('.navin')) to = $('#navBar button.on') || to;   /* up into the bar: the page he is on, not whichever is nearest */
-  if (!to) { const v = root.querySelector('.scrv'), P = v && v._pager; if (dy && P && P.starts.length > 1) { const k = P.k; pagerGo(P, k + dy); return P.k !== k; } return false; }
+  if (!to) { const v = root.querySelector('.scrv'), P = v && v._pager; if (dy && P && P.starts.length > 1 && !P.tabs) {   /* (a page that is a tab is only turned by its tab) */ const k = P.k; pagerGo(P, k + dy); return P.k !== k; } return false; }
   to.focus({ preventScroll: true }); return true;
 }
 function uiArrow(e) {
   const dx = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0, dy = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
-  if ((!dx && !dy) || e.ctrlKey || e.metaKey || e.altKey) return;
+  if ((!dx && !dy) || e.ctrlKey || e.metaKey || e.altKey || e.kinanWalked) return;
   const t = e.target, tag = (t && t.tagName) || ''; if (tag === 'TEXTAREA' || (tag === 'INPUT' && (t.type === 'text' || (t.type === 'range' && dx)))) return;
   if (uiNav(dx, dy)) e.preventDefault();
 }
@@ -14153,7 +14240,8 @@ $('#petsBtnP').addEventListener('click', () => {
 });
 $('#shopBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); const back = menuBackTo(); if (menuFrom === 'game') autoSave(); backpackScreen(back); });
 $('#roomBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); const back = menuBackTo(); if (menuFrom === 'game') autoSave(); backpackFrom = back; roomScreen(back); });   /* (backpackFrom: the shop's own way back, and how a Christmas level's shop knows its words) */
-$('#howBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); const back = menuBackTo(); if (menuFrom === 'game') autoSave(); if (kart || smash) { Music.play('title'); gameHow('howBack', kart ? 'Family Kart' : 'Family Brawl', kart ? KART_HOW() : BRAWL_HOW, back); } else howToScreen(back); });   /* in a race the race's own help, in a fight the fight's */
+let howInSet = false; $('#setHowBtn').addEventListener('click', () => { howInSet = true; $('#howBtn').click(); howInSet = false; });   /* help has a place in Settings too: that is where people look */
+$('#howBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); const back0 = menuBackTo(), back = !howInSet ? back0 : () => { back0(); (menuEl.hidden ? $('#navSet') : $('#settingsBtn')).click(); }; if (menuFrom === 'game') autoSave(); if (kart || smash) { Music.play('title'); gameHow('howBack', kart ? 'Family Kart' : 'Family Brawl', kart ? KART_HOW() : BRAWL_HOW, back); } else howToScreen(back); });   /* in a race the race's own help, in a fight the fight's */
 $('#introBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); const back = menuBackTo(); if (menuFrom === 'game') autoSave(); menuShow(false); cutIntro({ replay: true, back: back }); });
 /* World 11: the ending again (it shows once the ending has been seen) */
 for (const [id, fin] of [['#endingBtn', false], ['#finaleBtn', true]]) $(id).addEventListener('click', () => { AudioSys.init(); SFX.click(); const back = menuBackTo(); if (menuFrom === 'game') autoSave(); menuShow(false); if (!cutEnding({ replay: true, s2final: fin, back: back }) && back) back(); });   /* World 11's, and the finale after World 15 (2026-12-25: that one could be seen only once) */
@@ -47062,7 +47150,7 @@ function backpackScreen(from) {
   curScreen = 'shop';
   shopMsg = ''; $('#roomSign').addEventListener('click', () => { SFX.click(); shopConfirm = null; const away = navAway; roomScreen(() => { navAway = away; backpackScreen(backpackFrom); }, sx); });
   bindPetLoadout(el.screen, () => backpackScreen(from));
-  $$('.shoptabs [data-shop]').forEach((b) => b.addEventListener('click', () => { SFX.click(); shopConfirm = null; shopCat = b.dataset.shop; backpackScreen('backpack'); if (keyboardSeen) { const f = $('.shoptabs .on'); if (f) f.focus({ preventScroll: true }); } }));
+  $$('.shoptabs [data-shop]').forEach((b) => b.addEventListener('click', () => { SFX.click(); $$('.toast.menutoast').forEach((q) => { q.hidden = true; }); shopConfirm = null; shopCat = b.dataset.shop; backpackScreen('backpack'); if (keyboardSeen) { const f = $('.shoptabs .on'); if (f) f.focus({ preventScroll: true }); } }));
   refreshMenuCounters(shopX());   /* the header wallet follows the shop (round-2 P8/M7) */
   $$('.hatbtn', el.screen).forEach((b) => b.addEventListener('click', () => { if (b.disabled) return; progress.hat = b.dataset.hat; save(); SFX.save(); backpackScreen(from); }));
   $$('.shopcard', el.screen).forEach((b) => b.addEventListener('click', () => { if (b.dataset.plain) { shopConfirm = null; progress.outfit = 'classic'; save(); SFX.save(); backpackScreen('backpack'); return; } shopTap(b.dataset.item, 'backpack'); }));
@@ -47683,7 +47771,7 @@ function mapScreen() {
       '<p class="loadout-status" id="petLoadoutStatus">' + petLoadoutSummary() + '</p><p class="tiny">Only equipped pets follow and grant stage perks. Tap a name to rename it.</p><div class="petedit">' + petEditor + '</div><p class="eyebrow">Friend Assist · choose at most one</p><div class="btnrow">' + friendLoadoutHTML() + '</div>',
       '<button class="btn" id="soloPets" type="button" aria-pressed="' + (!progress.pets.equippedCat && !progress.pets.equippedDog) + '">Go solo</button>')
   );
-  el.screen.classList.add('mapmode'); screenPage(0);
+  el.screen.classList.add('mapmode'); screenPage(0); refreshMenuCounters();   /* (the bar kept what the last game had left there: candy canes after Christmas) */
   $$('.gpanel', el.screen).forEach((p) => el.screen.appendChild(p));   /* the panels open over the whole game window */
   el.stageLbl.textContent = 'KINAN · LV 11';
   $$('.lvbtn', el.screen).forEach((b) => b.addEventListener('click', () => {
@@ -50461,7 +50549,7 @@ function smashPickScreen(mode) {
     scrHead('smBack', two ? 'Player 1' : 'Pick a fighter', whereStep('smWhere', 'a', smashPicks.arena) + '<button class="btn go hgo" id="smGo" type="button">FIGHT!</button>') +
     '<div class="pgpart brawlpick" data-tab="' + (two ? 'Fighters' : 'Fighter') + '"><div class="lineup"><div class="places" id="smPlaces"></div><div class="linebtns"><button class="btn" id="smSurprise" type="button" title="Other rivals, whoever comes up">🎲 Surprise me</button></div></div>' +
     '<div class="pickrow"><div class="pickgrid">' + SMASH_ORDER.map((w) => pickCard(w, '', '')).join('') + '</div><div class="pickside"><div class="pickinfo" id="smInfo"></div><button class="btn smmoves" type="button" id="smMoves">Moves</button><button class="btn smout" type="button" id="smOut">✕ Take out</button></div></div></div>' +
-    '<div class="pgnew keep smrules" id="smRules" data-title="The rules" data-tab="Rules">' + levelRowHTML(smashPicks.level) + teamsRowHTML(lineOf(two).teams, two) + itemsRowHTML() + speedRowHTML() + '</div>' +
+    '<div class="pgnew keep" data-title="The rules" data-tab="Rules"><div class="smrules" id="smRules">' + levelRowHTML(smashPicks.level) + teamsRowHTML(lineOf(two).teams, two) + itemsRowHTML() + speedRowHTML() + '</div></div>' +
     arenaRowHTML(smashPicks.arena, true)
   );
   const whoAt = () => (lineAt < m ? peopleOf(two)[lineAt] : lineOf(two).rivals[lineAt - m]);
@@ -52855,7 +52943,7 @@ const KART_HOW_KEYS = [
   ['shoe', 'Tap <b>SPACE</b> (or <b>Z</b>) to hop. Hold it while you turn to <b>drift</b>, and let go after the sparks: boost! Blue, orange, <b>pink</b>: the longer, the bigger.'],
   ['star', '<b>X</b> uses your item, <b>C</b> is your special. <b>Tricks:</b> press ↑ when the last candle is lit for a <b>quick start</b>. Stay close behind somebody for a <b>slingshot</b>. In the air over a ramp, tap SPACE.']];
 const KART_HOW_TOUCH = [
-  ['wheel', 'Your ride goes <b>by itself</b>: you steer with ◀ ▶. <b>BRAKE</b> slows it down (keep holding it to back up). Want your own GAS button, or to steer by tilting? Both are where you pick a ride.'],
+  ['wheel', 'Your ride goes <b>by itself</b>: you steer with ◀ ▶. <b>BRAKE</b> slows it down (keep holding it to back up). Want your own GAS button, or to steer by tilting? Both are on the page <b>Rules</b>, before the race.'],
   ['shoe', 'Tap <b>HOP</b> to hop. Hold it while you turn to <b>drift</b>, and let go after the sparks: boost! Blue, orange, <b>pink</b>: the longer, the bigger.'],
   ['star', '<b>Tricks:</b> press HOP when the last candle is lit for a <b>quick start</b>. Stay close behind somebody for a <b>slingshot</b>. In the air over a ramp, tap HOP.'],
   ['candle', 'Candles fill your <b>★ SPECIAL</b>. Everybody has a different one:<span class="hsp">' + KART_ORDER.map((w) => '<span><b>' + KART_SPECIALS[w].icon + ' ' + KART_DRIVERS[w].name + '</b> ' + KART_SPECIALS[w].does + '</span>').join('') + '</span>', 'hwide'],
@@ -54391,6 +54479,8 @@ function bindWorldMap() {
   document.addEventListener('keydown', (e) => {
     const tag = (e.target && e.target.tagName) || '';
     if (!WM || !document.body.contains(WM.cv) || /INPUT|TEXTAREA|SELECT/.test(tag) || $$('.gpanel', el.screen).some((p) => !p.hidden)) return;
+    const f = document.activeElement; if (f && f.tagName === 'BUTTON' && !/^wm(Prev|Next|Play)$/.test(f.id) && !f.classList.contains('lvchip')) return;   /* one press does one thing: with another button lit the arrows move the light, else they move Kinan */
+    if (/^Arrow(Left|Right)$/.test(e.key)) { e.kinanWalked = true; if (f && f.classList.contains('lvchip')) setTimeout(() => { const q = $('.lvchip.on'); if (q) q.focus({ preventScroll: true }); }, 0); }   /* (in the list of stages the light goes with him) */
     if (e.key === 'ArrowLeft') { wmapStep(-1); e.preventDefault(); }
     else if (e.key === 'ArrowRight') { wmapStep(1); e.preventDefault(); }
     else if (e.key === 'Enter' && tag !== 'BUTTON') { wmapPlay(); e.preventDefault(); }   /* Enter on a button presses that button */

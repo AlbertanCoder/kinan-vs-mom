@@ -471,7 +471,7 @@ function builderToolbar() {
   } else bt.innerHTML =
     '<div class="brow">' + (power ? powerRow(B) + '</div>' : BTOOLS.map((t) => '<button type="button" class="btool' + (B.tool === t.id ? ' on' : '') + '" data-tool="' + t.id + '" data-s="' + (BSHORT[t.id] || t.name) + '" title="' + t.name + '" aria-label="' + t.name + '">' + t.icon + '</button>').join('') +
       '<button type="button" class="btool bmorebtn' + (piece ? ' on' : '') + '" id="bMore" title="More pieces" aria-label="More pieces">+<span> More</span></button></div>') +
-    '<div class="brow bopts">' + (tool.id === 'point' ? '' : '<span class="bhint">' + (piece ? xIconTag(tool.id) : tool.icon) + '<span class="bl"> ' + tool.name + '</span></span>') + '<button type="button" class="bopt" id="bHelpBtn" aria-label="How does this tool work?">❓</button>' + opts +
+    '<div class="brow bopts">' + (tool.id === 'point' ? '' : '<span class="bhint' + (piece ? '' : ' bnamed') + '">' + (piece ? xIconTag(tool.id) : tool.icon) + '<span class="bl"> ' + tool.name + '</span></span>') + '<button type="button" class="bopt" id="bHelpBtn" aria-label="How does this tool work?">❓</button><button type="button" class="bopt bmenu" id="bBarMenu" aria-label="Menu">☰</button>' + opts +
     '<span class="bgap"></span><span class="barrows"><button type="button" class="bopt" id="bLeft" aria-label="Scroll left">◀</button><button type="button" class="bopt" id="bRight" aria-label="Scroll right">▶</button>' +
     '<button type="button" class="bopt bv" id="bUp" aria-label="Scroll up">▲</button><button type="button" class="bopt bv" id="bDown" aria-label="Scroll down">▼</button></span></div>' +
     bubble +
@@ -496,6 +496,8 @@ function builderToolbar() {
   on('bClipNew', () => { SFX.click(); B.clip = null; builderToolbar(); });
   on('pwPoint', () => { SFX.click(); B.tool = 'point'; B.sel = null; B.pair = null; bPanelClose(); builderToolbar(); }); on('pwBuild', () => { SFX.click(); if (!lesson) xMorePanel('pieces'); }); on('pwMake', () => { SFX.click(); if (!lesson) MK.makersPanel(); }); on('pwWorld', () => { SFX.click(); B.pick = null; MK.worldPanel(); bTourCheck(); }); on('pwRules', () => { SFX.click(); B.pick = null; RL.panel(); });
   on('bMore', () => { SFX.click(); xMorePanel(); });
+  { const m = $('#bBarMenu'), see = () => { m.hidden = $('#menuBtn').getBoundingClientRect().width > 1; }; if (m) { see(); requestAnimationFrame(see); } }
+  on('bBarMenu', () => $('#menuBtn').click());   /* the bar with ☰ MENU is hidden where the building screen fills a phone or a tablet */
   on('bHelpBtn', () => { SFX.click(); if (piece) xHelp(tool); else bHelp(BTOOLS.indexOf(tool)); });
   on('bLeft', () => scroll(-1, 0)); on('bRight', () => scroll(1, 0)); on('bUp', () => scroll(0, -1)); on('bDown', () => scroll(0, 1));
   on('bTourSkip', () => { SFX.click(); if (lesson) pracAsk(bTourEnd); else sure($('#bTourSkip', bt), () => bTourEnd()); });   /* the first guide ends for good: it asks once (its Skip stood where step 3 says to tap) */
