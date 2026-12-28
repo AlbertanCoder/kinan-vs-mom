@@ -66,7 +66,7 @@ test.describe('Friend Assist and checkpoint loadout', () => {
     await expect(page.locator('#navShop')).toBeVisible();   /* 2026-12-28: the Shop is in the bar that is on every page */
     await page.locator('#navShop').click();   /* Friend Assist lives in the Backpack · Party Shop (pets have their own screen now) */
     await expect(page.locator('#screen h1.title')).toHaveText(/Backpack/);
-    await page.locator('[data-friend="milo"]').click();
+    await page.locator('[data-shop="mine"]').click(); await page.locator('[data-friend="milo"]').click();   /* (his own things: hats and friends) */
     expect((await progress(page)).friendAssist).toBe('milo');
     await page.locator('[data-friend="aiden"]').click();
     expect((await progress(page)).friendAssist).toBe('aiden');

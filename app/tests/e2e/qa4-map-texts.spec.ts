@@ -112,7 +112,7 @@ test.describe('QA fix: the texts match the game', () => {
     await boot(page);
     await page.locator('#homeMore').click(); const total = await page.evaluate(() => { const K = (window as unknown as Win).KinanLevels; return K.list().filter((id) => /^\d+-\d+$/.test(id)).length; });
     await expect(page.locator('#goldTip')).toHaveText(`3 of ${total} golden candles found. Every numbered level hides one!`);
-    expect(await page.locator('#screen').innerText()).not.toMatch(/star/i);
+    expect(await page.locator('#screen').innerText()).not.toMatch(/\bstars?\b/i);   /* ("Start over" may be there) */
     expect(errors).toEqual([]);
   });
 

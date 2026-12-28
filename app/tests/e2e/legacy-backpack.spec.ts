@@ -28,9 +28,9 @@ test.describe('The Backpack and the Pets screen', () => {
     await page.goto(GAME_URL);
     await page.locator('#navShop').click();
     await expect(page.locator('#screen h1.title')).toHaveText(/Party Shop/);
-    await expect(page.locator('.hatrow')).toBeVisible();
     await expect(page.locator('.shopgrid').first()).toBeVisible();
-    await expect(page.locator('#walletN')).toBeVisible();
+    await expect(page.locator('#navCan')).toBeVisible();   /* (his candles stand in the bar) */
+    await page.locator('[data-shop="mine"]').click(); await expect(page.locator('.hatrow')).toBeVisible();   /* (one shelf at a time) */
     await expect(page.locator('#screen .petcard, #screen .petedit')).toHaveCount(0);
     await page.locator('#navGames').click();
     await expect(page.locator('#startBtn')).toBeVisible();

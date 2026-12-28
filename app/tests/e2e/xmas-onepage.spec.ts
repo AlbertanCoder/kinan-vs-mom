@@ -9,7 +9,8 @@ const SMALL: [number, number][] = [[320, 568], [360, 560], [375, 553], [390, 600
 const ready = (page: Page) => page.waitForFunction(() => { const w = window as unknown as Win; return !!(w.__k11 && w.KinanLevels && w.KinanLevels.ready); });
 /* how many pages, and does everything stand inside the board? */
 const see = (page: Page, must: string[]) => page.evaluate((m) => {
-  const v = (document.querySelector('.scrv') as HTMLElement).getBoundingClientRect(), pg = [...document.querySelectorAll('.pgn')].find((e) => (e as HTMLElement).offsetParent);
+  const v = (document.querySelector('.scrv') || document.querySelector('.app') as HTMLElement).getBoundingClientRect(),   /* (2026-12-28: the front page is no board, it is the whole window) */
+    pg = [...document.querySelectorAll('.pgn')].find((e) => (e as HTMLElement).offsetParent);
   return { pages: pg ? pg.textContent : 'one', out: m.filter((q) => { const e = document.querySelector(q) as HTMLElement | null; if (!e || !e.offsetParent) return true; const r = e.getBoundingClientRect(); return r.top < v.top - 2 || r.bottom > v.bottom + 3 || r.left < v.left - 1 || r.right > v.right + 1; }) };
 }, must);
 const seed = (page: Page) => page.addInitScript(() => {
@@ -23,7 +24,7 @@ test('the title is one page on every small window: PLAY, the Christmas special a
     if (full) { await seed(page); await page.evaluate(() => localStorage.clear()); }
     for (const [width, height] of SMALL) {
       await page.setViewportSize({ width, height }); await page.goto(URL); await ready(page); await expect(page.locator('#startBtn')).toBeVisible();
-      await expect.poll(() => see(page, ['#startBtn', '#xmasBtn', '[data-tough="easy"]', '[data-tough="hard"]']), { message: `${width}x${height}` }).toEqual({ pages: 'one', out: [] });
+      await expect.poll(() => see(page, ['#startBtn', '#xmasBtn', '#homeTough', '#navSet']), { message: `${width}x${height}` }).toEqual({ pages: 'one', out: [] });
     }
   }
 });

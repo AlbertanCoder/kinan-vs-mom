@@ -1647,8 +1647,11 @@ html .homescr .htitle{margin:0;font:400 clamp(38px,min(10vh,5.5vw),92px)/.98 var
 .hshelf::before,.hshelf::after{content:'';flex:1 0 0}
 .hcard{flex:0 0 var(--cw);width:var(--cw);display:grid;gap:7px;justify-items:center;padding:0;border:0;background:none;color:#c9cdec;font:700 16px/1.15 var(--read);text-align:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border-radius:18px}
 .hcard .gtpic{display:block;width:100%;height:var(--ch);border:0;border-radius:16px;image-rendering:pixelated;filter:brightness(.84);box-shadow:0 0 0 2px rgba(255,255,255,.14);transition:filter .16s,box-shadow .16s,transform .16s}
-.hcard{grid-template-columns:minmax(0,1fr)}.hcard b{font:inherit;white-space:nowrap}.hcard b.long{font-size:.88em;line-height:1.307}
+.hcard{grid-template-columns:minmax(0,1fr)}.hcard b{font:inherit;white-space:nowrap}.hcard b.long{font-size:max(11px,.88em);line-height:1.307}
 .hcard:hover .gtpic{filter:none}
+/* everything in his room is his: the name in gold, and a golden frame round the picture */
+html .homescr .htitle.gold{background:linear-gradient(100deg,#ffd45a 20%,#fff6cf 44%,#ffc02e 58%,#ffd45a 80%) 0 0/260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 3px 0 rgba(8,10,30,.6));animation:hgold 6s linear infinite}@keyframes hgold{from{background-position:130% 0}to{background-position:-130% 0}}
+.homescr .hcard.gold .gtpic{border:4px solid #ffc93a;outline:2px solid #8a5a1c;outline-offset:-6px}
 .hcard.on{color:#fff}.hcard.on .gtpic{filter:none;box-shadow:0 0 0 3px var(--deck),0 0 0 7px #fff;transform:translateY(-2px)}
 .hcard:active .gtpic{transform:scale(.97)}
 /* the small list over the buttons */
@@ -1660,7 +1663,7 @@ html .homescr .htitle{margin:0;font:400 clamp(38px,min(10vh,5.5vw),92px)/.98 var
 .hpop .toughrow{background:none;border:0;padding:0;margin:0}
 /* a phone held sideways */
 @media (orientation:landscape) and (max-height:500px){:root{--nav:46px}.navbar{gap:8px;font-size:14.5px;padding-top:calc(4px + var(--st));padding-bottom:2px}.navin button.can::after{left:20px;top:4px;width:10px;height:10px}.navbar button{min-height:40px;padding:0 13px 0 9px;gap:6px}.navin{padding:2px}.navbar button .uipic{width:20px;height:20px}.navcan{min-height:36px}
-html .screen.homescr{--sh:calc(104px + var(--sb) * .5);--cw:clamp(92px,calc((100vw - var(--sl) - var(--sr) - 62px)/7),128px);--ch:60px}.hshelf{gap:10px;padding-top:10px}.hcard{font-size:clamp(11.5px,1.5vw,13.5px);gap:7px}.hcard b{white-space:nowrap}.hcard .gtpic{border-radius:12px}.hcard.on .gtpic{box-shadow:0 0 0 2px var(--deck),0 0 0 5px #fff}
+html .screen.homescr{--sh:calc(104px + var(--sb) * .5);--cw:clamp(92px,calc((100vw - var(--sl) - var(--sr) - 62px)/7),128px);--ch:60px}.hshelf{gap:10px;padding-top:10px}.hcard{font-size:clamp(11px,1.5vw,13.5px);gap:7px}.hcard b{white-space:nowrap}.hcard .gtpic{border-radius:12px}.hcard.on .gtpic{box-shadow:0 0 0 2px var(--deck),0 0 0 5px #fff}
 .hinfo{gap:6px;bottom:calc(var(--sh) + 12px);max-width:72%}html .homescr .htitle{font-size:clamp(32px,11.5vh,46px)}.homescr .hline{font-size:15.5px}.hacts{gap:8px}.hplay,.hbtn{min-height:48px;border-radius:14px;font-size:15.5px}.hplay{min-width:140px;font-size:20px;padding:0 20px 0 16px}.hbtn{padding:0 13px 0 10px;gap:7px}.hbtn .uipic{width:22px;height:22px}
 .hshade{background:linear-gradient(0deg,var(--deck) calc(var(--sh) - 14px),rgba(11,14,38,.8) var(--sh),rgba(11,14,38,0) calc(var(--sh) + 48px)),linear-gradient(180deg,rgba(8,10,30,.34),rgba(8,10,30,0) 60px),radial-gradient(62% 84% at 2% calc(100% - var(--sh) - 40px),rgba(8,10,30,.8),rgba(8,10,30,.54) 45%,rgba(8,10,30,0))}
 .hpop{bottom:12px;max-height:calc(100% - 66px);z-index:40}.hpop h2{font-size:22px}.hbtn.q{width:48px;padding:0}.hpop .hbtn{min-height:46px}}
@@ -1685,7 +1688,13 @@ html .screen.homescr{--in:206px}.hinfo{height:calc(var(--in) - 4px);align-conten
 .hacts{flex-wrap:wrap;width:100%;min-height:106px;align-content:flex-start}.hplay{flex:1 0 100%;height:52px;min-height:0}.hbtn.q{flex:0 0 46px;padding:0}.hbtn{flex:1 1 0;min-height:46px;font-size:15px;padding:0 8px;gap:6px}.hbtn .uipic{width:21px;height:21px}}
 @media (orientation:portrait) and (max-width:640px) and (max-height:720px){html .screen.homescr{--in:194px;--ch:52px;--sh:calc((var(--ch) + 30px) * var(--rows) + 18px)}.hshelf{grid-auto-rows:calc(var(--ch) + 26px);gap:4px 10px;padding-top:12px}.hcard{gap:6px}.hacts{min-height:100px}.hplay{height:48px}.hbtn{min-height:44px}}
 @media (orientation:portrait) and (max-width:380px){.hbtn .uipic{display:none}.hbtn.q .uipic{display:block}.hbtn{font-size:14px;padding:0 4px}}
-@media (prefers-reduced-motion:reduce){.hlay,.hlay.now,.hinfo.in,.hpop{animation:none}.hcard .gtpic,.hplay,.hbtn{transition:none}}
+@media (prefers-reduced-motion:reduce){.hlay,.hlay.now,.hinfo.in,.hpop,html .homescr .htitle.gold{animation:none}.hcard .gtpic,.hplay,.hbtn{transition:none}}
+/* a tablet held upright: the yellow button on a row of its own, in one place for every game, the small ones under it */
+@media (orientation:portrait) and (min-width:641px){html .screen.homescr{--in:clamp(236px,25vh,310px)}.hacts{flex-wrap:wrap;width:min(560px,100%);min-height:120px;align-content:flex-start;margin:0 auto}.hplay{flex:1 0 100%;height:58px;min-height:0}.hbtn{flex:1 1 0;height:52px;min-height:0}.hbtn.q{flex:0 0 56px}}
+/* phone held sideways: every name is one line of the same height, so every card is the same size; a long one stands a little closer */
+@media (orientation:landscape) and (max-height:500px){.hcard b{height:15px;line-height:15px}.hcard b.long{letter-spacing:-.35px}}
+@media (orientation:landscape) and (max-height:500px) and (max-width:830px){.hcard b.long{letter-spacing:-.6px}}
+@media (orientation:portrait) and (max-width:350px){.hcard b,.hcard b.long{height:15px;line-height:15px}.hcard b{font-size:11px;letter-spacing:-.2px}.hcard b.long{font-size:11px;letter-spacing:-.75px}}
 /* ---- every other page and the menu in a level: the same clean look. White = what is chosen, yellow = go, everything else quiet blue ---- */
 html :is(.menu,.sheet,.screen:not(.owmode)){--px:none;--pxl:none;--blk:#2b3172;--wood:#2b3172;--sign:rgba(9,11,32,.5);--signb:transparent}
 html.menus .screen.win:not(.homescr):not(.owmode):not(.scened){border:0;border-image:none;border-radius:0;box-shadow:none;background:radial-gradient(70% 110px at 50% 0,#252c70,rgba(37,44,112,0)),var(--page)}
@@ -1719,17 +1728,23 @@ html .menu .sheetx{border-radius:999px;--c:rgba(255,255,255,.1)}
 html .howto li{border:0;border-radius:16px;background:rgba(255,255,255,.07)}
 html .bempty{border-radius:16px}
 html .screen .shopcard small{border-radius:999px!important}
-/* the shop: one shelf at a time, with big pictures that fill the page; and the pets the same */
-html .shoptabs{margin:0 0 12px}html .shoppart[hidden]{display:none}html .shoppart .shopgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}html .shoppart .shopgrid[data-n="4"]{grid-template-columns:repeat(4,minmax(0,1fr))}
-html .screen .shoppart .shopcard{padding:18px 8px 16px;gap:8px;align-content:center;border-radius:20px}html .screen .shoppart .shopcard img{height:128px;width:auto}html .screen .shoppart .shopcard b{font-size:19px}html .screen .shoppart .shopcard small{font-size:17px;padding:2px 14px 3px}html .shoppart .shopico{font-size:84px;line-height:128px;height:128px}
-html .screen .shoppart .shopcard.save::after{left:12%;width:76%;bottom:8px;height:4px;border-radius:2px}
-html.menus .screen .shoppart>.eyebrow{margin:0 0 10px}html .shoppart .hatrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}html .screen .shoppart .hatbtn{min-height:104px;font-size:16px;border-radius:18px;margin:0}html .shoppart .hatbtn span:first-child{font-size:38px!important}
+/* the shop: one shelf at a time, on one page; the pictures (--pic) take the room there is. And the pets the same */
+html .shoptabs{margin:0 0 12px}html .shoppart[hidden]{display:none}
+html{--pic:clamp(44px,calc(50vh - 240px),190px);--pet:clamp(44px,calc(50vh - 265px),170px)}
+html .shoptabs~.shopgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}html .shoptabs~.shopgrid[data-n="4"]{grid-template-columns:repeat(4,minmax(0,1fr))}
+html .screen .shoptabs~.shopgrid .shopcard{padding:clamp(8px,2vh,18px) 8px clamp(8px,2vh,16px);gap:clamp(3px,1vh,8px);align-content:center;border-radius:20px}html .screen .shoptabs~.shopgrid .shopcard img{height:var(--pic);width:auto}html .screen .shoptabs~.shopgrid .shopcard b{font-size:19px}html .screen .shoptabs~.shopgrid .shopcard small{font-size:17px;padding:2px 14px 3px}html .shoptabs~.shopgrid .shopico{font-size:calc(var(--pic) * .66);line-height:var(--pic);height:var(--pic)}
+html .screen .shoptabs~.shopgrid .shopcard.save::after{left:12%;width:76%;bottom:5px;height:4px;border-radius:2px}
+html.menus .screen .shoptabs~.eyebrow{margin:0 0 10px}html .shoptabs~.hatrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}html .screen .shoptabs~.hatrow .hatbtn{min-height:104px;font-size:16px;border-radius:18px;margin:0}html .shoptabs~.hatrow .hatbtn span:first-child{font-size:38px!important}
 html .screen .petcard{border-radius:20px}
-@media (min-height:700px) and (min-width:900px){html .screen .petgrid{gap:14px}html .screen .petcard{padding:20px 14px 18px;gap:8px}html .screen .petcard img{width:132px}html .screen .petcard b{font-size:24px}html .screen .petcard span{font-size:18px}html .screen .petcard em{font-size:16px}}
-@media (orientation:portrait){html .shoppart .shopgrid,html .shoppart .shopgrid[data-n="4"]{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}html .screen .shoppart .shopcard img{height:min(13vh,190px)}html .shoppart .shopico{font-size:min(8.5vh,110px);line-height:min(13vh,190px);height:min(13vh,190px)}}
-@media (orientation:portrait) and (max-width:640px){html .shoptabs.howtabs{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}html .shoptabs .bktab{grid-column:span 2}html .shoptabs .bktab:nth-child(n+4){grid-column:span 3}html .screen .shoppart .shopcard{padding:8px 4px 10px;gap:4px}html .screen .shoppart .shopcard b{font-size:16px}html .screen .shoppart .shopcard small{font-size:15px}html .shoppart .hatrow{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}html .screen .shoppart .hatbtn{min-height:76px;font-size:13.5px}html .shoppart .hatbtn span:first-child{font-size:26px!important}}
-@media (orientation:landscape) and (max-height:500px){html .shoptabs{margin:0 0 8px}html .shoppart .shopgrid{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}html .shoppart .shopgrid[data-n="5"]{grid-template-columns:repeat(5,minmax(0,1fr))}html .screen .shoppart .shopcard{padding:8px 4px 10px;gap:3px}html .screen .shoppart .shopcard img{height:clamp(48px,26vh,112px)}html .shoppart .shopico{font-size:clamp(34px,17vh,72px);line-height:clamp(48px,26vh,112px);height:clamp(48px,26vh,112px)}html .screen .shoppart .shopcard b{font-size:14.5px}html .screen .shoppart .shopcard small{font-size:14px}html .shoppart .hatrow{grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}html .screen .shoppart .hatbtn{min-height:62px;font-size:13px}html .shoppart .hatbtn span:first-child{font-size:22px!important}
-html .screen .petcard{padding:10px 5px 12px;gap:4px}html .screen .petcard img{width:clamp(48px,20vh,86px)}html .screen .petcard span{font-size:13.5px}}
+@media (min-height:501px) and (min-width:900px) and (orientation:landscape){html .screen .petgrid{gap:14px}html .screen .petcard{padding:clamp(8px,2vh,20px) 14px clamp(8px,2vh,18px);gap:clamp(3px,1vh,8px)}html .screen .petcard img{width:auto;height:var(--pet)}html .screen .petcard b{font-size:24px}html .screen .petcard span{font-size:18px}html .screen .petcard em{font-size:16px}}
+@media (orientation:portrait){html{--pic:min(13vh,190px)}html .shoptabs~.shopgrid,html .shoptabs~.shopgrid[data-n="4"]{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+@media (orientation:portrait) and (max-width:640px){html .shoptabs.howtabs{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}html .shoptabs .bktab{grid-column:span 2}html .shoptabs .bktab:nth-child(n+4){grid-column:span 3}html .screen .shoptabs~.shopgrid .shopcard{padding:8px 4px 10px;gap:4px}html .screen .shoptabs~.shopgrid .shopcard b{font-size:16px}html .screen .shoptabs~.shopgrid .shopcard small{font-size:15px}html .shoptabs~.hatrow{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}html .screen .shoptabs~.hatrow .hatbtn{min-height:76px;font-size:13.5px}html .shoptabs~.hatrow .hatbtn span:first-child{font-size:26px!important}}
+@media (orientation:portrait) and (max-height:820px){html{--pic:clamp(48px,calc(50vh - 218px),130px)}html .shoptabs{margin:0 0 8px}html .shoptabs .bktab{min-height:42px}html .shoptabs~.shopgrid,html .shoptabs~.shopgrid[data-n="4"]{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}html .screen .shoptabs~.shopgrid .shopcard{padding:7px 3px 8px;gap:2px;border-radius:16px;align-content:start}html .screen .shoptabs~.shopgrid .shopcard img{max-width:92%;object-fit:contain}html .screen .shoptabs~.shopgrid .shopcard b{font-size:13px}html .screen .shoptabs~.shopgrid .shopcard small{font-size:12.5px;padding:1px 9px 2px}}
+@media (orientation:portrait) and (max-height:640px){html .screen .petgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}html .screen .petcard{padding:7px 3px 8px;gap:2px;border-radius:16px}html .screen .petcard img{width:44px}html .screen .petcard b{font-size:14px}html .screen .petcard span{font-size:12px;line-height:1.2}html .screen .petcard em{font-size:11px}}
+@media (orientation:landscape) and (max-height:500px){html{--pic:clamp(44px,min(calc(100vh - 232px),13vw),128px);--pet:clamp(40px,min(24vh,calc(14vw - 36px)),92px)}
+html.navon.navtab .screen .scrhead:has(#petsBack,#petsBack),html.navon.navtab .screen .scrhead:has(#petsBack)+.tiny:empty{display:none}html.navon.navtab .screen.pages>.scrhead:has(#petsBack)~.scrfoot{top:auto;bottom:4px}
+html .shoptabs{margin:0 0 8px}html .shoptabs.howtabs{grid-template-columns:repeat(5,minmax(0,1fr))}html .shoptabs .bktab{min-height:42px;font-size:clamp(12.5px,1.9vw,16px)}html .shoptabs~.shopgrid{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}html .shoptabs~.shopgrid[data-n="5"]{grid-template-columns:repeat(5,minmax(0,1fr))}html .screen .shoptabs~.shopgrid .shopcard{padding:8px 3px 9px;gap:3px}html .screen .shoptabs~.shopgrid .shopcard img{max-width:94%;object-fit:contain}html .screen .shoptabs~.shopgrid .shopcard b{font-size:clamp(12.5px,1.75vw,15px)}html .screen .shoptabs~.shopgrid .shopcard small{font-size:clamp(12.5px,1.7vw,14px);padding:1px 10px 2px}html .shoptabs~.hatrow{grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}html .screen .shoptabs~.hatrow .hatbtn{min-height:62px;font-size:clamp(12px,1.6vw,13px)}html .shoptabs~.hatrow .hatbtn span:first-child{font-size:22px!important}
+html .scrc .petgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}html .screen .petcard{display:grid;grid-template-columns:var(--pet) minmax(0,1fr);gap:2px 10px;align-content:center;align-items:center;justify-items:start;text-align:left;padding:7px 10px;min-height:0}html .screen .petcard img{grid-row:1/span 4;width:var(--pet);max-width:none;height:auto}html .screen .petcard>:not(img){grid-column:2}html .screen .petcard b{font-size:clamp(14px,2.2vw,19px)}html .screen .petcard span{font-size:clamp(12px,1.75vw,15px);line-height:1.2}html .screen .petcard em{font-size:clamp(11px,1.5vw,13px)}}
 html .roombox{border:0;border-radius:18px}html .roombar{border:0;border-radius:18px;background:rgba(9,11,32,.55);box-shadow:none}html .rbw b{font:700 18px/1.15 var(--read)}
 html .menu .jworld{border-radius:16px;--c:rgba(9,11,32,.55)}
 html.navon.menus .menu .mbig .mitem.big{background:var(--c)}
@@ -1769,6 +1784,9 @@ html .scrhead h1.title .t2 small{display:block;margin:0;font-size:13.5px}
 html :is(.mhead,.scrhead){gap:10px}}
 @media (orientation:landscape) and (max-height:500px){html .mtitle,html .scrhead h1.title .t2{font-size:25px}html .scrhead h1.title .t2 small{font-size:13.5px}html :is(.mhead,.scrhead){min-height:42px;gap:10px}html :is(.menu,.screen) .mback{min-height:42px;font-size:15px;padding:2px 14px 2px 11px}
 html.navon.navon .screen.win:not(.homescr){padding:4px var(--sr) 6px var(--sl)}html.navon.navon .menubox>.mpage{padding:4px var(--sr) 6px var(--sl)}html.navon .setgrp{padding:2px 0;background:none}html.navon .setgrid{gap:8px}html.navon.menus .scrhead{padding-bottom:6px}html :is(.menubox,.sheetbox){border-radius:20px}}
+@media (orientation:landscape) and (max-height:330px){html.navon.navtab .screen .scrc:has(.petgrid)>.lede{display:none}}
+
+@media (min-width:641px) and (max-width:1000px) and (min-height:561px){html .menu .mcol .lookrow{grid-template-columns:repeat(2,minmax(0,1fr))}html .menu .mcol .lookrow .toughq{grid-column:1/-1;width:auto}}
 /* ==== HOME CSS END ==== */
 </style>
 </head>
@@ -5996,7 +6014,7 @@ if (storyBox) storyBox.addEventListener('pointerdown', storySkipTap);
 /* Enter or Space on the map first skips the story line talking there (the next press plays the stop as usual);
    Esc always opens the menu (c2-menu.spec), in a level Esc is pause and Enter skips */
 window.addEventListener('keydown', (e) => {
-  if ((e.code !== 'Enter' && e.code !== 'Space' && e.code !== 'NumpadEnter') || !Story.cur || Cut.on || !el.stage.hidden || !owOn) return;
+  if ((e.code !== 'Enter' && e.code !== 'Space' && e.code !== 'NumpadEnter') || !Story.cur || Cut.on || !el.stage.hidden || !owOn || uiRoot()) return;   /* (a menu in front: Enter presses its button) */
   if (owNye) { Story.skip(); return; }   /* (the New Year's map: PLAY is PLAY, the line just makes room) */
   e.preventDefault(); e.stopImmediatePropagation();
   Story.skip();
@@ -12259,8 +12277,9 @@ $('#setTabs').addEventListener('click', (e) => { const b = e.target.closest('.se
 setTab('game');
 /* ARROWS AND A GAMEPAD move between the buttons of the menu, the title and the other menu screens: to the nearest one that way */
 function uiRoot() { return !$('#sheet').hidden ? $('#sheet') : !menuEl.hidden ? menuEl : el.stage.hidden && !owOn && !Cut.on && !el.screen.hidden ? el.screen : null; }
+let uiNavAt = -1e9;   /* when an arrow key or the cross of a gamepad last moved the light */
 function uiNav(dx, dy) {
-  let root = uiRoot(); if (!root) return false; if (root === el.screen) root = $('.hpop', root) || root;
+  uiNavAt = performance.now(); let root = uiRoot(); if (!root) return false; if (root === el.screen) root = $('.hpop', root) || root;
   const all = $$('button,input,a[href],textarea', root).concat(root === el.screen && !$('#navBar').hidden ? $$('button', $('#navBar')) : []).filter((b) => { if (b.disabled) return false; const r = b.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return false; const v = b.closest('.scrv'); if (!v) return true; const q = v.getBoundingClientRect(), P = v._pager, end = P && P.k + 1 < P.starts.length ? q.top + P.starts[P.k + 1] - v.scrollTop : q.bottom; return r.top >= q.top - 4 && r.top < Math.min(q.bottom, end) - 4; });
   const at = all.indexOf(document.activeElement) >= 0 ? document.activeElement : null;
   let to = null;
@@ -45254,7 +45273,7 @@ function homeGames() {
 const oldSpot = () => { const r = progress.resume; return r && LV[r.i] ? stageName(r.i) + ' · ' + LV[r.i].place + (r.atBoss ? ' · at the boss' : r.cpHit ? ' · past the checkpoint' : '') : ''; };
 const toughWord = () => { const n = tough().name; return n[0] + n.slice(1).toLowerCase(); };
 const homeBtn = (id, words, pic, cls) => '<button class="hbtn' + (cls || '') + (pic === 'how' && !cls ? ' q' : '') + '" aria-label="' + words + '"' + (pic === 'how' && !cls ? ' title="' + words + '"' : '') + ' id="' + id + '" type="button">' + (pic ? uiImg(pic) : '') + '<span>' + words + '</span></button>';
-const homeInfo = (G) => (G.gift ? '<p class="hgift">' + G.gift + '</p>' : '') + '<h1 class="htitle">' + escAttr(G.name) + '</h1><p class="hline"' + (G.id === 'mom' ? ' id="saveNote"' : '') + '>' + escAttr(G.line.replace(/ · /g, '\u00a0· ')) + (G.right || '') + '</p>' +
+const homeInfo = (G) => (G.gift ? '<p class="hgift">' + G.gift + '</p>' : '') + '<h1 class="htitle' + (G.id === 'mom' && roomDone() ? ' gold' : '') + '">' + escAttr(G.name) + '</h1><p class="hline"' + (G.id === 'mom' ? ' id="saveNote"' : '') + '>' + escAttr(G.line.replace(/ · /g, '\u00a0· ')) + (G.right || '') + '</p>' +
   '<div class="hacts"><button class="hplay go" id="' + G.play[0] + '" type="button">' + (G.play[3] ? uiImg(G.play[3]) : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.6v14.8a1.4 1.4 0 0 0 2.1 1.2l12-7.4a1.4 1.4 0 0 0 0-2.4l-12-7.4A1.4 1.4 0 0 0 7 4.6Z"/></svg>') + '<span>' + G.play[1] + '</span></button>' +
   G.more.map(([id, words, pic]) => homeBtn(id, words, pic)).join('') + '</div>';
 function homeScreen(want) {
@@ -45268,10 +45287,10 @@ function homeScreen(want) {
   el.screen.classList.add('homescr'); el.screen.style.setProperty('--rows', Math.ceil(list.length / 3)); el.screen.style.setProperty('--n', list.length);
   el.screen.innerHTML = '<div class="hbg" aria-hidden="true"></div><canvas class="hcast" id="titleCv" aria-hidden="true"></canvas><div class="hshade" aria-hidden="true"></div>' +
     '<div class="hinfo" id="homeInfo" aria-live="polite"></div><div class="hshelf" id="homeShelf" role="group" aria-label="Games">' +
-    list.map((G) => '<button class="hcard" id="' + G.card + '" data-game="' + G.id + '" type="button"><canvas class="gtpic" data-game="' + (G.shut ? 'shut' : G.id) + '" aria-hidden="true"></canvas><b' + (G.name.length > 17 ? ' class="long"' : '') + '>' + escAttr(G.name) + '</b></button>').join('') + '</div>';
+    list.map((G) => '<button class="hcard' + (G.id === 'mom' && roomDone() ? ' gold' : '') + '" id="' + G.card + '" data-game="' + G.id + '" type="button"><canvas class="gtpic" data-game="' + (G.shut ? 'shut' : G.id) + '" aria-hidden="true"></canvas><b' + (G.name.length > 17 ? ' class="long"' : '') + '>' + escAttr(G.name) + '</b></button>').join('') + '</div>';
   curScreen = 'title';
   for (const G of list) $('#' + G.card).addEventListener('click', () => { AudioSys.init(); if (homeAt === G.id && el.screen.dataset.game === G.id) { homeNow().play[2](); return; } SFX.click(); homePick(G.id); });
-  $('#homeShelf').addEventListener('focusin', (e) => { const b = e.target.closest('.hcard'); if (b && keyboardSeen && b.dataset.game !== homeAt) homePick(b.dataset.game); });   /* the arrow keys walk along the shelf: the game under them is shown at once */
+  $('#homeShelf').addEventListener('focusin', (e) => { const b = e.target.closest('.hcard'); if (b && (keyboardSeen || performance.now() - uiNavAt < 300) && b.dataset.game !== homeAt) homePick(b.dataset.game); });   /* the arrow keys walk along the shelf: the game under them is shown at once */
   homePick(homeAt, true); homeLive(); toughPaint();
 }
 const homeNow = () => homeGames().find((G) => G.id === homeAt) || homeGames()[0];
@@ -45313,11 +45332,11 @@ function homeStep(at, dx, dy) {
 }
 /* what moves: the family in front of the picture, cut out of paper like in the levels, and the chosen card's little scene */
 function homeLive() {
-  const cv = $('#titleCv'), tok = ++homeTok, still = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches; let last = -99, seen = '', cards = 0;
+  let cv = $('#titleCv'); const tok = ++homeTok, still = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches; let last = -99, seen = '', cards = 0;
   const tick = (t) => {
     if (tok !== homeTok || !cv.isConnected) return;
     if (t - last > (menuEl.hidden ? 32 : 160) && !el.screen.hidden) {
-      last = t; const now = still ? 5200 : t; homeCast(cv, now);
+      last = t; const now = still ? 5200 : t; cv = homeCast(cv, now);
       const all = seen !== homeAt || t - cards > 4000; for (const c of $$('.hcard .gtpic', el.screen)) if (all || c.parentNode.classList.contains('on')) homeCard(c, c.parentNode.classList.contains('on') ? now : 5200);
       if (all) { seen = homeAt; cards = t; }
     }
@@ -45333,19 +45352,20 @@ function homeCard(c, t) {
 }
 const homeInk = [0, 1].map(() => document.createElement('canvas'));
 function homeCast(cv, t) {
-  const G = homeNow0(), W0 = cv.clientWidth, H0 = cv.clientHeight; if (!W0 || !H0) return;
+  const G = homeNow0(), W0 = cv.clientWidth, H0 = cv.clientHeight; if (!W0 || !H0) return cv;
   const wide = el.screen.clientWidth > el.screen.clientHeight, big = Math.min(H0 / 300, W0 / (wide ? 640 : 330)), k = Math.max(G.id === 'kart' ? 1 : 2, Math.min(G.k * big, G.r && G.id !== 'kart' ? W0 * (wide ? 1 - (G.c || 0.75) : 0.48) / G.r : 99)), W1 = Math.round(W0 / k), H1 = Math.round(H0 / k);
-  if (cv.width !== W1 || cv.height !== H1) { cv.width = W1; cv.height = H1; }
+  if (cv.width !== W1 || cv.height !== H1) { const n = cv.cloneNode(); n.width = W1; n.height = H1; cv.replaceWith(n); cv = n; }   /* (a new size is a new canvas: Safari's engine left the last game's figures standing when a canvas on the page changed its size) */
   const v = cv.getContext('2d'); v.imageSmoothingEnabled = false; v.clearRect(0, 0, W1, H1);
-  if (G.full) { GAME_PICS[G.shut ? 'shut' : G.id](v, W1, H1, t, 1, wide ? 2 : 1); return; }
+  if (G.full) { GAME_PICS[G.shut ? 'shut' : G.id](v, W1, H1, t, 1, wide ? 2 : 1); return cv; }
   const [a, b] = homeInk; for (const c of homeInk) if (c.width !== W1 || c.height !== H1) { c.width = W1; c.height = H1; }
   const g = a.getContext('2d'), s = b.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; g.clearRect(0, 0, W1, H1);
   const mid = Math.round(W1 * (wide ? G.c || 0.75 : 0.5)), foot = Math.round(H1 * 0.93); HOME_CAST[G.id](g, mid, foot, t, big / k);
   /* the light paper edge round them, and a soft shadow */
-  s.globalCompositeOperation = 'copy'; s.drawImage(a, 0, 0); s.globalCompositeOperation = 'source-in'; s.fillStyle = '#fff6e0'; s.fillRect(0, 0, W1, H1);
-  const e = Math.max(1, Math.round(4 * big / k)); v.save(); v.globalAlpha = 0.28; v.filter = 'brightness(0)'; v.drawImage(b, e * 2, e * 2); v.restore();
+  const cut = (col) => { s.globalCompositeOperation = 'copy'; s.drawImage(a, 0, 0); s.globalCompositeOperation = 'source-in'; s.fillStyle = col; s.fillRect(0, 0, W1, H1); };
+  const e = Math.max(1, Math.round(4 * big / k)); cut('#05060f'); v.globalAlpha = 0.28; v.drawImage(b, e * 2, e * 2); v.globalAlpha = 1; cut('#fff6e0');   /* (no filter: Safari has none on a canvas) */
   for (let q = 1; q <= e; q++) for (const [x, y] of [[-q, 0], [q, 0], [0, -q], [0, q], [-q, -q], [q, -q], [-q, q], [q, q]]) v.drawImage(b, x, y); v.drawImage(a, 0, 0);
   if (G.id === 'xmas') for (let i = 0; i < 70; i++) { const q = Math.sin(i * 127.1) * 43758.5, r = q - Math.floor(q), y = (r * 977 + t * (0.008 + r * 0.012)) % H1, x = (r * 7919 + Math.sin(t / 1400 + i) * 5) % W1; v.fillStyle = 'rgba(255,255,255,.9)'; v.fillRect(Math.round(x), Math.round(y), i % 5 ? 1 : 2, i % 5 ? 1 : 2); }
+  return cv;
 }
 const homeNow0 = (() => { let at = '', G = null, f = 0; return () => { if (at !== homeAt || performance.now() - f > 3000) { at = homeAt; f = performance.now(); G = homeNow(); } return G; }; })();   /* (thirty times a second: not built anew each time) */
 const HOME_CAST = (() => {
@@ -45357,6 +45377,7 @@ const HOME_CAST = (() => {
     mom(g, c, y, t) {
       if (c > g.canvas.width * 0.6 && progress.pets.equippedCat && innerWidth >= 800) c -= 11;
       const q = t % 5200, up = arc(q, 3500, 4300, 17), pose = q < 3250 ? 'guard' : q < 3600 ? 'broom_a' : q < 4000 ? 'broom_b' : 'guard';
+      if (roomDone()) { const R = (col, a, b, l, h) => { g.fillStyle = col; g.fillRect(Math.round(a), Math.round(b), l, h); }; R('#1b1220', c + 1, y - 12, 4, 12); R('#dfe5ee', c + 2, y - 12, 2, 12); roomPennant(R, c + 2, y - 11, t); }   /* everything in his room is his: his golden pennant flies over them */
       man(g, 'mom', SP.mStand, pose, c + 19, y - (q < 3200 && Math.floor(t / 260) % 2 ? 0 : 0), -1); man(g, 'kinan', me(), up > 0 ? (q < 3900 ? 'leap' : 'fallA') : q > 1500 && q < 2300 ? 'stretch' : '', c - 11, y - up, 1); const w = c > g.canvas.width * 0.6; const x = w ? Math.min(c + 34, g.canvas.width - 24) : c - 44; pets(g, x, y, t, w ? c - 4 - x : 40);
     },
     xmas(g, c, y, t) {
@@ -45611,8 +45632,8 @@ function backpackScreen(from) {
     const f = own ? 0 : Math.min(1, (progress.wallet || 0) / it.price);   /* a price in gold: he can pay it. Else a thin line that fills up */
     return '<button type="button" class="shopcard' + (on ? ' on' : '') + (own ? ' own' : f >= 1 ? ' can' : ' save') + '" data-item="' + it.id + '"' + (own || f >= 1 ? '' : ' style="--f:' + Math.round(f * 100) + '%"') + '>' + shopPreview(it) + '<b>' + it.name + '</b><small>' + label + '</small></button>';
   };
-  const cats = [['outfit', 'Outfits'], ['hat', 'Hats'], ['trail', 'Sparkles'], ['costume', 'For the Brawl'], ['mine', 'My hats']]; if (!cats.some((c) => c[0] === shopCat)) shopCat = 'outfit';
-  const part = (id, html) => '<section class="shoppart" data-cat="' + id + '"' + (id === shopCat ? '' : ' hidden') + '>' + html + '</section>';   /* (2026-12-28: one shelf at a time, with big pictures, like the tabs of How to play; it was two or three pages of small cards) */
+  const cats = [['outfit', 'Outfits'], ['hat', 'Hats'], ['trail', 'Sparkles'], ['costume', 'For the Brawl'], ['mine', progress.friendsUnlocked.length ? 'Hats, friends' : 'My hats']]; if (!cats.some((c) => c[0] === shopCat)) shopCat = 'outfit';
+  const part = (id, html) => id === shopCat ? html : '<section class="shoppart" data-cat="' + id + '" hidden>' + html + '</section>';   /* (2026-12-28: one shelf at a time, with big pictures, like the tabs of How to play; it was two or three pages of small cards) */
   const cards = (c) => { const l = SHOP.filter((it) => it.cat === c[0]); return part(c[0], '<div class="shopgrid" data-n="' + l.length + '">' + l.map(card).join('') + '</div>' + (c[0] === 'outfit' ? earnHintHTML(shopX()) : '')); };
   const sx = shopX(), showCanes = sx ? caneWords : (h) => h;
   showScreen(showCanes(   /* the things to buy come first; what he has already (the hat locker, a friend to bring) after them */

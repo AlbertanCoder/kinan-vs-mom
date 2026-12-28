@@ -66,6 +66,22 @@ test('the bar is the same on every page, and it says where he is; in a level the
   await page.evaluate(() => (window as unknown as { __k11: { playLevel: (id: string) => void } }).__k11.playLevel('1-1')); await expect(page.locator('#navBar')).toBeHidden(); expect(errors).toEqual([]);
 });
 
+test('the shop: one shelf at a time, each on one page, and his candles are there on every screen; Escape goes back to the games', async ({ page }) => {
+  test.setTimeout(240000); const errors = await open(page, { ...OLD, owned: ['hat:cap'] });
+  for (const [width, height] of [[1366, 768], [1366, 650], [1024, 600], [1180, 820], [820, 1180], [844, 390], [844, 340], [667, 331], [568, 320], [390, 844], [414, 736], [390, 664], [320, 568]]) {
+    await page.setViewportSize({ width, height }); await page.locator('#navShop').click(); await expect(page.locator('.shoptabs .on')).toHaveText('Outfits');
+    for (const [k, n] of [['outfit', 6], ['hat', 5], ['trail', 5], ['costume', 4], ['mine', 6]] as const) {
+      await page.locator(`[data-shop="${k}"]`).click(); await expect(page.locator('.shopgrid:visible, .hatrow:visible')).toHaveCount(1); await expect(page.locator(k === 'mine' ? '.hatbtn:visible' : '.shopcard:visible')).toHaveCount(n);
+      expect(await page.evaluate(() => { const v = document.querySelector('#screen .scrv') as HTMLElement; return v.scrollHeight - v.clientHeight < 4 && ![...document.querySelectorAll('.pgn')].some((e) => (e as HTMLElement).offsetParent); }), `${width}x${height} ${k}: one page`).toBe(true);
+      expect(await page.evaluate(() => [...document.querySelectorAll('.shopcard, .hatbtn, .shoptabs button')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.right > innerWidth + 0.5 || r.left < -0.5 || r.height < 40 || e.scrollWidth > e.clientWidth + 1); }).map((e) => e.textContent)), `${width}x${height} ${k}`).toEqual([]);
+    }
+    expect(await page.evaluate(() => [...document.querySelectorAll('#navCan, .scrright .wallet')].filter((e) => e.getBoundingClientRect().width > 1).map((e) => parseInt(e.textContent!, 10))), `${width}x${height}: his candles`).toEqual([220]);
+    await page.keyboard.press('Escape'); await expect(page.locator('.homescr')).toHaveCount(1);
+  }
+  /* buying keeps him on the shelf he is at */
+  await page.setViewportSize({ width: 1366, height: 768 }); await page.locator('#navShop').click(); await page.locator('[data-shop="trail"]').click(); const c = page.locator('[data-item="trail:sparkle"]'); await c.click(); await c.click(); await expect(c).toContainText('Wearing'); await expect(page.locator('.shoptabs .on')).toHaveText('Sparkles'); await expect(page.locator('#navCan')).toHaveText('140'); expect(errors).toEqual([]);
+});
+
 test('with the arrow keys: along the shelf, up to the yellow button, Enter plays; the pictures move', async ({ page }) => {
   const errors = await open(page, OLD); await page.evaluate(() => { const k = (window as unknown as { __k11: { builder: { make: (s: string) => void } } }).__k11; k.builder.make('short'); }); await page.reload(); await page.waitForFunction(() => (window as unknown as Win).KinanLevels?.ready && document.querySelector('.hcard'));
   await page.locator('#cardMom').focus(); const seen: string[] = []; for (let i = 0; i < 4; i++) { await page.keyboard.press('ArrowRight'); await page.waitForTimeout(80); seen.push(await page.evaluate(() => (document.querySelector('.hcard.on') as HTMLElement).id)); }

@@ -156,7 +156,7 @@ test.describe('Systems & Flow — saves, world unlocks and purchases survive the
     });
     await page.goto(PROD_URL);
     await page.locator('#navShop').click();
-    await expect(page.locator('#walletN')).toBeVisible();
+    await expect(page.locator('#navCan')).toHaveText('1000');
     const card = page.locator('.shopcard:not(.own):visible').first();
     await expect(card).toBeVisible();
     const id = (await card.getAttribute('data-item')) as string;

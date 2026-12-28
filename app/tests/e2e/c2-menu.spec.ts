@@ -72,7 +72,7 @@ test.describe('C2 · one menu button, nothing scattered', () => {
     /* the title: a card for each game, one yellow button and three small ones, and the bar (2026-12-28, Shad) */
     await expect(page.locator('#startBtn')).toHaveText('Continue');
     expect(await page.locator('.hacts button').evaluateAll((l) => l.map((b) => b.id))).toEqual(['startBtn', 'homeLevels', 'homeTough', 'homeMore']);
-    await expect(page.locator('#navBar button')).toHaveCount(5); await expect(page.locator('#menuBtn')).toBeHidden();
+    await expect(page.locator('#navBar .navin button')).toHaveCount(5); await expect(page.locator('#menuBtn')).toBeHidden();
     await expect(page.locator('#snd')).toBeHidden();   /* the sound switch lives in Settings now */
     await noneOf('title');
     /* the map: the picture and its own walk / PLAY buttons only */

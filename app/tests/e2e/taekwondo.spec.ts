@@ -422,7 +422,7 @@ test.describe('Taekwondo · belts', () => {
     const errors = watchErrors(page);
     await boot(page);
     expect(await dev(page, (k) => k.belt())).toMatchObject({ rank: 0, key: 'white', stripes: 0, label: 'White belt', seen: 0 });
-    await page.locator('#menuBtn').click();
+    await page.evaluate(() => (window as unknown as { __k11: { worldMap: () => void } }).__k11.worldMap()); await settle(page); await page.locator('#menuBtn').click();   /* (2026-12-28: the main menu is the map's) */
     await expect(page.locator('#menuBelt')).toHaveText('White belt');
     await expect(page.locator('#menuBelt svg.belticon')).toBeVisible();
     expect(errors).toEqual([]);
@@ -603,7 +603,7 @@ test.describe('Taekwondo · belts', () => {
     expect(await page.evaluate(() => (window as unknown as { __k11: { beltBlack: () => boolean } }).__k11.beltBlack())).toBe(false);
     expect(await page.evaluate(() => (window as unknown as { __k11BlackDone?: { skipped: boolean } }).__k11BlackDone)).toMatchObject({ skipped: true });
     expect((await dev(page, (k) => k.cut())).on).toBe(false);
-    await page.locator('#menuBtn').click();
+    await page.evaluate(() => (window as unknown as { __k11: { worldMap: () => void } }).__k11.worldMap()); await settle(page); await page.locator('#menuBtn').click();   /* (2026-12-28: the main menu is the map's) */
     await expect(page.locator('#menuBelt')).toHaveText('Black belt');
     expect(missing.filter((p) => !p.endsWith('/audio/belt/belt_black.mp3')), 'no other file is missing').toEqual([]);
     let allowed = missing.length;

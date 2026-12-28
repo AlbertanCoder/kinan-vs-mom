@@ -55,7 +55,8 @@ test('a thing is a shadow until its castle is beaten; the first tap shows it, th
 
 test('an old save with thousands of candles buys everything in one go; the family says something at half and at the end, and the title gets its golden frame', async ({ page }) => {
   const errors = await boot(page, saveOf(15, 20000));
-  const gold = () => page.evaluate(() => { const c = document.querySelector('#titleCv') as HTMLCanvasElement, d = c.getContext('2d')!.getImageData(0, Math.round(c.height / 2), 12, 1).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] === 255 && d[i + 1] === 201 && d[i + 2] === 58) n++; return n; });
+  /* (2026-12-28, the new front page: the name in gold, a golden frame round the game's picture, and his pennant beside the family) */
+  const gold = () => page.evaluate(() => { const c = document.querySelector('#titleCv') as HTMLCanvasElement, d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] === 255 && d[i + 1] === 201 && d[i + 2] === 58) n++; return document.querySelectorAll('.htitle.gold, #cardMom.gold').length === 2 ? n : 0; });
   expect(await gold()).toBe(0);
   await room(page);
   const ids = await page.locator('.rspot').evaluateAll((l) => l.map((e) => (e as HTMLElement).dataset.id!));
