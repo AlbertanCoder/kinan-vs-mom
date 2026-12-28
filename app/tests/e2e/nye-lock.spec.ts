@@ -8,7 +8,10 @@ const WORD = process.env.KV_NYE ?? '';
 const SAVE = { v: 1, unlocked: 3, beaten: [], introSeen: true, portraitOk: true, toughSet: true, levelsBeaten: { '1-1': 1 }, wallet: 20, totalCandles: 20, pets: { ids: ['cat1'] } };
 const STORY = /bedtime|midnight|new year|grown-?up|laggy|motherboard|sydney|taipei|put to bed|asleep/i;
 
+/* the locked card is there from December 31 on: the browser's clock is moved to that evening */
+const evening = (page: Page) => page.addInitScript(() => { const D = Date, by = new D(2026, 11, 31, 18).getTime() - D.now(); (window as any).Date = new Proxy(D, { construct: (t, a: any[]) => (a.length ? new (t as any)(...a) : new t(t.now() + by)), get: (t, k) => (k === 'now' ? () => t.now() + by : Reflect.get(t, k)) }); });
 async function open(page: Page, query = '', save: object = SAVE) {
+  await evening(page);
   await page.addInitScript((s) => { if (!localStorage.getItem('seeded')) { localStorage.setItem('seeded', '1'); localStorage.setItem('kinan-remaster-v1', s); } }, JSON.stringify(save));
   await page.goto(URL + query); await expect(page.locator('#nyeBtn, .nylock, #owHost').first()).toBeVisible({ timeout: 30_000 });
 }
@@ -28,6 +31,13 @@ test('a closed device: the title says Top Secret, nothing on the way gives the s
   for (const q of ['?nye=1', '?nye=pizza']) { await page.goto(URL + q); await expect(page.locator('.nylock')).toBeVisible(); expect(page.url()).not.toContain('nye'); }
   await page.locator('#nlBack').click(); await expect(page.locator('#nyeBtn')).toHaveText('Top Secret');
   expect(errs).toEqual([]);
+});
+
+test('before December 31 a closed device shows no locked card and no word of a surprise; from that day on it is there', async ({ page }) => {
+  const at = (y: number, m: number, d: number, h: number) => page.clock.setFixedTime(new Date(y, m, d, h));
+  await page.addInitScript((s) => { if (!localStorage.getItem('seeded')) { localStorage.setItem('seeded', '1'); localStorage.setItem('kinan-remaster-v1', s); } }, JSON.stringify(SAVE));
+  for (const [when, there] of [[[2026, 11, 28, 12], 0], [[2026, 11, 30, 23], 0], [[2026, 11, 31, 1], 1], [[2027, 0, 1, 9], 1], [[2027, 5, 1, 9], 1]] as [[number, number, number, number], number][]) {
+    await at(...when); await page.goto(URL); await expect(page.locator('#titleBuild')).toBeVisible({ timeout: 30_000 }); await expect(page.locator('#nyeBtn'), when.join('-')).toHaveCount(there); const words = await seen(page); expect(words).not.toMatch(STORY); if (!there) expect(words).not.toMatch(/secret|passcode/i); }
 });
 
 test('the lock fits every window, and its letters are big enough for a thumb', async ({ page }) => {

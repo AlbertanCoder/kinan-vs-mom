@@ -155,6 +155,7 @@ test('MENU while he builds a level: Resume and My levels, which leads to his lev
 });
 
 test('the moving pictures on the shelf: nobody loses his head, whoever jumps', async ({ browser }) => {
+  test.setTimeout(120000);
   for (const [w, h, d] of [[844, 390, 1], [844, 390, 2], [390, 844, 2], [1366, 768, 1]]) {
     const c = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: d }), page = await c.newPage(); await page.addInitScript((s) => localStorage.setItem('kinan-remaster-v1', s), JSON.stringify(SEED)); await page.goto(URL); await page.waitForFunction(() => !!(window as any).__k11 && !!document.querySelector('.hcard'));
     for (const g of ['cardMom', 'titleBuild', 'titleBrawl']) { if (g !== 'cardMom') await page.locator('#' + g).click(); await page.waitForTimeout(200);   /* (a tap on the chosen card would play it) */

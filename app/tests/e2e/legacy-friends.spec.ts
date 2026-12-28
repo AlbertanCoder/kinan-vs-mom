@@ -65,7 +65,7 @@ test.describe('Friend Assist and checkpoint loadout', () => {
     await call(page, (k) => k.goHome());
     await expect(page.locator('#navShop')).toBeVisible();   /* 2026-12-28: the Shop is in the bar that is on every page */
     await page.locator('#navShop').click();   /* Friend Assist lives in the Backpack · Party Shop (pets have their own screen now) */
-    await expect(page.locator('#screen h1.title')).toHaveText(/Backpack/);
+    await expect(page.locator('#screen h1.title')).toHaveText(/Party Shop/);
     await page.locator('[data-shop="mine"]').click(); await page.locator('[data-friend="milo"]').click();   /* (his own things: hats and friends) */
     expect((await progress(page)).friendAssist).toBe('milo');
     await page.locator('[data-friend="aiden"]').click();
@@ -113,7 +113,7 @@ test.describe('Friend Assist and checkpoint loadout', () => {
     expect(errors).toEqual([]);
   });
 
-  test('checkpoint swaps preserve the paused stage and boss attempts explain instead of locking (round-2 P14)', async ({ page }) => {
+  test('checkpoint swaps preserve the paused stage and boss attempts do not offer Pets', async ({ page }) => {
     const errors = watchErrors(page);
     await openDev(page);
     await call(page, (k) => k.jumpToStage(0));
@@ -133,12 +133,12 @@ test.describe('Friend Assist and checkpoint loadout', () => {
     expect(swapped.equippedDog).toBe('dog1');
     expect(swapped.liveCats).toBe(1);
     expect(swapped.liveDogs).toBe(1);
+    await expect(page.locator('#petsBtnP')).toBeVisible();
     await call(page, (k) => k.petSetBoss('fight'));
-    /* round-2 P14: the button stays tappable — during a boss attempt a tap
-       explains where pets can change instead of showing a dead button */
-    await expect(page.locator('#petsBtnP')).toBeEnabled();
-    await page.locator('#petsBtnP').click();
-    await expect(page.locator('#toast')).toContainText('Pets can be changed');
+    /* 2026-12-28: during a boss attempt the menu does not offer Pets at all (a gray button that only said no was a riddle to a
+       blind reviewer; before that, round-2 P14, it explained itself) */
+    await page.locator('#menuX').click(); await expect(page.locator('#menu')).toBeHidden(); await page.locator('#menuBtn').click();
+    await expect(page.locator('#restartBtn')).toBeVisible(); await expect(page.locator('#petsBtnP')).toBeHidden();
     /* ...and the lock itself still holds: no loadout opens during the attempt */
     await expect(page.locator('#screen')).toBeHidden();
     await expect(page.locator('#menu')).toBeVisible();

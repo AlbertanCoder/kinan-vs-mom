@@ -1933,6 +1933,7 @@ html .toast.menutoast{font:700 16px/1.3 var(--read);letter-spacing:0;padding:11p
 /* what a tap changes to the next one: a small sign says so */
 html .mitem.mcycle::after{content:'Change';flex:none;margin:0 0 0 auto;padding:4px 10px 5px;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font:700 12.5px/1.2 var(--read);letter-spacing:0}
 html .menu .mitem.mcycle{padding-right:10px}
+@media (min-width:641px) and (min-height:501px){html .menu .mcol .mitem.mcycle::after{content:'\21C4';padding:3px 7px 4px;font-size:13px}html .menu .mcol .mitem.mcycle{padding-right:8px}}
 /* one card for the World Builder's lists is never smaller than a thumb, and the page is never made smaller to fit */
 @media (orientation:portrait) and (max-width:640px) and (max-height:760px){html .screen .scrc:has(.bfolders) .bempty{padding:6px 12px;font-size:15px}html .screen:has(.bfolders) .scrhead h1 small{display:none}html .screen:has(.bfolders) .scrhead h1{font-size:22px;white-space:nowrap}
 html .screen .bnew:not(.bnewt):has([data-new]){gap:8px}html .screen .bnew:not(.bnewt) [data-new]{min-height:52px;padding:7px 12px 9px;gap:5px;font-size:15.5px}html .screen .bfolders.bktabs{gap:6px}html .screen .bnew.bcopy>b{font-size:15px}html .screen .bnew.bcopy{gap:7px}html .screen .bnew.bcopy select{flex:1 1 150px;min-width:0}}
@@ -1956,7 +1957,6 @@ html .screen .allin .arenarow.pics.pics{grid-template-columns:repeat(var(--oc),m
 html .menu .jlevels.few{margin:0;flex:none;max-height:none;grid-auto-rows:minmax(84px,auto)}
 html .screen .allin.snug{gap:9px}html .screen .allin.snug .phead{margin:0}html .screen .allin.snug .brawlpick .pickbtn{padding-block:7px 8px}html .screen .allin.snug .brawlpick .pickbtn img{height:66px;width:auto}
 html .menu.building #menuMain{justify-content:flex-start}
-@media (orientation:landscape) and (min-height:501px){html .menu .mcol .lookrow{grid-template-columns:repeat(2,minmax(0,1fr))}html .menu .mcol .lookrow .toughq{grid-column:1/-1;width:auto}}
 @media (orientation:portrait) and (max-width:640px) and (max-height:760px){html .screen:has(.bfolders) .scrhead h1.title.title :is(.t2,span){font-size:19px;white-space:nowrap}}
 /* ==== HOME CSS END ==== */
 </style>
@@ -40746,8 +40746,9 @@ function nyeUnlock(on) {
   nyeHere = !!on; progress.nye = progress.nye || {}; if (on) progress.nye.key = 1; else delete progress.nye.key;
   const kept = store.set(NYE_KEY, on ? 1 : 0), saved = save(); if (!on) save();   /* (twice: the backup copy of the save too) */ return kept || saved;
 }
-/* the title's button: always there (Annie's own link has only her world) */
-const nyeButton = () => !GUEST;
+/* the title's button (Annie's own link has only her world). A closed device does not show it before December 31, by its own clock (2026-12-28, Shad: a locked card gave away that there is a surprise);
+   an open one always does */
+const nyeDue = () => Date.now() >= new Date(2026, 11, 31).getTime(), nyeButton = () => !GUEST && (nyeOpen() || nyeDue());
 /* id, the place, the level's name, what the map says before, what it says after, the tag on the stage */
 const NYE_LEVELS = [
   ['ny-1', 'SYDNEY', 'OPEN WIDE!', 'Supper for Tiny Chenoa. It is 7 AM at home, and almost midnight here', 'Tiny Chenoa ate three whole bites', 'SYDNEY · HOME: 7 AM'],
@@ -46901,7 +46902,7 @@ const LOOKS = [['Original', 'look-old', 'Worlds 1 to 15 the way they always were
 function lookLabel() {
   const box = $('#lookSet'); if (!box) return;
   if (!box.firstChild) {
-    box.innerHTML = '<span class="toughq">How the worlds look</span>' + LOOKS.map((q, i) => '<button type="button" class="toughb t-medium" role="radio" data-look="' + i + '" title="' + escAttr(q[2]) + '"><i aria-hidden="true">' + uiImg(q[1]) + '</i>' + q[0] + '</button>').join('') + '<small class="toughsay" aria-live="polite"></small>';
+    box.innerHTML = '<span class="toughq">World look</span>' + LOOKS.map((q, i) => '<button type="button" class="toughb t-medium" role="radio" data-look="' + i + '" title="' + escAttr(q[2]) + '"><i aria-hidden="true">' + uiImg(q[1]) + '</i>' + q[0] + '</button>').join('') + '<small class="toughsay" aria-live="polite"></small>';
     box.addEventListener('click', (e) => { const b = e.target.closest('[data-look]'); if (b) { SFX.click(); lookPick(Number(b.dataset.look)); } });
     box.addEventListener('keydown', (e) => { if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return; e.preventDefault(); e.stopPropagation(); lookPick(e.key === 'ArrowRight' ? 1 : 0); const b = box.querySelector('[aria-checked="true"]'); if (b) b.focus(); });
   }
