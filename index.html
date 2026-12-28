@@ -2216,6 +2216,11 @@ html:not(.navon) .menu #roomBtn{--c:#9a4c1a}html:not(.navon) .menu .mbig .mitem.
 @media (orientation:landscape){:root:root.menus.navon:not(.navaway) .toast.menutoast{left:auto!important;right:calc(150px + var(--sr,0px));transform:none}}
 @media (orientation:portrait) and (max-width:640px){:root:root.navaway .screen .scrhead.scrhead :is(h1,h2,h3){font-size:21px!important;white-space:nowrap;overflow:visible}:root:root.navaway .screen .scrhead .roomgo{min-width:42px;padding-inline:8px;margin:0}:root:root.navaway .screen .scrhead{gap:7px}}
 @media (orientation:portrait) and (max-width:640px){:root:root.navaway .screen .scrhead .title .t2{font-size:20px!important}}@media (orientation:landscape) and (max-height:500px){:root:root.menus.navon:not(.navaway) .toast.menutoast{right:calc(98px + var(--sr,0px))}}
+/* every card is a little stage: rays and light behind whoever stands on it, like on the covers */
+:root:root .screen :is(.shopcard,.hatbtn,.petcard,.pickbtn):not(.locked):not(:disabled){--ray:rgba(255,255,255,.1);--glow:rgba(255,255,255,.3);background-image:linear-gradient(transparent 48%,var(--f) 74%),radial-gradient(circle at 50% 36%,var(--glow),transparent 46%),repeating-conic-gradient(from 6deg at 50% 36%,var(--ray) 0 12deg,transparent 0 24deg)}
+:root:root .screen.screen.screen :is(.shopcard,.hatbtn,.petcard,.pickbtn).on:not(:disabled){background-color:var(--cream);background-image:linear-gradient(transparent 48%,var(--cream) 74%),radial-gradient(circle at 50% 36%,#fffaf0,transparent 40%),repeating-conic-gradient(from 6deg at 50% 36%,rgba(255,176,40,.42) 0 12deg,transparent 0 24deg)}
+/* a phone held sideways: Back, then the tabs, then the place and the yellow button at the far end, like everywhere else */
+@media (orientation:landscape) and (max-height:500px){:root:root .screen.named>.scrhead.scrhead{padding-right:0}:root:root .screen.named>.scrhead~.scrfoot{right:auto;left:calc(var(--sl,0px) + var(--bkw,112px))}:root:root .screen.named .scrhead .scrright{margin-left:auto}}
 /* ==== HOME CSS END ==== */
 </style>
 </head>
