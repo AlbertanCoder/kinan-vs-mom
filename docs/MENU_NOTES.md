@@ -1,0 +1,43 @@
+# Why the menus stay between 8.1 and 8.3
+
+Written 28 December 2026, from the last five blind reviews and from measuring every page.
+
+## The scores
+
+| Version | Whole | Finding a game | Beauty | Reading | Pages match | Small screens |
+|---|---|---|---|---|---|---|
+| f7ffb12 | 8.3 | 9.2 | 8.7 | 7.9 | 7.4 | 8.0 |
+| 4c01331 | 8.1 | 9.0 | 8.7 | 7.6 | 7.9 | 7.9 |
+| bde03b4 | 8.3 | 9.1 | 8.9 | 7.7 | 7.7 | 8.2 |
+| 6acaa3d | 8.1 | 9.2 | 8.6 | 7.2 | 7.1 | 8.2 |
+| f13df7c | 8.3 | 9.1 | 8.9 | 7.5 | 7.7 | 8.1 |
+
+The whole score is close to the plain average of the other five. Finding a game and beauty are near their top. So 8.5 needs reading, matching and small screens all above 8. Fixing one fault at a time never did that: each review found the next fault in the same few places.
+
+## Why reading stays under 8
+
+1. **Words are shrunk until they fit.** There is no smallest size. On a phone held sideways (844 x 390) the share of words under 14 px is 86% on Pick a stage, 80% on Pick a track, 80% on the building screen, 56% on Pick a ride and 49% on Pick a fighter.
+2. **Too many sizes.** 22 different word sizes across the pages, 12 of them on Pick a fighter alone. Nothing tells the eye what is a title, a button or a note.
+3. **Too much at once.** The pages with the smallest words are the ones that try to show everything: 14 stages, 13 tracks, 28 buttons while building.
+4. **Words that need explaining.** "More", "Here", "Light", "Easy / Power".
+
+## Why the pages do not match
+
+1. **The building screen is an older design with new colours.** It is named in all five reviews. It has its own small buttons, its own panels, its own way to the menu and its own way out.
+2. **The same thing sits in different places.** Help is on the first page of the race and fight menus but under More in a level. The Shop is in a level's menu but not in a race or a fight.
+3. **Button heights are set page by page.** Pick a fighter has 7 different heights, the front page 3.
+
+## The rules from now on
+
+- Three word sizes on a phone: title 20 px, button 16 px, note 14 px. Nothing under 14 px. If it does not fit, it is cut or moved, never shrunk.
+- Two button heights on a phone: 44 px and 52 px.
+- A phone page shows at most about 12 things to press. The rest is one tap away, behind a word that says what is there.
+- One pause menu for every game: same buttons, same order.
+
+## The order of work
+
+1. The building screen on phones: from 28 buttons to about 12.
+2. The three word sizes and two button heights on the pick pages (fighter, stage, ride, track).
+3. One pause menu for a level, a race, a fight and the World Builder.
+4. The world map's signs in the same sizes.
+5. Then one new blind review, not one after every step.
