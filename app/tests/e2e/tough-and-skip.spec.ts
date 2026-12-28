@@ -36,12 +36,13 @@ test('How tough? starts on medium, is one tap on the title, is kept, and the Set
   const touch = !!info.project.use.hasTouch, errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await open(page);
-  const list = async () => { if (!(await page.locator('#toughTitle').isVisible())) await press(page, '#homeTough', touch); await expect(page.locator('#toughTitle')).toBeVisible(); };   /* (2026-12-28: the button beside PLAY opens the three) */
+  const list = async () => { if (!(await page.locator('#toughTitle').isVisible())) { if (!(await page.locator('#homeTough').isVisible())) await press(page, '#homeMore', touch); await press(page, '#homeTough', touch); } await expect(page.locator('#toughTitle')).toBeVisible(); };   /* (2026-12-28: under More) */
+  const says = async (w: string) => { if (await page.locator('.hpop').count()) await press(page, '.hpop .hx', touch); await press(page, '#homeMore', touch); await expect(page.locator('#homeTough')).toContainText(w); };
   await list(); const on = (box: string) => page.locator(`${box} [aria-checked="true"]`).getAttribute('data-tough');
   expect(await on('#toughTitle')).toBe('medium');
   for (const k of ['easy', 'hard']) {
     await list(); await press(page, `#toughTitle [data-tough="${k}"]`, touch);
-    await expect(page.locator('#homeTough')).toHaveText(k === 'easy' ? 'Easy mode' : 'Hard mode'); await list(); await expect.poll(() => on('#toughTitle')).toBe(k);
+    await says(k === 'easy' ? 'Easy' : 'Hard'); await list(); await expect.poll(() => on('#toughTitle')).toBe(k);
     expect(await saved(page)).toEqual([k, true]);
   }
   await page.reload();
@@ -51,7 +52,7 @@ test('How tough? starts on medium, is one tap on the title, is kept, and the Set
   expect(await on('#toughSet')).toBe('hard');
   await press(page, '#toughSet [data-tough="easy"]', touch);
   await expect.poll(() => on('#toughSet')).toBe('easy');
-  await press(page, '#navGames', touch); await expect(page.locator('#homeTough')).toHaveText('Easy mode'); await list(); expect(await on('#toughTitle')).toBe('easy'); await press(page, '#navSet', touch);
+  await press(page, '#navGames', touch); await says('Easy'); await list(); expect(await on('#toughTitle')).toBe('easy'); await press(page, '#navSet', touch);
   for (const b of await page.locator('#toughSet .toughb').all()) expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(36);
   expect(errors).toEqual([]);
 });

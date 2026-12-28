@@ -38,7 +38,7 @@ test('standing still beside Dad gets a joke, running past does not, and the save
 
 test('the Christmas book: three pages, the joke read again by a tap, nothing to scroll, Back goes back', async ({ page }) => {
   await open(page, { jokes: { xj01: 1, xj05: 1, junk: 1 } });
-  await page.locator('#xmasBtn').click(); await page.locator('#homeBook').click();   /* 2026-12-28: beside the special's yellow button */
+  await page.locator('#xmasBtn').click(); await page.locator('#homeMore').click(); await page.locator('#homeBook').click();   /* 2026-12-28: under More of the special */
   await expect(page.locator('#bookTabs')).toContainText('2 of 40');
   await expect(page.locator('#bookBody .bk')).toHaveCount(40);
   await expect(page.locator('#bookBody .bk.got')).toHaveCount(2);
@@ -53,7 +53,7 @@ test('the Christmas book: three pages, the joke read again by a tap, nothing to 
   await expect(page.locator('#bookBody .bk.got')).toHaveText(/1-2/);
   expect(await page.evaluate(() => { const m = document.querySelector('#menuBook')!; return m.scrollHeight - m.clientHeight; })).toBeLessThanOrEqual(1);
   await page.locator('#bookBack').click();
-  await expect(page.locator('#menu')).toBeHidden(); await expect(page.locator('#homeBook')).toBeVisible();
+  await expect(page.locator('#menu')).toBeHidden(); await expect(page.locator('#xmasGo')).toBeVisible();
 });
 
 test('somebody who has never been to the Christmas special has an empty book, and none in the menu of the map', async ({ page }) => {

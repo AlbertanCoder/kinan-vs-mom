@@ -134,7 +134,7 @@ test.describe('Systems & Flow — saves, world unlocks and purchases survive the
     const open = () => page.evaluate(() => [2, 3, 4, 5, 6].map((n) => (window as unknown as { __k11: Dev }).__k11.worlds.open(n)));
     expect(await open()).toEqual([true, true, true, true, false]);   /* World 5 by beating World 4; World 6 waits for World 5 */
     /* a real save commit (current + backup), then a reload: the same worlds are open, and the old codes are gone */
-    await page.locator('#navSet').click();
+    await page.locator('#navSet').click(); await page.locator('.settab[data-tab="sound"]').click();
     await page.locator('#snd').click();
     await page.reload();
     await page.waitForFunction(() => typeof (window as unknown as { __k11?: Dev }).__k11 === 'object');

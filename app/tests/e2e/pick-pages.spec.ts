@@ -11,8 +11,8 @@ test.beforeEach(async ({ page }) => { errors = []; page.on('pageerror', (e) => e
 test.afterEach(() => { expect(errors).toEqual([]); });
 const go = async (page: Any, w: number, h: number) => { await page.setViewportSize({ width: w, height: h }); await page.goto(BASE); await page.waitForFunction(() => (window as Any).__k11 && (window as Any).KinanLevels?.ready); };
 
-for (const [w, h] of [[1366, 768], [1024, 768], [768, 1024]]) test(`Family Kart: all sixteen tracks stand on the first page (${w}x${h})`, async ({ page }) => {
-  await go(page, w, h); await page.locator('#titleKart').click(); await page.locator('#kRace').click(); await expect(page.locator('.picbtn[data-track]').first()).toBeVisible(); await page.waitForTimeout(500);
+for (const [w, h] of [[1366, 768], [1024, 768], [768, 1024]]) test(`Family Kart: all sixteen tracks stand on one page (${w}x${h})`, async ({ page }) => {
+  await go(page, w, h); await page.locator('#titleKart').click(); await page.locator('#kRace').click(); await page.locator('.ptab', { hasText: 'Track' }).click(); await expect(page.locator('.picbtn[data-track]').first()).toBeVisible(); await page.waitForTimeout(500);
   const r = await page.evaluate(() => { const B = [...document.querySelectorAll('.picbtn[data-track]')].map((b) => b.getBoundingClientRect()); return { n: B.length, inside: B.filter((q) => q.width > 40 && q.top >= 0 && q.bottom <= innerHeight + 1 && q.right <= innerWidth + 1).length, pager: [...document.querySelectorAll('button')].filter((b) => /Page/.test(b.parentElement!.textContent || '') && b.getBoundingClientRect().width > 0 && getComputedStyle(b.parentElement!).visibility !== 'hidden').length }; });
   expect(r.n).toBeGreaterThanOrEqual(16); expect(r.inside).toBe(r.n);
 });
@@ -20,6 +20,7 @@ for (const [w, h] of [[1366, 768], [1024, 768], [768, 1024]]) test(`Family Kart:
 for (const [w, h] of [[844, 390], [390, 844], [1366, 768]]) test(`the arrows beside the track and the stage change it without leaving the page (${w}x${h})`, async ({ page }) => {
   for (const [id, race] of [['#titleKart', '#kRace'], ['#titleBrawl', '#smCpu']]) {
     await go(page, w, h); await page.locator(id).click(); await page.locator(race).click(); const where = page.locator('.wherebtn').first(), [l, r] = [page.locator('.whs').first(), page.locator('.whs').nth(1)]; await expect(where).toBeVisible();
+    if (h < 420) { await expect(l).toBeHidden(); const n = (await where.innerText()).trim(); await where.click(); await expect(page.locator('.ptab.on')).toHaveText(id === '#titleKart' ? 'Track' : 'Stage'); expect(n.length).toBeGreaterThan(3); continue; }   /* (2026-12-28: held sideways the name alone, one tap from all the pictures) */
     const a = (await where.innerText()).trim(); await r.click(); await expect(where).not.toHaveText(a); await l.click(); await expect.poll(async () => (await where.innerText()).trim()).toBe(a);
     for (const b of [l, r]) { const q = (await b.boundingBox())!; expect(Math.min(q.width, q.height)).toBeGreaterThanOrEqual(36); expect(q.x).toBeGreaterThanOrEqual(0); expect(q.x + q.width).toBeLessThanOrEqual(w); }
     expect(await where.evaluate((e) => e.scrollWidth - e.clientWidth), 'the name is not cut').toBeLessThanOrEqual(1);

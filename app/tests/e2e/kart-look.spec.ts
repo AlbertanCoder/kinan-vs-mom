@@ -173,7 +173,7 @@ for (const [game, go, most] of [['kart', '#kRace', [3, 3]], ['smash', '#smCpu', 
 test('an online room (kart and brawl): the code and who is in it on one page, no heading left alone, no piece of the next page', async ({ page }) => {
   await page.route((u) => u.hostname !== '127.0.0.1', () => { /* no answer: it stays at "Connecting" */ }); await open(page);
   for (const [game, online, make] of [['kart', '#kOnline', '#kMake'], ['smash', '#smOnline', '#smMake']]) {
-    await page.setViewportSize({ width: 844, height: 390 }); await run(page, (k, g: Any) => { k[g].menu(); }, game); await page.locator(online).click(); await page.locator(make).click(); await expect(page.locator('#lobbyList')).toBeVisible();
+    await page.setViewportSize({ width: 844, height: 390 }); await run(page, (k, g: Any) => { k[g].menu(); }, game); await page.locator('#homeMore').click(); await page.locator(online).click(); await page.locator(make).click(); await expect(page.locator('#lobbyList')).toBeVisible();
     for (const [width, height] of PHONES) {
       await page.setViewportSize({ width, height }); await page.waitForTimeout(250); const at = `${game} ${width}x${height}`, n = (await cut(page)).pages; expect((await whole(page, ['.roomcode', '#lobbyList li', '.why'])).out, at).toEqual([]);
       for (let i = 0; i < n; i++) { if (i) await page.locator('[data-pg="1"]').click(); await page.waitForTimeout(60); const c = await cut(page); expect(c.bad, `${at}, page ${i + 1}`).toEqual([]); if (i) expect(c.full, `${at}, page ${i + 1}`).toBeGreaterThan(0.35); }

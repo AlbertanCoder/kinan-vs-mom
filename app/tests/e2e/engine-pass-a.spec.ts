@@ -229,7 +229,7 @@ test.describe('pass A · pets: one simple power each, automatic', () => {
     expect(p.names.cat1).toBe('Ginger');
     expect(p.equippedCat).toBe('cat1');
     await page.locator('#navPets').click();
-    await expect(page.locator('#screen h1.title')).toHaveText('Pets');
+    await expect(page.locator('#screen h1.title')).toHaveText(/^Pets/);
     await expect(page.locator('[data-equip="cat1"]')).toContainText('Ginger');
     await expect(page.locator('#screen')).not.toContainText('Garfield');
     await page.locator('[data-equip="dog1"]').click();          /* any save (here: leaving the dog home) */

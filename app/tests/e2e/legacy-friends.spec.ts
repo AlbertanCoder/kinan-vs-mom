@@ -121,7 +121,7 @@ test.describe('Friend Assist and checkpoint loadout', () => {
     await call(page, (k) => k.petCheckpoint());
     await page.locator('#menuBtn').click();
     await expect(page.locator('#menu')).toBeVisible();
-    await expect(page.locator('#petsBtnP')).toBeEnabled();
+    await page.locator('#moreBtn').click(); await expect(page.locator('#petsBtnP')).toBeEnabled();   /* (2026-12-28: in a level Pets is behind More) */
     await page.locator('#petsBtnP').click();
     await expect(page.locator('#screen h1.title')).toHaveText(/^Pets/);
     await page.locator('[data-equip="cat2"]').click();
@@ -133,7 +133,7 @@ test.describe('Friend Assist and checkpoint loadout', () => {
     expect(swapped.equippedDog).toBe('dog1');
     expect(swapped.liveCats).toBe(1);
     expect(swapped.liveDogs).toBe(1);
-    await expect(page.locator('#petsBtnP')).toBeVisible();
+    if (!(await page.locator('#petsBtnP').isVisible())) await page.locator('#moreBtn').click(); await expect(page.locator('#petsBtnP')).toBeVisible();
     await call(page, (k) => k.petSetBoss('fight'));
     /* 2026-12-28: during a boss attempt the menu does not offer Pets at all (a gray button that only said no was a riddle to a
        blind reviewer; before that, round-2 P14, it explained itself) */

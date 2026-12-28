@@ -27,9 +27,9 @@ test('sixteen tracks: three places of the rally are open for everybody, home on 
 });
 
 test('the story of the old car is closed for now: no button leads to it, and no locked track talks about it', async ({ page }) => {
-  await open(page); await page.evaluate(() => (window as Any).__k11.kart.menu()); await expect(page.locator('#kRace')).toBeVisible(); await expect(page.locator('#kLap')).toHaveCount(0); await expect(page.locator('#kHow')).toBeVisible();
+  await open(page); await page.evaluate(() => (window as Any).__k11.kart.menu()); await expect(page.locator('#kRace')).toBeVisible(); await expect(page.locator('#kLap')).toHaveCount(0); await page.locator('#homeMore').click(); await expect(page.locator('#kHow')).toBeVisible(); await expect(page.locator('#kLap')).toHaveCount(0); await page.locator('.hpop .hx').click();
   await page.locator('#kRace').click(); await expect.poll(() => page.locator('.arenabtn[data-track^="lap:"]').count()).toBe(10); await expect(page.locator('.pgnew.trk')).not.toContainText(/story|Last Lap/i);
-  await page.goto(URL_ + '&lastlap=1'); await page.waitForFunction(() => !!(window as Any).__k11?.kart); await page.evaluate(() => (window as Any).__k11.kart.menu()); await expect(page.locator('#kLap')).toBeVisible();
+  await page.goto(URL_ + '&lastlap=1'); await page.waitForFunction(() => !!(window as Any).__k11?.kart); await page.evaluate(() => (window as Any).__k11.kart.menu()); if (await page.locator('#homeMore').count()) await page.locator('#homeMore').click(); await expect(page.locator('#kLap')).toBeVisible();
 });
 
 test('four in a fight: whoever plays here is at least a sixth of the picture high, and in it', async ({ page }) => {

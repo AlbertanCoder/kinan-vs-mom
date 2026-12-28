@@ -14,8 +14,8 @@ test('before the castle of World 15 is beaten there is no way in; after it there
   test.setTimeout(150_000);
   for (const won of [false, true]) {
     await page.goto(URL.split('?')[0]); await page.evaluate(([k, s]) => { localStorage.clear(); localStorage.setItem(k, s); }, [KEY, JSON.stringify({ unlocked: 165, beaten: [1, 2], introSeen: true, portraitOk: true, endingSeen: true, tough: 'medium', levelsBeaten: beaten(won) })] as const);
-    await page.reload(); await page.locator('#menuBtn').click(); await page.locator('#partyBtn').click(); await expect(page.locator('#xmasMenuBtn')).toBeVisible();
-    if (won) await expect(page.locator('#spaceMenuBtn')).toBeVisible(); else await expect(page.locator('#spaceMenuBtn')).toBeHidden();
+    await page.reload(); await page.locator('#homeMore').click(); await expect(page.locator('#homeLevels')).toBeVisible();   /* (2026-12-28: the front page: behind More, with the levels) */
+    if (won) { await page.locator('#homeSpace').click(); await expect(page.locator('#spHost')).toBeVisible(); } else await expect(page.locator('#homeSpace')).toHaveCount(0);
   }
 });
 test('all 35 levels load, each with its own engine piece, and step without an error', async ({ page }) => {

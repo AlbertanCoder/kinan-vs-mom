@@ -123,7 +123,7 @@ test.describe('V2 · auto-run', () => {
     expect(await page.locator('#keys').textContent()).toContain('SHIFT walk');   /* 2026-12-25: key caps and a word each */
     await page.evaluate(() => (window as unknown as { __k11: { worldMap: () => void } }).__k11.worldMap());
     await page.locator('#menuBtn').click();   /* 2026-10-28: How to play is in THE MENU */
-    await page.locator('#howBtn').click();
+    await page.locator('#moreBtn').click(); await page.locator('#howBtn').click();
     await expect(page.locator('.howto')).toContainText(/Hold [▶→] to run\. Kinan speeds up by himself/);   /* 2026-12-25: "Kinan runs by himself" had players wait for him */
     await expect(page.locator('#howAutoRun')).toHaveText(/Auto-run: ON/);
     if (testInfo.project.name === 'desktop-chromium') await page.screenshot({ path: fileURLToPath(new URL('../../v2-shots/how-to-auto-run.png', import.meta.url)) });

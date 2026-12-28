@@ -19,12 +19,12 @@ const seed = (page: Page) => page.addInitScript(() => {
   localStorage.setItem('kinan-remaster-v1', JSON.stringify({ v: 1, xmas, wallet: 845, introSeen: true, xmap: { w: 1, at: 0 }, levelsBeaten: { '1-1': 1 } }));
 });
 
-test('the title is one page on every small window: PLAY, the Christmas special and the difficulty are there', async ({ page }) => {
+test('the title is one page on every small window: PLAY, the Christmas special and More are there', async ({ page }) => {
   for (const full of [false, true]) {
     if (full) { await seed(page); await page.evaluate(() => localStorage.clear()); }
     for (const [width, height] of SMALL) {
       await page.setViewportSize({ width, height }); await page.goto(URL); await ready(page); await expect(page.locator('#startBtn')).toBeVisible();
-      await expect.poll(() => see(page, ['#startBtn', '#xmasBtn', '#homeTough', '#navSet']), { message: `${width}x${height}` }).toEqual({ pages: 'one', out: [] });
+      await expect.poll(() => see(page, ['#startBtn', '#xmasBtn', '#homeMore', '#navSet']), { message: `${width}x${height}` }).toEqual({ pages: 'one', out: [] });
     }
   }
 });

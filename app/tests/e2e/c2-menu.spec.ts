@@ -53,7 +53,7 @@ async function openMenu(page: Page): Promise<void> {
   await expect(page.locator('#menuMain')).toBeVisible();
 }
 const SAVED = { introSeen: true, levelsBeaten: { '1-1': 1 }, wmap: { w: 1, at: 1 } };
-const ENTRIES = ['#resumeBtn', '#petsBtnP', '#shopBtn', '#settingsBtn', '#howBtn', '#titleBtnP'];
+const ENTRIES = ['#resumeBtn', '#petsBtnP', '#shopBtn', '#settingsBtn', '#moreBtn', '#titleBtnP'];
 
 test.describe('C2 · one menu button, nothing scattered', () => {
   test('one ☰ MENU button in the top corner on the title, the map and in a level; the old pause / sound / audio / install buttons and bottom rows are gone; the touch controls stay', async ({ page }, info) => {
@@ -69,9 +69,9 @@ test.describe('C2 · one menu button, nothing scattered', () => {
     };
     const gone = ['#pauseBtn', '#vol', '#installBtn', '#installBtn2', '#audioBox', '#volX', '#mobileFoot', '#owTitle', '#owPets', '#owShop', '#owHow', '#codeBtn', '#petsBtnT'];
     const noneOf = async (where: string) => { for (const id of gone) await expect(page.locator(id), `${where}: ${id}`).toHaveCount(0); };
-    /* the title: a card for each game, one yellow button and three small ones, and the bar (2026-12-28, Shad) */
+    /* the title: a card for each game, one yellow button, everything else of the game behind More, and the bar (2026-12-28, Shad) */
     await expect(page.locator('#startBtn')).toHaveText('Continue');
-    expect(await page.locator('.hacts button').evaluateAll((l) => l.map((b) => b.id))).toEqual(['startBtn', 'homeLevels', 'homeTough', 'homeMore']);
+    expect(await page.locator('.hacts button').evaluateAll((l) => l.map((b) => b.id))).toEqual(['startBtn', 'homeMore']);
     await expect(page.locator('#navBar .navin button')).toHaveCount(5); await expect(page.locator('#menuBtn')).toBeHidden();
     await expect(page.locator('#snd')).toBeHidden();   /* the sound switch lives in Settings now */
     await noneOf('title');
@@ -95,7 +95,7 @@ test.describe('C2 · one menu button, nothing scattered', () => {
     const errors = watchErrors(page);
     await boot(page);
     await expect(page.locator('.htitle')).toHaveText('Kinan vs. Mom'); await expect(page.locator('#startBtn')).toHaveText('Play');
-    expect(await page.locator('.hacts button').evaluateAll((l) => l.map((b) => b.id))).toEqual(['startBtn', 'homeTough', 'homeMore']);
+    expect(await page.locator('.hacts button').evaluateAll((l) => l.map((b) => b.id))).toEqual(['startBtn', 'homeMore']);
     await page.locator('#homeMore').click(); await expect(page.locator('#homeHow')).toBeVisible(); await expect(page.locator('#newBtn')).toHaveCount(0); await page.locator('.hpop .hx').click(); await expect(page.locator('.hpop')).toHaveCount(0);
     await page.locator('#navSet').click();
     await expect(page.locator('#menuSettings')).toBeVisible(); await expect(page.locator('#navSet')).toHaveClass(/\bon\b/);
@@ -139,19 +139,21 @@ test.describe('C2 · every menu entry works', () => {
     await expect(page.locator('#walletN')).toBeVisible();
     await page.locator('#petsBack').click(); await expect(page.locator('#resumeBtn')).toBeVisible(); await page.locator('#resumeBtn').click(); await mapUp(page);   /* back in the menu he came from (2026-12-28) */
     /* How to play */
-    await openMenu(page); await page.locator('#howBtn').click();
+    await openMenu(page); await page.locator('#moreBtn').click(); await page.locator('#howBtn').click();
     await expect(page.locator('#screen .howto')).toBeVisible();
     await page.locator('#backBtn').click(); await expect(page.locator('#resumeBtn')).toBeVisible(); await page.locator('#resumeBtn').click(); await mapUp(page);
     /* Settings: the sound switch, the three volumes, Auto-run, Install the app, credits */
     await openMenu(page); await page.locator('#settingsBtn').click();
     await expect(page.locator('#menuSettings')).toBeVisible();
-    for (const id of ['#snd', '#volMusic', '#volSfx', '#volVo', '#autoRunBtn', '#installBtnP', '#creditsLine']) await expect(page.locator(id), id).toBeVisible();
+    /* (2026-12-28: four tabs on every device, each of them one page) */
+    const setTab = (k: string) => page.locator(`.settab[data-tab="${k}"]`).click();
+    for (const [k, l] of [['sound', ['#snd', '#volMusic', '#volSfx', '#volVo']], ['save', ['#installBtnP', '#creditsLine']], ['game', ['#autoRunBtn']]] as [string, string[]][]) { await setTab(k); for (const id of l) await expect(page.locator(id), id).toBeVisible(); }
     await expect(page.locator('#autoRunBtn')).toHaveText('Auto-run: ON');
     await page.locator('#autoRunBtn').click();
     await expect(page.locator('#autoRunBtn')).toHaveText('Auto-run: OFF');
     expect((await dev(page, (k) => k.progress())).autoRun).toBe(false);
     await page.locator('#autoRunBtn').click();
-    await page.locator('#volMusic').fill('30');
+    await setTab('sound'); await page.locator('#volMusic').fill('30');
     expect((await dev(page, (k) => k.progress())).vol).toMatchObject({ music: 30 });
     await page.locator('#menuBack').click();
     await expect(page.locator('#menuMain')).toBeVisible();
@@ -198,7 +200,7 @@ test.describe('C2 · every menu entry works', () => {
     expect(await dev(page, (k) => k.state())).toMatchObject({ paused: true, running: true });
     expect(await dev(page, (k) => k.levelInfo().id)).toBe('1-2');
     /* How to play, then back */
-    await page.locator('#howBtn').click();
+    await page.locator('#moreBtn').click(); await page.locator('#howBtn').click();
     await expect(page.locator('#screen .howto')).toBeVisible();
     await page.locator('#backBtn').click();
     await expect(page.locator('#stage')).toBeVisible();

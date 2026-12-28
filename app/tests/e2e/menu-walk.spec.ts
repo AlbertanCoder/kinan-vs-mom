@@ -72,12 +72,14 @@ for (const size of SIZES) {
     const check = async (what: string, root: string, least = 1) => {
       const r = await look(page, root); bad.push(...r.bad.map((b) => what + ': ' + b)); if (r.seen < least) bad.push(`${what}: only ${r.seen} buttons`);
     };
-    /* Back top left, ✕ top right: the same spot on every page of the menu */
-    let backAt = '', xAt = '';
+    /* Back top left, ✕ top right: the same spot on every full page of the menu (the small panel over the game and its More have their own, which is the same for the two) */
+    let backAt = '', xAt = '', kind = '';
+    const far = (a: string, b: string) => { const [p, q] = [a, b].map((t) => t.split(',').map(Number)); return !(Math.abs(p[0] - q[0]) <= 8 && Math.abs(p[1] - q[1]) <= 8); };
     const corners = async (what: string) => {
-      const at = await page.evaluate(() => { const c = (s: string) => { const e = Array.from(document.querySelectorAll(s)).find((q) => q.getBoundingClientRect().width > 1); const r = e && e.getBoundingClientRect(); return r ? Math.round(r.left / 6) + ',' + Math.round((r.top + r.height / 2) / 12) : ''; }; return { back: c('#menu .mback'), x: c('#menuX') }; });
-      if (!xAt) xAt = at.x; if (at.x !== xAt) bad.push(`${what}: ✕ moved from ${xAt} to ${at.x}`);
-      if (at.back) { if (!backAt) backAt = at.back; if (at.back !== backAt) bad.push(`${what}: Back moved from ${backAt} to ${at.back}`); }
+      const at = await page.evaluate(() => { const c = (s: string) => { const e = Array.from(document.querySelectorAll(s)).find((q) => q.getBoundingClientRect().width > 1); const r = e && e.getBoundingClientRect(); return r ? Math.round(r.left) + ',' + Math.round(r.top + r.height / 2) : ''; }; return { back: c('#menu .mback'), x: c('#menuX') }; });
+      const k = /^menu/.test(what) ? 'panel' : 'page'; if (k !== kind) { kind = k; backAt = xAt = ''; }
+      if (!xAt) xAt = at.x; if (far(at.x, xAt)) bad.push(`${what}: ✕ moved from ${xAt} to ${at.x}`);
+      if (at.back) { if (!backAt) backAt = at.back; if (far(at.back, backAt)) bad.push(`${what}: Back moved from ${backAt} to ${at.back}`); }
     };
     const pages = async (what: string) => {   /* every page of a paged screen */
       for (let i = 1; i < 40; i++) {
@@ -91,14 +93,14 @@ for (const size of SIZES) {
     /* a player with worlds behind him: everything is on the menu */
     await page.evaluate(SEED(15)); await open();
     await check('title', '#screen', 3);
-    await tap('#homeMore'); await check('more', '.hpop', 4); await tap('.hpop .hx'); await tap('#homeTough'); await check('how tough', '.hpop', 4); await tap('.hpop .hx');
+    await tap('#homeMore'); await check('more', '.hpop', 4); await tap('#homeTough'); await check('how tough', '.hpop', 4); await tap('.hpop .hx');
     await check('the bar', '#navBar', 5);
     /* the map has THE MENU with everything on it */
     await tap('#startBtn'); await page.waitForFunction(() => { const s = (window as any).__k11.mapState(); return s.mounted && !s.busy; });
-    await tap('#menuBtn'); await check('menu', '#menu', 8); await corners('menu');
+    await tap('#menuBtn'); await check('menu', '#menu', 8); await corners('menu'); await tap('#moreBtn'); await check('menu, more', '#menu', 3); await corners('menu, more'); await tap('#moreBack');
     await tap('#settingsBtn');
     const tabs = await page.locator('#setTabs .settab:visible').count();
-    if (tabs) for (const k of ['game', 'sound', 'picture', 'save']) { await tap(`.settab[data-tab="${k}"]`); await check('settings, ' + k, '#menu', 6); }
+    if (tabs) for (const k of ['game', 'sound', 'picture', 'save']) { await tap(`.settab[data-tab="${k}"]`); await check('settings, ' + k, '#menu', 3); }
     else await check('settings', '#menu', 16);
     await corners('settings');
     if (tabs) await tap('.settab[data-tab="save"]');
@@ -131,18 +133,19 @@ test('arrow keys walk the menu, Enter opens, Escape goes back, and the focus can
   await page.evaluate(SEED(4)); await page.goto(URL_); await page.waitForFunction(() => (window as any).__k11 && (window as any).KinanLevels?.ready);
   await page.locator('#startBtn').click(); await page.waitForFunction(() => { const s = (window as any).__k11.mapState(); return s.mounted && !s.busy; }); await page.locator('#menuBtn').click();
   const at = () => page.evaluate(() => (document.activeElement as HTMLElement).id);
-  await page.locator('#resumeBtn').focus();
-  await page.keyboard.press('ArrowRight'); expect(await at()).toBe('jumpBtnP');   /* (2026-12-28: on the map its place is Levels) */
+  /* (2026-12-28: Resume is as wide as the menu, three keys and three keys under it) */
+  await page.locator('#jumpBtnP').focus(); await page.keyboard.press('ArrowUp'); expect(await at()).toBe('resumeBtn'); await page.locator('#jumpBtnP').focus();
+  await page.keyboard.press('ArrowRight'); expect(await at()).toBe('shopBtn');
   await page.keyboard.press('ArrowRight'); expect(await at()).toBe('petsBtnP');
-  await page.keyboard.press('ArrowLeft'); await page.keyboard.press('ArrowLeft'); expect(await at()).toBe('resumeBtn');
+  await page.keyboard.press('ArrowLeft'); await page.keyboard.press('ArrowLeft'); expect(await at()).toBe('jumpBtnP');
   await page.keyboard.press('ArrowDown'); expect(await at()).toBe('settingsBtn');
-  await page.keyboard.press('ArrowRight'); expect(await at()).toBe('howBtn'); await page.keyboard.press('ArrowLeft'); expect(await at()).toBe('settingsBtn');
+  await page.keyboard.press('ArrowRight'); expect(await at()).toBe('moreBtn'); await page.keyboard.press('ArrowLeft'); expect(await at()).toBe('settingsBtn');
   expect(await page.evaluate(() => { const s = getComputedStyle(document.activeElement as Element); return s.outlineStyle === 'solid' && parseFloat(s.outlineWidth) >= 3; })).toBe(true);
   await page.keyboard.press('Enter'); await expect(page.locator('#menuSettings')).toBeVisible();   /* (also while someone on the map is still talking: the key is the menu's) */
   /* on a slider ◀ ▶ change it; ▲ ▼ move on */
-  await page.locator('#volMusic').focus(); const v0 = await page.locator('#volMusic').inputValue();
+  await page.locator('.settab[data-tab="sound"]').click(); await page.locator('#volMusic').focus(); const v0 = await page.locator('#volMusic').inputValue();
   await page.keyboard.press('ArrowLeft'); expect(await page.locator('#volMusic').inputValue()).not.toBe(v0); expect(await at()).toBe('volMusic');
-  await page.keyboard.press('ArrowDown'); expect(await at()).toBe('volSfx');
+  await page.keyboard.press('ArrowDown'); expect(await at()).toBe('volVo');   /* (two columns: under Music stand the voices) */
   await page.keyboard.press('Escape'); await page.waitForTimeout(100);
   await expect(page.locator('#menuSettings')).toBeHidden();
 });
@@ -165,8 +168,8 @@ test('a gamepad walks the menu: the cross moves, A opens, B goes back, Start ope
   await page.locator('#navPets').click(); await expect(page.locator('.petcard').first()).toBeVisible(); await press(B); await expect(page.locator('.homescr')).toHaveCount(1);
   await page.evaluate(() => (window as any).__k11.worldMap()); await page.waitForFunction(() => { const s = (window as any).__k11.mapState(); return s.mounted && !s.busy; });
   await press(START); await expect(page.locator('#menuMain')).toBeVisible();
-  await page.locator('#resumeBtn').focus();
-  await press(RIGHT); expect(await at()).toBe('jumpBtnP'); await press(14); expect(await at()).toBe('resumeBtn');
+  await page.locator('#jumpBtnP').focus();
+  await press(RIGHT); expect(await at()).toBe('shopBtn'); await press(14); expect(await at()).toBe('jumpBtnP');
   await press(DOWN); expect(await at()).toBe('settingsBtn');
   await press(A); await expect(page.locator('#menuSettings')).toBeVisible();
   await press(B); await expect(page.locator('#menuMain')).toBeVisible();

@@ -48,15 +48,15 @@ test('a thing is a shadow until its castle is beaten; the first tap shows it, th
   await spot(page, 'shoes').click(); await expect(page.locator('#rbNeed')).toContainText('270 more'); await page.waitForTimeout(550); await page.locator('#roomGo').click(); await expect(page.locator('#roomGo')).toHaveText(/Saving for it/);
   await page.reload(); await page.waitForFunction(() => (window as any).__k11 && (window as any).KinanLevels?.ready);
   await expect(page.locator('#nextUp')).toHaveText('Light-up shoes: 270 more');
-  await page.locator('#nextUp').click(); await expect(spot(page, 'globe')).toHaveClass(/own/);
-  await page.locator('#navGames').click(); await expect(page.locator('#startBtn')).toBeVisible();
+  /* (2026-12-28: the front page shows only his candles; what he saves for stands on the map, and leads to the room) */
+  await page.locator('#startBtn').click(); await expect(page.locator('#owHost .km-canvas')).toBeVisible(); await expect(page.locator('#nextUp')).toBeVisible(); await page.locator('#nextUp').click(); await expect(spot(page, 'globe')).toHaveClass(/own/);
   expect(errors).toEqual([]);
 });
 
 test('an old save with thousands of candles buys everything in one go; the family says something at half and at the end, and the title gets its golden frame', async ({ page }) => {
   const errors = await boot(page, saveOf(15, 20000));
-  /* (2026-12-28, the new front page: the name in gold, a golden frame round the game's picture, and his pennant beside the family) */
-  const gold = () => page.evaluate(() => { const c = document.querySelector('#titleCv') as HTMLCanvasElement, d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] === 255 && d[i + 1] === 201 && d[i + 2] === 58) n++; return document.querySelectorAll('.htitle.gold, #cardMom.gold').length === 2 ? n : 0; });
+  /* (2026-12-28, the new front page: the name of the game and its card get a golden edge) */
+  const gold = () => page.evaluate(() => document.querySelectorAll('.htitle.gold, #cardMom.gold').length === 2 && [...document.querySelectorAll('.htitle.gold img, .htitle.gold span')].some((e) => /255, 210, 63/.test(getComputedStyle(e).filter + getComputedStyle(e).color)) ? 1 : 0);
   expect(await gold()).toBe(0);
   await room(page);
   const ids = await page.locator('.rspot').evaluateAll((l) => l.map((e) => (e as HTMLElement).dataset.id!));
@@ -129,9 +129,9 @@ test('the shop leads to the room and back; a price he can pay is marked; its own
   const errors = await boot(page, saveOf(1, 65), { width: 1366, height: 768 });
   await page.locator('#navShop').click();
   await expect(page.locator('.shopcard[data-item="outfit:hoodie"]')).toHaveClass(/can/); await expect(page.locator('.shopcard[data-item="outfit:dino"]')).toHaveClass(/save/);
-  expect(await page.locator('.shopcard small').evaluateAll((l) => l.reduce((s, e) => s + parseInt(e.textContent!, 10), 0))).toBe(2030);
+  expect(await page.locator('.shopcard small').evaluateAll((l) => l.reduce((s, e) => s + (parseInt(e.textContent!, 10) || 0), 0))).toBe(2030);   /* (what he wears says so instead of a price) */
   await page.locator('#navRoom').click(); await expect(page.locator('#roomN')).toHaveText('0 of 30'); await page.locator('#navShop').click(); await expect(page.locator('.shopcard').first()).toBeVisible();   /* (side by side in the bar) */
-  await page.locator('#navGames').click(); await expect(page.locator('#nextUp')).toHaveText('Brick dinosaur: 15 more'); await page.locator('#nextUp').click(); await expect(page.locator('#roomN')).toBeVisible(); await page.keyboard.press('Escape'); await expect(page.locator('#startBtn')).toBeVisible();
+  await page.locator('#navGames').click(); await expect(page.locator('#nextUp')).toHaveText('Brick dinosaur: 15 more');
   /* from the map the sign in the shop leads to the room, and Back goes the same way home */
   await page.locator('#startBtn').click(); await expect(page.locator('#owHost .km-canvas')).toBeVisible(); await page.locator('#menuBtn').click(); await page.locator('#shopBtn').click(); await page.locator('#roomSign').click(); await expect(page.locator('#roomN')).toBeVisible();
   await page.locator('#roomBack').click(); await expect(page.locator('#roomSign')).toBeVisible(); await page.locator('#petsBack').click(); await expect(page.locator('#owHost .km-canvas')).toBeVisible();

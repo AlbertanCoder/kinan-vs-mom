@@ -72,10 +72,11 @@ test('Menu › Jump to a level works from inside a level of the map, and leaves 
   await page.locator('#owPlay').click();
   await page.waitForFunction(() => (window as unknown as Win).__k11.state().running);
   await page.locator('#menuBtn').click();
-  await expect(page.locator('#jumpBtnP')).toBeVisible();
+  await page.locator('#moreBtn').click(); await expect(page.locator('#jumpBtnP')).toBeVisible();   /* (2026-12-28: in a level it is behind More) */
   await page.locator('#jumpBtnP').click();
   await page.locator('#jumpBody button[data-w="2"]').click();
-  await page.locator('#jumpBody button[data-at]').last().click();   /* the 2-castle */
+  const castle = page.locator('#jumpBody button[data-at]').last(); await castle.click();   /* the 2-castle */
+  await expect(castle).toContainText(/^.*Sure\? (Tap|Press) again/); await page.waitForTimeout(450); await castle.click();   /* (2026-12-28: a level without a flag yet asks once) */
   await mapIdle(page, 2);
   expect(await page.evaluate(() => (window as unknown as Win).__k11.state().running)).toBe(false);
   expect((await mapState(page)).notice).toBe('JUMPED TO WORLD 2 CASTLE');
