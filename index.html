@@ -1638,7 +1638,7 @@ html .homescr .htitle{margin:0;font:400 clamp(38px,min(10vh,5.5vw),92px)/.98 var
 .hplay,.hbtn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;border:0;border-radius:16px;font:700 18px/1.05 var(--read);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .12s,filter .12s}
 .hplay{min-width:196px;padding:0 30px 0 24px;font-size:24px;color:#2a1c00;background:linear-gradient(180deg,#ffdf6e,#f6b62c);box-shadow:0 5px 0 #b27310,0 14px 26px rgba(8,10,30,.4)}
 .hplay svg{width:30px;height:30px;fill:currentColor;margin:0 -4px 0 -6px}.hplay .uipic{width:28px;height:28px}
-.hbtn{padding:0 18px 0 14px;color:#fff;background:var(--glass);box-shadow:inset 0 0 0 1.5px var(--ring)}
+.hbtn{padding:0 18px 0 14px;color:#fff;background:rgba(13,16,46,.84);box-shadow:inset 0 0 0 1.5px var(--ring);white-space:nowrap}
 .hbtn .uipic{width:26px;height:26px}.hbtn.q{padding:0;width:56px;flex:none}.hbtn.q span{display:none}
 .hplay:hover,.hbtn:hover{filter:brightness(1.12);transform:translateY(-2px)}.hplay:active,.hbtn:active{transform:translateY(3px)}.hplay:active{box-shadow:0 2px 0 #b27310}
 /* the shelf: every game, always in the same order */
@@ -45387,7 +45387,7 @@ const HOME_CAST = (() => {
     xmas(g, c, y, t) {
       const keep = ctx, f0 = frame; ctx = g; frame = Math.floor(t / 16.7);
       try { const n = Math.floor(t / 17), hop = (i) => ((n + i * 97) % 380 < 26 ? 26 - (n + i * 97) % 380 : 0); g.save(); g.translate(c + 47, y); g.scale(0.55, 0.55); xcastDraw({ who: 'tree', o: {} }, 0, 0); g.restore();
-        [['mom', 22], ['dad', -34], ['chenoa', -52]].forEach(([w, x], i) => xcastDraw({ who: w, o: {}, face: x < 0 ? 1 : -1, seed: i * 3, hop: hop(i) }, c + x, y - 2)); const b = Math.floor(t / 440) % 2, im = me(); g.drawImage(im, c - 14, y - im.height + b); xToque(c - 6, y - im.height + 1 + b, 0.72, -1); }
+        [['mom', 21], ['dad', -31], ['chenoa', -46]].forEach(([w, x], i) => xcastDraw({ who: w, o: {}, face: x < 0 ? 1 : -1, seed: i * 3, hop: hop(i) }, c + x, y - 2)); const b = Math.floor(t / 440) % 2, im = me(); g.drawImage(im, c - 14, y - im.height + b); xToque(c - 6, y - im.height + 1 + b, 0.72, -1); }
       finally { ctx = keep; frame = f0; }
     },
     kart(g, c, y, t, z0) {
