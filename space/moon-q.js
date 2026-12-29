@@ -922,7 +922,7 @@
         const S = M.s, B = F.B, P = B.P, I = B.input; while (D.steps[S.st] && S.k === 0 && D.steps[S.st].when && !D.steps[S.st].when(S)) S.st++; const R = D.steps[S.st], H = document.documentElement.classList; for (const q of B.pets()) { q.x = -900; q.vx = 0; }
         S.t++; if (S.t % 20 === 1) F.music(0); grab();
         const held = !!(I.jump || I.fireHeld || I.down || TAP.on), dir = (I.right ? 1 : 0) - (I.left ? 1 : 0), press = I.jumpBuf > 0 || I.fireBuf > 0 || TAP.hit || I.down && !S.dn; S.dn = I.down; S.kick = I.fireBuf > 0 || TAP.hit; TAP.hit = 0; S.hold = held; S.dir = dir;
-        I.left = I.right = I.down = false; I.jumpBuf = 0; I.fireBuf = 0; if (I.jump && !(R && R.play)) I.jump = false; P.x = 60 * 16; P.vx = 0; P.face = 1; P.kickT = 0;
+        I.down = false; I.jumpBuf = 0; I.fireBuf = 0; if (I.jump && !(R && R.play)) I.jump = false; P.x = 60 * 16; P.vx = 0; P.face = 1; P.kickT = 0;
         H.toggle('spfilm', true); if (S.t < 200 && S.t % 9 === 1) { const e = document.getElementById('toast'); if (e) e.hidden = true; } H.toggle('sppress', !!(R && R.play));
         for (const n in S.A) { const q = S.A[n]; q[3] = q[3] * 0.72 + (q[1] - q[0]) * q[2]; q[0] += q[3]; if (abs(q[1] - q[0]) < 0.0004 && abs(q[3]) < 0.0004) { q[0] = q[1]; q[3] = 0; } }
         for (const w of S.words) w.t++; S.words = S.words.filter((w) => w.t < w.n); for (const w of S.puffs) { w.t++; if (w.t > 0) { w.x += w.vx; w.y += w.vy; if (w.g) w.vy += w.g; else { w.vx *= 0.97; w.r += 0.05; } } } S.puffs = S.puffs.filter((w) => w.t < w.n);
