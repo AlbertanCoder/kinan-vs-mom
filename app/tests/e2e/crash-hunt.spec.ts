@@ -8,7 +8,7 @@ type Save = { levelsBeaten: Record<string, number>; xmas: Record<string, number>
 type Dev = { teleport: (x: number) => void; playLevel: (id: string) => void; storyStop: () => void; step: (n: number, h: Hold) => void; petWorld: () => World; progress: () => Save; beatLevel: (id: string) => void; worldMap: () => void; state: () => { paused: boolean; running: boolean } };
 type Win = Window & { __k11: Dev; KinanLevels: { ready: boolean } };
 const KEY = 'kinan-remaster-v1';
-const SAVE = { unlocked: 1, beaten: [], introSeen: true, portraitOk: true, levelsBeaten: { '1-1': 1 }, wallet: 20, totalCandles: 20, pets: { ids: ['cat1'] }, xmas: { 'xmas-1': 1 }, beltSeen: 0, bonus3dMoved: true, wmap: { w: 1, at: 1 } };
+const SAVE = { unlocked: 1, beaten: [], introSeen: true, portraitOk: true, levelsBeaten: { '1-1': 1 }, wallet: 20, totalCandles: 20, pets: { ids: ['cat1'] }, xmas: { 'xmas-1': 1 }, beltSeen: 0, bonus3dMoved: true, bah12: true, wmap: { w: 1, at: 1 } };
 
 test.setTimeout(150_000);
 let errors: string[] = [];
@@ -57,7 +57,24 @@ test('two tabs at once: the levels finished in one are never lost by a save in t
   await page.waitForTimeout(500); expect(Object.keys((await saved(two)).levelsBeaten).sort(), 'and it stays so in both').toEqual(['1-1', '1-2', '1-3', '1-4']);
   /* a home-made level in each tab: both are called My level 1, and both are kept */
   for (const q of [page, two]) await q.evaluate(() => (window as unknown as { __k11: { builder: { make: (s: string) => number } } }).__k11.builder.make('short'));
-  expect(((await saved(page)) as unknown as { builds: { name: string }[] }).builds.map((b) => b.name)).toEqual(['My level 1', 'My level 1']);
+  const names = async () => ((await saved(page)) as unknown as { builds: { name: string }[] }).builds.map((b) => b.name);
+  await expect.poll(names, { timeout: 4000 }).toEqual(['My level 1', 'My level 1']);
+  /* the same moment, made certain: the other tab writes a save that never saw this tab's newest level */
+  await two.evaluate((k) => { (window as unknown as { __old: string }).__old = localStorage.getItem(k)!; }, KEY);
+  await page.evaluate(() => (window as unknown as { __k11: { builder: { make: (s: string) => number } } }).__k11.builder.make('short'));
+  expect((await names()).length).toBe(3);
+  await two.evaluate((k) => localStorage.setItem(k, (window as unknown as { __old: string }).__old), KEY);
+  await expect.poll(async () => (await names()).length, { timeout: 4000 }).toBe(3);
+  /* a full list in each, all different: the tabs do not go on answering each other (each tab opens with a list of its own: progress() only hands out a copy) */
+  type Made = { id?: string; name: string }; const now = (await saved(page)) as unknown as { builds: Made[] }, mine = (q: Page) => q.evaluate(() => ((window as unknown as Win).__k11.progress() as unknown as { builds: Made[] }).builds.map((b) => b.id));
+  for (const q of [page, two]) {
+    const list = JSON.stringify({ ...now, builds: Array.from({ length: 50 }, (_, i) => ({ ...now.builds[0], id: (q === page ? 'a' : 'b') + i, name: (q === page ? 'a' : 'b') + i })) });
+    await q.goto(BASE.replace(/index\.html.*/, 'robots.txt')); await q.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, list]); await q.goto(BASE); await ready(q);
+    await q.evaluate(() => { const w = window as unknown as { __n: number }; w.__n = 0; window.addEventListener('storage', () => { w.__n++; }); });
+  }
+  const [a, b] = [await mine(page), await mine(two)]; expect([a.length, b.length, a.filter((id) => b.includes(id)).length], 'two full lists, nothing the same').toEqual([50, 50, 0]);
+  await Promise.all([page, two].map((q) => q.evaluate(() => (window as unknown as Win).__k11.beatLevel('1-5')))); await page.waitForTimeout(1500);
+  for (const q of [page, two]) expect(await q.evaluate(() => (window as unknown as { __n: number }).__n)).toBeLessThan(12);
   /* and a new game on purpose is still a new game */
   await two.evaluate(() => (document.querySelector('#menuBtn') as HTMLElement).click()); await press(two, '#titleBtnP'); await press(two, '#newBtn'); await press(two, '#startOverYes');
   expect((await saved(two)).levelsBeaten).toEqual({}); await page.waitForTimeout(500); expect((await saved(two)).levelsBeaten, 'the other tab does not bring the old game back').toEqual({});

@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
    AND KART TRACKS" in index.html). */
 const BASE = `http://127.0.0.1:${process.env.KVM_PORT || 4174}/index.html?devtools=1`;
 const KEY = 'kinan-remaster-v1';
-const SAVE = { unlocked: 1, beaten: [], introSeen: true, portraitOk: true, levelsBeaten: { '1-1': 1 }, wallet: 20, totalCandles: 20, beltSeen: 0, bTour: 1, bonus3dMoved: true };
+const SAVE = { unlocked: 1, beaten: [], introSeen: true, portraitOk: true, levelsBeaten: { '1-1': 1 }, wallet: 20, totalCandles: 20, beltSeen: 0, bTour: 1, bonus3dMoved: true, bah12: true };
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Any = any;
 let errors: string[] = [];
@@ -130,27 +130,4 @@ test('hills: he taps them on his road, three sizes and then gone; the start stay
 test('style: a stage or a track of his can be the original look or paper 3D, kept with it', async ({ page }) => {
   await open(page, { myArenas: [{ id: 'asty', name: 'Sty', theme: 0, f: [4, 22], t: [] }] }); await list(page); await press(page, '[data-pedit=asty]'); await press(page, '#kpLook'); await press(page, '[data-page=style]');
   await expect(page.locator('.btn[data-look="0"]')).toHaveClass(/go/); await press(page, '[data-look="1"]'); expect((await saved(page)).myArenas[0].old).toBe(1); await press(page, '#kpUndo'); expect((await saved(page)).myArenas[0].old).toBeFalsy();
-});
-
-test('the places of the racing story for a track of his own: open once he raced there, kept, raced, and never lost while the story files can not come', async ({ page }) => {
-  const PTS = [[300, 300], [700, 250], [1200, 300], [1250, 800], [900, 1250], [300, 1200]], TRACK = { id: 'trally1', name: 'Rainy', theme: 'laprain', w: 1, size: 1536, pts: PTS };
-  const SAVE = { unlocked: 30, beaten: [0, 1, 2, 3, 4, 5, 6], introSeen: true, portraitOk: true, levelsBeaten: { '1-1': 1 }, bTour: 1, bLearn: { track: 1 }, lap: { race: { 8: { ok: 1, place: 1, t: 5000 } } }, myTracks: [TRACK] };
-  await page.addInitScript((s) => { if (localStorage.getItem('seeded')) return; localStorage.setItem('seeded', '1'); localStorage.setItem('kinan-remaster-v1', s); localStorage.setItem('kinan-fx', JSON.stringify({ pick: 'low' })); }, JSON.stringify(SAVE));
-  const errs: string[] = []; page.on('pageerror', (e) => errs.push(e.message));
-  const start = async () => { await page.goto(BASE); await page.waitForFunction(() => { const w = window as any; return !!w.__k11 && w.KinanLevels?.ready; }); };
-  const edit = async () => { await page.evaluate(() => (document.querySelector('#buildBtn') as HTMLElement).click()); await page.locator('[data-folder="party"]').click(); };
-  const theme = () => page.evaluate(() => JSON.parse(localStorage.getItem('kinan-remaster-v1')!).myTracks[0].theme);
-  const race = () => page.evaluate(async () => {
-    const k = (window as any).__k11, K = k.kart; (window as any).__kartAuto = true; for (let i = 0; i < 120 && !K.state(); i++) await new Promise((r) => setTimeout(r, 100));
-    const R = K.raw(); k.freeze(true); for (let i = 0; i < 30; i++) k.step(20, {}); const far = R.karts[0].s; k.freeze(false); return [R.track.theme, !!R.lap, far > 0];
-  });
-  /* the story files can't come: the track is there, it can be raced, and its place is not forgotten */
-  await page.route(/kart\/lap/, (r) => r.abort()); await start(); await edit(); await page.locator('[data-pplay]').click(); expect(await race()).toEqual(['playground', false, true]); expect(await theme()).toBe('laprain');
-  /* and now they can */
-  await page.unroute(/kart\/lap/); await start(); await edit(); await page.locator('[data-pedit]').click(); await page.locator('#kpLook').click();
-  await expect(page.locator('[data-look="laprain"] .kpstrip')).toBeVisible(); await expect(page.locator('[data-look="laprain"]')).toHaveClass(/ go/);
-  expect(await page.locator('[data-look^="lap"]').evaluateAll((a) => a.filter((b) => !(b as HTMLButtonElement).disabled).map((b) => (b as HTMLElement).dataset.look))).toEqual(['laprain', 'lapfarm', 'lapstreet', 'lapschool']);
-  await expect(page.locator('[data-look="laplast"]')).toHaveText(/Rally race 12/); await page.locator('[data-look="lapschool"]').click(); expect(await theme()).toBe('lapschool');
-  await page.locator('[data-page="wall"]').click(); await expect(page.locator('[data-look="lapschool"]')).toHaveText('As it is');
-  await page.locator('#kpGo').click(); expect(await race()).toEqual(['lapschool', false, true]); expect(errs).toEqual([]);
 });

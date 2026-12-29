@@ -5,7 +5,7 @@ import { test, expect } from '@playwright/test';
 const BASE = `http://127.0.0.1:${process.env.KVM_PORT || 4174}/index.html?devtools=1`;
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Any = any;
-for (const look of [1, 0]) for (const w of ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', 'x']) {
+for (const look of [1, 0]) for (const w of ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '13', '14', '15', 'x']) {
   test(`${w === 'x' ? 'the Christmas levels' : 'World ' + w}: every place steps and draws without an error, ${look ? 'new' : 'original'} look`, async ({ page }) => {
     test.setTimeout(400_000); const errors: string[] = []; page.on('pageerror', (e) => errors.push(String(e)));
     await page.addInitScript((l) => { localStorage.setItem('kinan-look', String(l)); localStorage.setItem('kinan-fx', JSON.stringify({ pick: 'low' })); localStorage.setItem('kinan-remaster-v1', JSON.stringify({ unlocked: 165, beaten: [], introSeen: true, portraitOk: true, tough: 'medium', toughSet: true })); }, look);

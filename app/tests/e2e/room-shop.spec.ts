@@ -7,7 +7,7 @@ const URL_ = `http://127.0.0.1:${process.env.KVM_PORT || 4174}/index.html?devtoo
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const castles = (n: number) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`${i + 1}-castle`, 1]));
 const saveOf = (worlds: number, wallet: number, more: object = {}) => ({ unlocked: 1, beaten: [], introSeen: true, portraitOk: true, wallet, totalCandles: wallet, owned: [], levelsBeaten: { '1-1': 1, ...castles(worlds) }, beltSeen: Math.min(12, worlds),
-  escapes: Object.fromEntries(Array.from({ length: Math.min(10, worlds) }, (_, i) => [i + 1, 1])), endingSeen: worlds > 10, s2FinalSeen: worlds > 14, wmap: { w: 1, at: 0 }, pets: { ids: ['cat1', 'dog1'], names: {}, equippedCat: 'cat1', equippedDog: 'dog1' }, bonus3dMoved: true, ...more });
+  escapes: Object.fromEntries(Array.from({ length: Math.min(10, worlds) }, (_, i) => [i + 1, 1])), endingSeen: worlds > 10, s2FinalSeen: worlds > 14, wmap: { w: 1, at: 0 }, pets: { ids: ['cat1', 'dog1'], names: {}, equippedCat: 'cat1', equippedDog: 'dog1' }, bonus3dMoved: true, bah12: true, ...more });
 async function boot(page: Page, save: object, size = { width: 844, height: 390 }): Promise<string[]> {
   const errors: string[] = []; page.on('pageerror', (e) => errors.push(e.message));
   await page.setViewportSize(size);
@@ -28,7 +28,7 @@ test('the whole room costs 60 to 70 % of the candles that lie in Worlds 1 to 15,
   const there = await page.evaluate(async () => {
     const K = (window as any).KinanLevels, k = (window as any).__k11; let n = 0;
     const gifts = (d: any): number => ((d.tiles || {}).gift || []).reduce((s: number, g: any) => s + (!g[2] || g[2] === 'candle' ? 1 : /candles/.test(String(g[2])) ? 5 : 0), 0) + (d.secrets || []).filter((s: any) => /candles/i.test(String(s.prize))).length * 5 + (d.areas || []).reduce((s: number, a: any) => s + gifts(a), 0);
-    for (const id of K.list()) { if (/^xmas|^lab/.test(id)) continue; await k.playLevel(id); n += k.levelInfo().candles + gifts(K.get(id)); }
+    for (const id of K.list()) { if (/^xmas|^lab|^ny-/.test(id)) continue; await k.playLevel(id); n += k.levelInfo().candles + gifts(K.get(id)); }
     return n;
   });
   expect(there).toBeGreaterThan(15000);

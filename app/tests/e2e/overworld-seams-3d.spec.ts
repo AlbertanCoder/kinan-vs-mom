@@ -47,7 +47,7 @@ async function standOn(page: Page, at: { w: number; at: number; b?: number }, ex
   expect(await page.evaluate(() => (window as unknown as { __k11: { bonus3dFull: (on: boolean) => boolean } }).__k11.bonus3dFull(true))).toBe(true);
   await page.evaluate(({ key, at, extra }) => {
     const ids = (window as unknown as Win).KinanLevels.list(), old12 = ['1', '2', '3', '4', '5', '6', '7', '8', 'fort', 'castle'].map((n) => '12-' + n);
-    localStorage.setItem(key, JSON.stringify(Object.assign({ unlocked: 1, beaten: [], bonus3dMoved: true, levelsBeaten: Object.fromEntries(ids.concat(old12).map((id) => [id, 1])), wmap: at }, extra)));   /* bonus3dMoved: a save of this version. old12: a save from before World 12 was taken out (2026-12-26) still has its clears */
+    localStorage.setItem(key, JSON.stringify(Object.assign({ unlocked: 1, beaten: [], bonus3dMoved: true, bah12: true, levelsBeaten: Object.fromEntries(ids.concat(old12).map((id) => [id, 1])), wmap: at }, extra)));   /* bonus3dMoved: a save of this version. old12: a save from before World 12 was taken out (2026-12-26) still has its clears */
   }, { key: CURRENT, at, extra });
   await page.reload();
   await ready(page);

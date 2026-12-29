@@ -17,6 +17,10 @@ FX = {
     'bigmom': "aecho=0.8:0.7:60|140:0.3|0.18,bass=g=5:f=140",
     'glitch': "vibrato=f=11:d=0.5,acrusher=bits=7:mode=log:aa=1:mix=0.35,aecho=0.6:0.5:25:0.3",
     'echo': "aecho=0.8:0.85:90|180:0.35|0.2",
+    # the New Year's special: the same people, five years old. The throat gets smaller too (asetrate), or it sounds like a tape
+    'tiny': "asetrate=24000*1.26,aresample=24000,atempo=0.86", 'tinyman': "asetrate=24000*1.42,aresample=24000,atempo=0.78",
+    'laggy': "vibrato=f=9:d=0.35,acrusher=bits=7:mode=log:aa=1:mix=0.3,aecho=0.7:0.6:170:0.32",
+    'bigmom': "aecho=0.8:0.7:60|140:0.3|0.18,bass=g=5:f=140",
     'mirror': "flanger=delay=1:depth=6:speed=0.3,aecho=0.7:0.7:40:0.4",
 }
 # speaker -> (voice, rate, pitch, fx). The family and named guests are Shad's picks (voice_cast_final.json); the rest
@@ -71,11 +75,23 @@ V = {
     'YOLANDA THE YAK': ('en-US-MichelleNeural', '-8%', '-26Hz', None),   # * the frozen wheel
     'FIZZ': ('en-GB-MaisieNeural', '+14%', '+48Hz', None),   # * the midnight rocket
     'THE BIG WHUMPF': ('en-US-ChristopherNeural', '-26%', '-44Hz', 'echo'), 'THE LITTLE WHUMPF': ('en-US-AnaNeural', '+2%', '+52Hz', None),   # * midnight: the avalanche, and who was inside it
+    # 2026-12-26, World 12, the Bahamas: the islanders. Plain clear voices, no put-on accent (docs/BAHAMAS.md, care rules)
+    'ZOE': ('en-US-EmmaNeural', '+3%', '+18Hz', None),                              # *
+    'CAPTAIN RUTH': ('en-US-AriaNeural', '-12%', '-22Hz', None),                    # *
+    'DESMOND': ('en-US-AndrewMultilingualNeural', '-4%', '-12Hz', None),            # *
+    'MR. SAM': ('en-US-BrianMultilingualNeural', '-14%', '-22Hz', None),            # *
+    'WARDEN GRACE': ('en-US-MichelleNeural', '+0%', '-6Hz', None),                  # *
+    'DR. NIA': ('en-US-AvaMultilingualNeural', '+3%', '+2Hz', None),                # *
     'THE SNOW MONKEY': ('en-US-EricNeural', '+12%', '+45Hz', None),                # *
     'THE SAMURAI ARMOUR': ('en-GB-ThomasNeural', '-12%', '-26Hz', 'echo'),         # *
     'THE GIANT AXOLOTL': ('en-GB-MaisieNeural', '+0%', '+15Hz', None),             # *
     'THE LAVA IGUANA': ('en-US-SteffanNeural', '-6%', '-14Hz', None),              # *
     'THE PIGEON KING': ('en-GB-RyanNeural', '+6%', '+26Hz', None),                 # *
+    # New Year's Eve, Past Mom's Bedtime: everybody's own voice, five years old; Glitchy's big brother; their mom
+    'TINY CHENOA': ('en-CA-ClaraNeural', '+6%', '+34Hz', 'tiny'), 'TINY ANNIE': ('en-IN-NeerjaNeural', '+4%', '+34Hz', 'tiny'),
+    'TINY DAD': ('en-US-RogerNeural', '+6%', '+46Hz', 'tinyman'), 'TINY SHAD': ('en-US-BrianNeural', '+8%', '+46Hz', 'tinyman'),
+    'TINY MOM': ('en-US-JennyNeural', '+2%', '+34Hz', 'tiny'), 'TINY GRANDMA': ('en-US-AvaNeural', '-4%', '+30Hz', 'tiny'),
+    'LAGGY': ('en-US-BrianNeural', '-8%', '-16Hz', 'laggy'), 'THE MOTHERBOARD': ('en-US-MichelleNeural', '-14%', '-26Hz', 'bigmom'),
     'THE STONE GARGOYLE': ('en-US-ChristopherNeural', '-14%', '-36Hz', 'echo'),    # *
     # 2026-12-26, The Last Lap (Family Kart's story): people who never had a voice of their own
     'THE NOSY NEIGHBOUR': ('en-US-SteffanNeural', '-4%', '-8Hz', None), 'THE PRINCIPAL': ('en-US-GuyNeural', '-12%', '-12Hz', None),   # *

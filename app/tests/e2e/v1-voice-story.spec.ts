@@ -67,6 +67,7 @@ async function spy(page: Page, voices?: { name: string; lang: string }[]): Promi
       const count = function () { w.__speak++; };
       try { Object.defineProperty(Object.getPrototypeOf(speechSynthesis), 'speak', { configurable: true, value: count }); } catch (e) { /* the instance below */ }
       try { Object.defineProperty(speechSynthesis, 'speak', { configurable: true, value: count }); } catch (e) { /* read-only: counted on the prototype */ }
+      if (fake) try { Object.defineProperty(Object.getPrototypeOf(speechSynthesis), 'getVoices', { configurable: true, value: () => fake }); } catch (e) { /* the instance below */ }   /* (Safari's engine: the instance alone is not enough) */
       if (fake) try { Object.defineProperty(speechSynthesis, 'getVoices', { configurable: true, value: () => fake }); } catch (e) { /* no fake voices */ }
     }
   }, voices || null);
@@ -367,7 +368,7 @@ test.describe('V1 · the world intro on the map', () => {
 
 test.describe('V1 · no robot voice', () => {
   test('the new flow never calls speechSynthesis.speak, even with the device voice switched on: title, PLAY, the opening cutscene, the map intro, a level, LEVEL CLEAR, back to the map', async ({ page }) => {
-    test.setTimeout(90_000);
+    test.setTimeout(200_000);
     const errors = watchErrors(page);
     await spy(page, [{ name: 'Microsoft Natural Voice (French)', lang: 'fr-FR' }, { name: 'English Natural', lang: 'en-US' }]);
     await seed(page, (d) => { d.deviceVoice = true; d.levelsBeaten = {}; d.wmap = null; });
@@ -377,7 +378,8 @@ test.describe('V1 · no robot voice', () => {
     await page.locator('#startBtn').click({ force: true });   /* the title button bobs (never "stable"), like overworld-phone-offline */
     /* 2026-10-28: a new save opens with the cutscene (c1-cutscenes.spec.ts): its voices are recorded clips as well */
     expect((await cut()).on).toBe(true);
-    await expect.poll(async () => (await cut()).on, { timeout: 45_000 }).toBe(false);
+    /* (in the new look it is a film of three quarters of a minute, which cutSpeed does not hurry; only a device too slow for it gets the drawn bedroom) */
+    await expect.poll(async () => (await cut()).on, { timeout: 120_000 }).toBe(false);
     expect((await cut()).lines).toEqual(STORY.cutscene);
     await mapReady(page);
     /* World 1's map intro goes on after the bedroom (its first lines were the bedroom's own story; index.html CUT_COVERS).
@@ -447,7 +449,7 @@ test.describe('V1 · the classic stages speak with audio/vo2', () => {
     await spy(page);
     await seed(page, (d) => { d.won = false; d.wonWorlds = []; d.unlocked = 2; d.beaten = [0]; d.mapWorld = 0; d.mapSeen = {}; d.mapSel = {}; });   /* won = false: with the reward codes gone, a won World 1 opens World 2 (C2) */
     await page.goto(PROD_URL);
-    await page.locator('#menuBtn').click(); await page.locator('#partyBtn').click(); await page.locator('#classicBtn').click();   /* 2026-10-28: Classic stages are in THE MENU's More games */
+    await page.locator('#menuBtn').click(); await page.locator('#partyBtn').click(); await page.locator('#classicBtn').click();   /* 2026-10-28: Classic stages are in THE MENU's All games */
     await page.locator('.lvchip[data-stop="0"]').click();
     await page.locator('#wmPlay').click();
     await expect(page.locator('#dialog')).toBeVisible({ timeout: 5000 });

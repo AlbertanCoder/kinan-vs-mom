@@ -43,7 +43,7 @@ const run = (page: Page, id: string, o: object) => page.evaluate(([id, o]) => (w
 
 for (const [id, [art, c0, c1]] of Object.entries(LEVELS)) {
   test(`${id}: the test (${art}) can be done with real keys, bites the plain robot, and a clumsy child gets through`, async ({ page }) => {
-    test.setTimeout(240_000);
+    test.setTimeout(600_000);   /* (the pilot thinks slowly in Safari's engine: 5 to 8 minutes on a small machine) */
     const errors = await open(page, 'medium');
     const info = await page.evaluate((id) => {
       const w = window as unknown as W; w.__k11.playLevel(id); const L = w.__k11.petWorld().L, t = w.__k11.trial(), d = w.__k11.levels().levels.find((x: { id: string }) => x.id === id);
@@ -120,4 +120,33 @@ test('on Easy the tests are slower and the footholds a tile wider, on Hard they 
   expect(out.easy.t).toBeLessThan(out.medium.t - 15); expect(out.hard.t).toBeGreaterThan(out.medium.t + 8);
   for (const [i, w] of out.easy.w.entries()) expect(w).toBe(out.medium.w[i] + 16);
   expect(out.medium.after, 'the clock starts again').toBeLessThan(6);
+});
+
+/* 2026-12-26, the Inspector: "the end of 6-5's light test is too tight" (the two lights passed each other right at the last case: the run over the
+   pond worked from 2 of 60 moments). From every hiding place a plain run (hold right, one jump over the pond) must work from at least a quarter of all moments */
+test('6-5: from every glass case a plain run to the next one works from at least a quarter of all moments, on Easy, Medium and Hard', async ({ page }) => {
+  test.setTimeout(300_000); await open(page, 'medium');
+  for (const tough of ['easy', 'medium', 'hard']) {
+    const r = await page.evaluate((tough) => {
+      const k = (window as unknown as W).__k11, still = { left: false, right: false, up: false, down: false, jump: false }, D = (window as unknown as W).KinanLevels.get('6-5').trial, per = D.things[0].per as number; k.tough(tough);
+      const stops: number[] = [232.2, ...D.cover.map((c: number[]) => c[0] + 0.6)], end = D.at[1] + 1.2, out: number[] = [];
+      for (let h = 0; h < stops.length; h++) {
+        const last = h + 1 === stops.length, to = last ? end : stops[h + 1]; let good = 0, n = 0;
+        for (let ph = 0; ph < per; ph += 14) {
+          n++; k.playLevel('6-5'); k.storyStop(); k.freeze(false); k.clearFoes(); const { P, L } = k.petWorld(), at = () => Math.round(k.trial().t) % per; k.place(stops[h] * 16, 174);
+          for (let g = 0; g < 1400 && Math.abs(at() - ph) > 1; g++) k.step(1, still);
+          const falls = L.falls | 0, hits = k.trial().hits, lost = () => (L.falls | 0) > falls || P.dead || k.trial().hits > hits; let ok = false, jf = 0;
+          for (let i = 0; i < 260 && !lost(); i++) {
+            const c = (P.x + P.w) / 16, tap = last && !jf && c >= 254.3 && c < 255.4; if (tap) jf = 1; const jump = jf > 0 && jf++ < 26;
+            k.step(1, { ...still, right: true, jump, tapJump: tap }); if (P.x / 16 >= to) { ok = !lost(); break; }
+          }
+          for (let q = 0; ok && !last && q < 150; q++) { k.step(1, still); if (lost()) ok = false; }
+          if (ok) good++;
+        }
+        out.push(Math.round(good / n * 100));
+      }
+      return out;
+    }, tough);
+    console.log(`6-5 ${tough}: good moments from the door and the three cases: ${r.join(' ')} percent`); expect(Math.min(...r)).toBeGreaterThanOrEqual(25);
+  }
 });

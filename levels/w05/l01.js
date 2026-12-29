@@ -51,6 +51,7 @@
 KinanLevels.register({
   id: '5-1', world: 5, slot: 1, kind: 'level',
   name: 'THE STAMPEDE PARADE',
+  flags: [[194, 9]],   /* more checkpoints, so that a fall never costs more than half a minute (2026-12-26) */
   theme: 31,              /* the Stampede Parade: a blue prairie sky, red brick downtown, a grey avenue */
   cols: 270,
   heights: [

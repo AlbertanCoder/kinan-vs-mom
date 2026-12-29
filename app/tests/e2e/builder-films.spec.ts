@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 /* The how-to films (builder/films.js): the real Builder working by itself. A film is only right when every step it shows really happened. */
 const BASE = `http://127.0.0.1:${process.env.KVM_PORT || 4174}/index.html?devtools=1`, KEY = 'kinan-remaster-v1';
-const SAVE = { unlocked: 12, beaten: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], introSeen: true, portraitOk: true, levelsBeaten: { '1-1': 1 }, wallet: 20, totalCandles: 20, bTour: 1, bonus3dMoved: true };
+const SAVE = { unlocked: 12, beaten: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], introSeen: true, portraitOk: true, levelsBeaten: { '1-1': 1 }, wallet: 20, totalCandles: 20, bTour: 1, bonus3dMoved: true, bah12: true };
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Any = any;
 let errors: string[] = [];

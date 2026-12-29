@@ -46,7 +46,7 @@ while ((m = re.exec(html))) {
   add(d[0], d[1], 'index.html ' + id, own);
 }
 /* 3. level talk bubbles */
-for (const w of fs.readdirSync(path.join(root, 'levels')).filter((x) => /^(w\d\d|xmas)$/.test(x))) {
+for (const w of fs.readdirSync(path.join(root, 'levels')).filter((x) => /^(w\d\d|xmas|nye)$/.test(x))) {
   for (const f of fs.readdirSync(path.join(root, 'levels', w)).filter((x) => x.endsWith('.js'))) {
     const defs = []; const c = { self: {}, window: {} };
     c.self.KinanLevels = c.window.KinanLevels = c.KinanLevels = { add: (d) => defs.push(d), register: (d) => defs.push(d) };
@@ -78,9 +78,10 @@ const S2_SAID = [   /* said from the code: the tips, the chase's own lines, and 
   ['SHAD', "Measure twice, slam once! 👊 Here's a hard hat! ⛑️"], ['SHAD', "Rebar day is DONE. 👊 Here's a hard hat! ⛑️"], ['GLITCHY', "Okay! You've got this. 💪"]
 ];
 for (const [who, text] of S2_SAID) add(who, cleanSaid(text), 's2 said');
+for (const m of html.matchAll(/s2Say\('([A-Z ]+)', ('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")/g)) add(m[1], cleanSaid(vm.runInNewContext(m[2])), 'said from the code');   /* every line written out in the code itself (2026-12-25: ten of New Year's Eve had no recording) */
 for (const m of html.matchAll(/const X[A-Z]_TIP = '([^']*)'/g)) add('ANNIE', m[1], 'a big climb');   /* how to win at the top of the big Christmas climbs */
 { const m = /const S2_ROPE_TIP = '([^']*)'/.exec(html); if (m) add('GLITCHY', m[1], 's2 rope tip'); }   /* Glitchy's rope tip (2026-11-14) */
-for (const w of fs.readdirSync(path.join(root, 'levels')).filter((x) => /^w1[2-9]$|^lab$|^xmas$/.test(x))) {
+for (const w of fs.readdirSync(path.join(root, 'levels')).filter((x) => /^w1[2-9]$|^lab$|^(xmas|nye)$/.test(x))) {
   for (const f of fs.readdirSync(path.join(root, 'levels', w)).filter((x) => x.endsWith('.js'))) {
     const defs = []; const c = { self: {}, window: {}, URLSearchParams, location: { search: '' } };
     c.self.KinanLevels = c.window.KinanLevels = c.KinanLevels = { add: (d) => defs.push(d), register: (d) => defs.push(d) };
@@ -97,9 +98,22 @@ for (const w of fs.readdirSync(path.join(root, 'levels')).filter((x) => /^w1[2-9
 }
 /* 5. the Christmas special: the cast's shouts, the present scenes */
 { const m = /const XCAST_SAYS = (\{[^\n]*\});/.exec(html), SAYS = m ? vm.runInContext('(' + m[1] + ')', vm.createContext({})) : {};
-  for (const f of fs.readdirSync(path.join(root, 'levels', 'xmas'))) { const defs = [], c = { self: {}, window: {} }; c.self.KinanLevels = c.window.KinanLevels = c.KinanLevels = { add: (d) => defs.push(d), register: (d) => defs.push(d) }; vm.createContext(c); vm.runInContext(fs.readFileSync(path.join(root, 'levels', 'xmas', f), 'utf8'), c);
+  Object.assign(SAYS, { tchenoa: 'TINY CHENOA', tannie: 'TINY ANNIE', tdad: 'TINY DAD', tshad: 'TINY SHAD', tmom: 'TINY MOM', tgrandma: 'TINY GRANDMA', laggy: 'LAGGY' });   /* the New Year's special */
+  for (const f of ['xmas', 'nye'].flatMap((q) => (fs.existsSync(path.join(root, 'levels', q)) ? fs.readdirSync(path.join(root, 'levels', q)).filter((x) => x.endsWith('.js')).map((x) => q + '/' + x) : []))) { const defs = [], c = { self: {}, window: {} }; c.self.KinanLevels = c.window.KinanLevels = c.KinanLevels = { add: (d) => defs.push(d), register: (d) => defs.push(d) }; vm.createContext(c); vm.runInContext(fs.readFileSync(path.join(root, 'levels', f), 'utf8'), c);
     for (const d of defs) for (const a of d.areas || [d]) for (const t of a.cast || []) if (t[3] && t[3].bark && SAYS[t[2]]) add(SAYS[t[2]], t[3].bark, 'shout ' + d.id); }
   for (const n of ['XPRESENT', 'XPRESENT2', 'XPRESENTF', 'XPRESENT3', 'XLAST']) { const q = new RegExp('const ' + n + ' = (\\[[\\s\\S]*?\\n\\]);').exec(html); for (const s of vm.runInContext(q[1], vm.createContext({}))) add(s.who, s.voice || (s.card ? 'Merry Christmas, bud! Love, your big bro.' : s.say), 'present ' + n); } }
+/* 6. World 12: what the islanders and the family say from inside a level's toys (docs/BAHAMAS-KIT.md): K.say('WHO', 'words', ...), 'WHO', 'words' in a list,
+   several lines to choose from (K.say('WHO', a ? 'one' : 'two', ...) or ['one', 'two'][n]), and lists, tables or single lines marked with WHO says in a comment. A line put together
+   from pieces with + cannot have a voice: the tool names it, so that it can be written without */
+{ const WHO = '(KINAN|MOM|DAD|ZOE|DR\\. NIA|DESMOND|MR\\. SAM|CAPTAIN RUTH|WARDEN GRACE|GLITCHY|ANNIE|SHAD|CHENOA)', LIT = /'((?:[^'\\]|\\.)*)'|"([^"\\]*)"/g, un = (m) => (m[1] !== undefined ? m[1].replace(/\\'/g, "'") : m[2]);
+  /* the text from i up to the bracket or comma that ends it, strings skipped */
+  const upTo = (s, i, stop) => { let d = 0, q = ''; for (let k = i; k < s.length; k++) { const c = s[k]; if (q) { if (c === '\\') k++; else if (c === q) q = ''; continue; } if (c === "'" || c === '"') { q = c; continue; } if (d === 0 && stop.includes(c)) return s.slice(i, k); if ('([{'.includes(c)) d++; else if (')]}'.includes(c)) { d--; if (d < 0) return s.slice(i, k); } } return s.slice(i); };
+  const dir = path.join(root, 'levels', 'w12'); for (const f of fs.existsSync(dir) ? fs.readdirSync(dir).filter((x) => x.endsWith('.js')) : []) {
+    const s = fs.readFileSync(path.join(dir, f), 'utf8'), at = 'sea ' + f;
+    for (const m of s.matchAll(new RegExp("'" + WHO + "',\\s*", 'g'))) { const e = upTo(s, m.index + m[0].length, ','); if (/^\s*(['"\[]|[\w.]+[^,]*\?)/.test(e)) for (const q of e.matchAll(LIT)) { const t = un(q), left = e.slice(0, q.index).trim().slice(-1), right = e.slice(q.index + q[0].length).trim()[0]; if (!/[a-z]{2}/i.test(t) || /^\w+$/.test(t) && e.length > t.length + 2) continue; if (left === '+' || right === '+') { console.log('MADE OF PIECES, no voice:', at, m[1], e.slice(0, 120)); continue; } add(m[1], t, at, false); } }
+    for (const m of s.matchAll(new RegExp('/\\* ' + WHO + ' says \\*/\\s*([\\[{\'"])', 'g'))) { const b = m.index + m[0].length, own = '[{'.includes(m[2]), e = own ? upTo(s, b, m[2] === '[' ? ']' : '}') : upTo(s, b - 1, ',]');
+      for (const q of e.matchAll(LIT)) { if (!/ /.test(un(q))) continue; if (/\+\s*$/.test(e.slice(0, q.index)) || /^\s*\+/.test(e.slice(q.index + q[0].length))) console.log('MADE OF PIECES, no voice:', at, m[1], un(q)); else add(m[1], un(q), at, false); } }
+  } }
 const list = [...lines.values()];
 fs.writeFileSync(out, JSON.stringify(list, null, 1));
 const by = {}; for (const l of list) by[l.who] = (by[l.who] || 0) + 1;

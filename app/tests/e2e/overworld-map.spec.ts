@@ -71,7 +71,7 @@ test.describe('the overworld map between levels', () => {
   test('a new save: title PLAY -> (the opening cutscene, skipped) -> the map at World 1 stop 1 -> 1-1 -> LEVEL CLEAR -> back on the map with 1-2 open', async ({ page }) => {
     const errors = watchErrors(page);
     await boot(page);
-    await expect(page.locator('#startBtn')).toContainText('PLAY');
+    await expect(page.locator('#startBtn')).toContainText('1 birthday');
     const s0 = await openMap(page, { intro: true });   /* a new save: the opening plays first */
     expect(s0).toMatchObject({ world: 1, at: 0 });
     expect(s0.stops[0]).toMatchObject({ id: '1-1', state: 'open', built: true });
@@ -106,7 +106,7 @@ test.describe('the overworld map between levels', () => {
     /* a reload comes back to the same spot */
     await page.reload();
     await page.waitForFunction(() => !!(window as unknown as Win).__k11 && (window as unknown as Win).KinanLevels?.ready);
-    await expect(page.locator('#startBtn')).toContainText('CONTINUE');
+    await expect(page.locator('#startBtn')).toContainText('Continue');
     expect(await openMap(page)).toMatchObject({ world: 1, at: 1 });
     expect(errors).toEqual([]);
   });
@@ -250,7 +250,7 @@ test.describe('the overworld map between levels', () => {
     await page.addInitScript(({ key, ids }) => {
       if (sessionStorage.getItem('ow-soon-seeded')) return;
       sessionStorage.setItem('ow-soon-seeded', '1');
-      localStorage.setItem(key, JSON.stringify({ unlocked: 1, beaten: [], introSeen: true, beltSeen: 11, blackBelt: true, endingSeen: true, bonus3dMoved: true,
+      localStorage.setItem(key, JSON.stringify({ unlocked: 1, beaten: [], introSeen: true, beltSeen: 11, blackBelt: true, endingSeen: true, bonus3dMoved: true, bah12: true,
         escapes: { 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 1, 8: 1, 9: 1, 10: 1 }, levelsBeaten: Object.fromEntries(ids.map((id) => [id, 1])), wmap: { w: 11, at: 11, b: 0 } }));
     }, { key: CURRENT, ids: plan.ids });
     await page.reload();

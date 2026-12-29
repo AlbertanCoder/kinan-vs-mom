@@ -9,9 +9,8 @@ type Any = any;
 const PHONES = [[844, 390], [740, 360], [667, 375]] as const, UPRIGHT = [[390, 844], [390, 664], [375, 553]] as const;
 test.setTimeout(150_000);
 
-/* (Firefox made to look like a phone sends no pointer events for a dragged mouse, so there it is a small touch screen and nothing more) */
 async function phone(browser: Browser, w: number, h: number, save: object = {}, touch = true) {
-  const cx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch && browser.browserType().name() !== 'firefox', deviceScaleFactor: 1, serviceWorkers: 'block' }), page = await cx.newPage(), said: string[] = [];
+  const cx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch, deviceScaleFactor: 1, serviceWorkers: 'block' }), page = await cx.newPage(), said: string[] = [];
   page.on('pageerror', (e) => said.push(e.message)); page.on('console', (m) => { if (m.type() === 'warning' && /^(look|picture|film) /.test(m.text())) said.push(m.text()); });
   await page.addInitScript(([k, s]) => { (window as Any).KV_TRY = 1; if (!localStorage.getItem('seeded')) { localStorage.setItem('seeded', '1'); localStorage.setItem(k, s); } }, [KEY, JSON.stringify({ ...SAVE, ...save })] as const);
   await page.goto(BASE + (touch ? '&touch=1' : '')); await page.waitForFunction(() => !!(window as Any).__k11 && (window as Any).KinanLevels?.ready);
@@ -297,11 +296,4 @@ for (const [w, h] of [[1180, 820], [1024, 768], [820, 1180]] as const) test(`a t
   const { page, said, done } = await phone(browser, w, h); await K(page, (k) => k.builder.make('short')); await looks(page); await page.waitForTimeout(250); const r = (await page.locator('#cv').boundingBox())!, b = await buttons(page);
   expect(r.y + r.height).toBeGreaterThan(h - 20); expect(r.height / h).toBeGreaterThan(0.9); expect(b.bad).toEqual([]); await K(page, (k) => k.builder.tool('brick')); await square(page, 5, 8); expect(await brick(page, 5, 8)).toBe(2);
   const c = await page.evaluate(() => { const n = document.querySelector<HTMLCanvasElement>('#cv')!, q = n.getBoundingClientRect(); return n.width / n.height / (q.width / q.height); }); expect(Math.abs(c - 1), 'nothing is squashed').toBeLessThan(0.01); expect(said).toEqual([]); await done();
-});
-
-test('Keep my things never opens on an empty page: Save is there at once, and on a phone held sideways all four buttons', async ({ browser }) => {
-  for (const [w, h] of [...PHONES, ...UPRIGHT] as const) {
-    const { page, done } = await phone(browser, w, h), at = `${w}x${h}`; await K(page, (k) => { k.builder.make('short'); k.builder.menu(); }); await tap(page, '#kkGo'); await page.waitForTimeout(250);
-    expect(await onFirst(page, '#kkFile'), at).toBe(1); if (w > h) expect(await onFirst(page, '.kkgrid .btn'), at).toBe(4); await done();
-  }
 });

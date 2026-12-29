@@ -23,8 +23,8 @@ museum; Glitchy learns a word in every country; Sabumnim on video calls). This p
   in the backdrops. Respectful: places of worship are backdrops only (never somewhere enemies or fights happen).
 - The Builder gets each move and piece as Kinan learns it.
 
-## World 12 — taken out (2026-12-26)
-World 11 flies straight on to World 13. A new country comes here later (docs/STORY-BIBLE.md).
+## World 12 — THE BAHAMAS (new, 2026-12-26)
+The first World 12 was taken out; the whole plan of the new one is in docs/BAHAMAS.md (story: docs/STORY-BIBLE.md, how it is built: docs/BAHAMAS-KIT.md).
 
 ## World 13 — JAPAN (Annie's dream trip)
 **Annie absolutely loves Japan** (Shad, 2026-11-10) and has always wanted to see Tokyo: here she is beside herself, the
@@ -84,7 +84,7 @@ lights, lavender fields. Chase: **something big chasing** up the tower and throu
 10. 15-8 THE EIFFEL TOWER: the big climb on **counterweight lifts and clockwork** (2026-12-25), the Gargoyle gliding across.
 11. CASTLE: THE PORTAL CORE — the same lifts, with the gargoyle himself as the counterweight; at the tower's top: the **Stone Gargoyle** calmed, then the portal's core: every move
     Kinan learned (crawl, ropes, dash kick, glide, wall jump, swim) in one last climb; Glitchy freed for good; the
-    portal closes. The family flies home; a teaser for Worlds 16-22.
+    portal closes. The family flies home; a teaser for Worlds 16-20.
 
 ## Engine pieces each world needs (built in the world before it is laid out)
 - 12: crawl (a short body, tunnels 1 tile high); the flashlight (a dark level's light follows the flashlight's aim);

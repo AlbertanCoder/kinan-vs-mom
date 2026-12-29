@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 /* The big editor, step 3 (2026-12-25): the Power view, his own enemies, power-ups and drawings, the World panel (builder/makers.js). */
 const BASE = `http://127.0.0.1:${process.env.KVM_PORT || 4174}/index.html?devtools=1`;
 const KEY = 'kinan-remaster-v1';
-const SAVE = { unlocked: 1, beaten: [], introSeen: true, portraitOk: true, levelsBeaten: { '1-1': 1 }, wallet: 20, totalCandles: 20, beltSeen: 0, bTour: 1, bonus3dMoved: true, bLearn: { point: 1 } };
+const SAVE = { unlocked: 1, beaten: [], introSeen: true, portraitOk: true, levelsBeaten: { '1-1': 1 }, wallet: 20, totalCandles: 20, beltSeen: 0, bTour: 1, bonus3dMoved: true, bah12: true, bLearn: { point: 1 } };
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Any = any;
 let errors: string[] = [];
@@ -49,12 +49,14 @@ test('Easy and Power are the same level: his tools stay, the switch loses nothin
   await press(page, '#bMode'); expect((await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!).bPower, KEY))).toBe(1);
 });
 
-test('before Christmas is solved: size, speed and the World panel are open; the makers show a lock and a hint', async ({ page }) => {
+test('at the start of the story: size, speed, the World panel and the enemy maker are open; the other makers show a lock and what opens them', async ({ page }) => {
   await open(page, false); await make(page, { foes: [[12, 10, 'sock']] });
   await tap(page, 12, 10); await expect(page.locator('.card')).toBeVisible(); await press(page, '[data-k=size][data-v="3"]');
-  expect((await run(page, (k) => k.builder.build().foes[0]))[3].size).toBe(3); await expect(page.locator('.mlock')).toContainText('🔒'); expect(await page.locator('[data-k=move]').count()).toBe(0);
+  expect((await run(page, (k) => k.builder.build().foes[0]))[3].size).toBe(3); expect(await page.locator('[data-k=move]').count()).toBeGreaterThan(3); await expect(page.locator('.mlock')).toHaveCount(0);
   await press(page, '#cdOk'); await press(page, '#pwWorld'); await press(page, '[data-k=grav][data-v="0"]'); expect((await run(page, (k) => k.builder.build().x.place)).grav).toBe(0); await press(page, '#cdOk');
-  await press(page, '#pwMake'); await press(page, '[data-new=foes]'); await expect(page.locator('#xSay')).toContainText('🔒'); expect(await run(page, (k) => !!k.builder.build().x.foes)).toBe(false);
+  await press(page, '#pwMake');
+  for (const [k, n] of [['pows', 'Beat 1 castle '], ['art', 'Beat 2 castles '], ['boss', 'Beat 3 castles ']]) { await press(page, `[data-new=${k}]`); await expect(page.locator('#xSay')).toContainText('🔒 ' + n); }
+  expect(await run(page, (k) => !!k.builder.build().x.pows)).toBe(false); await press(page, '[data-new=foes]'); await expect(page.locator('#mkBody')).toBeVisible(); expect(await run(page, (k) => !!k.builder.build().x.foes)).toBe(true);
 });
 
 test('tap a thing and its card opens; drag moves it; undo brings all of it back; an old copy of the game still sees a story enemy', async ({ page }) => {

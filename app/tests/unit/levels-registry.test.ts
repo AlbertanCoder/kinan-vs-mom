@@ -34,7 +34,7 @@ function sandbox() {
 /* the same rule as tools/levels-manifest.mjs: every *.js in levels/wNN/ except _drafts */
 function filesOnDisk(): string[] {
   return readdirSync(LEVELS, { withFileTypes: true })
-    .filter((d) => d.isDirectory() && /^(w\d\d|xmas)$/.test(d.name)).map((d) => d.name).sort()
+    .filter((d) => d.isDirectory() && /^(w\d\d|xmas|nye)$/.test(d.name)).map((d) => d.name).sort()
     .flatMap((w) => readdirSync(join(LEVELS, w)).filter((f) => f.endsWith('.js') && !f.startsWith('_')).sort().map((f) => `${w}/${f}`));
 }
 function manifestFiles(): string[] {
@@ -80,6 +80,17 @@ describe('level files (M4b)', () => {
     const s = sandbox();
     for (const file of manifestFiles()) s.run(file);
     for (const id of s.K.list()) expect(s.K.lint(s.K.get(id)), id).toEqual([]);
+  });
+
+  it("the New Year's Eve levels: he starts standing on the ground, never inside it", () => {
+    const s = sandbox();
+    for (const file of manifestFiles()) s.run(file);
+    type Lv = { spawn: { col: number; row: number }; areas: { heights: (number | null)[]; solid?: number[][] }[] };
+    for (const id of s.K.list().filter((q) => /^ny-/.test(q))) {
+      const d = s.K.get(id) as unknown as Lv, { col, row } = d.spawn, A = d.areas[0]!;
+      for (const c of [col - 1, col, col + 1]) expect(A.heights[c], `${id} column ${c}`).toBe((row + 1) * 16);
+      expect((A.solid ?? []).filter(([c0, r0, c1, r1]) => col >= c0! && col <= c1! && row >= r0! && row <= r1!), id).toEqual([]);
+    }
   });
 
   it('the template stays a clean, copyable example (problem- and lint-free)', () => {

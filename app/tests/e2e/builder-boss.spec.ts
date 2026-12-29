@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 /* The big editor, step 2 (2026-12-24): his own bosses (builder/boss.js), the robot that tries them, the weight meter, both lessons. */
 const BASE = `http://127.0.0.1:${process.env.KVM_PORT || 4174}/index.html?devtools=1`;
 const KEY = 'kinan-remaster-v1';
-const SAVE = { unlocked: 1, beaten: [], introSeen: true, portraitOk: true, levelsBeaten: { '1-1': 1 }, wallet: 20, totalCandles: 20, beltSeen: 0, bTour: 1, bonus3dMoved: true };
+const SAVE = { unlocked: 1, beaten: [], introSeen: true, portraitOk: true, levelsBeaten: { '1-1': 1 }, wallet: 20, totalCandles: 20, beltSeen: 0, bTour: 1, bonus3dMoved: true, bah12: true };
 type Boss = { name: string; look: string; size: number; atk: string[]; item: string; hearts: number; rest: number; beat: string; say: string[]; bot: { w: number; s: string } | null };
 type Phase = { windup: number; rest: number; tired: number; speed: number; n: number; throwN: number; pattern: string[] };
 type Build = { name: string; w: number; h: number; g: string; goal: number[]; foes: unknown[][]; won?: string; x: { t: (string | number)[][]; boss?: Boss; [k: string]: unknown } };
@@ -44,11 +44,21 @@ async function robot(page: Page, d?: object) {
   return (await boss(page)).bot!.w;
 }
 
-test('it opens once Christmas is solved: before that a lock and a hint', async ({ page }) => {
+test('it opens with the third castle or Christmas case: before that a lock and a hint', async ({ page }) => {
   await open(page, false); await page.evaluate(() => (window as unknown as Win).__k11.builder.make('short'));
   await press(page, '#bMore'); await expect(page.locator('[data-piece=boss].locked')).toHaveCount(1);
-  await press(page, '[data-piece=boss]'); await expect(page.locator('#xSay')).toContainText('🔒');
+  await press(page, '[data-piece=boss]'); await expect(page.locator('#xSay')).toContainText('🔒'); await expect(page.locator('#xSay')).toContainText('Beat 3 castles');
   expect((await page.evaluate(() => (window as unknown as Win).__k11.builder.build().x.t)).length).toBe(0);
+});
+
+test('the makers open one after the other: the enemy maker at once, then one for every castle or Christmas case', async ({ page }) => {
+  await open(page, false);
+  const shut = (o: { c: object; x: object }) => page.evaluate((q) => (window as unknown as { __k11: { builder: { makersShut: (p: object) => string[] } } }).__k11.builder.makersShut({ levelsBeaten: q.c, xmas: q.x }), o);   /* the locked makers of a save with these castles and cases */
+  expect(await shut({ c: { '1-1': 1 }, x: {} })).toEqual(['powmaker', 'paint', 'boss', 'allrules']);
+  expect(await shut({ c: { '1-castle': 1 }, x: {} })).toEqual(['paint', 'boss', 'allrules']);
+  expect(await shut({ c: { '1-castle': 1 }, x: { 'xmas-6': 1 } })).toEqual(['boss', 'allrules']);
+  expect(await shut({ c: { '1-castle': 1, '2-castle': 1 }, x: { 'xmas-6': 1 } })).toEqual(['allrules']);
+  expect(await shut({ c: {}, x: { 'xmas-6': 1, 'xmas-12': 1, 'xmas-18': 1, 'xmas-24': 1 } })).toEqual([]);
 });
 
 test('a boss made with taps: saved, still there after closing the game, fought and beaten; then the level counts as beaten until it changes', async ({ page }) => {

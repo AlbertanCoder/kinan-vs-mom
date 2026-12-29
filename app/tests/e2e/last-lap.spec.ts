@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 /* The Last Lap, chapters 1 to 4 (kart/lap.js, lap2.js to lap4.js): Robin's garage, twelve races, coins, parts, paint, cars, and what is kept.
    The flat look (no 3D in the test browsers), so every engine can run it. */
-const BASE = `http://127.0.0.1:${process.env.KVM_PORT || 4174}/index.html?devtools=1`, KEY = 'kinan-remaster-v1';
+const BASE = `http://127.0.0.1:${process.env.KVM_PORT || 4174}/index.html?devtools=1&lastlap=1`, KEY = 'kinan-remaster-v1';
 test.setTimeout(150000);
 async function garage(page: Page, save: Record<string, unknown> = {}) {
   await page.addInitScript(([k]) => { /* the races are run fast forward here, and a minute of sound in one second chokes WebKit */ (window as any).AudioContext = (window as any).webkitAudioContext = undefined; /* and its Linux build can lock up for good inside its own mp3 player when clips are started that fast (0% busy, every thread waiting) */ HTMLMediaElement.prototype.play = () => Promise.resolve(); HTMLMediaElement.prototype.load = () => {}; Object.defineProperty(HTMLMediaElement.prototype, 'src', { configurable: true, get() { return ''; }, set() { /* giving it an address already starts that player */ } }); if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify({ unlocked: 30, introSeen: true, portraitOk: true })); }, [KEY]);

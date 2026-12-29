@@ -7,12 +7,12 @@
 window.KV_BUILDER = function (G) {
 'use strict';
 const {
-  lookSet, MINE_LOOKS, MORE_PLACES, mineCells, mineTheme, mineThings, mineHills, XMAS_LEVELS, MINE_CODES,
+  lookSet, MINE_LOOKS, MORE_PLACES, mineCells, mineTheme, mineThings, mineHills, MINE_CODES,
   $, $$, AudioSys, bIdx, bNorm, bPanelClose, bRows, BSONGS, BTIMES, build, buildLevel, bUp, clamp, creatorActive, customTheme, cv, draw,
   drawAtmosphere, drawBackdrop, drawDaylight, drawFoe, drawS2Back, drawS2Bosses, drawS2Front, drawSky, drawSlabTile, drawTiles,
   drawVignette, el, endKart, endSmash, escAttr, feel, fitPicture, FOE, GIFT_KINDS, gridPack, gridUnpack, GROUND, H, input, isSlope, isXmas, levelTag,
   levelTheme, LV, makeFoe, Music, playCustom, pop, ROWS, run, s2Build, save, saveBuild, scrHead, SFX, showGame, showScreen, solid, SP,
-  stageName, stopTyping, T, themesOpen, tileAt, titleScreen, toast, uiImg, W, worldOpen, xmasDone, xmasOpen, FX, fxSet, mineSig, applyAutoRun, screenPage, talkEnd
+  stageName, stopTyping, T, themesOpen, tileAt, titleScreen, toast, uiImg, W, worldOpen, xmasOpen, FX, fxSet, mineSig, applyAutoRun, screenPage, talkEnd
 } = G;
 const BTOOLS = [
   { id: 'ground', icon: '🟫', name: 'Ground', tile: 1, what: 'ground', help: 'The ground you walk on. Tap to put one down, or drag your finger to paint lots at once.' },
@@ -178,8 +178,8 @@ function builderMenu() {
   const wait = bFolder === 'work' ? held.map((b, k) => '<div class="bnew bnewt bheld"><b>🎓 ' + escAttr(b.name.replace('Practice level: ', '')) + ' practice is waiting</b><button class="btn go" type="button" data-hkeep="' + k + '">Keep it</button><button class="btn" type="button" data-hthrow="' + k + '">Throw it away</button></div>').join('') : '';
   const make = wait + (full ? '<div class="bnew bnewt bfull"><b>New level</b><span>' + FULL + '</span></div>' : '<div class="bnew' + (list.length ? ' bnewt' : '') + '"><b>New level</b>' + BSIZE_NAMES.map((s) => '<button class="btn' + (s[0] === 'medium' ? ' go' : '') + '" type="button" data-new="' + s[0] + '">' + s[1] + '</button>').join('') + '</div>');
   showScreen(
-    scrHead('bBack', 'Builder <small' + (list.length || !/work|done/.test(bFolder) ? ' class="bsub"' : '') + '>Build it. Play it. Make it harder.</small>', KP.button()) +
-    '<div class="bktabs bfolders">' + BFOLDERS.map((f) => '<button class="mitem bktab' + (bFolder === f[0] ? ' on' : '') + '" type="button" data-folder="' + f[0] + '"><b>' + f[1] + '<span class="bkn"> (' + (f[0] === 'worlds' ? WD.worlds().length : f[0] === 'party' ? PT.count() : f[0] === 'learn' ? FM.count() : all.filter((b) => (b.folder || 'work') === f[0]).length) + ')</span></b></button>').join('') + '</div>' +
+    scrHead('bBack', 'World Builder <small' + (list.length || !/work|done/.test(bFolder) ? ' class="bsub"' : '') + '>Build it. Play it. Make it harder.</small>', KP.button()) +
+    '<div class="bktabs bfolders">' + BFOLDERS.map((f) => '<button class="mitem bktab' + (bFolder === f[0] ? ' on' : '') + '" type="button" data-folder="' + f[0] + '"><b>' + f[1] + ' (' + (f[0] === 'worlds' ? WD.worlds().length : f[0] === 'party' ? PT.count() : f[0] === 'learn' ? FM.count() : all.filter((b) => (b.folder || 'work') === f[0]).length) + ')</b></button>').join('') + '</div>' +
     (bFolder === 'worlds' ? WD.listHtml() : bFolder === 'party' ? PT.listHtml() : bFolder === 'learn' ? (bookMake(), FM.listHtml()) : (list.length ? make + '<ul class="buildgrid">' + list.map((b) => {
       const k = all.indexOf(b);
       return '<li class="bcard"><canvas width="180" height="60" data-thumb="' + k + '" aria-hidden="true"></canvas>' +
@@ -904,8 +904,8 @@ function drawBuilder() {
 /* ============================================================
    + MORE (2026-12-24, step 1 of the big editor): the pieces of the story's worlds, for levels on the new engine (e: 2).
    Each piece says how a finger makes it: paint (like bricks), hill (drag along it), box (drag a box), tap (one tap), pair (two taps,
-   and the two are joined). A piece opens when he has met it in the story (book, below); all of them open once the Christmas special
-   is finished. Every piece has a lesson of about 30 seconds in a little level of its own (LESSONS).
+   and the two are joined). A piece opens when he has met it in the story (book, below); all of them open once the four Christmas
+   cases are solved. Every piece has a lesson of about 30 seconds in a little level of its own (LESSONS).
    ============================================================ */
 const XTOOLS = [
   { id: 'hill', name: 'Hill', how: 'hill', group: 'Ground', help: 'Put your finger where the hill starts and drag along the way it should go: up or down. The ground under it fills in by itself. Pick a gentle or a steep hill in the row under the tools.' },
@@ -965,9 +965,9 @@ function areaKeys(d, a) {
   return k;
 }
 let book = null;
-function bookMake() {
-  const K = window.KinanLevels, pr = G.progress, first = {}, met = new Set(), all = !!window.KV_TRY || creatorActive() || xmasDone() >= XMAS_LEVELS.length;
-  const defs = K ? K.list().map((q) => (typeof q === 'string' ? K.get(q) : q)).filter((d) => d && !(K.isLab && K.isLab(d.id))).sort((a, b) => levelOrder(a) - levelOrder(b)) : [];
+function bookMake(as) {   /* (as: a test's own progress; the New Year's Eve levels, ny-..., are left out: they are a surprise, and their places and monsters are not made for the Builder) */
+  const K = window.KinanLevels, pr = as || G.progress, first = {}, met = new Set(), cases = [6, 12, 18, 24].filter((n) => (pr.xmas || {})['xmas-' + n]).length, all = !!window.KV_TRY || creatorActive() || cases === 4;   /* (the four cases, as the lock says: the bonus climbs are extra) */
+  const defs = K ? K.list().map((q) => (typeof q === 'string' ? K.get(q) : q)).filter((d) => d && !/^ny-/.test(d.id) && !(K.isLab && K.isLab(d.id))).sort((a, b) => levelOrder(a) - levelOrder(b)) : [];
   const xonly = {};
   for (const d of defs) {
     const done = !!((pr.levelsBeaten || {})[d.id] || (pr.xmas || {})[d.id]), keys = ['look:' + d.theme];
@@ -976,12 +976,20 @@ function bookMake() {
   }
   for (const i of themesOpen()) { met.add('look:' + i); for (const f of LV[i].foes || []) met.add('foe:' + f); }   /* what the Builder has always had */
   for (let i = 0; i < LV.length; i++) for (const f of LV[i].foes || []) if (!first['foe:' + f]) first['foe:' + f] = 'stage ' + i;
-  for (const k of ['boss', 'foemaker', 'powmaker', 'paint', 'allrules']) xonly[k] = true;   /* the makers open once all of Christmas is solved */
-  book = { first: first, met: met, all: all, xonly: xonly };
+  const won = Object.keys(pr.levelsBeaten || {}).filter((id) => /^\d+-castle$/.test(id)).length + cases;   /* castles beaten and Christmas cases solved */
+  book = { first: first, met: met, all: all, xonly: xonly, won: won, done: Object.keys(pr.levelsBeaten || {}).filter((id) => K && K.get(id)).length + Object.keys(pr.xmas || {}).filter((id) => /^xmas-\d+$/.test(id)).length };   /* done: levels finished, the story's and Christmas's */
 }
-function xOpen(key) { const t = XTOOLS.filter((q) => q.id === key)[0]; if (book.all || t && t.open) return true; return !book.xonly[key] && book.met.has(key); }
+/* THE MAKERS OPEN ONE AFTER THE OTHER (2026-12-26, the Inspector: "the makers are all locked behind the four Christmas cases"): the enemy maker is open from the
+   start; every castle he beats and every Christmas case he solves opens the next one. All of Christmas solved still opens everything */
+const MAKER_AT = { foemaker: 0, powmaker: 1, paint: 2, boss: 3, allrules: 4 };
+/* THE PIECES TOO (2026-12-27, the Inspector: "many pieces are locked, water only after 13-1"): what every level needs is open from the start; the rest opens
+   with the levels he finishes, two or so at a time and all of them inside World 3, or as soon as he meets it in the story. The ice block stays a Christmas prize */
+const PIECE_AT = { hill: 0, crate: 0, ladder: 0, water: 0, mover: 0, door: 0, ice: 1, crack: 2, belt: 3, vine: 4, board: 5, rope: 6, pipe: 8, bars: 10, ring: 12, lava: 14, draft: 17, skate: 20, 'mv:wall': 3, 'mv:crawl': 7, 'mv:dash': 15, 'mv:glide': 18 };
+function xOpen(key) { const t = XTOOLS.filter((q) => q.id === key)[0]; if (book.all || t && t.open) return true; if (key in MAKER_AT) return book.won >= MAKER_AT[key]; if (key in PIECE_AT && book.done >= PIECE_AT[key]) return true; return !book.xonly[key] && book.met.has(key); }
 function xHint(key) {
   const id = book.first[key];
+  if (key in MAKER_AT) { const n = MAKER_AT[key] - book.won; return 'Beat ' + n + (book.won ? ' more' : '') + ' castle' + (n > 1 ? 's' : '') + (xmasOpen() ? ' or Christmas case' + (n > 1 ? 's' : '') : '') + ' to open this.'; }
+  if (key in PIECE_AT) { const n = PIECE_AT[key] - book.done; return 'Finish ' + n + ' more level' + (n > 1 ? 's' : '') + ' of the story to open this.'; }
   if (book.xonly[key]) return xmasOpen() ? 'Solve all four Christmas cases to open this.' : 'This one is still wrapped. 🎁';
   if (!id) return 'Keep playing the story to open this.';
   if (/^stage /.test(id)) return 'Keep playing the story to open this.';
@@ -1293,7 +1301,7 @@ function xMorePanel(tab) {
   let body = '';
   if (xTab === 'pieces') {
     body = (powerOn() ? '<h4>Basics</h4><div class="xgrid">' + BTOOLS.map((t) => '<button type="button" class="xcard' + (B.tool === t.id ? ' on' : '') + '" data-basic="' + t.id + '"><span class="mkico">' + t.icon + '</span><b>' + t.name + '</b></button>').join('') + '</div>' : '') + XGROUPS.filter((g) => g !== 'Makers' || !powerOn()).map((g) => '<h4>' + g + '</h4><div class="xgrid">' + XTOOLS.filter((t) => t.group === g).map((t) => {
-      const ok = xOpen(t.id), wrapped = !ok && book.xonly[t.id] && !xmasOpen();
+      const ok = xOpen(t.id), wrapped = !ok && book.xonly[t.id] && !(t.id in MAKER_AT) && !xmasOpen();
       return '<button type="button" class="xcard' + (ok ? '' : ' locked') + (B.tool === t.id ? ' on' : '') + '" data-piece="' + t.id + '"' + (ok ? '' : '') + '>' + (wrapped ? '<span class="xgift">🎁</span>' : xIconTag(t.id)) + '<b>' + (wrapped ? '???' : t.name) + '</b>' + (ok ? '' : xLock) + '</button>';
     }).join('') + '</div>').join('');
   } else if (xTab === 'foes') {
@@ -1355,7 +1363,7 @@ function xHelp(t) {
 
 /* ---- the look of a new level: the story's stages, and every place he has been since. A place is a number (levelTheme) or 'p2-4', a story
    level with a painting of its own (MORE_PLACES). Its little picture is in looks/places-new.jpg or places-old.jpg, at its spot in PLACE_PICS ---- */
-const PLACE_PICS = '0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 81 100 101 102 103 104 105 106 107 108 109 110 111 112 113 114 115 116 117 118 119 120 130 131 132 133 134 135 136 137 138 139 140 200 201 202 203 204 205 206 207 208 209 210 300 301 302 303 304 305 306 307 308 309 310 320 321 322 323 324 325 326 327 328 329 330 340 341 342 343 344 345 346 347 348 349 350 360 361 362 363 364 365 366 367 368 369 370 p1-fort p1-8 p1-secret p2-1 p2-2 p2-3 p2-4 p2-5 p2-fort p2-6 p2-castle p3-1 p3-fort p3-secret p4-2 p5-secret p6-1 p6-2 p6-4 p6-fort p6-5 p6-castle p7-secret p8-5 400 401 402 403 404 405 406 407 408 409 410 411 412 413 414 415 416 417 418 419 420 421 422 430'.split(' '), PIC_COLS = 12;
+const PLACE_PICS = '0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 81 100 101 102 103 104 105 106 107 108 109 110 111 112 113 114 115 116 117 118 119 120 130 131 132 133 134 135 136 137 138 139 140 200 201 202 203 204 205 206 207 208 209 210 320 321 322 323 324 325 326 327 328 329 330 340 341 342 343 344 345 346 347 348 349 350 360 361 362 363 364 365 366 367 368 369 370 p1-fort p1-8 p1-secret p2-1 p2-2 p2-3 p2-4 p2-5 p2-fort p2-6 p2-castle p3-1 p3-fort p3-secret p4-2 p5-secret p6-1 p6-2 p6-4 p6-fort p6-5 p6-castle p7-secret p8-5 400 401 402 403 404 405 406 407 408 409 410 411 412 413 414 415 416 417 418 419 420 421 422 430 300 301 302 304 305 307 308'.split(' '), PIC_COLS = 12;
 const placeName = (v) => (MORE_PLACES[v] ? MORE_PLACES[v][1] : levelTheme(v).place);
 const placeKey = (v) => (MORE_PLACES[v] ? MORE_PLACES[v][0] : v);
 const placeNow = (b, k) => { const v = b.x.look[k]; return MORE_PLACES[v] || Number.isInteger(v) ? v : b.look[k]; };
@@ -1599,8 +1607,6 @@ function lessonWon(b) {
     /* on a phone the folders are low, one line of words each, and "New level" above a list is one row: the first page is for what is IN the folder */
     '.screen .bnewt{margin:0;gap:8px}.screen .bnewt>b{min-width:0}.screen .bnewt+.buildgrid{margin-top:0}' +
     '@media (max-height:500px) and (min-width:560px),(max-width:640px) and (orientation:portrait) and (max-height:700px){.screen .scrhead h1.title .bsub{display:none}}@media (max-height:500px) and (min-width:560px),(max-width:640px) and (orientation:portrait){.screen .bktabs.bfolders{display:flex;flex-wrap:wrap;gap:6px}.screen .bfolders .bktab{flex:1 1 auto;min-height:40px;padding:2px 6px 5px}.screen .bfolders .bktab b{font-size:clamp(12.5px,1.78vw,15px);white-space:nowrap}.screen .bnewt .btn{min-height:42px}}' +
-    /* a small phone held sideways (iPhone 8): the five tabs stay in one row, without their numbers, or the films begin on page 2 */
-    '@media (max-height:500px) and (min-width:560px) and (max-width:760px){.screen .bktabs.bfolders{flex-wrap:nowrap;gap:5px}.screen .bfolders .bktab{padding:2px 3px 5px}.bfolders .bkn{display:none}}' +
     '@media (max-width:640px) and (orientation:portrait){.screen .bfolders .bktab{padding:2px 4px 5px}.screen .bfolders .bktab b{font-size:clamp(12px,3.3vw,14px)}.screen .bnewt{gap:6px}.screen .bnewt>b{min-width:100%}.screen .bnewt[class] .btn{flex:1 1 auto;padding:4px 6px 7px;font-size:14px}}' +
     /* every button on a card or in a maker is at least 40 px, for a thumb (2026-12-25: the paint colors were 26 high, Done and the tabs 30); on a phone the paint
        colors take the room that is left */
@@ -1618,5 +1624,5 @@ function lessonWon(b) {
   document.head.appendChild(s);
 })();
 
-return { picSize, shut, boss: BO, makers: MK, rules: RL, worlds: WD, party: PT, films: FM, keep: KP, bossArena: BO.arena, bind: bindBuilder, builderMenu, editBuild, updateBuilder, drawBuilder, lessonWon, lessonStart, LESSONS, lessonSteps: () => LESSON_STEPS, builderToolbar, bClampCam, newBuild, copyStage };
+return { picSize, shut, boss: BO, makers: MK, rules: RL, worlds: WD, party: PT, films: FM, keep: KP, bossArena: BO.arena, bind: bindBuilder, builderMenu, editBuild, updateBuilder, drawBuilder, lessonWon, lessonStart, LESSONS, lessonSteps: () => LESSON_STEPS, makersShut: (as) => { bookMake(as); const l = Object.keys(MAKER_AT).filter((k) => !xOpen(k)); bookMake(); return l; }, builderToolbar, bClampCam, newBuild, copyStage };
 };

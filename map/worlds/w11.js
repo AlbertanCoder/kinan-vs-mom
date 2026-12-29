@@ -238,8 +238,8 @@
     hole(sx,sy,w,h);};
   const FLK=[],ATR=[];   /* flickering tiles and live tears, found while the map is built, played by A.w11_rot */
   /* drawn before every landmark: missing tiles, pixel noise, chunks broken off into the void */
-  K.P.w11_rotUnder=function(){const w=W11(),G=g();FLK.length=0;
-    ROT.forEach((r,ri)=>{const [cx,cy,rx,ry,lv]=r,A=Math.PI*rx*ry,rnd=(i,k)=>R(i,ri*16+k);
+  K.P.w11_rotUnder=function*(){const w=W11(),G=g();FLK.length=0;
+    for(const[ri,r]of ROT.entries()){yield;const [cx,cy,rx,ry,lv]=r,A=Math.PI*rx*ry,rnd=(i,k)=>R(i,ri*16+k);
       tries(Math.round(Math.pow(lv,1.3)*A/2600),i=>{const s=8*(1+Math.floor(rnd(i,1)*(1+lv*1.6))),h=8*(1+Math.floor(rnd(i,2)*(1+lv)));
         const x=Math.round((cx+(rnd(i,3)*2-1)*rx)/8)*8,y=Math.round((cy+(rnd(i,4)*2-1)*ry)/8)*8;
         if(!inEll(x,y,r)||!allLand(w,x-3,y-3,x+s+3,y+h+3)||nearTrail(w,x,y,x+s,y+h,10))return false;hole(x,y,s,h);return true;});
@@ -251,10 +251,10 @@
         if(dx<4||dy<20||dx+fw>w.WW-4||dy+fh>w.WH-10||!r[5].includes(blobOf(dx,dy))||!allVoid(w,dx,dy,dx+fw,dy+fh))return false;
         if(!inEll(sx,sy,r)||!allLand(w,sx-2,sy-2,sx+fw+2,sy+fh+2)||nearTrail(w,sx,sy,sx+fw,sy+fh,9)||Math.hypot(dx-sx,dy-sy)>150)return false;frag(G,sx,sy,fw,fh,dx,dy);return true;});
       if(lv>0.25)tries(Math.round(lv*lv*A/4200),i=>{const s=8*(1+Math.floor(rnd(i,0)*2)),h=8*(1+Math.floor(rnd(i,13)*2)),x=Math.round((cx+(rnd(i,14)*2-1)*rx)/8)*8,y=Math.round((cy+(rnd(i,15)*2-1)*ry)/8)*8;
-        if(!inEll(x,y,r)||!allLand(w,x-2,y-2,x+s+2,y+h+2)||nearTrail(w,x,y,x+s,y+h,10))return false;FLK.push([x,y,s,h,rnd(i,16)]);return true;});});w.rotFlicker=FLK.length;};
+        if(!inEll(x,y,r)||!allLand(w,x-2,y-2,x+s+2,y+h+2)||nearTrail(w,x,y,x+s,y+h,10))return false;FLK.push([x,y,s,h,rnd(i,16)]);return true;});}w.rotFlicker=FLK.length;};
   /* drawn after every landmark: torn strips slid sideways and colour-inverted patches */
-  K.P.w11_rotOver=function(){const w=W11(),G=g();ATR.length=0;
-    ROT.forEach((r,ri)=>{const [cx,cy,rx,ry,lv]=r,A=Math.PI*rx*ry,rnd=(i,k)=>R(i,ri*16+k+300);
+  K.P.w11_rotOver=function*(){const w=W11(),G=g();ATR.length=0;
+    for(const[ri,r]of ROT.entries()){yield;const [cx,cy,rx,ry,lv]=r,A=Math.PI*rx*ry,rnd=(i,k)=>R(i,ri*16+k+300);
       tries(Math.round(Math.pow(lv,1.5)*A/5000),i=>{const sw=16+Math.round(rnd(i,1)*(30+70*lv)),sh=2+Math.round(rnd(i,2)*(3+5*lv));let dx=Math.round(3+rnd(i,3)*(4+10*lv));if(rnd(i,4)<0.5)dx=-dx;
         const x=Math.round(cx+(rnd(i,5)*2-1)*rx-sw/2),y=Math.round(cy+(rnd(i,6)*2-1)*ry);
         if(!inEll(x+sw/2,y,r)||!landRow(w,x+sw*0.2,x+sw*0.8,y)||nearTrail(w,Math.min(x,x+dx),y,Math.max(x+sw,x+sw+dx),y+sh,7))return false;tear(G,w,x,y,sw,sh,dx);return true;});
@@ -263,7 +263,7 @@
         if(!inEll(x+pw/2,y+ph/2,r)||!w.M(x+pw/2,y+ph/2)||nearTrail(w,x,y,x+pw,y+ph,7))return false;invert(G,w,x,y,pw,ph);return true;});
       if(lv>0.6)tries(Math.round((lv-0.45)*9),i=>{const sw=30+Math.round(rnd(i,11)*60),sh=3+Math.round(rnd(i,12)*6),dx=Math.round((rnd(i,13)<0.5?-1:1)*(4+rnd(i,14)*8));
         const x=Math.round(cx+(rnd(i,15)*2-1)*rx-sw/2),y=Math.round(cy+(rnd(i,0)*2-1)*ry);
-        if(!inEll(x+sw/2,y,r)||!landRow(w,x-Math.abs(dx),x+sw+Math.abs(dx),y)||!landRow(w,x-Math.abs(dx),x+sw+Math.abs(dx),y+sh)||nearTrail(w,Math.min(x,x+dx),y,Math.max(x+sw,x+sw+dx),y+sh,8))return false;ATR.push([x,y,sw,sh,dx,rnd(i,1)]);return true;});});w.rotTears=ATR.length;};
+        if(!inEll(x+sw/2,y,r)||!landRow(w,x-Math.abs(dx),x+sw+Math.abs(dx),y)||!landRow(w,x-Math.abs(dx),x+sw+Math.abs(dx),y+sh)||nearTrail(w,Math.min(x,x+dx),y,Math.max(x+sw,x+sw+dx),y+sh,8))return false;ATR.push([x,y,sw,sh,dx,rnd(i,1)]);return true;});}w.rotTears=ATR.length;};
   /* live flicker: tiles blink out to the void or flash a stuck colour, and strips near the end jump sideways */
   K.A.w11_rot=function(t){const w=W11();if(!w||!w.base)return;const G=g();
     for(const [x,y,s,h,ph] of FLK){const k=(Math.floor(t/120)+Math.floor(ph*97))%19;

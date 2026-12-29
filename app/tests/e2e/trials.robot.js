@@ -15,7 +15,8 @@ window.__trialRun = (id, o) => {
   const toFlag = () => { const c = o.at === true ? (L.fun && L.fun.flags.length ? L.fun.flags.filter((f) => f.tx <= tr.c0 + 2).pop().tx : tr.c0 - 4) : o.at; let y = 0; for (let r = 14; r > 2; r--) if (W().solid(c, r) && !W().solid(c, r - 1)) { y = r * T - 16; break; } k.place(c * T - 6, y); for (let i = 0; i < 30; i++) step(0); };
   if (o.at) toFlag();
   /* o.monkey: first so many frames of wild keys in the test, then the way through: whatever he did before, there is no dead end */
-  if (o.monkey) { let m = 0; for (let i = 0; i < o.monkey && !(o.yes && asked); i++) { if (i % 12 === 0) m = [0, 1, 2, 2, 4, 5, 6, 6][Math.floor(rnd() * 8)]; step(P.x < tr.c0 * T - 90 ? 2 : P.x > (tr.c1 - 1) * T ? 1 : m); } for (let i = 0; i < 40 && (P.dead || !P.onGround); i++) step(0); }
+  if (o.monkey) { let m = 0; for (let i = 0; i < o.monkey && !(o.yes && asked); i++) { if (i % 12 === 0) m = [0, 1, 2, 2, 4, 5, 6, 6][Math.floor(rnd() * 8)]; step(P.x < tr.c0 * T - 90 ? 2 : P.x > (tr.c1 - 1) * T ? 1 : m); } for (let i = 0; i < 40 && (P.dead || !P.onGround); i++) step(0);
+    if (o.at && P.x < (tr.c0 - 12) * T) { for (let j = 0; j < 200 && (P.dead || !P.onGround); j++) step(0); toFlag(); } }   /* (out of hearts: he is back in the middle of the level, which this test is not about) */
   /* o.spread: he is lost five times, each time at another place of the test (put there, the fall itself is the game's) */
   if (o.spread) for (let i = 0; i < 30 && !asked; i++) { for (let j = 0; j < 120 && (P.dead || !P.onGround) && !asked; j++) step(0); if (asked) break; drops++; k.place((tr.c0 + 3 + (i * 7) % Math.max(4, tr.c1 - tr.c0 - 5)) * T, 262); for (let j = 0; j < 30; j++) step(0); }
   /* out of hearts he starts again in the middle of the level, a long way before the test, and this simple runner trips there now and then: only the test itself is looked at here */

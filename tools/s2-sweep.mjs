@@ -52,11 +52,11 @@ const STUCK_FRAMES = 420;     /* 7 s of game time with no progress = a stuck spo
 const GIVE_UP_FRAMES = 2700;  /* 45 s with no progress: the robot gives the level up */
 const BATCH = 600;            /* game frames per page call (10 s of game time) */
 
-/* the 44 Season 2 levels: levels/w12..w15 (l01..l08, fort, secret, castle) */
+/* the Season 2 levels: levels/w12..w15, those that are there (World 12 is away since 2026-12-26) (l01..l08, fort, secret, castle) */
 function levelIds() {
   const ids = [];
   for (const w of [12, 13, 14, 15]) {
-    const dir = join(ROOT, 'levels', 'w' + w);
+    const dir = join(ROOT, 'levels', 'w' + w); if (!existsSync(dir)) continue;
     for (const f of readdirSync(dir).sort()) {
       const m = /^l0?(\d+)\.js$/.exec(f);
       if (m) ids.push(w + '-' + Number(m[1]));
@@ -423,12 +423,12 @@ function pageInstall() {
     const end = rect(way[way.length - 1]), bank = flat(t.o.bank[0], t.o.bank[1], 0);
     if (cx > end.x0 + 5 && P.onGround && !P.rideM && Math.abs(feet - end.y) < 6 || cx > end.x1 - 2) return null;   /* over it */
     const M = m.t4 = m.t4 && m.t4.t === t ? m.t4 : { t, f: 0, at: -1, best: -1, wait: 0, bonks: 0 }; M.f++;
-    if (M.f < 3600) { m.noProg = 0; m.farF = m.f; }
+    if (M.f < (t.k === 'show' ? 9000 : 3600)) {   /* (the fireworks of ny-6 last 75 seconds) */ m.noProg = 0; m.farF = m.f; }
     let tx = cx, still = true, jump = 0, fire = false;
     const link = (a, b, more) => { const dy = a.y - b.y, gap = Math.max(b.x0 - a.x1, a.x0 - b.x1, 0); return !b.off && dy <= 57 && gap <= (dy > 40 ? 34 + (more || 0) : dy > 24 ? 46 : 62); };
     const knob = (k) => { const b = t.knobs[k || 0]; tx = b.x + 16; still = Math.abs(tx - cx) <= 6; if (still && P.onGround && b.bump === 0) { jump = 12; M.bonks++; } return b; };
     const S2 = a0.clumsy ? 1 : 0;
-    if (P.onGround) {
+    if (P.onGround || t.on) {   /* (t.on: he rides the spark of ny-6) */
       let at = P.rideM ? way.findIndex((q) => q[0] === 'pad' && t.pads[q[1]] === P.rideM) : way.findIndex((q) => { const r = rect(q); return q[0] === 'at' && Math.abs(feet - r.y) < 6 && cx > r.x0 - 8 && cx < r.x1 + 8; });
       if (at === way.length - 1) return null;   /* on the far bank: over it */
       const here = at >= 0 ? rect(way[at]) : bank, nx = way[at + 1], to = nx && rect(nx);
@@ -437,7 +437,7 @@ function pageInstall() {
       else {
         const all = [bank, ...way.map(rect)].every((r, i, l) => !i || link(l[i - 1], r));
         const far = t.k === 'bones' && at === 1 ? 17 : 0;   /* up on the flying skeleton: a running jump over the wall makes 51 px (it drifts back while he climbs; he used to go down and coax it closer again and again) */
-        const w = t4Wish[t.k] ? t4Wish[t.k](t, { at, all, ok: to && link(here, to, far), to, here, cx, knob, mem: M, P }) : 'go';
+        const WF = t4Wish[t.k] || t.wish, w = WF ? WF(t, { at, all, ok: to && link(here, to, far), to, here, cx, knob, mem: M, P }) : 'go';
         if (w === 'run') return null;
         if (w === 'go' && to) {
           const want = Math.max(to.x0 + 8, Math.min(to.x1 - 8, cx)), away = Math.max(to.x0 - here.x1, here.x0 - to.x1, 0), dy = here.y - to.y; tx = want; still = false;
@@ -446,13 +446,13 @@ function pageInstall() {
           else if (!link(here, to, far)) { tx = want > cx ? here.x1 - 7 : here.x0 + 7; if (P.rideM) tx = (here.x0 + here.x1) / 2 + Math.sign(want - cx) * ((here.x1 - here.x0) / 2 - 8); still = Math.abs(tx - cx) < 4; }
           else if (Math.abs(want - cx) < 4) still = true;
         } else if (w && typeof w === 'object') { if (w.tx != null) { tx = w.tx; still = Math.abs(tx - cx) < 5; } if (w.jump) jump = w.jump; if (w.fire) fire = true; if (w.face) { still = true; if (P.face !== w.face) { tx = cx + w.face * 20; still = false; } } }
-        M.to = w && w.stay ? here : to;
+        M.to = w && w.to ? w.to : w && w.stay ? here : to;
       }
     } else if (M.to) { const q = M.to.pad ? { x0: M.to.pad.x, x1: M.to.pad.x + M.to.pad.w } : M.to; if (m.hold > 0 || P.vy > -9) { const ah = cx + P.vx * (((M.same || 0) >> 1 & 1) === (t.k === 'key' ? 1 : 0) ? 0 : 7); /* (where he slides to; the same jump missed twice: he aims the other way, like anybody) */ tx = cx + Math.max(q.x0 + 7, Math.min(q.x1 - 7, ah)) - ah + (M.err || 0); still = Math.abs(tx - cx) < 3; } if (M.up) { still = true; } }
     if (P.onGround) M.up = !!jump && still;
     m.mode = 'toy'; m.dbg = { tx: Math.round(tx), dir: still ? 0 : Math.sign(tx - cx), mode: 'toy', toy: t.k, at: M.at };
     const dir = still ? 0 : tx > cx + 2 ? 1 : tx < cx - 2 ? -1 : 0;
-    if (jump && P.onGround && m.f - (m.lastPress || 0) > 10) { M.same = M.from === M.at ? (M.same || 0) + 1 : 0; M.from = M.at; press(m, input, jump); M.err = S2 ? (Math.random() - 0.5) * 20 : 0; }
+    if (jump && (P.onGround || t.on) && m.f - (m.lastPress || 0) > 10) { M.same = M.from === M.at ? (M.same || 0) + 1 : 0; M.from = M.at; press(m, input, jump); M.err = S2 ? (Math.random() - 0.5) * 20 : 0; }
     input.jump = m.hold > 0; if (m.hold > 0) m.hold--;
     input.left = dir < 0; input.right = dir > 0; input.down = false; input.fireHeld = false; input.runHeld = false;
     if (fire && m.f - (m.lastFire || 0) > 12) { input.fireBuf = 10; m.lastFire = m.f; }
@@ -1074,7 +1074,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const PAIRS = [['cat2', 'dog1'], ['cat3', 'dog2'], ['cat4', 'dog1'], ['cat2', 'dog2']];
 
 async function main() {
-  const all = levelIds().concat(Array.from({ length: 29 }, (_, k) => 'xmas-' + (k + 1)).filter((id) => (argVal('--levels') || '').split(',').includes(id)));   /* the Christmas levels: only when asked for by name */
+  const all = levelIds().concat(Array.from({ length: 29 }, (_, k) => 'xmas-' + (k + 1)).concat(Array.from({ length: 8 }, (_, k) => 'ny-' + (k + 1))).filter((id) => (argVal('--levels') || '').split(',').includes(id)));   /* the Christmas and New Year's Eve levels: only when asked for by name */
   const only = argVal('--levels') ? argVal('--levels').split(',') : null;
   const shotsDir = argVal('--shots') ? resolve(argVal('--shots')) : null;
   const OUT = resolve(argVal('--out') || (only ? join(OUT_DIR, 'sweep-partial.json') : DEFAULT_OUT));

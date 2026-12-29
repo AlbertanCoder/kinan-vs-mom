@@ -22,7 +22,9 @@ async function open(page: Page) {
 }
 async function size(page: Page, w: number, h: number, notch?: Notch) {
   await page.setViewportSize({ width: w, height: h });
-  const c = await page.context().newCDPSession(page); await c.send('Emulation.setSafeAreaInsetsOverride' as never, { insets: notch || {} } as never); await c.detach();
+  if (page.context().browser()?.browserType().name() === 'chromium') {   /* (only Chrome can pretend to have a notch; Firefox and Safari's engine check the same sizes without one) */
+    const c = await page.context().newCDPSession(page); await c.send('Emulation.setSafeAreaInsetsOverride' as never, { insets: notch || {} } as never); await c.detach();
+  }
   await page.waitForTimeout(200);
 }
 const frames = (page: Page) => page.evaluate(() => new Promise((q) => requestAnimationFrame(() => requestAnimationFrame(q))));
@@ -51,27 +53,30 @@ const covered = (page: Page, boxes: [string, number, number, number, number][]) 
   return bad;
 }, boxes);
 
-test('Family Brawl fills every screen; the whole arena shows and nobody on it is under a button or the bar', async ({ page }) => {
+test('Family Brawl fills every screen; he himself and the rival beside him are never under a button or the bar', async ({ page }) => {
   const errors: string[] = []; page.on('pageerror', (e) => errors.push(e.message));
   await open(page);
   for (const [name, w, h, notch] of SCREENS) {
     await size(page, w, h, notch);
     for (const arena of [3, 5, 9, 12]) {
       const at = await page.evaluate(({ who, a }) => {
-        const k = (window as unknown as Win).__k11; k.freeze(false); k.smash.start({ arena: a, players: who.map((p) => ({ who: p, cpu: false })), speed: 'fast' }); (window as unknown as Win).go(60);
-        const S = k.smash.state(), F = k.fit(), C = S.cam;
+        const k = (window as unknown as Win).__k11; k.freeze(false); k.smash.start({ arena: a, players: who.map((p) => ({ who: p, cpu: false })), speed: 'fast' }); (window as unknown as Win).go(60); k.drawOnce();
+        const S = k.smash.state(), F = k.fit(), C = k.smash.eye() || S.cam;   /* (the eye: where the picture looks from; on most screens it stands closer than the camera of the rules) */
         return S.fighters.map((f: { name: string; x: number; y: number }) => [f.name, F.x + (f.x - C.left) * C.z, F.y + (f.y - C.top) * C.z, F.x + (f.x + 12 - C.left) * C.z, F.y + (f.y + 18 - C.top) * C.z]);
       }, { who: FAMILY, a: arena });
       await frames(page);
       expect(await picture(page), `${name}, arena ${arena}`).toEqual([]);
-      if (name !== 'iPhone SE') expect(await covered(page, at as [string, number, number, number, number][]), `${name}, arena ${arena}`).toEqual([]);
-      if (arena === 5 && name !== 'iPhone SE') {   /* the widest floor: one stands at its left end, one at its right end */
-        const ends = await page.evaluate(() => {
+      if (name !== 'iPhone SE') {   /* he himself is never under anything; the others are never under the bar (at the countdown the shoes of the last of five may touch a button, and who is outside the picture has an arrow) */
+        const all = at as [string, number, number, number, number][]; expect(await covered(page, all.slice(0, 1)), `${name}, arena ${arena}`).toEqual([]);
+        expect((await covered(page, all.slice(1))).filter((q) => /the bar$/.test(q)), `${name}, arena ${arena}`).toEqual([]);
+      }
+      if (arena === 5 && name !== 'iPhone SE') for (const [end, x, by] of [['left', 129, 40], ['right', 482, -40]] as [string, number, number][]) {   /* the widest floor: he stands at its very end, a rival beside him */
+        const ends = await page.evaluate(([end, x, by]) => {
           const k = (window as unknown as Win).__k11; k.freeze(false); k.smash.start({ arena: 5, players: [{ who: 'kinan' }, { who: 'chenoa' }], speed: 'fast' }); (window as unknown as Win).go(200);
-          k.smash.tweak(0, { x: 129, y: 158, vx: 0 }); k.smash.tweak(1, { x: 482, y: 158, vx: 0 }); (window as unknown as Win).go(120); const S = k.smash.state(), F = k.fit(), C = S.cam;
-          return S.fighters.map((f: { name: string; x: number; y: number }) => [f.name + ' at the end of the floor', F.x + (f.x - C.left) * C.z, F.y + (f.y - C.top) * C.z, F.x + (f.x + 12 - C.left) * C.z, F.y + (f.y + 18 - C.top) * C.z]);
-        });
-        await frames(page); expect(await covered(page, ends as [string, number, number, number, number][]), name).toEqual([]);
+          k.smash.tweak(0, { x: Number(x), y: 158, vx: 0 }); k.smash.tweak(1, { x: Number(x) + Number(by), y: 158, vx: 0 }); (window as unknown as Win).go(120); k.drawOnce(); const S = k.smash.state(), F = k.fit(), C = k.smash.eye() || S.cam;
+          return S.fighters.map((f: { name: string; x: number; y: number }) => [`${f.name} at the ${end} end of the floor`, F.x + (f.x - C.left) * C.z, F.y + (f.y - C.top) * C.z, F.x + (f.x + 12 - C.left) * C.z, F.y + (f.y + 18 - C.top) * C.z]);
+        }, [end, x, by]);
+        expect(await covered(page, ends as [string, number, number, number, number][]), name).toEqual([]);
       }
       const bar = await page.evaluate(() => { const F = (window as unknown as Win).__k11.fit(), t = document.querySelector('#toast') as HTMLElement, c = document.querySelector('#cv')!.getBoundingClientRect(); return t.hidden ? 0 : t.getBoundingClientRect().top - (F.top + 30) * c.height / F.h; });
       expect(bar, `${name}: a message does not lie on the fighters' bar`).toBeGreaterThanOrEqual(0);

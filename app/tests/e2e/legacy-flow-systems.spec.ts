@@ -100,7 +100,7 @@ test.describe('Systems & Flow — saves, world unlocks and purchases survive the
     await page.reload();
     await page.waitForFunction(() => typeof (window as unknown as { __k11?: Dev }).__k11 === 'object');
     /* 2026-10-27: title PLAY opens the overworld map; a half-played classic stage resumes from the
-       "Classic stages" button (2026-10-28: in THE MENU's More games), which names where it left off */
+       "Classic stages" button (2026-10-28: in THE MENU's All games), which names where it left off */
     await page.locator('#menuBtn').click();
     await page.locator('#partyBtn').click();
     await expect(page.locator('#classicBtn')).toHaveAttribute('title', /at the boss/);

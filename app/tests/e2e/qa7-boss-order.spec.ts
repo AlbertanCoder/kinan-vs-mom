@@ -35,6 +35,8 @@ test.describe('QA fix: the castle bosses get harder world by world', () => {
   test('the castles get quicker: the Safety Foreman (3) < Chenoa (4) < Bronco (5) < Robo-Rex (6) < Drizzle (7); each lands hits on a dreamer, with no lost fight and every tell 0.6 s or more', async ({ page }) => {
     test.setTimeout(300_000);
     const errors = watchErrors(page);
+    /* the same dice every time: Robo-Rex rolls for his feints and his bones, and a dreamer (one second in four asleep) loses about one fight in a hundred to his wave and his run right after it */
+    await page.addInitScript(() => { let a = 7; Math.random = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; });
     await page.goto(DEV_URL);
     await page.waitForFunction(() => !!(window as unknown as Win).__k11 && (window as unknown as Win).KinanLevels?.ready);
     const res: Record<string, { hits: number[]; deaths: number; open: boolean; tellMin: number; quick: number }> = {};
