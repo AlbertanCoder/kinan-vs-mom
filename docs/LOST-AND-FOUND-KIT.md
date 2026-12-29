@@ -13,7 +13,7 @@ goal, hearts), so a level is a normal level file plus its own small piece of cod
   behind him / in front (x on the picture = world x - ox, y = world y), `sky(M, g)`, `tile`, `below`, `cam(M, want)` returns camY or null, `hall(M)` returns
   camX or null, `flip(M)` 0 to 1 turns him, `kick(M, dir)` true = the kick was used, `aim(M, a, thing)` may change a flight, `stuck(M, thing, end)`,
   `took(M, thing, pile)`, `knock(M, n, spot, rhythm)` true = nothing falls down, `answers(M)`, `again(M)` after a fall, `slam(M, x, y)`, `still(M)`,
-  `free(M)`, `look(M)` more for the robots. Keep a level's own state in `M.s`. `M.quiet = 1`: no hopping and no confetti after the goal.
+  `free(M)`, `look(M)` more for the robots. Keep a level's own state in `M.s`. `M.softAim = 1`: a line that would meet nothing is only a few dots long, without the X. `M.quiet = 1`: no hopping and no confetti after the goal.
 - **`KV_FAR.kind(name, { w, h, draw(g, thing, x, y), stick, spring, range, fly, land })`** makes a new kind of thing.
 - **`M.targets.push({ x, y, w, h, kinds, test(thing), hit(thing, end) })`**: things meet it in flight. `hit` returns 'stop' (it comes back), 'pass', 'gone', or
   nothing / `{ x, y }` (it sticks there). With `carry: { x, y }` (an object that moves) the thing rides along with it.

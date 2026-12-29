@@ -366,8 +366,9 @@
   function aimDraw(M, g, ox) {
     const P = B.P; if (!M.held.length || P.dead || M.noKick || B.L.cleared) return; const t = M.held[0], a = aim(), K = KINDS[t.k]; if (M.run.aim) M.run.aim(M, a, t);
     const f = { k: t.k, c: t.c, me: t, x: a.x, y: a.y, vx: a.vx, vy: a.vy, w: K.w, h: K.h, go: 0 }; let e = null, n = 0; const pts = []; while (!e && n++ < 90) { e = step(M, f, 3); pts.push([f.x, f.y]); }
+    if (M.softAim && (!e || e.how === 'lost')) pts.length = Math.min(pts.length, 7);
     const good = e && e.how !== 'lost' && !(e.how === 'target' && e.at.test && !e.at.test(t)) && K.stick !== false; pts.forEach((q, i) => { const k = (i * 2 - Math.floor(B.frame / 3)) % 6; if (((i + Math.floor(B.frame / 4)) % 2)) return; const X = q[0] - ox, Y = q[1]; R(g, 'rgba(40,16,40,.7)', X - 2, Y - 2, 4, 4); R(g, good ? '#fff6c0' : '#c8b4c8', X - 1, Y - 1, 2, 2); });
-    if (e) { const X = Math.round((e.how === 'target' ? e.at.x + e.at.w / 2 : e.x) - ox), Y = Math.round(e.how === 'target' ? e.at.y + e.at.h / 2 : e.y); if (good) { if (e.how !== 'target') { g.globalAlpha = 0.5 + 0.2 * Math.sin(B.frame / 6); thingDraw(g, { k: t.k, c: t.c, sq: 0, a: 0, ghost: 1 }, X, Y); g.globalAlpha = 1; } else disc(g, 'rgba(255,246,192,.35)', X, Y, 12); } else { line(g, '#ffd0d8', X - 4, Y - 4, X + 4, Y + 4, 2); line(g, '#ffd0d8', X + 4, Y - 4, X - 4, Y + 4, 2); } }
+    if (e && !(M.softAim && e.how === 'lost')) { const X = Math.round((e.how === 'target' ? e.at.x + e.at.w / 2 : e.x) - ox), Y = Math.round(e.how === 'target' ? e.at.y + e.at.h / 2 : e.y); if (good) { if (e.how !== 'target') { g.globalAlpha = 0.5 + 0.2 * Math.sin(B.frame / 6); thingDraw(g, { k: t.k, c: t.c, sq: 0, a: 0, ghost: 1 }, X, Y); g.globalAlpha = 1; } else disc(g, 'rgba(255,246,192,.35)', X, Y, 12); } else { line(g, '#ffd0d8', X - 4, Y - 4, X + 4, Y + 4, 2); line(g, '#ffd0d8', X + 4, Y - 4, X - 4, Y + 4, 2); } }
   }
   function over() {
     const M = cur(), g = B.ctx, ox = Math.round(B.camX), P = B.P;
