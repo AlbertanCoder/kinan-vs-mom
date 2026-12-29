@@ -38,11 +38,10 @@
         [152, 'KINAN', '...That was sort of me, too.', 1.8, 'now'],
         [156, 'COMET', 'That one was for everybody. And this one\'s for HIM.', 2.4, 'now'],
         [160, 'DAD', 'Can it catch up?', 1.2, 'now'],
-        [164, 'COMET', 'Nobody passes anybody up there, man. It can\'t be first. But it can be NEXT.', 3, 'now'],
-        [168, 'COMET', 'It\'s wireless. Whatever you say into that gets in line behind the red one.', 3, 'now'],
-        [172, 'COMET', 'There\'s nothing in the rules about how MANY.', 2, 'now'],
+        [164, 'COMET', 'Nobody passes anybody up there, man. It can\'t be first. But it can be NEXT.', 2.7, 'now'],
+        [168, 'COMET', 'It\'s wireless. Whatever you say into that gets in line behind the red one. There\'s nothing in the rules about how MANY.', 4.6, 'now'],
         [176, 'MOM', 'Which way\'s the end of the sky?', 1.6, 'now'],
-        [180, 'COMET', 'Straight up. But it\'s solid ice from here. I don\'t take it, and I\'m a COMET.', 3, 'now'],
+        [180, 'COMET', 'Straight up. But it\'s solid ice from here. I don\'t take it, and I\'m a COMET.', 2.7, 'now'],
         [184, 'COMET', 'Go in by the Lost and Found. He\'s up on its roof.', 2.4, 'now']
       ],
       goal: { col: 200, row: 12 }
