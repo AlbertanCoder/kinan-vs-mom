@@ -135,18 +135,65 @@
     const c = PICS['p' + who] || (() => { const [n, q] = canvas(im.width + 2, im.height + 2); for (const [a, b] of [[0, 1], [2, 1], [1, 0], [1, 2]]) q.drawImage(im, a, b); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#4a2a4a'; q.fillRect(0, 0, n.width, n.height); q.globalCompositeOperation = 'source-over'; q.drawImage(im, 1, 1); return PICS['p' + who] = n; })();
     const bob = Math.floor((B.frame + who.length * 9) / 26) % 2; g.save(); g.translate(Math.round(x), Math.round(y - c.height + 1 + bob - (hop || 0))); if (face < 0) g.scale(-1, 1); g.beginPath(); g.rect(-30, -4, 60, c.height + 3 - bob); g.clip(); g.drawImage(c, -Math.round(c.width / 2), 0); g.restore();
   }
-  /* FINDERS KEEPER: a very big old red hermit crab, with a whole shop on his back */
-  const keeperPic = (f) => pic('keeper' + f, 118, 92, (g) => { const S = '#d8483c', S2 = '#f07858', S3 = '#96283a', W = '#8a5638', W2 = '#b47a4c';
-    R(g, W, 40, 14, 72, 58); R(g, W2, 40, 14, 72, 3); R(g, '#5a3424', 44, 34, 64, 34); for (let r = 0; r < 2; r++) { R(g, W2, 44, 49 + r * 17, 64, 2); for (let i = 0; i < 4; i++) g.drawImage(item(INAMES[(r * 4 + i * 3 + 1) % INAMES.length], i + r * 3, true), 46 + i * 16, 34 + r * 17, 15, 15); }
-    for (let i = 0; i < 10; i++) { const x = 36 + i * 8; R(g, i % 2 ? '#f4ecdc' : '#3f9a78', x, 18, 8, 12); oval(g, i % 2 ? '#f4ecdc' : '#3f9a78', x + 4, 30, 4, 3); } R(g, '#2a6a52', 36, 16, 80, 3); R(g, '#f4ecdc', 58, 3, 38, 12); R(g, '#c8503c', 60, 5, 34, 8); g.font = "700 9px 'Pixelify Sans', monospace"; g.fillStyle = '#fff6d8'; g.textAlign = 'center'; g.fillText('FOUND', 77, 12); disc(g, '#e8b838', 106, 24, 3); R(g, '#8a6420', 105, 18, 2, 4);
-    /* the crab under it */
-    for (let i = 0; i < 4; i++) { const x = 50 + i * 16, k = (f + i) % 2; line(g, S3, x, 72, x + 5 + k, 80, 4); line(g, S, x + 5 + k, 80, x + 2 + k * 2, 90, 3); }
-    oval(g, S3, 38, 68, 28, 15); oval(g, S, 36, 66, 26, 13); oval(g, S2, 30, 60, 14, 5); for (const [x, y] of [[44, 62], [52, 68], [38, 72]]) disc(g, S3, x, y, 1);
-    line(g, S, 20, 56, 16, 42, 3); line(g, S, 32, 55, 33, 40, 3); disc(g, '#ffffff', 16, 39, 5); disc(g, '#ffffff', 33, 38, 5); R(g, O, 13, 38, 3, 4); R(g, O, 30, 37, 3, 4);
-    line(g, '#e8b838', 9, 44, 21, 44, 1); line(g, '#e8b838', 27, 43, 39, 43, 1); line(g, '#e8b838', 21, 43, 27, 43, 1);   /* reading glasses, pushed down */
-    line(g, S3, 14, 70, 5, 64 + f, 5); oval(g, S, 7, 56 + f, 7, 9); poly(g, '#000000', [[4, 46 + f], [9, 46 + f], [7, 57 + f]]); oval(g, S2, 4, 57 + f, 2, 4); R(g, S3, 18, 70, 12, 2);
+  /* round things with light from the top left: a ball, and a limb between two balls (c: a ramp from dark to light) */
+  const RED = ['#3c0f26', '#661a30', '#8f2436', '#b8343c', '#d94f42', '#f07552', '#ffa474', '#ffd6a4'], SHELL = ['#3a2444', '#5c3a5e', '#855676', '#ad7a88', '#cf9f98', '#e8c3aa', '#f8e2c4', '#fff6e2'], WOODY = ['#2e1626', '#4a2430', '#6c3834', '#935238', '#b87242', '#d89a58', '#f0c480', '#ffe8b4'];
+  const shade = (c, t, x, y) => c[clamp(Math.floor(t * (c.length - 0.01) + (BAYER[(y & 3) * 4 + (x & 3)] / 16 - 0.47) * 0.8), 0, c.length - 1)];
+  const ball = (g, c, cx, cy, rx, ry, f) => { for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) { const u = (x + 0.5 - cx) / rx, v = (y + 0.5 - cy) / ry, q = u * u + v * v; if (q > 1) continue; const z = Math.sqrt(1 - q); let t = 0.36 + (-u * 0.46 - v * 0.62 + z * 0.42) * 0.62; if (f) t += f(u, v, z, x, y) || 0; g.fillStyle = shade(c, clamp(t, 0, 0.999), x, y); g.fillRect(x, y, 1, 1); } };
+  const limb = (g, c, x0, y0, x1, y1, r0, r1) => { const dx = x1 - x0, dy = y1 - y0, L = dx * dx + dy * dy || 1, m = Math.max(r0, r1) + 1; for (let y = Math.floor(Math.min(y0, y1) - m); y <= Math.max(y0, y1) + m; y++) for (let x = Math.floor(Math.min(x0, x1) - m); x <= Math.max(x0, x1) + m; x++) { const k = clamp(((x + 0.5 - x0) * dx + (y + 0.5 - y0) * dy) / L, 0, 1), r = r0 + (r1 - r0) * k, u = (x + 0.5 - x0 - dx * k) / r, v = (y + 0.5 - y0 - dy * k) / r, q = u * u + v * v; if (q > 1) continue; g.fillStyle = shade(c, clamp(0.34 + (-u * 0.44 - v * 0.6 + Math.sqrt(1 - q) * 0.4) * 0.62, 0, 0.999), x, y); g.fillRect(x, y, 1, 1); } };
+  /* a claw: palm, a fixed finger and one that opens (o: 0 shut to 1) */
+  const claw = (g, x, y, z, a, o) => {
+    const at = (r, w) => [x + Math.cos(a + w) * r * z, y + Math.sin(a + w) * r * z], tooth = (p, q) => R(g, '#ffe6c4', p[0], p[1], q || 2, q || 2);
+    ball(g, RED, x, y, 10 * z, 9 * z);
+    const f1 = at(13, 0.62), f2 = at(23, 0.3), m1 = at(13, -0.5 - o * 0.35), m2 = at(22, -0.12 - o * 0.62); limb(g, RED, x, y, f1[0], f1[1], 7 * z, 5.6 * z); limb(g, RED, f1[0], f1[1], f2[0], f2[1], 5.6 * z, 1.6 * z); limb(g, RED, x, y, m1[0], m1[1], 6 * z, 4.6 * z); limb(g, RED, m1[0], m1[1], m2[0], m2[1], 4.6 * z, 1.4 * z);
+    for (const [r, w] of [[15, 0.26], [18, 0.2]]) tooth(at(r, w), Math.max(1, Math.round(1.6 * z))); disc(g, RED[7], x - 4 * z, y - 4 * z, Math.max(1, 1.4 * z));
+  };
+  /* FINDERS KEEPER: a very big, very old red hermit crab, and what he carries on his back is a shop. He looks to the left; w: 0 to 3, his step; he stands on the lower edge */
+  const keeperPic = (w, shut) => pic('keeper' + w + (shut ? 's' : ''), 172, 134, (g) => {
+    const G = 134, leg = (x, y, kx, ky, fx, k, c) => { const up = w && (w + k) % 2 ? 3 : 0; if (c === RED) { limb(g, [O], x + 4, y - 1, kx, ky - up, 6, 5); limb(g, [O], kx, ky - up, fx, G - 3 - up, 4.6, 2.4); } limb(g, c, x, y, kx, ky - up, 5, 4); limb(g, c, kx, ky - up, fx, G - 3 - up, 3.6, 1.4); };
+    const D = [RED[0], RED[0], RED[1], RED[2], RED[3], RED[3], RED[4]];
+    leg(70, 108, 84, 98, 92, 1, D); leg(88, 108, 106, 98, 114, 0, D); leg(104, 106, 126, 98, 136, 1, D);
+    /* the shell: old, chipped, wound up to a point at the back */
+    ball(g, SHELL, 146, 78, 21, 24, (u, v) => Math.sin(Math.hypot(u, v) * 9) * 0.05); ball(g, SHELL, 158, 60, 11, 13); ball(g, SHELL, 163, 47, 6, 7);
+    ball(g, SHELL, 106, 66, 50, 47, (u, v, z, x, y) => { const a = Math.atan2(v - 0.1, u - 0.5), r = Math.hypot(u - 0.5, v - 0.1), k = (r * 3.1 + a / 6.283 + 9) % 1; return (k < 0.13 ? -0.26 : k < 0.24 ? 0.14 : 0) + (hash(x >> 2, y >> 1) % 23 === 0 ? -0.1 : 0); });
+    /* the shop, let into the shell: a window full of things, a counter, an awning, a sign */
+    R(g, O, 69, 34, 74, 62); for (let y = 0; y < 60; y++) { R(g, shade(WOODY, 0.34 + (y % 10 < 1 ? -0.2 : (hash(y, 3) % 5) * 0.02), 1, y), 70, 35 + y, 72, 1); }
+    R(g, WOODY[5], 70, 35, 3, 60); R(g, WOODY[6], 70, 35, 1, 60); R(g, WOODY[2], 139, 35, 3, 60); R(g, '#1c0f22', 75, 44, 62, 42); R(g, '#ffb45a', 75, 44, 62, 1);
+    for (let y = 45; y < 86; y++) for (let x = 75; x < 137; x++) { const q = Math.hypot((x - 106) / 34, (y - 50) / 34); if (q < 1 && (1 - q) * 7 > 1 + BAYER[(y & 3) * 4 + (x & 3)] / 5) R(g, q < 0.45 ? '#6a3a34' : '#3e2030', x, y, 1, 1); }
+    const row = [['teddy', 0], ['hat', 1], ['umbrella', 4], ['robot', 6], ['cup', 3], ['boot', 0], ['car', 1], ['ball', 5], ['glasses', 0], ['skate', 0]];
+    row.forEach(([n, h], i) => g.drawImage(item(n, h, false), 0, 0, 18, 18, 76 + (i % 5) * 12, 48 + (i > 4 ? 21 : 0) + (i % 2), 14, 14)); for (const y of [63, 84]) { R(g, WOODY[5], 75, y, 62, 2); R(g, WOODY[2], 75, y + 2, 62, 1); }
+    R(g, O, 64, 86, 84, 9); R(g, WOODY[5], 65, 87, 82, 4); R(g, WOODY[7], 65, 87, 82, 1); R(g, WOODY[3], 65, 91, 82, 3); for (let i = 0; i < 6; i++) R(g, WOODY[1], 76 + i * 13, 91, 1, 3);
+    for (let i = 0; i < 11; i++) { const x = 60 + i * 8.4, c = i % 2 ? ['#fff3dc', '#e0c8a8', '#ffffff'] : ['#2f8f7c', '#1f6a62', '#6cc8a8']; for (let y = 0; y < 17; y++) R(g, y < 3 ? c[2] : y > 12 ? c[1] : c[0], x + (y < 9 ? (9 - y) * (5 - i) * 0.1 : 0), 30 + y, 9, 1); oval(g, c[1], x + 4.5, 47, 4, 3); oval(g, c[0], x + 4.5, 46, 4, 2); }
+    R(g, O, 78, 10, 58, 17); R(g, WOODY[4], 79, 11, 56, 15); R(g, WOODY[6], 79, 11, 56, 1); R(g, WOODY[2], 79, 25, 56, 1); R(g, '#fff0cc', 82, 14, 50, 9); R(g, O, 86, 26, 2, 5); R(g, O, 126, 26, 2, 5);
+    /* what didn't fit in: a chimney, a hockey stick, an umbrella, a patch */
+    R(g, O, 139, 12, 11, 20); R(g, '#8a90a8', 140, 13, 9, 18); R(g, '#c8d0dc', 140, 13, 2, 18); R(g, O, 137, 10, 15, 4); R(g, '#a8b0c4', 138, 11, 13, 2);
+    limb(g, WOODY, 70, 32, 54, 4, 1.6, 1.6); limb(g, WOODY, 54, 4, 46, 6, 2, 1.6);
+    /* the crab himself */
+    ball(g, RED, 62, 104, 42, 21, (u, v, z, x, y) => (Math.abs(Math.hypot(u * 1.05, (v + 0.9) * 0.9) - 1.05) < 0.035 ? -0.16 : 0) + (hash(x >> 1, y >> 1) % 19 === 0 && v < 0.1 ? 0.16 : 0));
+    for (const [x, y, r] of [[78, 92, 3], [86, 96, 2], [70, 89, 2]]) { disc(g, SHELL[3], x, y, r); disc(g, SHELL[6], x - 0.5, y - 0.5, r - 1); R(g, O, x, y, 1, 1); }
+    limb(g, RED, 38, 92, 32, 74, 4.4, 3); limb(g, RED, 56, 88, 55, 70, 4.4, 3);
+    const eye = (x, y, r) => { ball(g, ['#a89ab8', '#cfc6dc', '#ece6f2', '#ffffff', '#ffffff'], x, y, r, r); if (shut) { oval(g, RED[4], x, y - 1, r, r - 1); R(g, RED[1], x - r + 1, y + r - 3, r * 2 - 2, 1); } else { oval(g, O, x - 2.5, y + 1, 3, 4); R(g, '#ffffff', x - 5, y - 1, 2, 2); R(g, '#6a5a80', x - 2, y + 3, 1, 1); for (let i = -r; i < r; i++) for (let j = -r; j < -3 + (i > 0 ? 1 : 0); j++) if (i * i + j * j < r * r) R(g, j === -4 + (i > 0 ? 1 : 0) ? RED[1] : i + j < -9 ? RED[6] : RED[4], x + i, y + j, 1, 1); } };
+    eye(31, 69, 8); eye(54, 66, 8); limb(g, ['#b8b0c8', '#e4dcec', '#ffffff', '#ffffff'], 24, 59, 37, 58, 2, 1.4); limb(g, ['#b8b0c8', '#e4dcec', '#ffffff', '#ffffff'], 48, 55, 61, 57, 1.4, 2);
+    /* reading glasses, pushed down; under them a white moustache, and a mouth that has seen everything */
+    for (const [x, y] of [[29, 82], [46, 81]]) { oval(g, '#8a5a1c', x, y, 8, 6); oval(g, '#f0c24a', x, y, 7, 5); oval(g, '#7fb8cc', x, y, 6, 4); oval(g, '#d6f0f4', x - 1, y - 1, 4, 2); } R(g, '#f0c24a', 36, 80, 3, 2); line(g, '#f0c24a', 53, 80, 64, 84, 1);
+    const wh = ['#a89cb8', '#d8d0e0', '#f6f0f6', '#ffffff', '#ffffff']; limb(g, wh, 37, 94, 24, 100, 4, 1.4); limb(g, wh, 39, 94, 53, 99, 4, 1.4); limb(g, wh, 24, 100, 19, 97, 1.4, 1); limb(g, wh, 53, 99, 58, 95, 1.4, 1); R(g, RED[0], 33, 102, 11, 2); R(g, RED[1], 32, 101, 2, 1); R(g, RED[1], 43, 101, 2, 1);
+    leg(82, 114, 100, 102, 108, 0, RED); leg(64, 118, 78, 106, 86, 1, RED); leg(98, 110, 118, 100, 128, 1, RED);
   });
-  function keeper(g, x, y, face, talk) { const f = Math.floor(B.frame / (talk ? 8 : 34)) % 2, c = keeperPic(f); flip(g, x, y, -face, (q) => q.drawImage(c, -40, -c.height + 2)); }
+  const clawPic = (big, o) => pic('claw' + big + o, big ? 62 : 44, big ? 58 : 40, (g) => { if (big) { limb(g, RED, 56, 50, 40, 44, 5, 5); claw(g, 32, 34, 1.22, -2.3, o / 2); } else { limb(g, RED, 40, 32, 28, 30, 3.4, 3.4); claw(g, 20, 24, 0.78, -2.5, o / 2); } });
+  /* o: { talk, walk (px he has walked), shut (eyes), ring (0 to 1: the bell swings), up (0 to 1: the big claw is raised), hold: a function that draws what he polishes } */
+  function keeper(g, x, y, face, o) {
+    o = o === true ? { talk: 1 } : o || {}; const f = B.frame, w = o.walk != null ? 1 + Math.floor(o.walk / 7) % 2 : 0, blink = o.shut || f % 210 < 7, br = w ? w - 1 : Math.round(Math.sin(f / 34) * 0.8 + 0.4), c = keeperPic(w, blink);
+    flip(g, x, y, -face, (q) => {
+      const ant = (x0, y0, a) => { let px = x0, py = y0, d = a; for (let i = 0; i < 24; i++) { d += 0.035 + Math.sin(f / 26 + i / 9 + a) * 0.02; px += Math.cos(d) * 2; py += Math.sin(d) * 2; R(q, O, px - 1, py - 1, 3, 3); R(q, i % 6 < 2 ? RED[6] : RED[4], px, py, i < 14 ? 2 : 1, i < 14 ? 2 : 1); } };
+      const X = -62, Y = -133 + br; ant(X + 27, Y + 90, -2.5); ant(X + 40, Y + 86, -2.05);
+      q.drawImage(c, X, Y);
+      /* the bell under the awning */
+      const s = (o.ring || 0) * Math.sin(f / 2.2) * 5, bx = X + 146, by = Y + 49; line(q, O, bx, by, bx + s / 2, by + 5, 1); oval(q, O, bx + s, by + 9, 6, 6); oval(q, '#c8862a', bx + s, by + 9, 5, 5); oval(q, '#f6cc58', bx + s - 1, by + 8, 3, 3); R(q, '#fff6c8', bx + s - 3, by + 6, 2, 2); R(q, O, bx + s - 7, by + 13, 14, 3); R(q, '#e8b040', bx + s - 6, by + 13, 12, 1); disc(q, O, bx + s * 1.5, by + 17, 2); 
+      q.drawImage(clawPic(0, o.talk && (f >> 3) % 3 === 0 ? 1 : 0), X + 44, Y + 95 + Math.round(Math.sin(f / 9) * (o.hold ? 1.5 : 0)));
+      if (o.hold) o.hold(q, X + 56, Y + 106);
+      q.save(); q.translate(X + 108, Y + 19); q.scale(face < 0 ? 1 : -1, 1); text(q, 'FOUND', 0, 1, '#96283a', 10, false); q.restore();
+      const u = o.up || 0, t = o.talk ? Math.round(Math.sin(f / 7) * 2) : 0; q.drawImage(clawPic(1, o.talk ? (f >> 3) % 3 : u > 0.5 ? 2 : 0), X - 26 - u * 4, Y + 66 - u * 16 + t);
+    });
+  }
 
   /* ---- SAME: he copies everything, three beats later ---- */
   function sameDraw(g, x, y, S) {
@@ -303,7 +350,7 @@
     const M = cur(), g = B.ctx, ox = Math.round(B.camX); if (M.run.back) M.run.back(M, g, ox);
     for (const p of M.props) if (seen(p.x - 8, 16 * p.z + 16)) { const c = item(p.k, p.h, false), s = 18 * p.z; g.drawImage(c, Math.round(p.x - ox), Math.round(p.y - s + p.z), s, s); }
     for (const s of M.signs) if (seen(s.x - 80, 160)) { const c = signPic(s.w); g.drawImage(c, Math.round(s.x - ox - c.width / 2), s.y - c.height + 1); }
-    for (const k of M.keep) if (seen(k.x - 100, 200)) keeper(g, k.x - ox, k.y, k.face || (B.P.x > k.x ? 1 : -1), k.talk);
+    for (const k of M.keep) if (seen(k.x - 130, 260)) keeper(g, k.x - ox, k.y, k.face || (B.P.x > k.x ? 1 : -1), k.talk);
     pipeDraw(M, g, ox);
     for (const f of M.fam) if (!f.off && seen(f.x - 16, 32)) person(g, f.who, f.x - ox, f.y, f.face || (B.P.x + 5 > f.x ? 1 : -1), f.hop);
   }
@@ -337,7 +384,7 @@
     const M = cur(); if (!M) return null; const P = B.P;
     return Object.assign({ hp: P.hp, camY: B.camY, stats: M.stats, held: M.held.map((t) => t.k + (t.c == null ? '' : t.c)), own: owned(M), things: M.things.map((t) => ({ k: t.k, c: t.c, st: t.st, x: Math.round(t.x || 0), y: Math.round(t.y || 0), by: t.by })), piles: M.piles.map((p) => [Math.round(p.x), p.y, p.k, p.n]), same: M.same ? { x: Math.round(M.same.x), f: Math.round(M.same.f), met: M.same.met } : null, pipe: M.pipe ? { n: M.pipe.n, ans: M.pipe.ans, busy: !!(M.pipe.ans || M.pipe.beats) } : null, face: P.face, ln: B.line ? B.line() : '', cq: M.cq.length, said: Object.keys(M.said).join(',') }, M.run.look ? M.run.look(M) : {});
   }
-  const KIT = { T, BEAT, LAG, RANGE, O, R, oval, disc, line, poly, canvas, pic, mix, text, seen, flip, clamp, hash, HUES, ITEM, INAMES, item, air, AIR, person, keeper, sameDraw, say, cue, soon, tone, clank, kind, KINDS, fire, back, take, drop, step, land, owned, keyTag, aim, pipeBit, signPic, cur, get B() { return B; } };
+  const KIT = { T, BEAT, LAG, RANGE, O, R, oval, disc, line, poly, canvas, pic, mix, text, seen, flip, clamp, hash, HUES, ITEM, INAMES, item, air, AIR, person, keeper, ball, limb, shade, sameDraw, say, cue, soon, tone, clank, kind, KINDS, fire, back, take, drop, step, land, owned, keyTag, aim, pipeBit, signPic, cur, get B() { return B; } };
   root.KV_FAR = Object.assign({ level: (id, run) => { LEVELS[id] = run; }, AT: (cues, rows) => rows.map((q, i) => [cues + i * 4, q[0], q[1], q[2] || Math.max(1, Math.min(3.4, 0.7 + q[1].length * 0.045)), 'now']) }, KIT); Object.defineProperty(root.KV_FAR, 'B', { get: () => B });
   root.KV_MOON = {
     WAIT: 54, join: (b) => { B = b; }, open, add, slam, pre, again, cam, sky, tile, below, back: back_, mid, over, pose, look,
