@@ -3892,7 +3892,142 @@ body:has(#dialog:not([hidden])) #toast.toast:not([hidden]){top:36%;bottom:auto}
 }
 /* "Menu" in a level, a match and a race is a whole button on tablets and computers, not a strip */
 @media (min-height:501px){:root:root .app .hud.hud .menubtn.menubtn{height:40px;min-height:40px;padding:0 14px 4px;font-size:var(--w3)}}
+/* --- World Builder, section 1 of docs/menu-work (2026-12-29) --- */
+/* New level, held upright on a phone: the picture stands over the word, so "Extra long" is the longest; the list of stages has a line of its own */
+@media (orientation:portrait) and (max-width:640px) and (max-height:700px){
+  :root:root .screen.screen.screen .bmake .bsizes .btn.btn.btn{flex-direction:column;gap:5px}
+  #screen#screen .bmake .bsizes .blen{height:20px;margin-top:18px}
+  #screen#screen .bmake .bsizes .blen::before{height:18px}
+  #screen#screen .bmake .bsizes .blen::after{margin-bottom:7px}
+}
+@media (orientation:portrait) and (max-width:640px){
+  #screen#screen#screen .bmake:not(.bfirst):has(>.bcopyrow){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
+  #screen#screen#screen .bmake:not(.bfirst):has(>.bcopyrow)>:is(h2,.bmk,.bsizes){grid-column:1/-1}
+  #screen#screen#screen .bmake>.bcopyrow{display:contents}
+  #screen#screen#screen .bmake>.bcopyrow>select{grid-column:1/-1}
+  #screen#screen#screen .bmake:has(>.bcopyrow) :is(#bCopyGo,#bTourGo){width:100%;margin:0;justify-content:center;text-align:center}
+}
+/* the bar on top: the candle is as high as the other pictures, so all the words stand on one line */
+:root:root:root .stage.buildmode .btools:not(.teach) .brow:first-child .btool.btool[data-tool] .candle-ico{margin:10px 0}
+:root:root:root .stage.buildmode .btools.ph.ph .phgrid #bDone{padding-left:13px}
+@media (orientation:landscape) and (max-width:740px),(orientation:portrait) and (max-width:380px){:root:root:root .stage.buildmode .btools.ph.ph .phgrid #bDone{padding-left:9px}}
+/* "Menu" beside the building screen and in a match is a whole button, not a strip */
+@media (min-height:501px){:root:root .app .hud.hud .menubtn.menubtn{height:40px;min-height:40px;padding:0 14px 4px;font-size:var(--w3)}}
+/* the name of an own world or track is a field one can hit, and looks like the other words of the page */
+#screen#screen#screen .scrhead :is(#kwName,#kpName){height:46px;min-height:44px;box-sizing:border-box;padding:0 12px 3px;border:0;border-radius:0;background:var(--deck);box-shadow:var(--edge4);color:var(--gof);font:700 var(--w2)/1.2 var(--display)!important;letter-spacing:0;text-align:left;text-overflow:ellipsis}
+@media (max-height:500px){#screen#screen#screen .scrhead :is(#kwName,#kpName){height:42px;min-height:40px}}
+@media (max-width:379px){#screen#screen#screen .scrhead :is(#kwName,#kpName){padding:0 7px 3px}}
+/* cards of 160 px on the smallest phone: the place alone on the picture, every button 40 high */
+@media (orientation:landscape) and (max-width:640px) and (max-height:350px){
+  :root:root .screen.screen.screen .buildgrid.buildgrid.buildgrid{padding-bottom:0}
+  :root:root .screen.screen.screen .buildgrid.buildgrid .bcard.bcard.bcard>canvas{height:40px}
+  :root:root .screen.screen.screen .bcard.bcard .bcardbtns .bdots.bdots.bdots{width:40px;height:40px;min-height:40px}
+  :root:root .screen.screen.screen .bcard.bcard :is(input,b).bname.bname.bname{height:40px;line-height:38px;margin-top:0}
+  :root:root .screen.screen.screen .bcard.bcard .bcardbtns.bcardbtns.bcardbtns{padding:0 8px 6px}
+  :root:root .screen.screen.screen .bcmake.bcmake .btn.btn.btn.btn{min-height:40px}
+  :root:root .screen.screen.screen .buildgrid.buildgrid>.bcard.bcmake.bcmake.bcmake{gap:3px;padding:1px 6px}
+  #screen#screen#screen .bcard>.tiny .bsz{display:none}
+  #screen#screen#screen .buildgrid .bcard>.tiny{left:3px;top:3px;max-width:calc(100% - 48px);padding:1px 3px 2px;letter-spacing:-.2px;white-space:normal;line-height:1.1;max-height:34px;text-wrap:balance}
+}
+@media (orientation:portrait) and (max-width:350px){#screen#screen#screen .bmake>.bcopyrow>select{padding-inline:7px 2px;font-size:var(--w3)!important}#screen#screen#screen .bmake:has(>.bcopyrow)>.bmk{font-size:var(--w3)!important}}
+/* the shelf of pieces: every group a name over its cards, small groups side by side; --c cards in a row */
+.stage .bpanel.xmore{--c:9;--g:9px}
+@media (max-width:999px){.stage .bpanel.xmore{--c:6;--g:7px}}
+@media (orientation:landscape) and (max-width:620px){.stage .bpanel.xmore{--c:5}}
+@media (orientation:portrait) and (max-width:640px){.stage .bpanel.xmore{--c:3}}
+@media (orientation:portrait) and (max-width:345px){.stage .bpanel.xmore{--c:2}}
+:root:root:root .stage .bpanel.xmore .xbody:has(>.xgrp){display:flex;flex-wrap:wrap;align-content:flex-start;align-items:flex-start;gap:clamp(8px,1.6vh,16px) var(--g)}
+.stage .bpanel.xmore .xgrp{flex:none;min-width:0;width:calc((100% + var(--g)) * min(var(--n),var(--c)) / var(--c) - var(--g) - .05px)}
+:root:root:root .stage .bpanel.bpanel.xmore .xgrp>h4{margin:0 0 7px;line-height:1.1;white-space:nowrap}
+:root:root:root .stage .bpanel.bpanel.xmore .xgrp>.xgrid{display:flex;flex-wrap:wrap;gap:var(--g)}
+:root:root:root .stage .bpanel.bpanel.xmore .xgrp .xcard.xcard{flex:0 0 calc((100% + var(--g)) / min(var(--n),var(--c)) - var(--g) - .05px);box-sizing:border-box;min-width:0;min-height:0;padding:7px 4px 9px;gap:5px;justify-content:flex-start}
+:root:root:root .stage .bpanel.bpanel.xmore .xgrp .xcard>b{display:block;line-height:1.1;text-wrap:balance}
+:root:root:root .stage .bpanel.bpanel.xmore .xgrp .xcard canvas.xico{width:48px;height:48px;border-radius:0;box-shadow:0 0 0 2px #120a24}
+:root:root:root .stage .bpanel.bpanel.xmore .xgrp .xcard .mkico{display:grid;place-items:center;width:48px;height:48px;line-height:1}
+:root:root:root .stage .bpanel.bpanel.xmore .xgrp .xcard .mkico .ep{width:40px;height:40px}
+@media (min-width:1600px) and (min-height:900px){:root:root:root .stage .bpanel.bpanel.xmore .xgrp .xcard :is(canvas.xico,.mkico){width:96px;height:96px}:root:root:root .stage .bpanel.bpanel.xmore .xgrp .xcard .mkico .ep{width:80px;height:80px}}
+:root:root .stage .bpanel .xlock .ep{width:20px;height:20px}
+:root:root .stage .bpanel.xmore .xpgs .bopt{min-width:44px;padding-inline:0;justify-content:center}
+:root:root .stage .bpanel.xmore .xpgs .bopt:disabled{opacity:1;filter:brightness(.6) saturate(.6)}
+:root:root .stage .bpanel.xmore .xpgn{color:#fff;font:700 var(--w3)/1 var(--display)}
+:root:root .stage .bpanel.xmore>.xpgs{align-self:center}
+@media (orientation:landscape){.stage .bpanel.xmore .xhead .xpgs{margin-left:auto}}
+@media (orientation:portrait) and (max-width:640px){:root:root:root .stage.buildmode.phbuild .bpanel.bpanel.xmore .xhead .bopt.bopt{padding-inline:7px;white-space:nowrap}}
+@media (orientation:landscape) and (max-height:350px){:root:root:root .stage .bpanel.bpanel.xmore{gap:5px;padding:8px 12px 6px}:root:root:root .stage .bpanel.xmore .xbody:has(>.xgrp){row-gap:6px;padding-block:2px 0}:root:root:root .stage .bpanel.bpanel.xmore .xgrp>h4{margin-bottom:4px;line-height:1}:root:root:root .stage .bpanel.bpanel.xmore .xgrp .xcard.xcard{padding:4px 3px 5px;gap:3px}:root:root:root .stage .bpanel.bpanel.xmore .xgrp .xcard :is(canvas.xico,.mkico){width:36px;height:36px}:root:root:root .stage .bpanel.bpanel.xmore .xgrp .xcard .mkico .ep{width:34px;height:34px}}
+@media (min-width:1000px) and (min-height:600px) and (max-height:800px){:root:root:root .stage .bpanel.xmore .xbody:has(>.xgrp){row-gap:7px}:root:root:root .stage .bpanel.bpanel.xmore .xgrp>h4{margin-bottom:5px;line-height:1}:root:root:root .stage .bpanel.bpanel.xmore .xgrp .xcard.xcard{padding:4px 4px 6px;gap:4px}}
+@media (min-width:1000px) and (min-height:801px) and (max-width:1599px),(orientation:portrait) and (min-width:700px) and (min-height:900px){:root:root:root .stage .bpanel.bpanel.xmore .xgrp .xcard :is(canvas.xico,.mkico){width:72px;height:72px}:root:root:root .stage .bpanel.bpanel.xmore .xgrp .xcard .mkico .ep{width:60px;height:60px}}
+@media (max-width:345px){:root:root:root .stage.buildmode.phbuild .bpanel.bpanel.xmore .xhead .bopt.bopt{padding-inline:5px;white-space:normal}:root:root:root .stage.buildmode.phbuild .bpanel.bpanel.xmore .xhead{gap:4px}}
+:root:root .stage .bpanel .xrow.locked{padding-right:40px}
+@media (orientation:portrait) and (max-width:640px),(orientation:landscape) and (max-width:620px){:root:root:root .stage .bpanel.bpanel.xmore .xbody>.xgrid:has(>.xf){grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:var(--g)}:root:root:root .stage .bpanel.bpanel.xmore .xcard.xf{padding:5px 3px 7px;gap:3px;min-height:0}:root:root:root .stage .bpanel.bpanel.xmore .xcard.xf canvas[data-foeico]{width:45px;height:39px}}
+@media (max-width:345px){:root:root:root .stage.buildmode.phbuild .bpanel.bpanel.xmore .xtabs .bopt.bopt:last-child{width:min-content}}
+@media (orientation:portrait) and (min-width:700px) and (min-height:1000px){:root:root:root .stage .bpanel.bpanel.xmore .xgrp .xcard :is(canvas.xico,.mkico){width:96px;height:96px}:root:root:root .stage .bpanel.bpanel.xmore .xgrp .xcard .mkico .ep{width:80px;height:80px}}
+/* his own world on the smallest phone: the buttons under the map in one row, on the same page; a button that is off is dark, not see-through */
+#screen#screen .kwbar .btn:disabled{opacity:1;filter:brightness(.6) saturate(.6)}
+#screen#screen .kwbar .btn.ghost{background:var(--deck)}
+@media (orientation:landscape) and (max-width:640px){
+  #screen#screen#screen .kwscr>.kwmap{flex:1 1 90px;min-height:90px}
+  #screen#screen#screen .kwscr>.kwbar{flex-wrap:nowrap;gap:9px;min-height:0;padding-bottom:4px}
+  #screen#screen#screen .kwscr>.kwbar>.btn.small{min-width:0;min-height:42px;margin:0;padding:0 8px 6px;font-size:var(--w3)!important;white-space:nowrap}
+  #screen#screen#screen .kwscr>.kwbar>.btn.small:not(#kwHelp) .ep{display:none}
+  #screen#screen#screen .kwscr>.kwbar>b{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--w3)}
+  #screen#screen#screen .kwmap>.kwtip{top:6px;bottom:auto}
+}
+@media (orientation:landscape) and (max-height:350px){:root:root:root .stage .bpanel.bpanel.xmore .xcard.xf{padding:3px 3px 5px;gap:2px}:root:root:root .stage .bpanel.bpanel.xmore .xcard.xf canvas[data-foeico]{width:38px;height:33px}:root:root:root .stage .bpanel.bpanel.xmore .xcard.xf>:is(b,small){line-height:1.1!important}}
+:root:root .stage .bpanel .xsay.over{box-shadow:0 0 0 3px #120a24,0 6px 0 3px rgba(10,6,24,.45);padding:8px 12px}
+/* the makers and the ready-made rules on a big screen: they share the width, the pictures are as big as on the shelf */
+@media (min-width:1000px) and (min-height:600px){
+  :root:root:root .stage .bpanel.xmore .xbody.mkall{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 26px;align-items:start}
+  :root:root:root .stage .bpanel.xmore .xbody.mkall .xgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  :root:root:root .stage .bpanel.xmore .xbody.mkall .mfar{grid-column:1/-1}
+  :root:root:root .stage .bpanel.xmore .xbody.mkall .mfar .xgrid{grid-template-columns:repeat(9,minmax(0,1fr))}
+  :root:root:root .stage .bpanel.xmore .xbody.mkall .xcard{min-height:124px;gap:8px}
+  :root:root:root .stage .bpanel.xmore .xbody.mkall .xcard canvas.xico{width:72px;height:72px}
+  :root:root:root .stage .bpanel.xmore .xbody.mkall .xcard .mplus{font-size:44px;line-height:1.3}
+  :root:root:root .stage .bpanel.xmore .xgrid.rready{grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+  :root:root:root .stage .bpanel.xmore .xgrid.rready .xcard{min-height:150px;gap:10px;justify-content:flex-start;padding:16px 6px 10px}
+  :root:root:root .stage .bpanel.xmore .xgrid.rready .mkico{width:64px;height:64px;display:grid;place-items:center}
+  :root:root:root .stage .bpanel.xmore .xgrid.rready .mkico .ep{width:60px;height:60px}
+}
+/* the empty folders: one middle line for sign, name and words; the sign is the drawn one (its letter under it stays hidden) */
+#screen#screen#screen#screen .bmake.bfirst.bfirst>.bmk{align-self:center!important;text-align:center!important;text-wrap:balance}
+#screen#screen#screen#screen .bico .ep{font-size:0!important}
+@media (min-width:1000px) and (min-height:600px){:root:root:root .stage .bpanel.xmore .xbody.mkall>section:not(.mfar){grid-column:auto}}
+/* "Save and leave" whole at 390: the signs of all of them stand 4 px further left */
+@media (orientation:portrait) and (min-width:381px) and (max-width:420px){:root:root:root .stage.buildmode .btools.ph.ph .phgrid .phb:not(.phsw),:root:root:root .stage.buildmode .btools.ph.ph .phgrid #bDone{padding-inline:9px 6px;gap:8px}:root:root:root .stage.buildmode .btools.ph.ph .phgrid .phsw{padding-left:9px;gap:8px}}
+/* the look of a level on the smallest phone: Done stands beside the title, so all of it fits */
+@media (orientation:landscape) and (max-height:350px){
+  :root:root:root .stage.buildmode .bpanel.lookp.lookp{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:start;gap:5px 8px;padding:7px 11px 8px}
+  :root:root:root .stage.buildmode .bpanel.lookp.lookp[hidden]{display:none}
+  :root:root:root .stage.buildmode .bpanel.lookp.lookp>*{grid-column:1/-1}
+  :root:root:root .stage.buildmode .bpanel.lookp.lookp>h3{grid-area:1/1;align-self:center;margin:0}
+  :root:root:root .stage.buildmode .bpanel.lookp.lookp>#blOk{grid-area:1/2;width:auto;min-width:86px}
+  :root:root:root .stage.buildmode .bpanel.lookp.lookp .pltwo{margin:0}
+}
+/* rules: on upright phones "Done" ran out of the panel; the tabs go without their signs there */
+@media (orientation:portrait) and (max-width:420px){
+  :root:root:root .stage .bpanel.rl .mkhead>*{flex:none}
+  :root:root:root .stage .bpanel.rl .mkhead>.rgap{flex:1 1 0}
+  :root:root:root .stage .bpanel.rl .mkhead .xtabs .ep{display:none}
+  :root:root:root .stage .bpanel.rl .mkhead .xtabs .bopt{padding-inline:clamp(5px,2.6vw,10px)}
+}
+@media (orientation:landscape) and (max-height:350px){
+  :root:root:root .stage .bpanel.rl #rlBody:has(>.rready){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;align-content:start}
+  :root:root:root .stage .bpanel.rl #rlBody:has(>.rready)>*{grid-column:1/-1;margin:0}
+  :root:root:root .stage .bpanel.rl #rlBody:has(>.rready)>.rlist:empty{display:none}
+  :root:root:root .stage .bpanel.rl #rlBody:has(>.rready)>.tiny:first-child{grid-area:1/1}
+  :root:root:root .stage .bpanel.rl #rlBody:has(>.rready)>.tiny:first-child~.btnrow{grid-area:1/2}
+  :root:root:root .stage .bpanel.rl #rlBody>.rready{gap:7px}
+  :root:root:root .stage .bpanel.rl #rlBody>.rready .xcard{min-height:70px;padding-block:3px}
+}
+@media (orientation:portrait) and (max-width:420px){:root:root:root .stage .bpanel.rl .mkhead>#cdOk{margin-left:auto}}
+@media (orientation:portrait) and (max-width:345px){:root:root:root .stage .bpanel.rl .mkhead .xtabs .bopt{padding-inline:4px}:root:root:root .stage .bpanel.rl .mkhead .xtabs{gap:3px}}
+#screen#screen#screen#screen .bone.bone>.bmk{text-align:center!important;align-self:center;justify-self:center}
 /* ==== HOME CSS END ==== */
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
 .hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
 @media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
 @media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
