@@ -221,7 +221,7 @@ function builderMenu() {
       const k = all.indexOf(b), own = LV[b.theme].place;
       return '<li class="bcard"><canvas width="180" height="60" data-thumb="' + k + '" aria-hidden="true"></canvas>' +
         '<input class="bname" data-k="' + k + '" maxlength="24" value="' + escAttr(b.name) + '" aria-label="Level name">' +
-        '<span class="tiny">' + (own === b.name ? bSizeName(b) + bBadges(b) : escAttr(own) + '<span class="bsz"> · ' + bSizeName(b) + bBadges(b) + '</span>') + '</span>' +
+        '<span class="tiny">' + (own === b.name ? '' : escAttr(own) + ' · ') + bSizeName(b) + bBadges(b) + '</span>' +
         '<span class="bcardbtns"><button class="btn small go" type="button" data-play="' + k + '">▶ Play</button> <button class="btn small" type="button" data-edit="' + k + '">🔨 Build</button> <button class="btn small bdots" type="button" data-more="' + k + '" aria-expanded="false" aria-label="More for ' + escAttr(b.name) + '">•••</button></span>' +
         '<span class="bcardmore"><button class="btn small" type="button" data-share="' + k + '">📤 Share</button> <button class="btn small" type="button" data-move="' + k + '">' + (bFolder === 'done' ? '↩ Work on it' : '✅ Finished') + '</button> ' +
         (isNew(b) || full ? '' : '<button class="btn small" type="button" data-renew="' + k + '">✨ New copy</button> ') + '<button class="btn small bdel" type="button" data-del="' + k + '">Delete</button> <button class="btn small ghost" type="button" data-less>◀ Back</button></span></li>';
@@ -1378,41 +1378,7 @@ function xOptsBind(bt) {
 
 /* ---- the + More panel: pieces, enemies, what Kinan can do ---- */
 let xTab = 'pieces';
-const xLock = '<i class="xlock" aria-hidden="true">🔒</i>';
-/* one group of pieces: its name over its cards; --n says how many, so small groups stand side by side in one row (bside.css) */
-const xGroup = (name, cards) => '<div class="xgrp" style="--n:' + cards.length + '"><h4>' + name + '</h4><div class="xgrid">' + cards.join('') + '</div></div>';
-/* the shelf in pages, like every other page of the game (2026-12-29: it scrolled, and a row of cards was cut in half at the bottom): only whole rows show, ◀ 1 / 3 ▶ turns them.
-   Nothing is taken off the page, the part of the next row that would peep out is cut off (clip-path) */
-let xPg = null;
-function xPages(p) {
-  const v = $('.xbody', p), bar = document.createElement('div'), end = document.createElement('i'); bar.className = 'xpgs'; end.className = 'xend';
-  bar.innerHTML = '<button type="button" class="bopt" data-xpg="-1" aria-label="Page before">◀</button><span class="xpgn" role="status"></span><button type="button" class="bopt" data-xpg="1" aria-label="Next page">▶</button>';
-  let starts = [0], ends = [0], at = 0, H = 0, from = [0, 0], wheelAt = 0;
-  const show = (k) => {
-    at = Math.max(0, Math.min(starts.length - 1, k)); if (starts.length < 2) return;
-    v.scrollTop = starts[at]; v.style.clipPath = 'inset(0 0 ' + Math.max(0, H - (ends[at] - starts[at])).toFixed(1) + 'px 0)';
-    $('.xpgn', bar).textContent = (at + 1) + ' / ' + starts.length; $('[data-xpg="-1"]', bar).disabled = !at; $('[data-xpg="1"]', bar).disabled = at === starts.length - 1;
-  };
-  const lay = () => {
-    const was = at, rows = [], lines = []; v.classList.remove('paged'); v.style.clipPath = ''; end.remove(); v.scrollTop = 0; bar.hidden = true; starts = [0]; ends = [0]; at = 0;
-    if (v.scrollHeight <= v.clientHeight + 2) return;
-    if (innerWidth > innerHeight) $('.xhead', p).insertBefore(bar, $('#xClose', p)); else p.appendChild(bar);
-    bar.hidden = false; v.classList.add('paged'); H = v.clientHeight; const top = v.getBoundingClientRect().top;
-    const boxes = $$('.xcard,.xrow,h4,p', v).map((e) => { const q = e.getBoundingClientRect(); return { t: q.top - top, b: q.bottom - top, h: e.tagName === 'H4' }; }).filter((q) => q.b > q.t).sort((q, r) => q.t - r.t);
-    for (const r of boxes) { const l = rows[rows.length - 1]; if (l && Math.abs(l.t - r.t) < 6) { l.b = Math.max(l.b, r.b); l.h = l.h && r.h; } else rows.push(r); }
-    rows.forEach((r, i) => { if (i && rows[i - 1].h) lines[lines.length - 1].b = r.b; else lines.push({ t: r.t, b: r.b }); });   /* a name goes with its first row */
-    if (!lines.length) return;
-    let s = 0; ends = []; lines.forEach((l, i) => { if (i && l.b + 3 > s + H) { ends.push(Math.min(lines[i - 1].b + 3, l.t - 2.6)); s = Math.max(0, Math.ceil(l.t - 3)); starts.push(s); } }); ends.push(lines[lines.length - 1].b + 3);
-    end.style.height = H + 'px'; v.appendChild(end); show(was);   /* (room under the last row, so the last page can begin where it wants) */
-  };
-  $$('[data-xpg]', bar).forEach((x) => x.addEventListener('click', () => { SFX.click(); show(at + Number(x.dataset.xpg)); }));
-  v.addEventListener('scroll', () => { if (starts.length < 2 || Math.abs(v.scrollTop - starts[at]) < 2) return; let k = 0; starts.forEach((s, j) => { if (v.scrollTop >= s - 2) k = j; }); show(k); });   /* (Tab went to a card of another page) */
-  v.addEventListener('wheel', (e) => { if (starts.length < 2) return; e.preventDefault(); if (Math.abs(e.deltaY) < 4 || e.timeStamp - wheelAt < 260) return; wheelAt = e.timeStamp; show(at + Math.sign(e.deltaY)); }, { passive: false });
-  v.addEventListener('touchstart', (e) => { const t = e.touches[0]; from = [t.clientX, t.clientY]; }, { passive: true });
-  v.addEventListener('touchend', (e) => { const t = e.changedTouches[0], dx = t.clientX - from[0], dy = t.clientY - from[1], d = Math.abs(dx) > Math.abs(dy) ? dx : dy; if (starts.length > 1 && Math.abs(d) > 40) { if (e.cancelable) e.preventDefault(); show(at + (d < 0 ? 1 : -1)); } });
-  xPg = { v: v, lay: lay, at: () => at, go: show }; lay(); requestAnimationFrame(() => { if (v.isConnected) lay(); });   /* (once more when the drawn icons stand in their places) */
-}
-window.addEventListener('resize', () => { if (xPg && xPg.v.isConnected) requestAnimationFrame(xPg.lay); });
+const xLock = '<i class="xlock" aria-hidden="true"></i>';
 function xMorePanel(tab) {
   const B = G.builder, b = B.b;
   if (!isNew(b)) {   /* a level from before: it stays on the first engine */
@@ -1428,10 +1394,10 @@ function xMorePanel(tab) {
   const tabs = [['pieces', 'Pieces'], ['foes', 'Enemies'], ['moves', 'Kinan\'s moves']];
   let body = '';
   if (xTab === 'pieces') {
-    body = (powerOn() || bPhone() ? xGroup('Basics', BTOOLS.filter((t) => powerOn() || PHTOOLS.indexOf(t.id) < 0).map((t) => '<button type="button" class="xcard' + (B.tool === t.id ? ' on' : '') + '" data-basic="' + t.id + '"><span class="mkico">' + t.icon + '</span><b>' + t.name + '</b></button>')) : '') + XGROUPS.filter((g) => g !== 'Makers' || !powerOn()).map((g) => xGroup(g, XTOOLS.filter((t) => t.group === g).map((t) => {
+    body = (powerOn() || bPhone() ? '<h4>Basics</h4><div class="xgrid">' + BTOOLS.filter((t) => powerOn() || PHTOOLS.indexOf(t.id) < 0).map((t) => '<button type="button" class="xcard' + (B.tool === t.id ? ' on' : '') + '" data-basic="' + t.id + '"><span class="mkico">' + t.icon + '</span><b>' + t.name + '</b></button>').join('') + '</div>' : '') + XGROUPS.filter((g) => g !== 'Makers' || !powerOn()).map((g) => '<h4>' + g + '</h4><div class="xgrid">' + XTOOLS.filter((t) => t.group === g).map((t) => {
       const ok = xOpen(t.id), wrapped = !ok && book.xonly[t.id] && !(t.id in MAKER_AT) && !xmasOpen();
-      return '<button type="button" class="xcard' + (ok ? '' : ' locked') + (B.tool === t.id ? ' on' : '') + '" data-piece="' + t.id + '"' + (ok ? '' : '') + '>' + (wrapped ? '<span class="xgift">🎁</span>' : xIconTag(t.id)) + '<b>' + (wrapped ? '???' : t.name.replace(/\w+-\w+/, '<span class="nb">$&</span>')) + '</b>' + (ok ? '' : xLock) + '</button>';
-    }))).join('');
+      return '<button type="button" class="xcard' + (ok ? '' : ' locked') + (B.tool === t.id ? ' on' : '') + '" data-piece="' + t.id + '"' + (ok ? '' : '') + '>' + (wrapped ? '<span class="xgift">🎁</span>' : xIconTag(t.id)) + '<b>' + (wrapped ? '???' : t.name) + '</b>' + (ok ? '' : xLock) + '</button>';
+    }).join('') + '</div>').join('');
   } else if (xTab === 'foes') {
     const seen = new Set(Object.keys(book.first).filter((k) => /^foe:/.test(k)).map((k) => k.slice(4))); for (const k of book.met) if (/^foe:/.test(k)) seen.add(k.slice(4));
     const list = Object.keys(FOE).filter((k) => seen.has(k) || book.all), open = list.filter((k) => xOpen('foe:' + k)), shut = list.filter((k) => !xOpen('foe:' + k));
@@ -1441,11 +1407,8 @@ function xMorePanel(tab) {
     body = '<p class="tiny">What Kinan can do in this level.</p>' + xMoveRows();
   }
   const p = bPanel('<div class="xhead"><div class="xtabs">' + tabs.map((q) => '<button type="button" class="bopt' + (xTab === q[0] ? ' on' : '') + '" data-tab="' + q[0] + '">' + q[1] + '</button>').join('') + '</div><button type="button" class="bopt go" id="xClose">Close</button></div><p class="xsay" id="xSay" role="status"></p><div class="xbody">' + body + '</div>');
-  p.classList.add('xmore'); xIconsIn(p); xPages(p); $('.xbody', p).addEventListener('pointerdown', () => $('#xSay', p).classList.remove('show'));
-  const say = (h, el2) => { SFX.pop(); const q = $('#xSay', p); q.innerHTML = '🔒 ' + h; q.classList.add('show', 'over');
-    /* it lies over the shelf, away from the card he pressed, so nothing jumps; the next press or a few seconds take it away */
-    const v = xPg.v, c = el2 && el2.getBoundingClientRect(), b = v.getBoundingClientRect(), up = c && c.top + c.height / 2 > b.top + b.height / 2; q.style.top = up ? v.offsetTop + 'px' : ''; q.style.bottom = up ? '' : p.clientHeight - v.offsetTop - v.offsetHeight + 'px';
-    clearTimeout(xPg.t); xPg.t = setTimeout(() => q.classList.remove('show'), 6000); if (el2) { el2.classList.remove('no'); void el2.offsetWidth; el2.classList.add('no'); } };
+  p.classList.add('xmore'); xIconsIn(p);
+  const say = (h, el2) => { SFX.pop(); const q = $('#xSay', p); q.innerHTML = '🔒 ' + h; q.classList.add('show'); if (el2) { el2.classList.remove('no'); void el2.offsetWidth; el2.classList.add('no'); } };
   $('#xClose', p).addEventListener('click', () => { SFX.click(); bPanelClose(); });
   $$('[data-tab]', p).forEach((x) => x.addEventListener('click', () => { SFX.click(); xMorePanel(x.dataset.tab); }));
   $$('[data-shut]', p).forEach((x) => x.addEventListener('click', () => say(xHint(x.dataset.shut), x)));
@@ -1459,7 +1422,7 @@ function xMorePanel(tab) {
     SFX.click(); const k = x.dataset.pick; B.recent = [k].concat(B.recent.filter((q) => q !== k)).slice(0, 6); B.foe = k; B.tool = 'foe'; bPanelClose(); builderToolbar(); bTourCheck();
     toast('<b>' + escAttr(anyFoe(k)) + '</b> ' + (FOE[k] && FOE_DOES[FOE[k].beh] || '') + '. Tap where it goes!', 1800);
   }));
-  xMovesBind(p, () => { const k = xPg.at(); xMorePanel(); xPg.go(k); }, say);
+  xMovesBind(p, () => { const y = p.querySelector('.xbody').scrollTop; xMorePanel(); $('#bPanel .xbody').scrollTop = y; }, say);
 }
 const xStart = (id) => (id === 'rules' ? RL.panel() : MK.start(id));
 function xMoveRows() { const b = G.builder.b; return XMOVES.map((m) => { const ok = xOpen('mv:' + m.id), on = !!b.x.mv[m.id]; return '<button type="button" class="xrow' + (ok ? '' : ' locked') + '" data-mv="' + m.id + '" aria-pressed="' + on + '"><span class="xsw' + (on ? ' on' : '') + '"></span><span><b>' + m.name + '</b><small>' + (ok ? m.say : xHint('mv:' + m.id)) + '</small></span>' + (ok ? '' : xLock) + '</button>'; }).join('') +
@@ -1730,8 +1693,8 @@ function lessonWon(b) {
     '.xgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}' +
     '.xcard{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:76px;padding:5px 3px;background:#1c1f42;border:2px solid var(--panel2);border-radius:8px;color:var(--text);font:inherit;font-size:12px;line-height:1.15;cursor:pointer;text-align:center;touch-action:pan-y}' +
     '.stage .xcard canvas.xico{width:40px;height:40px}.stage .xcard canvas[data-foeico]{width:60px;height:52px;image-rendering:pixelated}.xcard small{font-size:11px;color:var(--dim)}.xcard.on{border-color:var(--gold);background:#2b2d5a}' +
-    '.xcard.locked .xico{filter:saturate(.5) brightness(.8)}.xcard.locked b{color:var(--dim)}.xq,.xgift{font-size:26px;line-height:40px;color:var(--dim)}' +
-    '.xlock{position:absolute;right:5px;top:5px;font:16px/1 sans-serif}.xlock .ep{display:block;width:20px;height:20px;margin:0}.xrow .xlock{top:50%;margin-top:-10px;right:10px}.xbody.paged{overflow:hidden;flex:1 1 0}.xsay.over{position:absolute;left:14px;right:14px;z-index:4;margin:0;pointer-events:none}.xend{display:block;flex:0 0 100%;grid-column:1/-1}.xpgs{display:flex;align-items:center;gap:6px;flex:none}.xpgs[hidden]{display:none}.nb{white-space:nowrap}.xpgn{min-width:3em;text-align:center}' +
+    '.xcard.locked .xico{filter:grayscale(1) brightness(.55)}.xcard.locked b{color:var(--dim)}.xq,.xgift{font-size:26px;line-height:40px;color:var(--dim)}' +
+    '.xlock{position:absolute;right:5px;top:9px;width:12px;height:9px;background:var(--gold);border-radius:2px}.xlock::before{content:"";position:absolute;left:2px;top:-6px;width:4px;height:5px;border:2px solid var(--gold);border-bottom:0;border-radius:4px 4px 0 0}' +
     '.xsay{display:none;background:#2b2d5a;border-radius:6px;padding:5px 8px;font-size:13px;flex:none}.bpanel .xsay.show{display:block}' +
     '.xrow{position:relative;display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin:0 0 5px;padding:8px 10px;min-height:48px;background:#1c1f42;border:2px solid var(--panel2);border-radius:8px;color:var(--text);font:inherit;cursor:pointer}.xrow b,.xrow small{display:block}.xrow small{font-size:12px;color:var(--dim);line-height:1.25}.xrow.locked .xsw{opacity:.35}' +
     '.xsw{flex:none;width:38px;height:22px;border-radius:11px;background:#3a3d66;position:relative}.xsw::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff}.xsw.on{background:var(--mint)}.xsw.on::after{left:19px}' +

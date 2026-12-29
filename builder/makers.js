@@ -418,7 +418,7 @@ const KINDS = [['foes', 'foemaker', 'My enemies', 'New enemy'], ['pows', 'powmak
 function makersPanel() {
   const b = nowB(); open = { k: 'makers' }; stop();
   const mine = (k) => list(k).map((q) => '<button type="button" class="xcard" data-own="' + k + ':' + q.id + '">' + picTag(k + ':' + q.id, 44, 38) + '<b>' + escAttr(clean(q.name, 16) || '?') + '</b></button>').join(''), R = BO.roomOf(b);
-  const plus = (key, id, label) => { const ok = X.open(key); return '<button type="button" class="xcard mnew' + (ok ? '' : ' locked') + '" data-new="' + id + '">' + (id === 'boss' ? X.iconTag('boss') : '<span class="mplus">+</span>') + '<b>' + label.replace('power-up', '<span class="nb">power-up</span>') + '</b>' + (ok ? '' : '<i class="xlock" aria-hidden="true">🔒</i>') + '</button>'; };
+  const plus = (key, id, label) => { const ok = X.open(key); return '<button type="button" class="xcard mnew' + (ok ? '' : ' locked') + '" data-new="' + id + '">' + (id === 'boss' ? X.iconTag('boss') : '<span class="mplus">+</span>') + '<b>' + label + '</b>' + (ok ? '' : '<i class="xlock"></i>') + '</button>'; };
   const far = X.touring() ? [] : [['boss', 'boss']].concat(KINDS).filter((q) => X.open(q[1])).reduce((a, q) => a.concat(elsewhere(q[0])), []);
   const p = shell('<div class="mkhead"><h3>🛠 Makers</h3><button type="button" class="bopt go" id="cdOk">Close</button></div><p class="xsay" id="xSay" role="status"></p><div class="xbody mkall"><section><h4>My boss</h4><div class="xgrid">' + plus('boss', 'boss', b.x.boss ? (R ? 'Change ' : 'Put down ') + escAttr(BO.norm(b.x.boss).name) : 'New boss') + '</div></section>' +
     KINDS.map((q) => '<section><h4>' + q[2] + '</h4><div class="xgrid">' + mine(q[0]) + plus(q[1], q[0], q[3]) + '</div></section>').join('') +
