@@ -21,3 +21,5 @@ Branch `claude/charming-davinci-nsjmwy`. Never push to main or another branch.
 - Never skip or weaken a test to get green. Scripts write to a file; read only failures and the last lines.
 - Tools: `PLAYWRIGHT_BROWSERS_PATH=/root/pwb KVM_PORT=<own port> npx playwright test <specs> --project=desktop-chromium --trace off` in `app/`. Unit: `npx vitest run`, types: `npx tsc --noEmit`. No `playwright install`.
 - Finish: update the table, commit (with the attribution lines the session gives), push.
+- From 2026-12-29 on, the usage rules: small jobs in the main session; no helper waits over 4 minutes (it hands back the command and what a pass looks like); batch; long output to a file; test what changed, the full run once for the version that goes live; the report for the Inspector ends with "ready to judge": name, what it is, where, exact version, and no scores.
+- Section 4 is done by the main session, no helper.
