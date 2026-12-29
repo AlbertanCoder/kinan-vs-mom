@@ -222,7 +222,9 @@ test('the name of a race is never under the faces', async ({ page }) => {
 });
 test('on Easy the rivals of the story wait for somebody who steers', async ({ page }) => {
   await garage(page, { ...CH3, race: { ...WON10 }, seen: { ...CH3.seen, four: 1 } }); await hush(page);
-  const soft = await page.evaluate(() => { const g = (window as any).__k11; g.freeze(true); (window as any).M.go(9); const K = g.kart.raw(); for (let k = 0; k < 90; k++) g.step(10, { left: k % 2 === 0, right: k % 2 === 1 }); const s = [g.kart.soft(), K.karts[K.me].place]; g.freeze(false); return s; });
+  const soft = await page.evaluate(() => { const g = (window as any).__k11; g.freeze(true); (window as any).__kartGas = true; (window as any).M.go(9); const K = g.kart.raw(); for (let k = 0; k < 90; k++) g.step(10, { left: k % 2 === 0, right: k % 2 === 1 });   /* gas: with a keyboard he stood at the start line all the while (only by touch the car goes by itself), and that passed for the wrong reason */
+    const s = [g.kart.soft(), K.karts[K.me].prog]; g.freeze(false); return s; });
+  expect(soft[1], 'he drives').toBeGreaterThan(900);
   expect(soft[0]).toBeGreaterThan(0.1);
 });
 
