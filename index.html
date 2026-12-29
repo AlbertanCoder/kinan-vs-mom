@@ -40408,15 +40408,15 @@ function spFilmOver() { const id = L && L.levelId; if (!isSpace(id) || !spFilm(s
 /* THE YELLOW MESSAGES (Worlds 19 and 20): at one flag of nine levels he can send one up to Glitchy: a joke, what it's like here, or sorry. Whoever runs on sends none, and
    misses nothing. What he chose is kept (progress.yellow, { 0: 'joke', ... }) and comes back at the end of the rope (levels/lab/w20-hello.js has the same words: change both) */
 const SP_YELLOW = {
-  '19-1': [0, 1, 'I found one sock. It says the other one\'s still looking.', 'There are eleven couches here, and not one TV.', 'Sorry I put my toque over the globe.'],
-  '19-2': [1, 1, 'Knock knock. Who\'s there? Mitten. Mitten who? Mitten you a lot.', 'Everybody loses mittens. Even the ones on strings.', 'Sorry I didn\'t come and look with you.'],
-  '19-3': [2, 1, 'I got hit by a couch. I took it sitting down.', 'Was that you laughing?', 'I should\'ve asked who was sad.'],
-  '19-4': [3, 2, 'Dad found all forty-seven sockets. We have to call them by their names now.', 'Dad says it\'s the dust. There\'s no dust.', 'Nobody took you. You went to help. I should\'ve been proud.'],
-  '19-5': [4, 1, 'This book\'s forty years late. It says a dog ate the library.', 'The books in here are ticklish.', 'I should\'ve asked you. I never asked you anything.'],
-  '19-6': [5, 9, '...I haven\'t got one right now.', 'It\'s really quiet.', 'Please listen to a yellow one. Just one. Please.'],
+  '19-1': [0, 109, 'I found one sock. It says the other one\'s still looking.', 'There are eleven couches here, and not one TV.', 'Sorry I put my toque over the globe.'],
+  '19-2': [1, 175, 'Knock knock. Who\'s there? Mitten. Mitten who? Mitten you a lot.', 'Everybody loses mittens. Even the ones on strings.', 'Sorry I didn\'t come and look with you.'],
+  '19-3': [2, 130, 'I got hit by a couch. I took it sitting down.', 'Was that you laughing?', 'I should\'ve asked who was sad.'],
+  '19-4': [3, 95, 'Dad found all forty-seven sockets. We have to call them by their names now.', 'Dad says it\'s the dust. There\'s no dust.', 'Nobody took you. You went to help. I should\'ve been proud.'],
+  '19-5': [4, 70, 'This book\'s forty years late. It says a dog ate the library.', 'The books in here are ticklish.', 'I should\'ve asked you. I never asked you anything.'],
+  '19-6': [5, 201, '...I haven\'t got one right now.', 'It\'s really quiet.', 'Please listen to a yellow one. Just one. Please.'],
   '19-7': [6, 4, 'I climbed up a million keys. The door was open.', 'I can see your nest from here. It looks warm.', 'You had my name up. I saw it.'],
-  '20-1': [7, 1, 'It\'s so dark that I said sorry to a chimney. It was very nice about it.', 'There\'s snow. There are footprints. I hope that one of them\'s you.', 'I\'m nearly there. You don\'t have to do anything.'],
-  '20-3': [8, 1, 'Knock knock. ...The owl just said shhh. It\'s a very long joke.', 'They won\'t tell me what they\'re hiding. I know how that is.', 'I\'m coming anyway. Even if it\'s no.']
+  '20-1': [7, 65, 'It\'s so dark that I said sorry to a chimney. It was very nice about it.', 'There\'s snow. There are footprints. I hope that one of them\'s you.', 'I\'m nearly there. You don\'t have to do anything.'],
+  '20-3': [8, 83, 'Knock knock. ...The owl just said shhh. It\'s a very long joke.', 'They won\'t tell me what they\'re hiding. I know how that is.', 'I\'m coming anyway. Even if it\'s no.']
 }, SP_KINDS = ['joke', 'here', 'sorry'];
 const spYellows = () => { const y = progress.yellow || {}; return Object.keys(y).map(Number).sort((a, b) => a - b).map((n) => [y[n], n]); };
 let spYell = null;   /* { L, x, t, on } */
@@ -40424,7 +40424,7 @@ function spYellOff() { const b = $('#spYell'); if (b) b.remove(); if (spYell) sp
 /* once a frame in a space level: after its flag, as soon as nobody is talking and he stands on something */
 function spYellTick() {
   const Y = SP_YELLOW[spKey(L.levelId)]; if (!Y) return;
-  if (!spYell || spYell.L !== L) { spYellOff(); const f = L.s2.cps.filter((q) => q.x > 8 * T); spYell = { L: L, x: (f[Math.min(f.length - 1, Y[1])] || { x: 1e9 }).x, t: 0, on: 0, done: 0 }; }
+  if (!spYell || spYell.L !== L) { spYellOff(); const f = L.s2.cps.filter((q) => q.x > 8 * T); spYell = { L: L, x: (Y[1] > 30 ? f.reduce((a, q) => (!a || Math.abs(q.x - Y[1] * T) < Math.abs(a.x - Y[1] * T) ? q : a), null) : f[Math.min(f.length - 1, Y[1])] || { x: 1e9 }).x,   /* a column (over 30), or which flag it is */ t: 0, on: 0, done: 0 }; }
   const S = spYell; if (S.done || L.cleared) { if (S.on) spYellOff(); return; }
   if (!S.on) {
     if (P.x < S.x) return; if (P.x > S.x + 34 * T) { S.done = 1; return; }
