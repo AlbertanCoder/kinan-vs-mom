@@ -19,7 +19,8 @@ The whole score is close to the plain average of the other five. Finding a game 
 1. **Words are shrunk until they fit.** There is no smallest size. On a phone held sideways (844 x 390) the share of words under 14 px is 86% on Pick a stage, 80% on Pick a track, 80% on the building screen, 56% on Pick a ride and 49% on Pick a fighter.
 2. **Too many sizes.** 22 different word sizes across the pages, 12 of them on Pick a fighter alone. Nothing tells the eye what is a title, a button or a note.
 3. **Too much at once.** The pages with the smallest words are the ones that try to show everything: 14 stages, 13 tracks, 28 buttons while building.
-4. **Words that need explaining.** "More", "Here", "Light", "Easy / Power".
+4. **Two letters read as another one.** Found on 29 December: the pixel font's own small c is almost shut, so "Pick" read as "Piok" and "10 locked" as "10 looked". Its a is an o with a tail. Both stand on every page, at every size.
+5. **Words that need explaining.** "More", "Here", "Light", "Easy / Power".
 
 ## Why the pages do not match
 
@@ -30,6 +31,7 @@ The whole score is close to the plain average of the other five. Finding a game 
 ## The rules from now on
 
 - Three word sizes on a phone: title 20 px, button 16 px, note 14 px. Nothing under 14 px. If it does not fit, it is cut or moved, never shrunk.
+- On a tablet and a laptop also three: 34, 21 and 17 px. (There were 18, from 12 to 37.)
 - Two button heights on a phone: 44 px and 52 px.
 - A phone page shows at most about 12 things to press. The rest is one tap away, behind a word that says what is there.
 - One pause menu for every game: same buttons, same order.
@@ -40,4 +42,5 @@ The whole score is close to the plain average of the other five. Finding a game 
 2. Done: the pick pages (fighter, stage, ride, track) and every other menu page on a phone use three word sizes: 14, 16 and a title. Locked stages and tracks stand behind one card. A test keeps it that way on four phone sizes.
 3. Done: one pause menu. Resume, then the same six buttons in the same six places in a level, a race and a fight: Restart, the way out, the game's own one, Settings, How to play, All games. "More" is gone. The World Builder has four of them, and its help shows the first steps on the level he is building.
 4. Done: the world map uses the same word sizes. A level's number is not said twice any more, and on a phone the map shows only the place, the candles and MENU. His belt is on the map's menu, and what he saves for is in the shop.
-5. Then one new blind review, not one after every step.
+5. Done: the same three sizes on tablets and laptops, and a clear c and a in the game's letters.
+6. Then one new blind review, not one after every step.

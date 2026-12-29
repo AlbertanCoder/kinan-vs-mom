@@ -11,6 +11,7 @@ G = {
  'F': "#####|#....|#....|####.|#....|#....|#....", 'G': ".####|#....|#....|#..##|#...#|#...#|.####", 'J': "..###|...#.|...#.|...#.|...#.|#..#.|.##..",
  'L': "#....|#....|#....|#....|#....|#....|#####", 'T': "#####|..#..|..#..|..#..|..#..|..#..|..#..", 'S': ".####|#....|#....|.###.|....#|....#|####.", 'Z': "#####|....#|...#.|..#..|.#...|#....|#####",
  'e': ".....|.....|.###.|#...#|#####|#....|.####",
+ 'a': ".....|.....|.###.|....#|.####|#...#|.####", 'c': ".....|.....|.####|#....|#....|#....|.####",   # (c read as o: "Piok", "looked"; a as an o with a tail)
  '(': "..#|.#.|#..|#..|#..|.#.|..#", ')': "#..|.#.|..#|..#|..#|.#.|#..",   # (the font's own read as { and })
 }
 def make(w):
@@ -34,7 +35,7 @@ def make(w):
 rng = ','.join('U+%x' % ord(c) for c in sorted(G))
 css = ''.join("@font-face{font-family:'Pixelify Sans';font-style:normal;font-weight:%d;font-display:block;unicode-range:%s;src:url(data:font/woff2;base64,%s) format('woff2')}" % (w, rng, make(w)) for w in (400, 700))
 p = sys.argv[1]; t = open(p, encoding='utf-8').read()
-line = '/* KV Clear (tools/font/clear.py): 2 5 7 B C E F G J L S T Z e ( ), easy to tell apart */' + css
+line = '/* KV Clear (tools/font/clear.py): 2 5 7 B C E F G J L S T Z a c e ( ), easy to tell apart */' + css
 if '/* KV Clear' in t: t = re.sub(r'/\* KV Clear.*', lambda m: line, t, count=1)
 else:
     m = re.search(r"@font-face\{font-family:'Pixelify Sans'.*\n", t); t = t[:m.end()] + line + '\n' + t[m.end():]
