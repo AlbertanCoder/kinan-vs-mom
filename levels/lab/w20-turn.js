@@ -273,8 +273,11 @@
   var ORDER = ['lander', 'twist', 'seven', 'cheese', 'nest', 'stilt', 'walter', 's16', 's17', 's18', 's19', 's20', 'page', 'pink'], LONG = { lander: 324, twist: 324, seven: 324, cheese: 297, nest: 324, stilt: 351, walter: 351, page: 324, pink: 330 };
   function won(k) { if (B.won) return !!B.won(k); try { var p = JSON.parse(window.localStorage.getItem('kinan-remaster-v1') || '{}'); return !!(p.space && p.space[k]); } catch (e) { return false; } }
   function hang(S) { if (S.list) return; S.list = ORDER.filter(function (n) { return n[0] !== 's' || n.length !== 3 || won(n.slice(1) + '-secret'); }); S.at = {}; S.cx = -0.7; S.pi = 0; S.sf = null; S.hushT = 0; }
+  /* on a phone that is held upright a whole picture would be as small as a stamp: there the camera goes near, and looks to where something happens. [frame, x in the picture, how near] */
+  var FOCUS = { lander: [[0, 112], [86, 112], [116, 196], [196, 196], [226, 112]], twist: [[0, 112], [76, 150], [170, 150], [214, 184]], seven: [[0, 150], [104, 150], [140, 100], [290, 200]], cheese: [[0, 100], [62, 100], [84, 198], [150, 198], [176, 100], [230, 100], [250, 198]], nest: [[0, 100], [90, 100], [130, 196]], stilt: [[0, 140]], walter: [[0, 100], [24, 100], [44, 196], [122, 196], [140, 110], [170, 110], [184, 196]], s17: [[0, 150]], s19: [[0, 108], [88, 108], [120, 196]], page: [[0, 98], [62, 98], [84, 202]], pink: [[0, 150, 1.5]] };
+  function focus(S, n, t) { var L = FOCUS[n] || [[0, 98], [30, 98], [(LONG[n] || 216) - 50, 202]], i = 0, x, z; while (i + 1 < L.length && L[i + 1][0] <= t) i++; x = L[i][1]; if (!FOCUS[n] && i === 1) x = lerp(98, 202, ease(L[1][0], L[2][0], t)); z = L[i][2] || 1.96; if (S.foc == null) { S.foc = x - 150; S.fz = z; } S.foc += (x - 150 - S.foc) * 0.05; S.fz += (z - S.fz) * 0.05; }
   SH.line = {
-    cam: function (t, tall, S) { return [(S.cx || 0) * STEPX, tall ? -22 : -4, tall ? 1.32 : 1]; },
+    cam: function (t, tall, S) { return [(S.cx || 0) * STEPX + (tall ? S.foc || 0 : 0), tall ? -16 : -4, tall ? S.fz || 1.96 : 1]; },
     draw: function (g, t, S, V) {
       var u = clamp((S.cx || 0) / Math.max(1, S.list.length - 1), 0, 1), X0 = V.x0, i, q = function (a, b, c) { return u < 0.5 ? mix(a, b, u * 2) : mix(b, c, u * 2 - 1); };
       grad(g, V.x0, V.y0, V.w, V.h, [[0, q('#0c1038', '#3c4a9c', '#6fb0ec')], [0.45, q('#28307a', '#8a74b8', '#b0d8f8')], [0.62, q('#6a5a9c', '#f0a0a0', '#fff0d0')], [0.7, q('#a878a0', '#ffc890', '#fff6e0')], [1, q('#a878a0', '#ffc890', '#fff6e0')]]); stars(g, V.x0, V.y0, V.w, V.h * 0.6, 1 - clamp(u * 1.7, 0, 1)); { var sx = V.x0 + V.w * 0.72, sy = 96 - u * 74; glow(g, sx, sy, 150, '#ffe0a0', 0.25 + u * 0.4); if (u > 0.45) { disc(g, '#fff0c0', sx, sy, 15); disc(g, '#fffbe8', sx, sy, 12); } }
@@ -293,7 +296,7 @@
   var PICS_STEPS = ORDER.map(function (n, i) {
     return [null, LONG[n] || 216, 'line', function (S, k) {
       hang(S); var at = S.list.indexOf(n); if (at < 0) { S.pass = 1; return; } S.fade = 0; if (i === 0) S.white = 1 - ease(0, 40, k); else S.white = 0;
-      if (k === 0) { S.c0 = S.cx; S.at[n] = 0; } var c = lerp(S.c0, at, ease(0, 40, k)); S.cv = clamp((c - S.cx) * 20, -1, 1); S.cx = c; for (var q in S.at) S.at[q]++; if (k < 26) S.at[n] = 0; songTick(S); var t = S.at[n];
+      if (k === 0) { S.c0 = S.cx; S.at[n] = 0; } var c = lerp(S.c0, at, ease(0, 40, k)); S.cv = clamp((c - S.cx) * 20, -1, 1); S.cx = c; for (var q in S.at) S.at[q]++; if (k < 26) S.at[n] = 0; songTick(S); var t = S.at[n]; focus(S, n, t);
       if (n === 'lander' && t === 62) { tone(70, 0.4, 0.2, 'sine', 40); B.haptic(10); } if (n === 'seven' && t === 100) { tone(300, 0.06, 0.1, 'square', 200); noise(0.05, 1500, 0.12); } if (n === 'twist' && t === 168) { tone(300, 0.14, 0.08, 'triangle', 180); } if (n === 'twist' && t === 80) noise(1.2, 600, 0.06); if (n === 'stilt' && t === 178) F.cue(0); if (n === 'nest' && t === 262) tone(1568, 0.6, 0.06); if (n === 'walter' && (t > 24 && t < 114 || t > 176 && t < 250) && t % 5 === 0) tone(1300 + hash(t, 2) % 400, 0.02, 0.018, 'square');
       if (n === 'pink' && t === 218) { tone(2093, 0.9, 0.12, 'sine'); tone(3136, 0.6, 0.04, 'sine'); } if (n === 'pink') { if (t > 214) S.hushT = 99; S.white = ease(296, 330, k); }
     }, 0];
