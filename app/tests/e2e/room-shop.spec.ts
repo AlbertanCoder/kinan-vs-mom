@@ -49,7 +49,7 @@ test('a thing is a shadow until its castle is beaten; the first tap shows it, th
   await page.reload(); await page.waitForFunction(() => (window as any).__k11 && (window as any).KinanLevels?.ready);
   await expect(page.locator('#nextUp')).toHaveText('Light-up shoes: 270 more');
   /* (2026-12-28: the front page shows only his candles; what he saves for stands on the map, and leads to the room) */
-  await page.locator('#startBtn').click(); await expect(page.locator('#owHost .km-canvas')).toBeVisible(); await expect(page.locator('#nextUp')).toBeVisible(); await page.locator('#nextUp').click(); await expect(spot(page, 'globe')).toHaveClass(/own/);
+  await page.locator('#startBtn').click(); await expect(page.locator('#owHost .km-canvas')).toBeVisible(); await expect(page.locator('#nextUp')).toBeHidden(); /* (2026-12-29: a phone's map has the place, the candles and MENU only) */ await page.setViewportSize({ width: 1180, height: 820 }); await expect(page.locator('#nextUp')).toBeVisible(); await page.locator('#nextUp').click(); await expect(spot(page, 'globe')).toHaveClass(/own/);
   expect(errors).toEqual([]);
 });
 

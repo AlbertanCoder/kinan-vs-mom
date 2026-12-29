@@ -10,7 +10,7 @@ async function open(page: any, more: object) {
   await page.goto(BASE); await page.waitForFunction(() => { const w = window as unknown as Any; return w.__k11 && w.KinanLevels && w.KinanLevels.ready; });
 }
 test('after a win: the sign opens the page with the thing it names, NEXT is still NEXT after the shop, and PLAY pressed on the way is kept', async ({ page }) => {
-  await page.setViewportSize({ width: 844, height: 390 }); await open(page, {});
+  await page.setViewportSize({ width: 1180, height: 820 }); await open(page, {});
   await page.evaluate(() => { const k = (window as unknown as Any).__k11; k.playLevel('1-1'); const w = k.petWorld(); w.P.x = w.L.goal.x - 40; for (let i = 0; i < 12 && !document.querySelector('#stage[hidden]'); i++) k.step(60, { right: true }); });
   const play = page.locator('#owPlay'); await expect(play).toHaveText('NEXT', { timeout: 30000 });
   await expect(page.locator('#nextUp')).toHaveText('Hard hat: you can buy it!'); await page.locator('#nextUp').click();

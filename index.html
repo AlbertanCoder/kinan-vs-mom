@@ -2047,7 +2047,7 @@ html:not(.navon) .menu #roomBtn{--c:#9a4c1a}html:not(.navon) .menu .mbig .mitem.
 :root:root .scrright .wallet{border-radius:0;background:none;padding:0 4px;font:700 21px/1 var(--display)}
 /* ---- the menu in a level: one yellow key and six under it, the rest behind More ---- */
 #menuMain #menuMore{display:none}
-:root:root .menu #menuBelt{display:none}
+:root:root .menu:not(.onmap) #menuBelt{display:none}
 :root:root #menuMain :is(.mbig,.msmall){flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:auto;gap:calc(var(--p)*4);height:auto;max-height:none;min-height:0;margin:0}
 :root:root #menuMain #menuMore.msmall{display:none}
 :root:root #menuMain .mitem{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;width:auto;height:auto;min-height:84px;max-height:none;margin:0;padding:6px 14px 14px 20px;font-size:23px;line-height:1.05;text-align:left;grid-column:auto;grid-row:auto}
@@ -3083,7 +3083,35 @@ html .app:has(.stage.buildmode.phbuild:not([hidden])) .hud{display:none}
 @media (max-width:340px) and (orientation:portrait){.screen.screen.screen :is(.howtabs,.shoptabs).bktabs{flex-wrap:wrap}}
 /* the films' shelves on an upright phone: two rows of four, words only */
 @media (max-width:499px) and (orientation:portrait){.screen.screen.screen .fmtabs.fmtabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.screen.screen.screen .fmtabs>.btn.btn{padding-inline:2px;min-width:0;width:auto;margin:0;justify-content:center;text-align:center}.screen.screen.screen .fmtabs>.btn .ep{display:none}.screen.screen.screen .fmtabs>.tiny.tiny{align-self:center;justify-self:center;margin:0;position:static}.screen.screen.screen .fmtabs>.tiny i{display:none}}
+/* Kinan's room on a short upright phone: the thing's name, its price and the button in one line, what it says under it; so the room itself stays big */
+@media (max-width:499px) and (max-height:700px) and (orientation:portrait){:is(#pk_,.screen) .roombar.roombar{grid-template-columns:minmax(0,1fr) auto auto;min-height:0;padding:7px 10px;gap:3px 10px;align-content:start}:is(#pk_,.screen) .roombar canvas{display:none}:is(#pk_,.screen) .roombar :is(.rbw,.rbgo){display:contents}:is(#pk_,.screen) .roombar #rbName{grid-area:1/1;align-self:center}:is(#pk_,.screen) .roombar #rbNeed{grid-area:1/2;align-self:center;font-size:var(--w3)}:is(#pk_,.screen) .roombar .btn.btn{grid-area:1/3;min-width:96px;min-height:44px;padding:2px 10px 6px}:is(#pk_,.screen) .roombar #rbLine{grid-area:2/1/3/-1;min-height:2.5em}}
+/* THE WORLD MAP in the same word sizes as the pages (docs/MENU_NOTES.md, step 4): --w1 PLAY, --w2 a button and the counter, --w3 what is said */
+html.mapfill:not(.mapbare):not(.mapowncount) .hud.hud.hud:has(~.screen.owmode:not([hidden]):not(.spmode)) #cnt.stat,html.mapfill .hud.hud.hud.hud:has(~.screen.owmode:not([hidden]):not(.spmode)) #menuBtn{font-size:var(--w2)!important}
+html.mapfill .hud.hud.hud:has(~.screen.owmode:not([hidden]):not(.spmode)) .stat.nextup.nextup:not([hidden]){font-size:var(--w3)!important}
+:root:root #owHost .km-btn.km-btn.km-btn{font-size:var(--w2)}:root:root #owHost .km-btn.km-play.km-play{font-size:var(--w1)}
+:root:root #owHost .km-cap.km-cap span,:root:root #owHost #storyLineMap.storysub.storysub,:root:root #owHost #storyLineMap.storysub.storysub b{font-size:var(--w3)}:root:root #owHost .km-cap.km-cap b{font-size:var(--w2)}
+/* phones: the place, the candles, MENU; the thing he saves for is in the shop */
+@media (max-width:499px),(max-height:499px){html.mapfill .hud.hud.hud:has(~.screen.owmode:not([hidden]):not(.spmode)) .stat.nextup.nextup.nextup{display:none}}
+@media (max-width:499px) and (orientation:portrait){:root:root #owHost .km-btn.km-play.km-play{font-size:20px}:root:root #owHost .km-btn.km-jump.km-jump{font-size:var(--w3);letter-spacing:0;min-width:58px;padding-inline:3px}}
+/* his belt, on the map's menu */
+:root:root .menu.onmap #menuBelt{display:flex;align-items:center;gap:8px;margin:0 60px 0 auto;padding:0;background:none;box-shadow:none;border:0;font:700 var(--w3)/1.2 var(--read);color:#fff1cf}
+:root:root #owHost .km-l.km-l .km-btn.km-btn.km-btn{font-size:26px}
 /* ==== HOME CSS END ==== */
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
 .hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
 @media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
 @media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
@@ -7345,8 +7373,8 @@ function owWords(s) {
   const k = owKind(s); if (k === 'travel') return ['', ''];
   const parts = String(s.name || '').split('  -  '), nm = parts[0].replace(/^(\d+-\d+|FORT|CASTLE|SECRET|BONUS)\s+/, '');
   const what = k === 'boss' ? 'The castle' : k === 'fort' ? 'The fort' : k === 'secret' ? 'A secret level' : k === 'bonus' ? 'The 3D bonus' : 'Level ' + (s.id || '');
-  if (k === 'level' && s.state !== 'locked' && s.state !== 'beaten' && s.built !== false) return [nm, 'Ready to play'];   /* (its number and its name stand on the sign right above) */
-  return [nm, what + (s.state === 'locked' ? ' · 🔒 beat the one before it first' : s.built === false ? ' · coming soon' : s.state === 'beaten' ? ' · ✅ beaten' + (goldenHas(s.id) || k !== 'level' ? '' : ', a golden candle is still hiding') : ' · ready to play')];
+  const how = s.state === 'locked' ? 'Beat the one before it first' : s.built === false ? 'Coming soon' : s.state === 'beaten' ? goldenHas(s.id) || k !== 'level' ? '✅ Beaten' : '✅ Beaten · golden candle missing' : 'Ready to play';
+  return [nm, k === 'level' ? how : what + ' · ' + how[0].toLowerCase() + how.slice(1)];   /* (a level's number and name stand on the sign right above: 2026-12-29, not said twice) */
 }
 function owMoved(n, at, b) {
   lookWarm(n);
@@ -7415,8 +7443,8 @@ function worldMapScreen(o) {
     window.KINAN.mount(host, {
       world: spot.w, at: spot.at, bonus: spot.b, annotate: owAnnotate, words: owWords, onMove: o.replay ? () => {} : owMoved, onPlay: owPlay, need3D: owNeed3D, beyond: () => { if (o.replay || !spaceOpen()) return false; spaceScreen(); return true; },   /* past World 15's castle: the Moon */
       candles: () => progress.wallet || 0, celebrate: o.celebrate, won: !!o.won || !o.replay && !o.spot && owWonAt === spotKey,
-      goal: () => { const n = innerWidth <= 640 && innerHeight > innerWidth ? nextBuy() : null; return n && { label: n.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase() + '  ' + (n.left ? n.left + ' MORE' : 'BUY IT!'), f: n.f }; },   onGoal: () => $('#nextUp').click(), /* what he saves for, where the top bar has no room for its sign (a phone held upright) */ notice: o.escape || o.ending ? null : o.notice,
-      belt: () => { const r = beltRank(), b = beltOf(r); return { label: beltLabel(r).toUpperCase().replace(' · ', '  '), color: b.color, dark: b.dark, tip: b.tip || null, stripes: b.stripes }; }   /* taekwondo: the belt in the top bar */
+      notice: o.escape || o.ending ? null : o.notice,
+      belt: () => { if (innerWidth < 500 || innerHeight < 500) return null; const r = beltRank(), b = beltOf(r); return {   /* (on a phone it stands in the map's menu: the map has room for the place's name only) */ label: beltLabel(r).toUpperCase().replace(' · ', '  '), color: b.color, dark: b.dark, tip: b.tip || null, stripes: b.stripes }; }   /* taekwondo: the belt in the top bar */
     });
     /* JUMP TO A LEVEL (2026-11-10): JUMP beside PLAY opens Menu › Jump to a level */
     const jr = host.querySelector('.km-r');
@@ -14187,7 +14215,7 @@ function menuPlaces(kind) {   /* 'level', 'race', 'fight', 'build', 'map' or 'xm
 }
 function menuRefresh() {
   const g = inGame();
-  menuEl.classList.toggle('racing', !!(g && kart)); menuPlaces(builder ? 'build' : !g ? jumpXmas() && xmasOpen() ? 'xmap' : 'map' : smash ? 'fight' : kart ? 'race' : 'level');
+  menuEl.classList.toggle('racing', !!(g && kart)); menuEl.classList.toggle('onmap', !g && owOn); menuPlaces(builder ? 'build' : !g ? jumpXmas() && xmasOpen() ? 'xmap' : 'map' : smash ? 'fight' : kart ? 'race' : 'level');
   if ((smash && smash.online && smash.online.role === 'client') || (kart && kart.online && kart.online.role === 'client')) $('#restartBtn').hidden = true;   /* a joined online player can't restart for the room */
   ['#restartBtn', ...CUP_WAYS].forEach((q) => sureOff($(q)));
   const way1 = $('#mapBtnP'), mb = way1; mb.textContent = g ? mb.textContent.replace(/^[^A-Za-z]+/, '') : 'World map';   /* (its picture is on the button: uiDress) */
