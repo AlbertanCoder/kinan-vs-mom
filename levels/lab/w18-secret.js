@@ -4,10 +4,10 @@
    so he runs a tune, an old walking song, once round (space/moon.js, THE HUMMING WOODS, ONCE ROUND).
      1  hold right, and it hums itself
      2  two of them are asleep, and they snore right through it: a big bounce goes over them
-     3  only four trees. So back and forth, with a big bounce over the one that isn't next
+     3  back and forth between two of them, and a big bounce over the sleeper
      4  the last line has a gap in it, and one tree that doesn't hum. It holds him, for two beats
-     *  and round again, with everybody singing. In the gap he hums it himself
-     gold: the other way, over the trees that giggle
+     *  and round again, with everybody singing. A big bounce wakes the old ones at the back. In the gap he hums it himself
+     gold: the other way, over the trees that giggle. You can see it from the log
    ============================================================================ */
 (function () {
   var W = 240, h = [], c; for (c = 0; c < W; c++) h.push(null);
@@ -18,7 +18,7 @@
       id: 'moon', name: 'THE HUMMING WOODS', cols: W, heights: h, solid: [], s2checkpoints: [], candles: [], tiles: {}, goldenCandle: { col: 20, row: 2 },
       moon: {
         party: true, ring: false, same: { cues: 160, at: [-30, 7], len: 60 },
-        groove: { hum: { deck: [-20, 250], deck2: [960, 1500], x: 440, y: 200, R: 384, arch: 1232, wood: 'G E G E A G E | F D z F D G z F D | E G A C | G E G E - E D C | o o' } },
+        groove: { hum: { deck: [-20, 250], deck2: [960, 1500], x: 440, y: 200, R: 408, arch: 1232, hi: [5, 10, 14, 20, 27], wood: 'G E G E A G E | F D z F D G z F D | G E z A G C | G E G E - E D C | o o' } },
         props: []
       },
       talk: [
