@@ -10,7 +10,7 @@
      G2 THE YELLOW RING                    it likes that one very much. And then it likes its own wing: round and round
      3  the noodle                         a string of fairy lights, and it slurps up all of it
      G3 BED                                it is full, and it goes to sleep in the air. The tin is very far off: swing, and kick it on the way forward
-     4  warm                               and all the light that it has eaten comes down on the town
+     4  warm                               full to the brim it sinks and sinks; two cold chimneys on the way (tug!), and then the warm one. And all the light that it has eaten comes down on the town
    The golden candle: let it have the wrong chimney, and look what is behind that.
    ============================================================================ */
 (function () {
@@ -18,7 +18,7 @@
   for (c = 0; c < W; c++) h.push(c < 41 ? 192 : null);
   var O = F.O, R = F.R, disc = F.disc, oval = F.oval, line = F.line, poly = F.poly, tone = F.tone, clamp = F.clamp, hash = F.hash;
   var MX = 48, HX = 4, HY = 24, LEN1 = 30, VK = 6.6, VS = 1.7, GK = 0.15, EL = 0.95;   /* its mouth, the leg that he hangs from, how long that is; how hard he kicks, how much a swing adds, how things fall, how steep */
-  var GOLD = '255,224,130';
+  var GOLD = '255,224,130', HIGH = 4.4;
 
   /* ---- THE MOTH: painted pixel by pixel, once ---- */
   var FUR = [[255, 253, 240], [255, 240, 204], [246, 218, 158], [222, 178, 116], [168, 120, 88]];
@@ -114,11 +114,11 @@
   /* one step of something that he kicked: it falls, and it leans a bit towards what could glow. Returns what it hit */
   function step(M, o) {
     var S = M.s, i, L, d, best = null, bd = F.B.easy ? 58 : 26; o.vy += GK; o.n++;
-    for (i = 0; i < S.L.length; i++) { L = S.L[i]; if (L.st !== 'dark' || L.no) continue; d = Math.hypot(L.x - o.x, L.y - o.y) - L.r; if (d < 5) { o.x += o.vx * 0.5; o.y += o.vy * 0.5; return L; } if (d < bd && (L.x - o.x) * o.vx > 0) { bd = d; best = L; } }
+    for (i = 0; i < S.L.length; i++) { L = S.L[i]; if (L.st !== 'dark' || L.no) continue; d = Math.hypot(L.x - o.x, L.y - o.y) - L.r; if (L.high && !(S.lift > 0 || o.up) && d >= 5) continue; if (d < 5) { o.x += o.vx * 0.5; o.y += o.vy * 0.5; return L; } if (d < bd && (L.x - o.x) * o.vx > 0) { bd = d; best = L; } }
     if (best && o.n > 14) { d = Math.max(1, Math.hypot(best.x - o.x, best.y - o.y)); o.vx += (best.x - o.x) / d * 0.34; o.vy += (best.y - o.y) / d * 0.5; }
     o.x += o.vx; o.y += o.vy; if (o.n > 6 && solidAt(M, o.x, o.y)) return 'roof'; if (o.y > 262 || o.n > 150) return 'deep'; return null;
   }
-  function shot(M, k, d, a0, w0) { var S = M.s, a = (a0 == null ? S.a : a0) * d, w = clamp((w0 == null ? S.w : w0) * d / 0.062, -0.5, 1), v = (k.id === 10 ? 5.5 : VK) + VS * w, e = clamp(EL + a * 0.3, 0.55, 1.3); return { x: k.x, y: k.y, vx: Math.cos(e) * v * d, vy: -Math.sin(e) * v, n: 0, k: k.k }; }
+  function shot(M, k, d, a0, w0) { var S = M.s, a = (a0 == null ? S.a : a0) * d, w = clamp((w0 == null ? S.w : w0) * d / 0.062, -0.5, 1), v = (k.id === 10 ? 5.5 : VK) + VS * w + (S.lift > 0 ? 1.7 : 0), e = clamp(EL + a * 0.3 + (S.lift > 0 ? 0.1 : 0), 0.55, 1.3); if (k.id === 5 && !(S.lift > 0)) v *= 0.74;   /* (a pot full of snow: too heavy, unless the moth lifts him at that moment) */ return { x: k.x, y: k.y, vx: Math.cos(e) * v * d, vy: -Math.sin(e) * v, n: 0, k: k.k }; }
   function reach(M) { var S = M.s, best = null, bd = F.B.easy ? 44 : 36; S.cans.forEach(function (k) { if (k.st !== 'on') return; var d = Math.hypot(k.x - S.kx, (k.y - S.ky - 8) * 0.9); if (d < bd) { bd = d; best = k; } }); return best; }
   function preview(M) { var S = M.s, k = reach(M); S.near = k; S.dots = null; S.aim = null; if (!k || !S.hang) return; var o = shot(M, k, F.B.P.face || 1), D = [], i, q = null; for (i = 0; i < 150 && !q; i++) { q = step(M, o); if (i % 5 === 3) D.push([o.x, o.y]); } S.dots = D; S.aim = q && q.id != null ? q : null; S.land = q; }
 
@@ -127,11 +127,12 @@
     var S = M.s, B = F.B; if (L.st === 'lit') return; L.st = 'lit'; L.t = 0; L.sh = 60; L.n = ++S.n; KIND[L.k].s(); F.ring(M, L.x, L.y + 4, { max: L.R * T, v: L.k === 'gong' ? 6 : 4.4, c: GOLD }); if (L.k !== 'snow') { F.chime(SCALE[S.note++ % SCALE.length], 1); for (var i = 0; i < 12; i++) B.part(L.x, L.y, { vx: Math.cos(i * 0.52) * 2.2, vy: Math.sin(i * 0.52) * 2.2, g: 0.02, life: 30, size: 2, color: i % 2 ? '#fff6b0' : '#ffffff', glow: true }); }
     B.haptic(12); if (L.on) L.on(M, L);
   }
+  var COLD = [[207.5, 8.6], [213, 7.4]];   /* chimneys that nobody has lit: column of the middle, top */
   var SCALE = [67, 64, 67, 64, 69, 67, 64, 65, 62, 65, 62, 67, 65, 62, 67];
   /* it goes dark again: the colour runs back to where the light was */
   function unpaint(M, x, y, r, a) { var g = M.mg, X = x / 4, Y = (y + M.mu * T) / 4, q = r / 4, k = g.createRadialGradient(X, Y, q * 0.7, X, Y, q); k.addColorStop(0, 'rgba(0,0,0,' + a + ')'); k.addColorStop(1, 'rgba(0,0,0,0)'); g.save(); g.globalCompositeOperation = 'destination-out'; g.fillStyle = k; g.fillRect(X - q, Y - q, q * 2, q * 2); g.restore(); }
   function forget(M, x, y, r) { var a = Math.floor((x - r) / T), b = Math.floor((x + r) / T), p = Math.floor((y - r) / T), q = Math.floor((y + r) / T); for (var j = p; j <= q; j++) for (var i = a; i <= b; i++) { var n = (j + M.up) * M.w + i; if (i >= 0 && i < M.w && n >= 0 && n < M.pt.length && Math.hypot(i * T + 8 - x, j * T + 8 - y) < r) M.pt[n] = 0; } }
-  function ooh(M, L) { var S = M.s, z = L.v > 4 ? 26 : L.v > 2 ? 17 : 13; S.mouth = 'ooh'; S.mt = 40 + L.v * 8; S.big = L.v > 4 ? 3 : 0; S.lidTo = L.v > 4 ? 0.02 : 0.3; if (!S.quiet) F.say(S.x + S.f * 40, S.y - 34, L.v > 4 ? 'OOOOOH.' : L.v > 2 ? 'Oooh.' : 'Ooh.', '#fff0b8', 54, z); tone(196, 0.5, 'sine', 0.1, L.v > 2 ? 330 : 262); }
+  function ooh(M, L) { var S = M.s, z = L.v > 4 ? 26 : L.v > 2 ? 17 : 13; S.mouth = 'ooh'; S.mt = 40 + L.v * 8; S.big = L.v > 4 ? 3 : 0; S.lidTo = L.v > 4 ? 0.02 : 0.3; if (L.v > 4) S.oohT = -99; if (!S.quiet && !(S.t - (S.oohT || -99) < 50)) F.say(S.x + S.f * 40, S.y - 34, L.v > 4 ? 'OOOOOH.' : L.v > 2 ? 'Oooh.' : 'Ooh.', '#fff0b8', 54, z); tone(196, 0.5, 'sine', 0.1, L.v > 2 ? 330 : 262); S.oohT = S.t; }
 
   /* ---- THE NOODLE: a string of fairy lights all over the town ---- */
   var KNOT = [[139, 4.65], [144, 7], [149.5, 5.5], [154, 0.5], [159, -5], [165, -8.5], [169.5, -5], [167, -0.5], [162.5, -3.5], [165.5, -9], [172, -10], [177, -4.5], [181, 2.5], [184.5, 6.4], [187.75, 6.65]], ROPE = null;
@@ -167,8 +168,8 @@
   F.level('20-fort', {
     init: function (M) {
       var S = M.s = { mode: 'sleep', t: 0, x: 19 * T, y: 12 * T - 26, vx: 0, vy: 0, f: 1, fa: 1, bob: 0, bv: 0, flap: 0, fv: 0.13, a: 0, w: 0, kx: 0, ky: 0, hang: 0, L: [], cans: [], fly: [], full: 0, n: 0, note: 0, lid: 1, lidTo: 1, mouth: 'sleep', mt: 0, home: 0, tg: null, eat: 0, near: null, dust: [], sx: 0, sy: 0, spx: 0, spy: 0, miss: 0, past: [], st: 0, chain: 0, hx: HX };
-      ST.forEach(function (q, i) { var y = q.top * T - 8; q.x = q.can * T; if (!q.post || 1) S.cans.push({ id: i, x: q.x, y: y, k: i === 10 ? 'pail' : CAN[i % CAN.length], st: 'on', t: 99 }); if (!q.no) light(M, i, q.k, q.x + 1.75 * T, (q.top - 4.35) * T, q.v, { main: 1, sway: q.sway, base: q.top * T, ax: 0 }); });
-      var by = function (id) { return S.L.filter(function (q) { return q.id === id; })[0]; }; S.by = by; by(4).base = 15 * T;
+      ST.forEach(function (q, i) { var y = q.top * T - 8; q.x = q.can * T; if (!q.post || 1) S.cans.push({ id: i, x: q.x, y: y, k: i === 10 ? 'pail' : CAN[i % CAN.length], st: i === 10 ? 'wait' : 'on', t: 99 }); if (!q.no) light(M, i, q.k, q.x + 1.75 * T, (q.top - 4.35) * T, q.v, { main: 1, sway: q.sway, base: q.top * T, ax: 0 }); });
+      var by = function (id) { return S.L.filter(function (q) { return q.id === id; })[0]; }; S.by = by; by(4).base = 15 * T; by(6).y -= HIGH * T; by(6).high = 1;
       /* the wrong chimney, and what is behind it */
       light(M, 'W', 'stack', 49 * T, 3 * T, 2.6, { no: 1 }); S.cans.push({ id: 'W', x: 50.75 * T, y: 7 * T - 8, k: 'can', st: 'on', t: 99 });
       light(M, 'G', 'round', 37.6 * T, 2.4 * T, 2.7, { on: function (M) { M.s.gold = F.B.gold(); if (M.s.gold) { M.s.gt = 0; } } });
@@ -183,7 +184,7 @@
     kick: function (M, d) {
       var S = M.s, B = F.B, P = B.P; if (S.mode === 'nap' && Math.abs(P.x - S.x) < 60) { F.say(S.x + 30, S.y - 30, '♥', '#ff8a9a', 60, 16); tone(262, 0.4, 'sine', 0.08, 330); S.pat = 30; return true; } if (!S.hang) return false;
       S.echo = M.t + 81; var k = reach(M); if (!k) { S.w += d * 0.02; return true; }
-      var z = S.past[Math.max(0, S.past.length - 4)] || S, o = shot(M, k, d, z.a, z.w); o.id = k.id; o.a = 0; k.st = 'gone'; k.t = 0; S.fly.push(o); tone(520, 0.06, 'square', 0.06, 200); tone(1200, 0.14, 'triangle', 0.05, 700); B.dust(k.x, k.y + 4, 5, 'rgba(255,255,255,.9)'); F.say(k.x, k.y - 12, k.k === 'boot' ? 'TONK' : 'TINK', '#ffe27a', 24, 10); S.w -= d * 0.012; return true;
+      var z = S.past[Math.max(0, S.past.length - 4)] || S, o = shot(M, k, d, z.a, z.w); o.id = k.id; o.a = 0; o.up = S.lift > 0; if (k.id === 5 && !o.up) F.say(k.x, k.y - 26, 'heavy!', '#ffc8a8', 40, 11); k.st = 'gone'; k.t = 0; S.fly.push(o); tone(520, 0.06, 'square', 0.06, 200); tone(1200, 0.14, 'triangle', 0.05, 700); B.dust(k.x, k.y + 4, 5, 'rgba(255,255,255,.9)'); F.say(k.x, k.y - 12, k.k === 'boot' ? 'TONK' : 'TINK', '#ffe27a', 24, 10); S.w -= d * 0.012; return true;
     },
     flip: function (M) { var S = M.s; if (!S.hang) return 0; var k = -S.a * (F.B.P.face || 1) / 6.2832; k = (k % 1 + 1) % 1; return k < 0.004 || k > 0.996 ? 0 : k; },
     cam: function (M) { var S = M.s; if (S.mode === 'sleep' || S.mode === 'nap') return null; var y = S.y - 90; if (M.yel && M.yel.on && M.yel.t < 200) y -= 46; if (S.tg && S.mode === 'fly') y += clamp((S.tg.y - S.y) * 0.3, -30, 24); return clamp(y, -M.up * T, 40); },
@@ -195,7 +196,7 @@
     front: function (M, g, ox, dark) { front(M, g, ox, dark); },
     mid: function (M, g, ox) { mid(M, g, ox); },
     over: function (M, g, ox) { over(M, g, ox); },
-    look: function (M) { var S = M.s; return { s: { mode: S.mode, home: S.home, x: +(S.x / T).toFixed(1), y: +(S.y / T).toFixed(1), kx: +(S.kx / T).toFixed(1), ky: +(S.ky / T).toFixed(1), a: +S.a.toFixed(2), w: +S.w.toFixed(3), eat: S.eat, tg: S.tg ? S.tg.id : null, near: S.near ? S.near.id : null, aim: S.aim ? S.aim.id : null, miss: S.miss, full: +S.full.toFixed(2), u: S.nood ? S.nood.u : 0, gold: S.gold ? [S.gold.x, S.gold.y, S.gold.got ? 1 : 0] : 0, cans: S.fly.length, fl: S.fly.map(function (o) { return [Math.round(o.x / T * 10) / 10, Math.round(o.y / T * 10) / 10, o.done || 0]; }), dz: S.dz, id: S.id, idw: S.pulls } }; }
+    look: function (M) { var S = M.s; return { s: { mode: S.mode, home: S.home, x: +(S.x / T).toFixed(1), y: +(S.y / T).toFixed(1), kx: +(S.kx / T).toFixed(1), ky: +(S.ky / T).toFixed(1), a: +S.a.toFixed(2), w: +S.w.toFixed(3), eat: S.eat, tg: S.tg ? S.tg.id : null, near: S.near ? S.near.id : null, aim: S.aim ? S.aim.id : null, miss: S.miss, full: +S.full.toFixed(2), u: S.nood ? S.nood.u : 0, gold: S.gold ? [S.gold.x, S.gold.y, S.gold.got ? 1 : 0] : 0, cans: S.fly.length, lift: S.lift || 0, cold: S.cold || 0, lz: S.lz || 0, ask: S.ask || 0, pail: S.cans.filter(function (k) { return k.id === 10; })[0].st, fl: S.fly.map(function (o) { return [Math.round(o.x / T * 10) / 10, Math.round(o.y / T * 10) / 10, o.done || 0]; }), dz: S.dz, id: S.id, idw: S.pulls } }; }
   });
   /* the light that would take him on from here */
   function next(M) { var S = M.s, id = S.home + 1; if (S.home === 7) return S.by(9); if (S.home === 9) return S.by('B'); if (S.home === 10) return S.by('T'); if (S.home === 8) return S.by(9); return S.by(id) || null; }
@@ -213,7 +214,7 @@
     MODE[S.mode](M);
     S.x += S.vx; S.y += S.vy;
     /* he pulls at its leg, or hangs heavy */
-    if (S.hang) { if (I.jumpBuf > 0) { I.jumpBuf = 0; if (!(S.tug > 0)) { S.tug = 20; S.tugs = (S.tugs || 0) + 1; S.bv = -3.1; S.fv = 0.5; S.nod = 0; tone(240, 0.2, 'triangle', 0.05, 420); B.SFX.whoosh && B.SFX.whoosh(); for (i = 0; i < 14; i++) glit(S, S.x - 40 + i * 6, S.y - 10, 1); } } }
+    if (S.hang) { if (I.jumpBuf > 0) { I.jumpBuf = 0; if (!(S.tug > 0)) { S.tug = 20; S.tugs = (S.tugs || 0) + 1; S.lift = B.easy ? 60 : 44; S.bv = -3.1; S.fv = 0.5; S.nod = 0; tone(240, 0.2, 'triangle', 0.05, 420); B.SFX.whoosh && B.SFX.whoosh(); for (i = 0; i < 14; i++) glit(S, S.x - 40 + i * 6, S.y - 10, 1); } } }
     if (S.tug > 0) S.tug--; S.bv += -S.bob * 0.006 + (S.hang && (I.down) ? 0.24 : 0); S.bv *= 0.93; S.bob = clamp(S.bob + S.bv, -52, 44);
     var my = S.y + S.bob + Math.sin(S.flap) * 2.5; S.my = my; var hx = S.x + S.hx * S.fa, hy = my + HY, ax = hx - (S.lhx == null ? hx : S.lhx) - (S.lvx || 0), ay = hy - (S.lhy == null ? hy : S.lhy) - (S.lvy || 0); if (S.lhx != null) { S.lvx = hx - S.lhx; S.lvy = hy - S.lhy; } S.lhx = hx; S.lhy = hy;
     if (S.hang) {
@@ -224,7 +225,7 @@
       /* over a roof his feet run along */
       var top = 999; for (i = -6; i <= 6; i += 6) for (var r = Math.max(-M.up, Math.floor((ky - 40) / T)); r < 15; r++) if (B.solid(Math.floor((kx + i) / T), r)) { top = Math.min(top, r * T); break; } S.run = 0; if (ky > top - 10.5) { ky = top - 10.5; S.run = 1; S.a *= 0.94; if (Math.abs(S.vx) > 0.5 && S.t % 6 === 0) { B.dust(kx, top, 1, 'rgba(230,242,255,.8)'); tone(300 + S.t % 4 * 40, 0.02, 'triangle', 0.02); } }
       S.past.push({ a: S.a, w: S.w }); if (S.past.length > 6) S.past.shift(); S.kx = kx; S.ky = ky; P.x = kx - 5; P.y = ky - 9; P.vx = 0; P.vy = -0.42; P.onGround = false; P.slam = null; P.slamCd = 9; P.coyote = 0; P.s2grabCd = 9; P.cuttable = false; P.springy = false; P.squash = 0; P.rideM = null; P.kickCd = 0; M.safe = null;
-      hangSame(M); preview(M); cans(M);
+      if (S.lift > 0) S.lift--; hangSame(M); preview(M); cans(M);
     } else { S.kx = P.x + 5; S.ky = P.y + 9; if (S.mode !== 'wake') cans(M); }
     /* the light that it carries, and the dust from its wings */
     var gl = 122 + S.full * 110 + Math.sin(S.t / 23) * 3; M.lamps.push({ x: S.x + S.fa * 20, y: my + 24, r: gl, a: 0.95 }, { x: S.x + S.fa * 12, y: my + 30, r: gl * 0.7, a: 0.8 });
@@ -270,9 +271,9 @@
       if (t > 60 && t < 96) S.f = 1; if (t === 128) { S.mode = 'fly'; S.f = 1; S.home = 0; S.st = 0; S.lidTo = 0.45; F.soon(1, 2); }
     },
     fly: function (M) {
-      var S = M.s, B = F.B, best = null, L, hq; S.L.forEach(function (q) { if (q.st === 'lit' && q.k === 'snow' && q.t > 330) { q.st = 'eaten'; unpaint(M, q.x, q.y, 50, 1); } if (q.st === 'lit' && !(q.k === 'end') && Math.abs(q.x - S.x) < (q === S.tg || q.k === 'gong' ? 24 : q.k === 'snow' ? 12 : 17.5) * T && (!best || q.v > best.v || q.v === best.v && q.n > best.n)) best = q; });
+      var S = M.s, B = F.B, best = null, L, hq; S.L.forEach(function (q) { if (q.st === 'lit' && q.k === 'snow' && q.t > 330) { q.st = 'eaten'; unpaint(M, q.x, q.y, 50, 1); } if (q.st === 'lit' && !(q.k === 'end') && !(q.k === 'snow' && S.home === 7) && Math.abs(q.x - S.x) < (q === S.tg || q.k === 'gong' ? 24 : q.k === 'snow' ? 12 : 17.5) * T && (!best || q.v > best.v || q.v === best.v && q.n > best.n)) best = q; });
       S.more = S.eat && best !== S.tg; if (best !== S.tg && !S.eat) { if (best) { S.linger = 0; if (S.tg && S.tg !== best && !S.eat) S.chain++; ooh(M, best); S.eat = 0; S.tst = 0; } S.tg = best; }
-      L = S.tg; var gx, gy, v = Math.min(2.5, (B.easy ? 1.45 : 1.85) + S.chain * 0.12);
+      L = S.tg; var gx, gy, v = Math.min(2.8, ((B.easy ? 1.45 : 1.85) + S.chain * 0.12) * (L && (L.id === 4 || L.id === 5 || L.id === 7) ? 1.45 : 1));
       if (L && L.k === 'gong') v = 2.5;
       if (L && L.id === 'B') { S.mode = 'noodle'; S.st = 0; S.eat = 0; F.soon(8, 9); return; }
       if (L) { S.tst++; if (Math.abs(L.x - S.x) > 34 && !S.eat) S.f = L.x > S.x ? 1 : -1; gx = L.x - S.f * MX; gy = L.y - 2; if (L.sway) { gx = L.x0 - S.f * MX; gy = L.y0 + 38; } if (Math.hypot(gx - S.x, gy - S.y) < 10 && !S.eat) { S.eat = 1; } if (S.eat) munch(M, L); }
@@ -305,14 +306,25 @@
       if (N.u >= n) { S.mode = 'fly'; S.quiet = 0; S.home = 10; S.tg = null; S.st = 0; S.vx *= 0.2; S.vy *= 0.2; S.w *= 0.25; S.a *= 0.5; var L = S.by(10); L.st = 'eaten'; S.mouth = 'puff'; S.mt = 70; S.burp = 44; S.by('B').st = 'eaten'; S.f = 1; }
     },
     /* the warmest chimney */
-    land: function (M) { var S = M.s, E = S.end, gx = E.x, gy = E.y - 20, d = Math.hypot(gx - S.x, gy - S.y), w = Math.min(2, d * 0.04 + 0.1); S.f = 1; S.hx += (46 - S.hx) * 0.03; S.lidTo = 0.7; S.vx += ((gx - S.x) / Math.max(1, d) * w - S.vx) * 0.07; S.vy += ((gy - S.y) / Math.max(1, d) * w - S.vy) * 0.07; if (d < 3) { S.mode = 'sit'; S.st = 0; S.vx = S.vy = 0; S.x = gx; S.y = gy; F.B.dust(E.x, E.y, 16, 'rgba(255,255,255,.95)'); tone(90, 0.4, 'sine', 0.14, 60); F.B.shake(2); } },
+    land: function (M) {
+      var S = M.s, B = F.B, I = B.input, E = S.end, i, C; S.f = 1; S.hx += (46 - S.hx) * 0.03; S.lidTo = S.brr > 0 ? 0 : 0.85; if (S.st === 1) { S.lz = 0; S.brr = 0; } if (S.st > 60 && S.st % 90 === 0 && !(S.brr > 0)) F.say(S.x + 40, S.y - 34, 'zzz', '#cfd8ff', 60, 10);
+      if (S.brr > 0) { S.brr--; S.vx *= 0.8; S.vy *= 0.8; if (S.brr === 0) { S.vy = -4.4; S.vx = 1.6; S.fv = 0.6; } return; }
+      /* so full that it only goes down. Whoever pulls gets a flap out of it */
+      if (S.tug === 19) { S.vy = -2.9; S.lz++; S.mouth = 'ooh'; S.mt = 16; }
+      var warm = Math.abs(S.x - E.x) < 10 && !(S.y > E.y - 10), to = E.x - S.x, want = clamp(to * 0.05, -1.35, 1.35) + ((I.right ? 1 : 0) - (I.left ? 1 : 0)) * 0.3; if (S.x > E.x + 8) want = Math.min(want, -0.4); S.vx += (want - S.vx) * 0.06; S.vy = Math.min(B.easy ? 0.6 : 0.85, S.vy + 0.07); if (S.y < 1.4 * T && S.vy < 0) S.vy *= 0.8;
+      for (i = 0; i < COLD.length; i++) { C = COLD[i]; if (S.vy > 0 && Math.abs(S.x - C[0] * T) < 26 && S.y + 20 > C[1] * T && S.y < C[1] * T) { S.y = C[1] * T - 20; S.vy = 0; S.brr = 46; S.cold = (S.cold || 0) + 1; F.say(S.x + 38, S.y - 32, ['BRRR!', 'C-c-cold.', 'Brrr. Not that one.'][Math.min(2, S.cold - 1)], '#a8d8ff', 60, 13); tone(900, 0.4, 'square', 0.02, 700); B.shake(2); B.dust(S.x, S.y + 20, 12, 'rgba(220,240,255,.95)'); S.mouth = 'ooh'; S.mt = 46; S.big = 1; return; } }
+      if (S.y > E.y - 21 && Math.abs(to) < 16 && S.vy >= 0) { S.mode = 'sit'; S.st = 0; S.vx = S.vy = 0; S.x = E.x; S.y = E.y - 20; S.tugs = 0; F.B.dust(E.x, E.y, 16, 'rgba(255,255,255,.95)'); tone(90, 0.4, 'sine', 0.14, 60); F.B.shake(2); return; }
+      if (S.y > E.y - 21 && S.vy > 0) { S.vy = 0; S.y = E.y - 21; if (Math.abs(to) > 16) S.vx = to > 0 ? 1.1 : -1.1; }   /* (it never touches the roof) */
+    },
     sit: function (M) {
       var S = M.s, B = F.B, P = B.P, t = S.st; S.vx = S.vy = 0; S.lidTo = t < 60 ? 0.7 : 1; S.fold = t > 24; if (t === 40) F.soon(12); if (t === 90) { S.mouth = 'sleep'; S.mt = 0; }
       /* and all of it comes down on the town */
-      if (t === 130) { S.rain = 1; tone(131, 3.4, 'sine', 0.12, 262); F.ring(M, S.x, S.y, { max: 44 * T, v: 5, c: GOLD }); S.L.forEach(function (q) { if (q.k !== 'snow' && q.k !== 'end') { q.st = 'lit'; q.n = 0; } }); S.L = S.L.filter(function (q) { return q.k !== 'snow'; }); B.shake(3); B.confetti(true); [60, 64, 67, 72, 76, 79, 84].forEach(function (n) { M.notes.push(n, 0); }); }
-      if (t > 130 && t < 300) { S.full = Math.max(0.12, S.full - 0.006); for (var i = 0; i < 3; i++) if (S.dust.length < 150) S.dust.push({ x: B.camX + Math.random() * B.W, y: B.camY - B.VT - 10, vx: 0, vy: 0.6 + Math.random(), t: 0, n: 260, p: Math.random() * 6, c: Math.floor(Math.random() * 4) }); }
-      if (t === 236) { M.mg.fillStyle = '#fff'; M.mg.fillRect(0, 0, M.mask.width, M.mask.height); for (i = 0; i < M.pt.length; i++) M.pt[i] = 1; for (i = 0; i < LEN; i++) if (!M.cols[i]) { M.cols[i] = 1; M.nc++; } M.finds.forEach(function (o) { if (!o.lit) { o.lit = 1; o.t = 0; } }); }
-      if (t === 200) F.soon(13, 14); if (t > 260 && M.said[14] && !B.line() && !M.cq.length && !S.drop) { S.drop = t; }
+      if (t === 96) { S.rain = 1; tone(131, 3.4, 'sine', 0.12, 262); F.ring(M, S.x, S.y, { max: 44 * T, v: 5, c: GOLD }); S.L.forEach(function (q) { if (q.k !== 'snow' && q.k !== 'end') { q.st = 'lit'; q.n = 0; } }); S.L = S.L.filter(function (q) { return q.k !== 'snow'; }); B.shake(3); B.confetti(true); [60, 64, 67, 72, 76, 79, 84].forEach(function (n) { M.notes.push(n, 0); }); }
+      if (t > 96 && t < 270) { S.full = Math.max(0.12, S.full - 0.006); for (var i = 0; i < 3; i++) if (S.dust.length < 150) S.dust.push({ x: B.camX + Math.random() * B.W, y: B.camY - B.VT - 10, vx: 0, vy: 0.6 + Math.random(), t: 0, n: 260, p: Math.random() * 6, c: Math.floor(Math.random() * 4) }); }
+      if (t === 200) { M.mg.fillStyle = '#fff'; M.mg.fillRect(0, 0, M.mask.width, M.mask.height); for (i = 0; i < M.pt.length; i++) M.pt[i] = 1; for (i = 0; i < LEN; i++) if (!M.cols[i]) { M.cols[i] = 1; M.nc++; } M.finds.forEach(function (o) { if (!o.lit) { o.lit = 1; o.t = 0; } }); }
+      if (S.tug === 19 && t > 60) { S.pull = (S.pull || 0) + 1; F.say(S.x + 44, S.y - 28, ['Mm.', 'Mm?', 'Mmmm.'][S.pull % 3], '#fff0b8', 34, 11); }
+      /* he pulls: may he have it back? */
+      if (!S.ask && (S.pull > 0 && t > 110 || t > 330)) { S.ask = t; F.soon(13, 14); } if (S.ask && t > S.ask + 60 && M.said[14] && !B.line() && !M.cq.length && !S.drop) { S.drop = t; }
       if (S.drop && t === S.drop + 14) { S.hang = 0; S.mode = 'nap'; P.vy = 0; M.same.hide = 0; M.same.x = S.sx; M.same.f = 12 * T; M.same.q = []; S.free = S.t; F.say(P.x + 5, P.y - 14, 'zip.', '#ffe27a', 40, 10); tone(1500, 0.16, 'sawtooth', 0.03, 500); }
     }
   };
@@ -332,7 +344,7 @@
     var L = next(M); if (L && L.st === 'eaten' && S.id % 60 === 59) L.st = 'dark'; if (S.home === 3 && S.id > 330 && S.by('W').st === 'eaten' && !S.linger) { S.by('W').st = 'dark'; lightUp(M, S.by('W')); S.id = 0; }
   }
   /* full, and warm, and tired: it sinks, until somebody pulls at its leg */
-  function doze(M) { var S = M.s; if (S.burp > 0) return 0; S.dz = S.dz || 0; if (S.tug === 19) { S.dz = Math.max(0, S.dz - 46); S.lidTo = 0.2; S.mouth = 'ooh'; S.mt = 26; S.pulls = (S.pulls || 0) + 1; F.say(S.x + 40, S.y - 34, ['Hm?', 'Ooh?', 'M awake.'][S.pulls % 3], '#fff0b8', 40, 11); if (S.pulls === 1) F.soon(11); } else { S.dz = Math.min(66, S.dz + (F.B.easy ? 0.2 : 0.42)); S.lidTo = S.dz > 14 ? 0.97 : 0.6; if (S.dz > 20 && S.t % 80 === 0) F.say(S.x + 40, S.y - 34, 'zzz', '#cfd8ff', 60, 10); } return S.dz; }
+  function doze(M) { var S = M.s; if (S.burp > 0) return 0; S.dz = S.dz || 0; if (S.tug === 19) { S.dz = Math.max(0, S.dz - 46); S.lidTo = 0.2; S.mouth = 'ooh'; S.mt = 26; S.pulls = (S.pulls || 0) + 1; F.say(S.x + 40, S.y - 34, ['Hm?', 'Ooh?', 'M awake.'][S.pulls % 3], '#fff0b8', 40, 11); if (S.pulls === 1) F.soon(11); } else { if (S.dz > 22) { var pl = S.cans.filter(function (k) { return k.id === 10; })[0]; if (pl.st === 'wait') { pl.st = 'on'; pl.t = 0; tone(1200, 0.1, 'triangle', 0.05, 1700); F.B.dust(pl.x, pl.y + 8, 6, 'rgba(255,255,255,.95)'); F.say(pl.x, pl.y - 16, 'clink', '#d4e2fa', 40, 10); } } S.dz = Math.min(66, S.dz + (F.B.easy ? 0.2 : 0.42)); S.lidTo = S.dz > 14 ? 0.97 : 0.6; if (S.dz > 20 && S.t % 80 === 0) F.say(S.x + 40, S.y - 34, 'zzz', '#cfd8ff', 60, 10); } return S.dz; }
 
   /* ---- PICTURES ---- */
   /* big round water tanks on thin legs, a long way off */
@@ -346,6 +358,8 @@
     var S = M.s, i, x, y;
     /* the wrong chimney: tall, thin, and hot */
     x = 49 * T - ox; if (F.seen(46 * T, 100)) { var W1 = S.by('W'), hot = W1.st === 'lit'; for (y = 3 * T + 12; y < 26 * T; y += 6) for (i = -14; i < 14; i += 7) R(g, dark ? '#0c1230' : ['#b8483c', '#a03c38', '#c8583f'][hash(i, y) % 3], x + i + (y / 6 % 2) * 2, y, 6, 5); R(g, dark ? '#1c2a58' : '#8a3338', x - 18, 3 * T + 6, 36, 8); R(g, dark ? '#24356c' : '#e0785a', x - 18, 3 * T + 6, 36, 2); if (!dark && hot) { oval(g, '#ff7a3a', x, 3 * T + 6, 13, 3); oval(g, '#ffe27a', x, 3 * T + 6, 9, 2); } }
+    /* two chimneys that nobody has lit: blue, with ice on them */
+    COLD.forEach(function (C, n) { var X = C[0] * T - ox, Y = C[1] * T; if (!F.seen(C[0] * T - 40, 80)) return; for (y = Y + 8; y < 26 * T; y += 6) for (i = -17; i < 14; i += 8) R(g, dark ? '#0c1230' : ['#5474b4', '#46649f', '#6486c4'][hash(i + n, y) % 3], X + i + (y / 6 % 2 | 0) * 2, y, 7, 5); R(g, dark ? '#1c2a58' : '#3a5490', X - 21, Y + 2, 42, 8); R(g, dark ? '#24356c' : '#a8c8f4', X - 21, Y + 2, 42, 2); F.icicles && !dark && [-18, -4, 8].forEach(function (q, k) { F.icicles(g, X + q, Y + 10, k + n * 5, 2); }); oval(g, dark ? '#18234c' : '#ffffff', X, Y + 2, 19, 3); });
     /* the tin: a tank as big as a house, and he is going to kick a can at it */
     var L = S.by('T'); if (F.seen(L.x - 80, 170)) { x = Math.round(L.x - ox); y = Math.round(L.y); var sh = L.sh > 0 ? Math.round(Math.sin(F.B.frame * 1.3) * L.sh / 18) : 0; x += sh; for (i = -1; i < 2; i += 2) { R(g, dark ? '#101a3c' : '#6c5a7c', x + i * 34 - 3, y + 36, 7, 26 * T - y); R(g, dark ? '#24346a' : '#b0a0cc', x + i * 34 - 3, y + 36, 2, 26 * T - y); } line(g, dark ? '#101a3c' : '#6c5a7c', x - 34, y + 42, x + 34, 14 * T, 2); line(g, dark ? '#101a3c' : '#6c5a7c', x + 34, y + 42, x - 34, 14 * T, 2); var im = F.pic('tin', 104, 104, tin); g.drawImage(dark ? F.night('tin', im) : im, x - 53, y - 60); if (!dark && L.st === 'lit') { g.globalAlpha = 0.5 + 0.2 * Math.sin(F.B.frame / 6); oval(g, '#fff0a0', x, y, 42, 36); g.globalAlpha = 1; } }
     /* the noodle: what is left of it */
@@ -369,7 +383,7 @@
   function mid(M, g, ox) {
     var S = M.s, B = F.B, P = B.P, i, x, y, t = B.frame;
     /* lights: what glows shines over the dark, and what could glow glints */
-    S.L.forEach(function (q) { if (!F.seen(q.x - 100, 200)) return; x = Math.round(q.x - ox); y = Math.round(q.y); if (q.st === 'lit') { var z = GLOW[q.k]; B.glowDisc(x, y, z[1] * (1 + Math.min(0.5, q.sh / 90)), z[0], 0.6 + 0.08 * Math.sin(t / 6)); if (q.k === 'stack') { for (i = 0; i < 5; i++) { var u = ((t * 0.9 + i * 17) % 60) / 60; g.globalAlpha = 1 - u; disc(g, i % 2 ? '#ffb04a' : '#ff7a3a', x + Math.sin(u * 7 + i) * 6, y - u * 30, 5 - u * 4); } g.globalAlpha = 1; } } else if (q.st === 'dark' && !q.no) { var a = S.aim === q; if (a) { g.globalAlpha = 0.6 + 0.4 * Math.sin(t / 4); g.strokeStyle = '#ffe27a'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, q.r + 4, 0, 6.29); g.stroke(); g.globalAlpha = 1; } else if ((t + q.x) % 100 < 24) { var k = Math.sin(((t + q.x) % 100) / 24 * 3.14) * 4; R(g, '#ffffff', x - 4 - k, y - 5, 1 + k * 2, 1); R(g, '#ffffff', x - 4, y - 5 - k, 1, 1 + k * 2); } } });
+    S.L.forEach(function (q) { if (!F.seen(q.x - 100, 200)) return; x = Math.round(q.x - ox); y = Math.round(q.y); if (q.st === 'lit') { var z = GLOW[q.k]; B.glowDisc(x, y, z[1] * (1 + Math.min(0.5, q.sh / 90)), z[0], 0.6 + 0.08 * Math.sin(t / 6)); if (q.k === 'stack') { for (i = 0; i < 5; i++) { var u = ((t * 0.9 + i * 17) % 60) / 60; g.globalAlpha = 1 - u; disc(g, i % 2 ? '#ffb04a' : '#ff7a3a', x + Math.sin(u * 7 + i) * 6, y - u * 30, 5 - u * 4); } g.globalAlpha = 1; } } else if (q.st === 'dark' && !q.no) { var a = S.aim === q; if (a) { g.globalAlpha = 0.6 + 0.4 * Math.sin(t / 4); g.strokeStyle = '#ffe27a'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, q.r + 4, 0, 6.29); g.stroke(); g.globalAlpha = 1; } else if (q.id === 'G' && (t + 40) % 90 < 40) { var kk = Math.sin(((t + 40) % 90) / 40 * 3.14); B.glowDisc(x, y, 20, '#ffd84a', 0.35 * kk); R(g, '#fff6b0', x - 6 * kk, y - 1, 1 + 12 * kk, 2); R(g, '#fff6b0', x - 1, y - 6 * kk, 2, 1 + 12 * kk); } else if ((t + q.x) % 100 < 24) { var k = Math.sin(((t + q.x) % 100) / 24 * 3.14) * 4; R(g, '#ffffff', x - 4 - k, y - 5, 1 + k * 2, 1); R(g, '#ffffff', x - 4, y - 5 - k, 1, 1 + k * 2); } } });
     if (S.mode !== 'sleep') { var my = S.my || S.y; B.glowDisc(Math.round(S.x - ox), Math.round(my), 60 + S.full * 60, 'rgba(255,226,130,.5)', 0.16 + S.full * 0.34); drawMoth(M, g, ox); }
     if (S.nood && S.nood.u < S.rope.length - 2) { for (i = Math.ceil(S.nood.u / 6) * 6; i < Math.min(S.nood.lit, S.rope.length); i += 6) { x = Math.round(S.rope[i][0] - ox); if (x < -20 || x > B.W + 20) continue; y = Math.round(S.rope[i][1]); var hc = F.HUES[(i / 6) % 7], big = i < S.nood.u + 20 ? 2 : 0; if ((i / 6 + (t >> 3)) % 3) B.glowDisc(x, y + 4, 13, hc, 0.55); R(g, O, x - 3, y, 7, 8 + big); R(g, hc, x - 2, y + 1, 5, 6 + big); R(g, '#ffffff', x - 1, y + 2, 2, 2); } }
     if (S.help) g.drawImage(F.owlPic((t >> 2) % 2 ? 'fly0' : 'fly1', 1), Math.round(S.help.x - ox - 17), Math.round(S.help.y - 13));
@@ -383,9 +397,10 @@
     var DC = ['#fff6b0', '#ffd84a', '#ffffff', '#ffb8d0']; S.dust.forEach(function (q) { if (!F.seen(q.x, 2)) return; g.globalAlpha = Math.min(1, (q.n - q.t) / 26) * (0.45 + 0.55 * Math.abs(Math.sin(q.t / 7 + q.p))); R(g, DC[q.c], q.x - ox, q.y, (q.t >> 3) % 3 ? 1 : 2, (q.t >> 3) % 3 ? 1 : 2); if ((q.t + Math.floor(q.p * 9)) % 34 < 4) { R(g, '#ffffff', q.x - ox - 2, q.y, 5, 1); R(g, '#ffffff', q.x - ox, q.y - 2, 1, 5); } }); g.globalAlpha = 1;
   }
   function over(M, g, ox) {
-    var S = M.s, B = F.B, P = B.P; if (!S.hang || S.mode === 'sit' || S.mode === 'land') { if (S.mode === 'nap' && Math.abs(P.x - S.x) < 50 && P.onGround && M.idle > 30 && !(S.pat > 0)) F.keyTag(g, S.x + 30 - ox, S.y - 40, 'PAT'); return; }
+    var S = M.s, B = F.B, P = B.P; if (S.mode === 'sit' && S.hang && !S.ask && S.st > 100) { F.keyTag(g, S.kx - ox, S.ky + 50, 'MY ZIPPER!', 'JUMP'); return; } if (S.mode === 'land' && S.hang && !(S.lz > 1) && S.st > 16 && !(S.brr > 0) && S.x < 214 * T) { F.keyTag(g, S.kx - ox, S.ky + 58, 'TUG', 'JUMP'); return; } if (!S.hang || S.mode === 'sit' || S.mode === 'land') { if (S.mode === 'nap' && Math.abs(P.x - S.x) < 50 && P.onGround && M.idle > 30 && !(S.pat > 0)) F.keyTag(g, S.x + 30 - ox, S.y - 40, 'PAT'); return; }
     if (S.hang < 1 || S.tg || S.eat || S.mode === 'noodle' || S.mode === 'ring' || S.help) return; var tx = S.kx - ox, ty = S.ky + 58;
     if (S.home === 10 && S.dz > 26 && !(S.pulls > 1)) F.keyTag(g, tx, ty, 'WAKE IT', 'JUMP');
+    else if (S.home === 5 && !(S.lift > 0) && S.near && S.id > 14 && !S.aim) F.keyTag(g, tx, ty, 'TUG', 'JUMP'); else if (S.home === 5 && S.lift > 0 && S.aim) F.keyTag(g, tx + 30, ty, 'NOW', 'KICK');
     else if (S.home === 2 && !S.tugs && S.id > 24) F.keyTag(g, tx, ty, 'TUG', 'JUMP');
     else if (S.near && S.aim && S.aim === next(M) && (S.home < 2 || S.mode === 'whirl' || S.id > 200)) F.keyTag(g, tx + 30, ty, 'NOW', 'KICK');
     else if (S.near && !S.aim && S.id > 60 && (S.home === 10 || S.home === 6 || S.id > 240)) F.keyTag(g, tx, ty, 'SWING', '\u25C0 \u25B6'); else if (!S.near && S.home < 2 && S.mode === 'fly' && S.id > 60) F.keyTag(g, tx, ty, 'SWING', '\u25C0 \u25B6');
@@ -404,7 +419,7 @@
         chimneys: [[44, 11, 45], [55, 11, 56], [67, 11, 68], [77, 10, 78], [88, 9, 89], [217, 9, 220, 11]],
         shelves: [[50, 7, 52, 'plank']],
         facades: [[27, 6, 35], [59, 8, 64], [70, 6, 75], [80, 5, 86], [91, 6, 95], [106, 8, 110], [133, 7, 140], [143, 10, 150], [153, 6, 160], [164, 3, 172], [174, 9, 179], [192, 10, 198], [222, 7, 229]],
-        finds: [['pots', 9, 11], ['snowman', 13, 11], ['antenna', 27, 11], ['vane', 30, 11], ['owl', 38, 11, { v: 1 }], ['dish', 40, 11], ['bump', 48, 12, { v: 2 }], ['owl', 58, 12, { v: 0 }], ['pots', 103, 10], ['owl', 98, 10, { v: 2 }], ['skylight', 129, 8], ['snowman', 122, 8], ['owl', 183, 10, { v: 1 }], ['antenna', 189, 10], ['lights', 226, 11, { cols: 6 }], ['owl', 214, 11, { v: 0 }], ['snowman', 233, 11]],
+        finds: [['pots', 9, 11], ['snowman', 13, 11], ['antenna', 27, 11], ['vane', 30, 11], ['owl', 38, 11, { v: 1 }], ['dish', 40, 11], ['bump', 48, 12, { v: 2 }], ['owl', 58, 12, { v: 0 }], ['pots', 103, 10], ['owl', 98, 10, { v: 2 }], ['skylight', 129, 8], ['snowman', 122, 8], ['owl', 183, 10, { v: 1 }], ['antenna', 189, 10], ['lights', 226, 11, { cols: 6 }], ['owl', 222, 11, { v: 0 }], ['snowman', 233, 11]],
         yellow: { col: 9999, from: 92, to: 119, text: 'Do you know what a moth says to a lamp? Nothing. It just stares.' }
       },
       talk: talk,
