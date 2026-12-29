@@ -719,6 +719,8 @@ const BTOUR = [
 function bCount(v) { let n = 0; for (const x of G.builder.g) if (x === v) n++; return n; }
 function bTourCheck() {
   const B = G.builder;
+  /* he took another tool before the row of bricks was painted: back to "Tap Bricks", not "Drag your finger" with a candle in his hand */
+  if (B && B.tour && !B.tour.lesson && B.tour.step === 1 && B.tool !== 'brick') { B.tour.step = 0; builderToolbar(); return; }
   if (!B || !B.tour || !tourSteps(B)[B.tour.step].done(B, B.tour)) return;
   B.tour.step++;
   const nx = tourSteps(B)[B.tour.step];

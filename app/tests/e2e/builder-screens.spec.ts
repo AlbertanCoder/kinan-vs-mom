@@ -298,3 +298,10 @@ for (const [w, h] of [[1180, 820], [1024, 768], [820, 1180]] as const) test(`a t
   expect(r.y + r.height).toBeGreaterThan(h - 20); expect(r.height / h).toBeGreaterThan(0.9); expect(b.bad).toEqual([]); await K(page, (k) => k.builder.tool('brick')); await square(page, 5, 8); expect(await brick(page, 5, 8)).toBe(2);
   const c = await page.evaluate(() => { const n = document.querySelector<HTMLCanvasElement>('#cv')!, q = n.getBoundingClientRect(); return n.width / n.height / (q.width / q.height); }); expect(Math.abs(c - 1), 'nothing is squashed').toBeLessThan(0.01); expect(said).toEqual([]); await done();
 });
+
+test('the first build: another tool before the bricks are painted brings back "Tap Bricks"', async ({ browser }) => {
+  const { page, done } = await phone(browser, 667, 375, { bTour: 0 }); await goF(page, 'work'); await tap(page, '[data-new]'); await page.waitForSelector('[data-tool="brick"]');
+  const step = () => K(page, (k) => k.builder.state().tour), say = () => page.evaluate(() => document.body.innerText);
+  expect(await step()).toBe(0); await tap(page, '[data-tool="brick"]'); await expect.poll(step).toBe(1); expect(await say()).toContain('Drag your finger');
+  await tap(page, '[data-tool="candle"]'); await expect.poll(step).toBe(0); expect(await say()).not.toContain('Drag your finger'); await tap(page, '[data-tool="brick"]'); await expect.poll(step).toBe(1); await done();
+});
