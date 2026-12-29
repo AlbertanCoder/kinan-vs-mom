@@ -48,7 +48,8 @@
   var headp = function () { return F.pic('mhead', 50, 46, function (g) { blob(g, 25, 23, 20, 18, FUR, 0.05, 8); }); };
   var ruff = function () { return F.pic('mruff', 30, 50, function (g) { blob(g, 15, 25, 11, 21, [[255, 255, 252], [255, 250, 232], [255, 238, 204], [240, 208, 160], [206, 160, 120]], 0.16, 3); }); };
   /* its feelers: two feathers */
-  function feeler(g, x, y, up, k, lean) { for (var i = 0; i <= 20; i++) { var u = i / 20, X = x + (u * 20 + Math.sin(u * 2.4) * 3) * (lean || 1), Y = y - Math.sin(u * 1.9) * (13 + up * 9) + u * u * 7 * (1 - up), w = Math.round(Math.sin(u * 2.9) * 5 + 1); if (i % 2 === 0) { line(g, k ? '#b8743c' : '#d89448', X, Y, X - w * 0.5, Y - w, 1); line(g, k ? '#b8743c' : '#d89448', X, Y, X + w * 0.9, Y + w * 0.5, 1); } R(g, k ? '#7c4a2c' : '#a4602c', X, Y, 2, 2); } }
+  function feeler(g, x, y, up, k, lean) { var u4 = Math.round(up * 5); g.drawImage(F.pic('mfl' + k + u4, 64, 48, function (q) { feeler0(q, 32, 40, u4 / 5, k, lean); }, true), Math.round(x) - 32, Math.round(y) - 40); }
+  function feeler0(g, x, y, up, k, lean) { for (var i = 0; i <= 20; i++) { var u = i / 20, X = x + (u * 20 + Math.sin(u * 2.4) * 3) * (lean || 1), Y = y - Math.sin(u * 1.9) * (13 + up * 9) + u * u * 7 * (1 - up), w = Math.round(Math.sin(u * 2.9) * 5 + 1); if (i % 2 === 0) { line(g, k ? '#b8743c' : '#d89448', X, Y, X - w * 0.5, Y - w, 1); line(g, k ? '#b8743c' : '#d89448', X, Y, X + w * 0.9, Y + w * 0.5, 1); } R(g, k ? '#7c4a2c' : '#a4602c', X, Y, 2, 2); } }
   /* all of it. o: { f: -1..1 which way (between: it turns), w: wing picture, fold, lid 0..1 (shut), look [x, y], mouth 'smile' | 'ooh' | 'munch' | 'sleep' | 'puff', full 0..1, up: its feelers, t } */
   function moth(g, x, y, o) {
     var B = F.B, t = o.t || 0, sx = Math.abs(o.f) < 0.22 ? (o.f < 0 ? -0.22 : 0.22) : o.f, i, w = clamp(Math.round(o.w), 0, WF - 1), by = Math.round(Math.sin(t / 17)), full = o.full || 0, img = function (p, X, Y) { g.drawImage(p, Math.round(X), Math.round(Y)); };
@@ -212,7 +213,7 @@
     MODE[S.mode](M);
     S.x += S.vx; S.y += S.vy;
     /* he pulls at its leg, or hangs heavy */
-    if (S.hang) { if (I.jumpBuf > 0) { I.jumpBuf = 0; if (!(S.tug > 0)) { S.tug = 20; S.bv = -3.1; S.fv = 0.5; S.nod = 0; tone(240, 0.2, 'triangle', 0.05, 420); B.SFX.whoosh && B.SFX.whoosh(); for (i = 0; i < 14; i++) glit(S, S.x - 40 + i * 6, S.y - 10, 1); } } }
+    if (S.hang) { if (I.jumpBuf > 0) { I.jumpBuf = 0; if (!(S.tug > 0)) { S.tug = 20; S.tugs = (S.tugs || 0) + 1; S.bv = -3.1; S.fv = 0.5; S.nod = 0; tone(240, 0.2, 'triangle', 0.05, 420); B.SFX.whoosh && B.SFX.whoosh(); for (i = 0; i < 14; i++) glit(S, S.x - 40 + i * 6, S.y - 10, 1); } } }
     if (S.tug > 0) S.tug--; S.bv += -S.bob * 0.006 + (S.hang && (I.down) ? 0.24 : 0); S.bv *= 0.93; S.bob = clamp(S.bob + S.bv, -52, 44);
     var my = S.y + S.bob + Math.sin(S.flap) * 2.5; S.my = my; var hx = S.x + S.hx * S.fa, hy = my + HY, ax = hx - (S.lhx == null ? hx : S.lhx) - (S.lvx || 0), ay = hy - (S.lhy == null ? hy : S.lhy) - (S.lvy || 0); if (S.lhx != null) { S.lvx = hx - S.lhx; S.lvy = hy - S.lhy; } S.lhx = hx; S.lhy = hy;
     if (S.hang) {
@@ -340,7 +341,7 @@
     for (i = -1; i < 2; i++) { R(g, lo, x + i * w * 0.8 - 2, y + H, 4 * s, 300); } for (i = 0; i < 4; i++) { line(g, lo, x - w * 0.8, y + H + i * 50 * s, x + w * 0.8, y + H + (i + 1) * 50 * s, 1); line(g, lo, x + w * 0.8, y + H + i * 50 * s, x - w * 0.8, y + H + (i + 1) * 50 * s, 1); }
     R(g, wall, x - w, y, w * 2, H); R(g, hi, x - w, y, w * 0.5, H); R(g, lo, x + w * 0.55, y, w * 0.45, H); for (i = 1; i < 4; i++) R(g, lo, x - w, y + H * i / 4, w * 2, Math.max(1, s)); poly(g, lo, [[x - w - 4 * s, y + 1], [x, y - 24 * s], [x + w + 4 * s, y + 1]]); poly(g, sn, [[x - w - 4 * s, y + 1], [x, y - 26 * s], [x + w + 4 * s, y + 1], [x + w * 0.6, y - 3 * s], [x + w * 0.2, y - 7 * s], [x - w * 0.3, y - 2 * s]]); R(g, sn, x - 1, y - 32 * s, 2, 8 * s);
   }
-  function far(M, g, ox, dark) { var i, x; for (i = 0; i < 9; i++) { x = 120 + i * 210 - ox * 0.3 + (hash(i, 3) % 60); if (x > -90 && x < F.B.W + 90) tank(g, Math.round(x), 60 - hash(i, 8) % 50 - Math.round(F.B.camY * -0.1), 0.8 + (hash(i, 5) % 4) * 0.12, dark, 0); } }
+  function far(M, g, ox, dark) { var i, x; for (i = 0; i < 9; i++) { x = 120 + i * 210 - ox * 0.3 + (hash(i, 3) % 60); if (x > -90 && x < F.B.W + 90) { var sz = 0.8 + (hash(i, 5) % 4) * 0.12, m = F.pic('tnk' + sz.toFixed(2) + (dark ? 'n' : ''), 100, 420, function (q) { tank(q, 50, 44, sz, dark, 0); }, true); g.drawImage(m, Math.round(x) - 50, 60 - hash(i, 8) % 50 + Math.round(F.B.camY * 0.1) - 44); } } }
   function front(M, g, ox, dark) {
     var S = M.s, i, x, y;
     /* the wrong chimney: tall, thin, and hot */
@@ -385,6 +386,7 @@
     var S = M.s, B = F.B, P = B.P; if (!S.hang || S.mode === 'sit' || S.mode === 'land') { if (S.mode === 'nap' && Math.abs(P.x - S.x) < 50 && P.onGround && M.idle > 30 && !(S.pat > 0)) F.keyTag(g, S.x + 30 - ox, S.y - 40, 'PAT'); return; }
     if (S.hang < 1 || S.tg || S.eat || S.mode === 'noodle' || S.mode === 'ring' || S.help) return; var tx = S.kx - ox, ty = S.ky + 58;
     if (S.home === 10 && S.dz > 26 && !(S.pulls > 1)) F.keyTag(g, tx, ty, 'WAKE IT', 'JUMP');
+    else if (S.home === 2 && !S.tugs && S.id > 24) F.keyTag(g, tx, ty, 'TUG', 'JUMP');
     else if (S.near && S.aim && S.aim === next(M) && (S.home < 2 || S.mode === 'whirl' || S.id > 200)) F.keyTag(g, tx + 30, ty, 'NOW', 'KICK');
     else if (S.near && !S.aim && S.id > 60 && (S.home === 10 || S.home === 6 || S.id > 240)) F.keyTag(g, tx, ty, 'SWING', '\u25C0 \u25B6'); else if (!S.near && S.home < 2 && S.mode === 'fly' && S.id > 60) F.keyTag(g, tx, ty, 'SWING', '\u25C0 \u25B6');
   }

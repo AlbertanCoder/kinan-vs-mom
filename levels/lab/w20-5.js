@@ -75,7 +75,7 @@
   /* it takes the snow along: bigger, and behind it the roof is bare */
   function eat(M, b, d) {
     var S = M.s, B = F.B, w = Math.min(b.r * 0.72, 40), i, a = Math.floor((b.x - w) / 4), e = Math.floor((b.x + w) / 4), got = 0, wall = 0; for (i = a; i <= e; i++) { if (i < 0 || i >= S.sd.length) continue; var q = S.sd[i]; if (q > 1.5 && S.keep && i * 4 > S.keep[0] && i * 4 < S.keep[1] && S.ride === b) continue; if (q > 1.5) { got++; if (q > 22) wall++; S.sd[i] = 0; } }
-    if (got && Math.abs(d) > 0.02) { b.r += Math.abs(d) * (Math.abs(b.vx) > 2.4 ? 0.088 : 0.05) * (b.gr || 1) * Math.max(0, 1 - Math.pow(b.r / b.max, 4)); if (M.t % 3 === 0 && !B.lite) B.part(b.x + (d > 0 ? 1 : -1) * b.r * 0.7, b.y + b.r - 3, { vx: d * 0.3, vy: -0.8 - Math.random(), g: 0.1, life: 18, size: 2, color: '#ffffff' }); }
+    if ((got || b.wet) && Math.abs(d) > 0.02) { b.r += Math.abs(d) * (Math.abs(b.vx) > 2.4 ? 0.088 : 0.05) * (b.gr || 1) * Math.max(0, 1 - Math.pow(b.r / b.max, 4)); if (M.t % 3 === 0 && !B.lite) B.part(b.x + (d > 0 ? 1 : -1) * b.r * 0.7, b.y + b.r - 3, { vx: d * 0.3, vy: -0.8 - Math.random(), g: 0.1, life: 18, size: 2, color: '#ffffff' }); }
     if (wall) { b.r = Math.min(b.max, b.r + wall * 0.34); b.vx *= 0.9; for (i = 0; i < wall * 3; i++) B.part(b.x + (Math.random() - 0.3) * 30, b.y + b.r - Math.random() * 70, { vx: (Math.random() - 0.3) * 3, vy: -Math.random() * 3, g: 0.12, life: 36, size: 2 + i % 3, color: i % 3 ? '#ffffff' : '#bcd6f8' }); tone(200 + wall * 30, 0.12, 'triangle', 0.07, 90); B.shake(1); }
   }
   function boom(M, b, n) { F.ring(M, b.x, b.y + b.r, { max: n * T, v: 6.4 }); tone(98, 0.5, 'sine', 0.12, 49); }
@@ -99,7 +99,7 @@
   /* ---- FIRS: kick one, and the snow comes off ---- */
   function kickFir(M, f, d) {
     var S = M.s, B = F.B; f.t = 0; f.sh = 40; tone(150, 0.2, 'triangle', 0.12, 80); if (f.load < 0.9) { F.say(f.x, f.y - 60, 'fft.', '#cfe0ff', 30, 10); return; } f.load = 0; for (var i = 0; i < 26; i++) B.part(f.x + (Math.random() - 0.5) * 60 * f.s, f.y - 20 - Math.random() * 60 * f.s, { vx: (Math.random() - 0.5) * 1.6, vy: Math.random() * 1.5, g: 0.16, life: 34, size: 2 + i % 3, color: i % 3 ? '#ffffff' : '#bcd6f8' });
-    if (f.big) { start(M, f); return; } S.balls.forEach(function (b) { if (!b.stuck && !b.held) crumble(M, b); }); var b = ball(M, f.x + 19, f.y - 66, f.r || 14, f.max); b.vy = 1; b.gr = f.gr || 1; if (f.max < 40) f.r = Math.min(25, f.r + 3); F.say(f.x + 20, f.y - 76, 'PLOMP', '#ffffff', 36, 13);
+    if (f.big) { start(M, f); return; } S.balls.forEach(function (b) { if (!b.stuck && !b.held) crumble(M, b); }); var b = ball(M, f.x + 19, f.y - 66, f.r || 14, f.max); b.vy = 1; b.wet = 1; b.gr = f.gr || 1; if (f.max < 40) f.r = Math.min(25, f.r + 3); F.say(f.x + 20, f.y - 76, 'PLOMP', '#ffffff', 36, 13);
   }
   /* D: one kick too many */
   function start(M, f) {
@@ -124,7 +124,7 @@
     S.balls.forEach(function (b) { if (b.stuck || S.ride === b) return; if (b.x > 77.5 * T && b.x < 84 * T && b.on && b.y < -100 && b.y > -204 && Math.abs(b.vx) < 0.35 && b.r > 40) { b.wait = (b.wait || 0) + 1; if (b.wait > 8) { b.stuck = 1; F.say(b.x, b.y - b.r - 18, 'WHUMP.', '#ffffff', 60, 20); tone(60, 0.7, 'sine', 0.28, 36); B.shake(6); boom(M, b, 15); M.stats.plug = 1; } } if (b.x > 36 * T && b.x < 70 * T && b.vx > 3 && !S.away) { S.away = 1; F.say(P.x + 5, P.y - 16, 'HEY!', '#fffbe0', 44, 14); } });
     /* C: Same is held up here, not up there */
     if (X > 128 && Q.stay && !S.ride) F.come(M); M.call = Q.stay && feet < LEDGE * T + 4 && X > 108 ? 1 : 0;
-    if (S.owlT > 0 && !S.ride) { S.owlT--; var f1 = S.firs[1]; if (S.owlT === 60) { f1.load = 1; kickFir(M, f1, 1); F.say(f1.x, f1.y - 90, 'Shhh.', '#ffc890', 50); } if (S.owlT === 14) S.balls.forEach(function (b) { if (!b.stuck && b.x > 91 * T && b.x < 98 * T) b.vx = 4; }); }
+    if (S.owlT > 0 && !S.ride) { S.owlT--; var f1 = S.firs[S.owlF]; if (S.owlT === 60) { f1.load = 1; kickFir(M, f1, 1); F.say(f1.x, f1.y - 90, 'Shhh.', '#ffc890', 50); } if (S.owlT === 14) S.balls.forEach(function (b) { if (!b.stuck && Math.abs(b.x - f1.x) < 60) b.vx = 4; }); }
     if (S.volun && !S.ride && X < 128) { Q.stay = 1; Q.q = []; Q.echo = []; Q.shx = 0; if (Math.abs(Q.x - 111 * T) > 4) { Q.x += clamp(111 * T - Q.x, -4, 4); Q.f = HT(Q.x) > 900 ? Q.f : HT(Q.x); Q.face = Q.x < 111 * T ? 1 : -1; } else { S.volun = 0; F.say(Q.x, Q.f - 34, 'SAME!', '#8fe8ff', 60, 14); Q.heart = 60; } }
     if (S.ride) ride(M, S.ride);
     if (S.man) man(M);
@@ -182,11 +182,11 @@
     },
     rough: function (M, x, y) { return x < W && h[x] != null && y * T >= h[x] - 20; },
     tile: function (M, g, t, tx, ty, sx, sy, dark) { if (h[tx] == null) return false; var r = Math.floor(Math.min(h[tx], h[tx - 1] == null ? 9999 : h[tx - 1]) / T); if (ty < r) return false; if (ty === r) strip(g, tx, sx, sy - ty * T); return true; },
-    cam: function (M, want) { var S = M.s, b = S.ride; if (b) return clamp(b.y - b.r - 92 + clamp((b.r - 40) * 0.42, 0, 19) + clamp((F.B.P.y - b.y + b.r) * 0.3, -40, 10), -M.up * T, 0); return null; },
+    cam: function (M, want) { var S = M.s, b = S.ride; if (b) return clamp(b.y - b.r - 92 + clamp((b.r - 40) * 0.42, 0, 19) + clamp((F.B.P.y + 18 - b.y + b.r) * 0.62, -52, 10), -M.up * T, 0); return null; },
     lead: function (M) { var S = M.s; if (S.ride) return 40; return 0; },
     /* four times into the same hole: Same goes and stands there, and an owl shakes the tree */
-    fell: function (M) { var S = M.s, x = M.safe.x / T; if (x > 100 && x < 128 && !S.ride) { S.cf = (S.cf || 0) + 1; if (S.cf === 2) F.soon(6); if (S.cf >= 4 && !S.balls.some(function (b) { return b.x > 104 * T && b.x < 116 * T; })) { S.cf = 2; S.volun = 1; S.owlT = 150; } } },
-    back: function (M, g, ox, dark) { for (var i = 0; i < 14; i++) { var x = i * 150 - ox * 0.34 + hash(i, 4) % 60; if (x < -90 || x > F.B.W + 90) continue; fir(g, Math.round(x), Math.round(F.B.camY + 236 - hash(i, 9) % 30), 2.1 + (hash(i, 6) % 5) * 0.16, 1, dark ? 2 : 1, 0); } },
+    fell: function (M) { var S = M.s, x = M.safe.x / T; if (x > 66 && x < 84 && !M.stats.plug) { S.hf = (S.hf || 0) + 1; if (S.hf >= 4 && !S.balls.length) { S.hf = 2; S.owlT = 150; S.owlF = 0; } } if (x > 100 && x < 128 && !S.ride) { S.cf = (S.cf || 0) + 1; if (S.cf === 2) F.soon(6); if (S.cf >= 4 && !S.balls.some(function (b) { return b.x > 104 * T && b.x < 116 * T; })) { S.cf = 2; S.volun = 1; S.owlT = 150; S.owlF = 1; } } },
+    back: function (M, g, ox, dark) { for (var i = 0; i < 14; i++) { var x = i * 150 - ox * 0.34 + hash(i, 4) % 60; if (x < -90 || x > F.B.W + 90) continue; firAt(g, Math.round(x), Math.round(F.B.camY + 236 - hash(i, 9) % 30), 2.1 + (hash(i, 6) % 5) * 0.16, 1, dark ? 2 : 1, 0); } },
     front: front, mid: mid, over: over,
     look: function (M) { var S = M.s; return { s: { balls: S.balls.map(function (b) { return { x: +(b.x / T).toFixed(1), y: Math.round(b.y), r: +b.r.toFixed(1), vx: +b.vx.toFixed(2), on: b.on, stuck: b.stuck || 0, top: b.top || 0 }; }), mitt: S.mitt, ride: S.ride ? [+(S.ride.x / T).toFixed(1), +S.ride.r.toFixed(0), S.ride.items.length] : 0, rel: S.ride ? Math.round(F.B.P.x + 5 - S.ride.x) : 0, near: S.ride && F.B.P.rideM === S.ride.pad ? S.ride.items.reduce(function (a, q) { var w = q.a + S.ride.a, ix = S.ride.x + Math.cos(w) * (S.ride.r + 6), up = Math.sin(w) < -0.5; return up && q.cd <= 0 && F.B.P.x + 5 - ix > 0 && F.B.P.x + 5 - ix < a ? F.B.P.x + 5 - ix : a; }, 999) : 999, man: S.man ? [S.man.x / T, S.man.head, S.man.egg || 0] : 0, load: S.firs.map(function (f) { return +f.load.toFixed(1); }), lost: S.lost, oof: S.oof, wall: S.wall, deep: +deep(S, F.B.P.x + 5).toFixed(1), gold: S.gold ? [S.gold.x, S.gold.y, S.gold.got ? 1 : 0] : 0 } }; }
   });
@@ -209,6 +209,8 @@
       if (load > 0.05) { k = load; poly(g, W2, [[x + dx - w * 0.98, y1 + 1], [x + dx, y2 - 2 * s], [x + dx + w * 0.98, y1 + 1], [x + dx + w * 0.55, y1 - 7 * s * k], [x + dx + w * 0.1, y1 - 3 * s], [x + dx - w * 0.4, y1 - 8 * s * k]]); poly(g, W1, [[x + dx - w * 0.95, y1], [x + dx, y2 - 2 * s], [x + dx + w * 0.6, y1 - 6 * s], [x + dx + w * 0.2, y1 - 10 * s * k], [x + dx - w * 0.35, y1 - 9 * s * k]]); } }
     void top;
   }
+  /* the same one, kept as a picture */
+  function firAt(g, x, y, s, load, night, sh) { if (sh) return fir(g, x, y, s, load, night, sh); var l = Math.round(load * 6), w = Math.ceil(33 * s), H = Math.ceil(90 * s), m = F.pic('fir' + s.toFixed(2) + '.' + l + '.' + night, w * 2, H + 2, function (q) { fir(q, w, H, s, l / 6, night, 0); }, true); g.drawImage(m, Math.round(x) - w, Math.round(y) - H); }
   /* a glasshouse: it is warm in there */
   function glass(g, x, y, w, H, dark) {
     var i, u, yy, rib = dark ? '#1c2a58' : '#e8f4f0', pane = dark ? '#0a1230' : '#2c7c74', gl = dark ? '#0e1838' : '#8fd8b0', cx = x + w / 2; for (i = 0; i < w; i += 2) { u = (i + 1 - w / 2) / (w / 2); yy = Math.round(H * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u), 2.6)), 0.5)); R(g, pane, x + i, y - yy, 2, yy); if (!dark) { R(g, 'rgba(255,224,130,.38)', x + i, y - yy * 0.62, 2, yy * 0.62); R(g, gl, x + i, y - yy, 2, 3); } }
@@ -217,8 +219,8 @@
   }
   var HOUSES = [[10, 11, 88], [44, 0, 0], [104, 12, 96], [129, 6, 60], [153, 7, 74], [176, 9, 92], [204, 10, 84], [FLAT + 3, 9, 88], [FLAT + 22, 11, 104]];
   function front(M, g, ox, dark) {
-    var S = M.s, i, x; HOUSES.forEach(function (q) { var y = HT(q[0] * T + 8); if (!q[1] || !F.seen(q[0] * T - 10, q[1] * T + 20)) return; glass(g, q[0] * T - ox, y, q[1] * T, q[2], dark); });
-    S.firs.forEach(function (f) { if (!F.seen(f.x - 70, 140)) return; fir(g, Math.round(f.x - ox), f.y, f.s, f.load, dark ? 2 : 0, f.sh > 0 ? Math.sin(f.sh * 0.9) * f.sh / 14 : 0); });
+    var S = M.s, i, x; HOUSES.forEach(function (q) { var y = HT(q[0] * T + 8); if (!q[1] || !F.seen(q[0] * T - 10, q[1] * T + 20)) return; var H = q[2] + 14, w = q[1] * T, m = F.pic('gls' + q[0] + (dark ? 'n' : ''), w + 8, H, function (z) { glass(z, 4, H, w, q[2], dark); }, true); g.drawImage(m, Math.round(q[0] * T - ox) - 4, y - H); });
+    S.firs.forEach(function (f) { if (!F.seen(f.x - 70, 140)) return; firAt(g, Math.round(f.x - ox), f.y, f.s, f.load, dark ? 2 : 0, f.sh > 0 ? Math.sin(f.sh * 0.9) * f.sh / 14 : 0); });
     if (dark) for (i = 0; i < F.B.W; i += 2) { x = HT(i + ox); if (x < 900) { R(g, '#1c2852', i, x, 2, 1); R(g, '#0f1732', i, x + 1, 2, 2); } }
   }
   var SB = [10, 20, 40, 84];
