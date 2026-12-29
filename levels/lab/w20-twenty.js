@@ -452,7 +452,7 @@
       if (H < 300 && s[0] !== 'HOME') { R(g, '#050818', x0, y0 - 9, W + 2, 21); R(g, '#050818', x0, y1 - 12, W + 2, 24); }
       if (S.fade > 0) { g.globalAlpha = clamp(S.fade, 0, 1); R(g, '#050818', x0 - 2, y0 - 12, W + 6, H + 26); g.globalAlpha = 1; } g.restore();
     },
-    look: function (M) { var S = M.s, s = STEPS[S.st]; return { s: { st: S.st, of: STEPS.length, k: S.k, play: s && typeof s[0] === 'string' ? s[0] : '', line: s ? s[0] : null, shot: s && s[2].shot || '', walk: S.walk ? { n: S.walk.n, halt: S.walk.halt, calm: S.walk.calm, fin: S.walk.fin || 0 } : null, hand: S.hand ? S.hand.u : null, home: S.home ? { t: S.home.t, round: S.home.round, end: S.home.end, door: S.home.door, g: S.home.g } : null, fade: S.fade } }; }
+    look: function (M) { var S = M.s, s = STEPS[S.st]; return { over: !!S.over, s: { st: S.st, of: STEPS.length, k: S.k, play: s && typeof s[0] === 'string' ? s[0] : '', line: s ? s[0] : null, shot: s && s[2].shot || '', walk: S.walk ? { n: S.walk.n, halt: S.walk.halt, calm: S.walk.calm, fin: S.walk.fin || 0 } : null, hand: S.hand ? S.hand.u : null, home: S.home ? { t: S.home.t, round: S.home.round, end: S.home.end, door: S.home.door, g: S.home.g } : null, fade: S.fade } }; }
   });
 
   /* ---- the pictures ---- */
