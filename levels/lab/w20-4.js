@@ -240,7 +240,7 @@
       }
       /* the spare moon lies right across the way: over it, not through it */
       { var mx = S.pal.x, my = S.pal.y - 43, dx = P.x + 5 - mx, fy = P.y + P.h; if (Math.abs(dx) < 52 && fy > my - 44 && P.rideM !== S.pmo) { var need = Math.sqrt(45 * 45 - Math.pow(Math.max(0, my - fy), 2)) + 4; if (Math.abs(dx) < need) { var sd = dx < 0 ? -1 : 1, by = Math.min(4, need - Math.abs(dx)); P.x += sd * by; if (P.vx * sd < 0) P.vx = 0; } } }
-      if (S.g >= 4 && !S.pic && S.pin == null && M.said[17] && X > 285 && P.onGround && !P.rideM && !B.L.cleared) { S.pic = 1; F.picture(M, 2.4); }
+      if (S.g >= 4 && !S.pic && S.pin == null && M.said[17] && X > 285 && P.onGround && !P.rideM && !B.L.cleared) { S.pic = 1; M.picY = -90; F.picture(M, 2.4); }
       /* once more? */
       S.mo = S.tune && S.tune.end && (S.tune.bad || S.tune.it < 14 && M.idle > 40) && X > 256 && X < 260.6 && P.onGround;
       /* while he plays, nobody else does */
@@ -281,7 +281,7 @@
       if (S.mo) F.keyTag(g, x, P.y - 28, 'AGAIN'); if (S.g && !S.tv3.on && !S.pic && P.onGround && !P.rideM && Math.abs(P.x - S.tv3.x) < 44) F.keyTag(g, S.tv3.x - ox, S.tv3.y - 60, 'THE TV');
       if (S.w1.on && S.w1.st > 50 && !S.whip || S.bow[3].on && S.bow[3].sm && S.bow[3].st > 30) F.keyTag(g, x, P.y - 34, 'then ▼', 'JUMP');
       if ((S.g === 2 && S.ph && S.g2 > 46 || S.g === 3 && S.g2 > 50) && P.onGround && !(S.g === 2 && B_line())) F.keyTag(g, x, P.y - 34, S.g === 2 ? 'TALK' : 'AGAIN');
-      if (S.ph && !S.pic && !(S.g === 4 && S.g2 > 62)) { var fc = P.face || 1, wx = x + fc * 10; R(g, O, wx - 4, P.y - 6, 8, 12); R(g, '#e8b040', wx - 3, P.y - 5, 6, 10); R(g, '#fff0b8', wx - 3, P.y - 5, 6, 2); R(g, O, wx + 1, P.y - 12, 1, 6); if (S.g === 2.5 || S.g === 3.5 ? (F.B.frame >> 2) % 2 : (F.B.frame >> 4) % 2) disc(g, '#ff6a5a', wx + 1.5, P.y - 13, 1.5); for (i = 0; i < 3; i++) { R(g, O, wx + 6 + i * 4, P.y - 5 - i * 3, 4, 6 + i * 3); R(g, i < S.bars ? '#7df0a0' : '#3a4468', wx + 7 + i * 4, P.y - 4 - i * 3, 2, 4 + i * 3); } }
+      if (S.ph && !S.pic && !(S.g === 4 && S.g2 > 62)) { var fc = P.face || 1, wx = x + fc * 10; R(g, O, wx - 4, P.y - 6, 8, 12); R(g, '#e8b040', wx - 3, P.y - 5, 6, 10); R(g, '#fff0b8', wx - 3, P.y - 5, 6, 2); R(g, O, wx + 1, P.y - 12, 1, 6); if (S.g === 2.5 || S.g === 3.5 ? (F.B.frame >> 2) % 2 : (F.B.frame >> 4) % 2) disc(g, '#ff6a5a', wx + 1.5, P.y - 13, 1.5); var bx = fc > 0 ? wx + 6 : wx - 19; for (i = 0; i < 3; i++) { R(g, O, bx + i * 4, P.y - 5 - i * 3, 4, 6 + i * 3); R(g, i < S.bars ? '#7df0a0' : '#3a4468', bx + 1 + i * 4, P.y - 4 - i * 3, 2, 4 + i * 3); } }
       if (S.shh > 0) { var sc = F.B.seen || [0, F.B.W]; g.globalAlpha = Math.min(1, S.shh / 20, (100 - S.shh) / 10); for (i = 0; i < 12; i++) F.text(g, i < 5 ? 'S' : 'h', sc[0] + 26 + (sc[1] - sc[0] - 52) * i / 11, Math.round(F.B.camY) + 92 - i * 4 + Math.sin(S.t / 5 + i) * 3, '#d8c8f8', 20 - i); g.globalAlpha = 1; }
       if (!F.B.lite) for (i = 0; i < 7; i++) { var X2 = ((i * 83 + F.B.frame * (4 + i % 3)) % (F.B.W + 160)) - 80, Y2 = Math.round(F.B.camY) - F.B.VT + F.hash(i, Math.floor((i * 83 + F.B.frame * (4 + i % 3)) / (F.B.W + 160))) % (240 + F.B.VT); R(g, 'rgba(220,255,245,.22)', X2, Y2, 34, 1); }
     },
