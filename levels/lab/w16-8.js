@@ -6,7 +6,7 @@
      C  the hot pot    the cheeses swim against him. Short gaps, and one that only opens on ROPE!
      D  the stairs     cheeses falling down them. One wall on ROPE!, and one that is only low enough from the back of a cheese
      E  the six         a row of big ones, one in its place at every ROPE!. The gold: stay on one longer than you'd like
-     F  the house       bigger than all of them. It rolls the other way; one tower (bar 5) opens for the late one only
+     F  the house       bigger than all of them. It rolls the other way; two towers (bars 5 and 8) open for the late one only
    Ground is row 12, then 3, up the hill to -5, up the stairs to -32.
    ============================================================================ */
 (function () {
@@ -22,7 +22,7 @@
       candles: C, goldenCandle: { col: 224, row: -49 }, secrets: [{ col: 50, row: -9, kind: 'skill', prize: 'heart' }, { col: 199, row: -41, kind: 'skill', prize: 'heart' }],
       moon: {
         tints: [[205, W - 1, 'dawn']], scene: [['town', 10], ['scope', 50], ['post', 104], ['town', 172], ['lander', 210], ['town', 469]],
-        feet: { house: { low: [[4, 10], [4, 76], [6, 76], [7, 10], [7, 76]], tall: [1, 2, 5, 8], late: 5 }, cues: 525, talks: [[37, [3, 4, 5]], [169.5, [6, 7]]], from: 9, end: 513, fin: 464, late: 169, wall: [181, 193],
+        feet: { house: { low: [[4, 10], [4, 76], [6, 76], [7, 10], [7, 76]], tall: [1, 2, 5, 8], late: [5, 8] }, cues: 525, talks: [[37, [3, 4, 5]], [169.5, [6, 7]]], from: 9, end: 513, fin: 464, late: 169, wall: [181, 193],
           wheels: [[18, 12, 13], [24, 12, 18], [47, 3, 15],
             [84, -1, 13, 1.1, 104, 62], [100, -5, 17, 1.1, 104, 62],
             [118, -2.2, 22, 0.7, 169, 111, 1], [126, -2.6, 18, 0.7, 169, 111, 1, null, 1], [134, -2.2, 26, 0.7, 169, 111, 1], [148, -2.2, 22, 0.7, 169, 111, 1], [156, -2.2, 26, 0.7, 169, 111, 1],
