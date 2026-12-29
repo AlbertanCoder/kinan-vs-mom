@@ -22,6 +22,9 @@ FX = {
     'laggy': "vibrato=f=9:d=0.35,acrusher=bits=7:mode=log:aa=1:mix=0.3,aecho=0.7:0.6:170:0.32",
     'bigmom': "aecho=0.8:0.7:60|140:0.3|0.18,bass=g=5:f=140",
     'mirror': "flanger=delay=1:depth=6:speed=0.3,aecho=0.7:0.7:40:0.4",
+    # 2026-12-29, Worlds 16 to 20: out of a small speaker (a walkie-talkie, a car radio, a hall's loudspeaker), and a crowd that says it together
+    'radio': "highpass=f=420,lowpass=f=3000,acrusher=bits=9:mode=log:aa=1:mix=0.2",
+    'many': "chorus=0.6:0.9:43|61|83:0.4|0.35|0.3:0.5|0.8|0.65:2.2|1.7|2.6,aecho=0.8:0.6:70:0.2",
 }
 # speaker -> (voice, rate, pitch, fx). The family and named guests are Shad's picks (voice_cast_final.json); the rest
 # (marked *) are new picks for characters that never had a voice, kept apart from the family's voices.
@@ -95,6 +98,34 @@ V = {
     # 2026-12-26, The Last Lap (Family Kart's story): people who never had a voice of their own
     'THE NOSY NEIGHBOUR': ('en-US-SteffanNeural', '-4%', '-8Hz', None), 'THE PRINCIPAL': ('en-US-GuyNeural', '-12%', '-12Hz', None),   # *
     'BIG KID': ('en-US-EricNeural', '+4%', '+20Hz', None),   # *
+    # 2026-12-29, Stay Close (Worlds 16 to 20): all new picks (*). Kinan's and Dad's messages are their own voices out of a small speaker; the record of Kinan's shout is his voice too
+    "KINAN'S VOICE": ('en-US-AnaNeural', '+4%', '-18Hz', 'radio'), "DAD'S VOICE": ('en-US-RogerNeural', '-2%', '-6Hz', 'radio'), 'THE SONG': ('en-US-AnaNeural', '+4%', '-18Hz', 'echo'),
+    'GRANDMA': ('en-US-AvaNeural', '-10%', '-22Hz', None),                          # = GRANDMA (EDMONTON)
+    # the teacher: big, kind, low; on the truck's radio, and from far off, before anybody knows who she is
+    'MISS TALLY': ('en-US-EmmaNeural', '-10%', '-34Hz', None), 'RADIO': ('en-US-EmmaNeural', '-10%', '-34Hz', 'radio'), "SOMEBODY'S MOM": ('en-US-EmmaNeural', '-10%', '-34Hz', 'echo'),
+    # her class: small children, every one a bit different
+    'PIM': ('en-US-AnaNeural', '+8%', '+24Hz', None), 'NUMBER 3': ('en-GB-MaisieNeural', '-10%', '+28Hz', None), 'NUMBER 6': ('en-US-AnaNeural', '-2%', '+44Hz', None),
+    'NUMBER 12': ('en-GB-MaisieNeural', '-4%', '+52Hz', None), 'NUMBER 15': ('en-US-AnaNeural', '-8%', '+34Hz', None), 'NINETEEN SMALL VOICES': ('en-US-AnaNeural', '-4%', '+30Hz', 'many'),
+    # the Moon
+    'SQUEAK': ('en-US-AnaNeural', '+14%', '+72Hz', None), 'MAILMAN': ('en-GB-MaisieNeural', '+10%', '+64Hz', None), 'STILT': ('en-GB-ThomasNeural', '-34%', '-38Hz', 'echo'),
+    'MR. LANDER': ('en-GB-RyanNeural', '-4%', '-12Hz', 'robot'), 'BIG CHEESE': ('en-AU-WilliamMultilingualNeural', '-8%', '-26Hz', None),
+    # Mars. Same: one word, and he is proud of it (the ??? is him, too). Walter: a huge slow machine that reads labels aloud
+    'SAME': ('en-US-EricNeural', '-6%', '+58Hz', 'robot'), '???': ('en-US-EricNeural', '-6%', '+58Hz', 'robot'), 'THE OTHER ONE': ('en-US-EricNeural', '-10%', '+34Hz', 'robot'),
+    'WALTER': ('en-US-SteffanNeural', '-20%', '-48Hz', 'bigmom'), "WALTER'S BELL": ('en-US-GuyNeural', '-30%', '-50Hz', 'echo'),
+    'ROVER': ('en-US-AndrewMultilingualNeural', '-16%', '-20Hz', 'robot'), 'ROVER 1': ('en-US-AndrewNeural', '+4%', '+12Hz', 'robot'), 'ROVER 2': ('en-NZ-MitchellNeural', '-4%', '-6Hz', 'robot'),
+    'ROVER 3': ('en-US-EmmaNeural', '+2%', '+10Hz', 'robot'), 'ALL THE ROVERS': ('en-US-AndrewMultilingualNeural', '-16%', '-20Hz', 'many'),
+    'WAITER': ('en-GB-ThomasNeural', '-6%', '+6Hz', None), 'GRANDMOTHER': ('en-US-AriaNeural', '-20%', '+14Hz', None), 'TWISTER': ('en-GB-MaisieNeural', '+12%', '+8Hz', 'echo'), 'LINT': ('en-US-AnaNeural', '+10%', '+58Hz', None),
+    # the rings
+    'BOUNCER': ('en-US-GuyNeural', '+0%', '-30Hz', None), 'A VOICE': ('en-US-EmmaNeural', '+8%', '+42Hz', None), 'RINGER': ('en-US-AriaNeural', '+10%', '+24Hz', None), 'SMALL RINGER': ('en-GB-MaisieNeural', '+10%', '+40Hz', None),
+    'RINGERS': ('en-US-AriaNeural', '+10%', '+24Hz', 'many'), 'ALL THE RINGERS': ('en-US-AriaNeural', '+10%', '+24Hz', 'many'),
+    'WHALE': ('en-AU-WilliamMultilingualNeural', '+6%', '-32Hz', 'echo'), 'NIGHT BUS': ('en-US-GuyNeural', '-28%', '-36Hz', None), 'SMALL BUS': ('en-NZ-MitchellNeural', '+18%', '+26Hz', None),
+    'A TREE': ('en-US-AndrewNeural', '-24%', '-24Hz', 'echo'), 'COMET': ('en-US-AndrewMultilingualNeural', '+8%', '+2Hz', None), 'EVERY LOUDSPEAKER': ('en-US-EricNeural', '+2%', '-8Hz', 'radio'),
+    # the Lost and Found
+    'FINDERS KEEPER': ('en-GB-RyanNeural', '-12%', '-18Hz', None), 'KEEPER': ('en-GB-RyanNeural', '-12%', '-18Hz', None), 'RETURNS': ('en-US-AriaNeural', '+0%', '-4Hz', 'radio'),
+    'SOCK': ('en-NZ-MitchellNeural', '-4%', '+22Hz', None), 'OTHER SOCK': ('en-NZ-MitchellNeural', '-4%', '+6Hz', None), 'DRAWER': ('en-US-GuyNeural', '-20%', '-44Hz', 'echo'), 'BOOK': ('en-US-MichelleNeural', '-6%', '+12Hz', None),
+    'MARGARET': ('en-US-AriaNeural', '-10%', '+8Hz', 'echo'), 'A SMALL VOICE': ('en-GB-MaisieNeural', '+8%', '+26Hz', 'echo'), 'A MAN': ('en-US-EricNeural', '-10%', '-20Hz', 'echo'),
+    # the Quiet. The owls: strict and sleepy
+    'OWL': ('en-GB-ThomasNeural', '-16%', '-16Hz', None), 'SPEAKER': ('en-GB-ThomasNeural', '-6%', '-34Hz', None), 'ANNOUNCER': ('en-US-SteffanNeural', '+12%', '+2Hz', 'radio'), 'MOTH': ('en-US-AvaMultilingualNeural', '-28%', '+4Hz', 'echo'),
 }
 PROXY = ['--proxy', os.environ['HTTPS_PROXY']] if os.environ.get('HTTPS_PROXY') else []   # (a cloud machine reaches the voice service through its proxy)
 out = os.path.join(repo, 'audio', 'talk'); os.makedirs(out, exist_ok=True)
