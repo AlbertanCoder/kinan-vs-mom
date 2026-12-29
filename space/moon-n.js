@@ -274,6 +274,7 @@
   /* ---- EVERY FRAME ---- */
   function pre() {
     const M = cur(), P = B.P; if (!M) return; M.t++;
+    if (M.px != null && !P.dead && Math.abs(P.x - M.px) + Math.abs(P.y - M.py) > 90) { M.lastX = M.px; again(); } M.px = P.x; M.py = P.y;   /* a fall that cost one heart puts him back without telling anybody: that is an `again`, too */
     if (M.onT && !P.onGround && P.vy < -3 && !P.dead) { P.vy -= KINDS[M.onT.k].spring || 0; M.onT.sq = 10; tone(260, 0.12, 'triangle', 0.06, 520); }   /* off a soft thing he jumps a bit higher */
     M.onT = P.onGround && P.rideM && P.rideM.thing && P.rideM.thing.st === 'stuck' ? P.rideM.thing : null;
     if (M.cq.length && !B.line() && M.t > (M.cw || 0)) { cue(M.cq.shift()); M.cw = M.t + 20; }
@@ -283,7 +284,7 @@
     if (B.L.cleared) { if (P.onGround && !B.input.left && !B.input.right && B.frame % 42 === 0) { P.vy = -3.6; P.onGround = false; } if (!M.fin) { M.fin = 1; B.confetti(true); } for (const f of M.fam) if (!f.vy && f.hop === 0 && (B.frame + f.who.length * 17) % 46 === 0) f.vy = 1.7; }
     for (const f of M.fam) if (f.vy || f.hop > 0) { f.hop += f.vy; f.vy -= 0.13; if (f.hop <= 0) { f.hop = 0; f.vy = 0; } }
   }
-  function again() { const M = cur(); if (!M) return; const P = B.P; for (const t of M.things) if (t.by) t.st = 'gone'; if (M.same) { M.same.q = []; if (M.same.met) { M.same.x = P.x - 14; M.same.f = P.y + P.h; } } for (const h of M.hints) if (M.lastX > h.a && M.lastX < h.b) { if (++h.n === 2) soon(h.k); } M.gy = P.y + P.h; if (M.run.again) M.run.again(M); }
+  function again() { const M = cur(); if (!M) return; const P = B.P; M.px = null; for (const t of M.things) if (t.by) t.st = 'gone'; if (M.same) { M.same.q = []; if (M.same.met) { M.same.x = P.x - 14; M.same.f = P.y + P.h; } } for (const h of M.hints) if (M.lastX > h.a && M.lastX < h.b) { if (++h.n === 2) soon(h.k); } M.gy = P.y + P.h; if (M.run.again) M.run.again(M); }
   function slam(x, y) { const M = cur(); if (!M) return; M.stats.slams++; if (M.run.slam) M.run.slam(M, x, y); }
 
   /* ---- THE CAMERA: it holds still in an ordinary jump, and follows what he stands on ---- */
