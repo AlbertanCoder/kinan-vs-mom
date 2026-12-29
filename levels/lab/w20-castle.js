@@ -86,7 +86,7 @@
   /* ---- LOUD, AND WHAT COMES OF IT ---- */
   function clonk(M, x, y, w) {
     var S = M.s, best = null, d = 1e9; if (S.snore > 0 || S.st === 9) { F.say(x, y - 24, '(clonk)', '#8fa4dc', 40, 9); return; }
-    S.woken++; F.say(x, y - 26, w || 'CLONK!', '#ffffff', 46, 18); F.tone(196, 0.5, 'square', 0.05, 180); F.tone(523, 0.7, 'triangle', 0.09, 500); F.tone(1310, 0.5, 'sine', 0.05, 1290); B.shake(3); B.haptic(18); S.wave = { x: x, y: y, t: 0 };
+    S.woken++; S.bad = (S.bad || 0) + 1; F.say(x, y - 26, w || 'CLONK!', '#ffffff', 46, 18); F.tone(196, 0.5, 'square', 0.05, 180); F.tone(523, 0.7, 'triangle', 0.09, 500); F.tone(1310, 0.5, 'sine', 0.05, 1290); B.shake(3); B.haptic(18); S.wave = { x: x, y: y, t: 0 };
     S.z.forEach(function (q) { if (!q || q.sit || q.deep || q.hide || q.i === 19 || B.P.rideM === q.m && q.m) return; var e = Math.abs(q.x - x) + Math.abs(q.y - y) * 0.6; if (e < d) { d = e; best = q; } if (e < 260) q.twitch = 24; });
     if (best && d < 300) wake(M, best); else F.say(x + 150, y - 30, 'Shhh!', '#ffc890', 60);
     if (S.woken === 3 && !M.said[13]) F.soon(13);
@@ -101,11 +101,18 @@
     }); S.up = S.up.filter(function (q) { return q.sit; });
   }
 
+  /* whoever is loud or falls again and again in the same place: an owl picks him up and sets him down behind it. [from, to, where] */
+  var HELP = [[36, 42, 45, 6], [59, 69, 72, 5], [77, 92, 95, 5], [98, 112, 115, 7], [113, 130, 133, 3], [137, 142, 145, -6], [143, 167, 170, -8], [176, 190, 193, -7], [191, 214, 216, -2], [215, 227, 230, -2]];
+  function kind(M, X) {
+    var S = M.s, P = B.P, z = -1, i; if (!P.onGround || M.lift) return; for (i = 0; i < HELP.length; i++) if (X >= HELP[i][0] && X < HELP[i][1] + 1) z = i; if (z < 0) return; if (z !== S.zone) { S.zone = z; S.bad = 0; }
+    if (S.bad >= (B.easy ? 4 : 6) && !S.up.length && S.par.st % 5 === 0) { S.bad = 0; if (S.hug === 1) { S.hug = 2; S.z[3].x = 61.5 * T; S.z[3].y = 192; } F.carry(M, HELP[z][2] * T, HELP[z][3] * T - P.h); F.say(P.x + 5, P.y - 40, 'Shh. Up you go.', '#ffc890', 80, 12); }
+  }
+
   /* ---- WHAT EVERY ONE OF THEM DOES ---- */
   function cast(M) {
     var S = M.s, P = function () { return B.P; }, on = function (q) { return P().rideM === q.m && P().onGround; }, q;
     person(M, 1, 20.5 * T, 192, 'belly', { up: 14, w: 32 });
-    q = person(M, 2, 40 * T, 192, 'belly', { up: 14 }); q.tick = function (q) { if (q.sit) return; var t = S.t % 108, a = on(q); if (t === 78) F.tone(240, 0.25, 'triangle', 0.03, 480); q.puff = t > 78 ? t - 78 : 0; if (t === 0) { q.hop = 12; F.tone(700, 0.09, 'square', 0.05, 1500); F.say(q.x + 12, q.y - 24, 'HIC!', '#ffe27a', 34, 14); if (a) { fling(P(), -9.9); S.hics = (S.hics || 0) + 1; } } if (q.hop > 0) q.hop--; q.off = q.hop > 0 ? sin(q.hop / 12 * 3.14) * 9 : 0; };
+    q = person(M, 2, 41.3 * T, 192, 'belly', { up: 14, w: 34, deep: 1 }); q.tick = function (q) { var t = S.t % 108, a = on(q) || Math.abs(P().x + 5 - q.x) < 19 && P().y + P().h > q.y - 44 && P().y + P().h < q.y - 8; if (t === 78 && Math.abs(P().x - q.x) < 260) F.tone(240, 0.25, 'triangle', 0.03, 480); q.puff = t > 78 ? t - 78 : 0; if (t === 0) { q.hop = 12; if (Math.abs(P().x - q.x) < 260) { F.tone(700, 0.09, 'square', 0.05, 1500); F.say(q.x + 12, q.y - 24, 'HIC!', '#ffe27a', 34, 14); } if (a) { fling(P(), -9.9); S.hics = (S.hics || 0) + 1; } } if (q.hop > 0) q.hop--; q.off = q.hop > 0 ? sin(q.hop / 12 * 3.14) * 9 : 0; };
     q = person(M, 3, 46.5 * T, 96, 'loaf', { none: 1 }); q.tick = hug;
     q = person(M, 4, 66.5 * T, 150 + 18, 'ball', { up: 18, w: 26, deep: 1 }); q.ty = 150; q.vy = 0; q.r = 0; q.move = function (q, m) { var a = on(q), y0 = q.ty; if (a) q.go = (q.go || 0) + 1; else if (P().rideM !== q.m && q.go) q.go = 0; var to = !a ? 150 : q.go < 46 ? 192 : 64; if (a && q.go === 46) { F.tone(200, 1.1, 'triangle', 0.06, 640); } q.vy = clamp(q.vy + clamp((to - q.ty) * 0.02 - q.vy * 0.16, -0.2, 0.2), -2.4, 2.4); q.ty += q.vy; q.r += (q.ty - y0) / 9; m.x = q.x - 13; m.y = q.ty; q.y = q.ty + 18; };
     q = person(M, 5, 79 * T, 112, 'ball', { up: 18, w: 22 }); q.v = 0; q.r = 0; q.move = roll;
@@ -220,22 +227,23 @@
       /* the lesson: something falls, and it wasn't him */
       if (!S.lesson && X > 24 && X < 32 && P.onGround) { if (S.woken) S.lesson = 1; else { S.ice = S.ice || { x: P.x + 34, y: 60, v: 0 }; } } if (S.ice && !S.ice.done) { S.ice.v += 0.3; S.ice.y += S.ice.v; if (S.ice.y > 190) { S.ice.done = 1; S.lesson = 1; clonk(M, S.ice.x, 192, 'TINK!'); S.woken = 0; B.dust(S.ice.x, 190, 8, 'rgba(200,235,255,.9)'); } }
       /* everybody */
-      S.z.forEach(function (q) { if (q.tick) q.tick(q); if (q.sq > 0) q.sq--; if (q.flop > 0) q.flop--; if (q.twitch > 0) q.twitch--; if (q.lit) q.lt++; }); calmer(M); parade(M); snore(M);
+      S.z.forEach(function (q) { if (q.tick) q.tick(q); if (q.sq > 0) q.sq--; if (q.flop > 0) q.flop--; if (q.twitch > 0) q.twitch--; if (q.lit) q.lt++; }); calmer(M); parade(M); snore(M); kind(M, X);
       /* 18: his boots are on the wrong feet */
       q = S.z[18]; if (!S.boots && Math.abs(P.x + 5 - q.x) < 34 && P.onGround && Math.abs(P.y + P.h - q.y) < 16 && !q.sit) { S.ask18 = 1; S.act = function () { S.boots = 1; S.bt = 0; S.ask18 = 0; F.soon(12); }; } else S.ask18 = 0; if (S.boots === 1) { S.bt++; if (S.bt % 16 === 1 && S.bt < 70) F.tone(400 + S.bt * 3, 0.06, 'triangle', 0.05, 300); q.deep = 1; if (S.bt === 92) { F.say(q.x + 10, q.y - 28, 'Mmmmmmmh.', '#cfe0ff', 90, 12); F.tone(200, 1, 'triangle', 0.08, 420); glow(M, q); } if (S.bt > 92) { q.str = Math.min(1, (S.bt - 92) / 56); q.str = q.str * q.str * (3 - 2 * q.str); } if (S.bt > 150) S.boots = 2; }
       /* KICK is a hand here, never a foot */
-      if (I.fireBuf > 0 && (S.pat || !F.beside(M))) { I.fireBuf = 0; if (S.act) S.act(); }
+      if (I.fireBuf > 0 && (S.pat || !F.beside(M))) { I.fireBuf = 0; if (S.act) S.act(); else S.z.some(function (q) { if (q.sit || q.hide || q.i === 19 || Math.abs(q.x - P.x - 5) > 26 || Math.abs(q.y - P.y - P.h) > 24) return false; q.sq = 14; glow(M, q); F.say(q.x + 8, q.y - 20, ['mm.', 'hm.', '♥'][S.t % 3], '#ffd0e0', 50, 11); F.tone(300 + q.i * 12, 0.16, 'triangle', 0.05, 380 + q.i * 12); return true; }); }   /* (a pat, and nobody wakes from a pat) */
       if (S.gold && !S.gold.got) { S.gt++; S.gold.x = 208 * T + 2; S.gold.y = -9 * T + 4 + sin(S.gt / 16) * 2; }
       if (!S.feet && X > 229 && P.onGround) { S.feet = 1; F.say(P.x + 5, P.y - 24, S.woken ? 'Forty feet. Phew.' : 'Forty feet, and not ONE sat up!', '#fffbe0', 110, 12); }
       /* the end of the rope */
       if (S.st === 0 && X > 236.2 && P.onGround) { S.st = 9; S.et = 0; S.ex = P.x; } if (X > 229 && S.st === 0) P.vx = clamp(P.vx, -1, 0.7);
       if (S.st === 9) { S.et++; P.x = S.ex; P.vx = 0; P.face = 1; I.jumpBuf = 0; if (S.et === 1) glow(M, S.z[19]); if (S.et === 150) { F.tone(196, 1.2, 'sine', 0.06, 196); F.tone(233, 1.2, 'sine', 0.04, 233); } if (S.et === 560 && B.L.goal) { u = B.SFX.win; B.SFX.win = function () { B.SFX.win = u; }; B.L.goal.x = 0; B.L.goal.tx = 0; } }
       /* the lamps: everybody a small one */
-      var L = M.lamps; L.length = 0; if (S.st !== 9) L.push({ x: P.x + 5, y: P.y + 8, r: 66, a: 0.5 }); var dim = S.st === 9 ? clamp(1 - S.et / 90, 0.12, 1) : 1; S.z.forEach(function (q) { if (q.hide || !F.seen(q.x - 60, 120)) return; if (q.i === 19) { L.push({ x: q.x + 8 + (S.st === 9 ? clamp((S.et - 60) / 100, 0, 1) * 14 : 0), y: q.y - 6, r: S.st === 9 ? 44 : 34, a: 0.95 }); return; } var y = q.y - 8 - (q.off || 0); L.push({ x: q.x, y: y, r: (q.sit ? 60 : 46) + sin((B.frame + q.ph) / 108 * 6.28) * 4, a: 0.95 * dim }); if (q.w > 60) L.push({ x: q.x + q.w * 0.4, y: y, r: 44, a: 0.9 }); });
+      var L = M.lamps; L.length = 0; if (S.st !== 9) L.push({ x: P.x + 5, y: P.y + 8, r: 66, a: 0.5 }); var dim = S.st === 9 ? clamp(1 - S.et / 90, 0.12, 1) : 1; S.z.forEach(function (q) { if (q.hide || !F.seen(q.x - 60, 120)) return; if (q.i === 19) { L.push({ x: q.x + 8 + (S.st === 9 ? clamp((S.et - 60) / 100, 0, 1) * 22 : 0), y: q.y - 6, r: S.st === 9 ? 44 : 34, a: 0.95 }); return; } var y = q.y - 8 - (q.off || 0); L.push({ x: q.x, y: y, r: (q.sit ? 60 : 46) + sin((B.frame + q.ph) / 108 * 6.28) * 4, a: 0.95 * dim }); if (q.w > 60) L.push({ x: q.x + q.w * 0.4, y: y, r: 44, a: 0.9 }); });
       if (F.seen(S.see.x - 60, 120)) L.push({ x: S.see.x, y: S.see.y, r: 50, a: 0.7 }); if (S.bub.r > 4 && F.seen(S.bub.x - 40, 80)) L.push({ x: S.bub.x, y: S.bub.y, r: 40, a: 0.8 }); if (S.hug < 2 && F.seen(61 * T, 40)) L.push({ x: 61.5 * T, y: 186, r: 34, a: 0.8 }); if (F.seen(184 * T, 120)) L.push({ x: 189.4 * T, y: -52, r: S.par.st === 3 ? 60 : 44, a: 0.85 }); S.pans.forEach(function (o) { if (F.seen(o.x - 30, 60)) L.push({ x: o.x, y: o.y - 4, r: 26, a: 0.7 }); });
       /* nineteen different snores, and together they are the walking song, very slowly */
       if (S.st !== 9) S.z.forEach(function (q) { if (q.sit || q.hide || q.pose === 'walk' || q.i === 19) return; var t = (S.t + q.ph) % 108, d = Math.abs(q.x - P.x) + Math.abs(q.y - P.y); if (d > 150 || t !== 20 && t !== 66) return; var v = 0.028 * (1 - d / 160), n = [67, 64, 67, 64, 69, 67, 64, 65, 62, 65, 62, 67, 65, 62, 67, 64, 67, 64, 67][q.i - 1]; if (t === 20) F.tone(70 + q.i * 5, 0.4, 'sawtooth', v * 0.7, 90 + q.i * 5); else { var f = 440 * Math.pow(2, (n + 12 - 69) / 12); F.tone(f, 0.45, 'sine', v, f * 0.92); } });
     },
+    fell: function (M) { M.s.bad = (M.s.bad || 0) + 1; },
     stay: function () { }, come: function () { return true; },
     again: function (M) { var S = M.s, Q = M.same; if (S.pat && Q) { Q.stay = 1; Q.x = 5 * T; Q.f = 160; Q.q = []; S.patT = 200; } S.was = 1; S.top = B.P.y; },
     slam: function (M, x, y) {
@@ -252,7 +260,7 @@
     front: function (M, g, ox, dark) { front(M, g, ox, dark); },
     mid: function (M, g, ox) { mid(M, g, ox); },
     over: function (M, g, ox) { over(M, g, ox); },
-    look: function (M) { var S = M.s; return { s: { flat: S.flat, tin: S.tin, up: S.up.map(function (q) { return q.i; }), hug: S.hug, woken: S.woken, snore: S.snore, ht: S.hill.t, par: S.par.st, bub: S.bub.st, by: Math.round(S.bub.y), ask12: S.ask12, st12: S.z[12].st, boots: S.boots, st: S.st, et: S.et, lit: S.z.filter(function (q) { return q.lit; }).length, a: +S.see.a.toFixed(1), x5: Math.round(S.z[5].x), x6: Math.round(S.z[6].x), sp6: S.z[6].sp, turn: S.z[6].turn, tail: Math.round(S.z[11].tail), len: Math.round(S.z[11].len), y4: Math.round(S.z[4].ty), over: S.over, gold: S.gold ? [S.gold.x, S.gold.y] : 0, pt: S.t % 108, bt: S.bt, ask: S.par.ask, act: !!S.act } }; }
+    look: function (M) { var S = M.s; return { s: { flat: S.flat, on: B.P.rideM && B.P.rideM.who ? B.P.rideM.who.i : 0, tin: S.tin, up: S.up.map(function (q) { return q.i; }), hug: S.hug, woken: S.woken, snore: S.snore, ht: S.hill.t, par: S.par.st, bub: S.bub.st, by: Math.round(S.bub.y), ask12: S.ask12, st12: S.z[12].st, boots: S.boots, st: S.st, et: S.et, lit: S.z.filter(function (q) { return q.lit; }).length, a: +S.see.a.toFixed(1), x5: Math.round(S.z[5].x), x6: Math.round(S.z[6].x), sp6: S.z[6].sp, turn: S.z[6].turn, tail: Math.round(S.z[11].tail), len: Math.round(S.z[11].len), y4: Math.round(S.z[4].ty), over: S.over, gold: S.gold ? [S.gold.x, S.gold.y] : 0, pt: S.t % 108, bt: S.bt, ask: S.par.ask, act: !!S.act } }; }
   });
 
   /* ---- DRAWING ---- */
@@ -316,9 +324,12 @@
   /* her mitten, and in it a hand with no mitten on. It is purple */
   function hand(g, S, x, y, dark) {
     var sq = S.st === 9 && S.et > 200 && S.et < 262 ? Math.max(0, sin((S.et - 200) / 10)) : 0, k, a; if (dark) { R(g, '#150f34', x + 14, y - 6, 16, 4); return; }
-    for (k = 26; k > 0; k--) { a = clamp((26 - k) / 14, 0, 1); g.globalAlpha = a; R(g, O, x + 12 + k, y - 8 - k * 0.1, 1, 8); R(g, '#7c3fc0', x + 12 + k, y - 7 - k * 0.1, 1, 6); R(g, '#a864ea', x + 12 + k, y - 7 - k * 0.1, 1, 4); R(g, '#d4a4ff', x + 12 + k, y - 7 - k * 0.1, 1, 1); } g.globalAlpha = 1;
-    R(g, O, x - 2, y - 7, 10, 7); R(g, dk(suit(19)), x - 2, y - 6, 9, 5); R(g, '#fff4dc', x + 5, y - 7, 2, 6); F.disc(g, O, x + 10, y - 4, 4); F.disc(g, hat(19), x + 10, y - 4, 3); R(g, lt(hat(19)), x + 8, y - 6, 3, 1);
-    F.disc(g, O, x + 14, y - 4, 4.6); F.disc(g, '#a864ea', x + 14, y - 4, 3.6); R(g, '#d4a4ff', x + 12, y - 7, 4, 1); R(g, O, x + 7 - sq, y - 7, 7, 8); for (k = 0; k < 3; k++) { R(g, ['#d4a4ff', '#a864ea', '#a864ea'][k], x + 8 - sq, y - 6 + k * 2, 6 + sq, 2); if (k) R(g, '#7c3fc0', x + 8 - sq, y - 6 + k * 2, 5, 1); }
+    R(g, 'rgba(40,60,140,.45)', x, y - 1, 34, 2);
+    for (k = 28; k > 0; k--) { a = clamp((28 - k) / 15, 0, 1); g.globalAlpha = a; R(g, O, x + 21 + k, y - 10 - k * 0.14, 1, 9); R(g, '#7c3fc0', x + 21 + k, y - 9 - k * 0.14, 1, 7); R(g, '#a864ea', x + 21 + k, y - 9 - k * 0.14, 1, 5); R(g, '#dcb4ff', x + 21 + k, y - 9 - k * 0.14, 1, 1); } g.globalAlpha = 1;
+    R(g, O, x - 2, y - 8, 11, 8); R(g, dk(suit(19)), x - 2, y - 7, 10, 6); R(g, suit(19), x - 2, y - 7, 10, 3); R(g, '#fff4dc', x + 7, y - 8, 3, 7); R(g, '#c8c0d0', x + 9, y - 8, 1, 7);
+    F.disc(g, O, x + 14, y - 5, 5); F.disc(g, hat(19), x + 14, y - 5, 4); F.disc(g, lt(hat(19)), x + 13, y - 7, 1.5);
+    F.disc(g, O, x + 21, y - 5, 5.4); F.disc(g, '#a864ea', x + 21, y - 5, 4.4); F.disc(g, '#dcb4ff', x + 21, y - 8, 1.6);
+    for (k = 0; k < 3; k++) { var fy = y - 9 + k * 3, fl = 6 + (k === 1 ? 1 : 0) + sq; R(g, O, x + 19 - fl, fy - 1, fl + 1, 4); R(g, '#a864ea', x + 20 - fl, fy, fl + 1, 2); R(g, '#dcb4ff', x + 20 - fl, fy, fl - 1, 1); }
   }
   function mid(M, g, ox) {
     var S = M.s, P = B.P, z = S.z, x, y, i, q, u; P.s2crawl = !!S.flat;
@@ -343,9 +354,9 @@
       if (S.ask3) F.keyTag(g, 61.5 * T - ox, 192 - 40, 'PILLOW'); if (S.ask18) F.keyTag(g, S.z[18].x - 14 - ox, S.z[18].y - 40, 'BOOTS');
     }
     /* the rope: how far he is, and who glows */
-    if (S.st !== 9) { var n = 19, w = Math.min(11, Math.floor((sn[1] - sn[0] - 60) / 19)), x0 = Math.round((sn[0] + sn[1]) / 2 - (n - 1) * w / 2), at = 0; y = cy - B.VT + 42 + Math.round(B.VT * 0.5); for (i = 1; i < 19; i++) if (P.x > S.z[i].x + (i === 3 && S.hug === 1 ? 99 : -10)) at = i; var hs = [0, 20.5, 40, 47, 66.5, 78, 101, 121, 124, 129, 139, 150, 170, 178, 180, 181, 183, 185, 218, 240]; at = 0; for (i = 1; i < 20; i++) { if ((P.x + 5) / T > hs[i]) at = i; else { at = i - 1 + clamp(((P.x + 5) / T - hs[i - 1]) / (hs[i] - hs[i - 1]), 0, 1); break; } } R(g, O, x0 - 12, y - 1, n * w + 8, 4); R(g, '#c89858', x0 - 11, y, n * w + 6, 2); for (i = 0; i < n * w + 6; i += 4) R(g, '#fff0c0', x0 - 11 + i, y, 2, 1);
+    if (S.st !== 9) { var n = 19, w = Math.min(11, Math.floor((sn[1] - sn[0] - 60) / 19)), x0 = Math.round((sn[0] + sn[1]) / 2 - (n - 1) * w / 2), at = 0; y = cy - B.VT + 42 + Math.round(B.VT * 0.5); for (i = 1; i < 19; i++) if (P.x > S.z[i].x + (i === 3 && S.hug === 1 ? 99 : -10)) at = i; var hs = [0, 20.5, 41.3, 47, 66.5, 78, 101, 121, 124, 129, 139, 150, 170, 178, 180, 181, 183, 185, 218, 240]; at = 0; for (i = 1; i < 20; i++) { if ((P.x + 5) / T > hs[i]) at = i; else { at = i - 1 + clamp(((P.x + 5) / T - hs[i - 1]) / (hs[i] - hs[i - 1]), 0, 1); break; } } R(g, O, x0 - 12, y - 1, n * w + 8, 4); R(g, '#c89858', x0 - 11, y, n * w + 6, 2); for (i = 0; i < n * w + 6; i += 4) R(g, '#fff0c0', x0 - 11 + i, y, 2, 1);
       for (i = 1; i < 20; i++) { x = x0 + (i - 1) * w; var q = S.z[i]; R(g, O, x - 3, y - 2, 7, 6); R(g, O, x - 2, y - 3, 5, 8); R(g, q.sit ? '#ffffff' : q.lit ? hat(i) : '#2c3766', x - 2, y - 1, 5, 4); R(g, q.sit ? '#ffffff' : q.lit ? hat(i) : '#2c3766', x - 1, y - 2, 3, 6); if (q.lit) R(g, '#ffffff', x - 1, y, 1, 1); } x = x0 + (at - 1) * w; R(g, O, x - 3, y - 9, 7, 7); R(g, '#e8404a', x - 2, y - 8, 5, 2); R(g, '#ffd8b0', x - 2, y - 6, 5, 3); }
-    if (S.st === 9 && S.et > 60) { var e = clamp((S.et - 60) / 190, 0, 1), zo = 1 + 1.9 * e * e * (3 - 2 * e), m = g.getTransform(), cv = g.canvas, hx = m.e + (S.z[19].x + 26 - ox) * m.a, hy = m.f + (S.z[19].y - 8) * m.d, tx = hx + (cv.width / 2 - hx) * e, ty = hy + (cv.height * 0.6 - hy) * e; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; if (!S.cp || S.cp[0].width !== cv.width || S.cp[0].height !== cv.height) S.cp = F.canvas(cv.width, cv.height); S.cp[1].drawImage(cv, 0, 0); g.fillStyle = '#010208'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(S.cp[0], Math.round(tx - hx * zo), Math.round(ty - hy * zo), Math.round(cv.width * zo), Math.round(cv.height * zo)); g.restore(); }
+    if (S.st === 9 && S.et > 60) { var e = clamp((S.et - 60) / 190, 0, 1), zo = 1 + 1.9 * e * e * (3 - 2 * e), m = g.getTransform(), cv = g.canvas, hx = m.e + (S.z[19].x + 30 - ox) * m.a, hy = m.f + (S.z[19].y - 8) * m.d, tx = hx + (cv.width / 2 - hx) * e, ty = hy + (cv.height * 0.6 - hy) * e; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; if (!S.cp || S.cp[0].width !== cv.width || S.cp[0].height !== cv.height) S.cp = F.canvas(cv.width, cv.height); S.cp[1].drawImage(cv, 0, 0); g.fillStyle = '#010208'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(S.cp[0], Math.round(tx - hx * zo), Math.round(ty - hy * zo), Math.round(cv.width * zo), Math.round(cv.height * zo)); g.restore(); }
     if (S.st === 9) { u = S.et; var W2 = (sn[0] + sn[1]) / 2; if (u > 290) { g.globalAlpha = clamp((u - 290) / 40, 0, 1) * clamp((500 - u) / 40, 0, 1); F.text(g, 'There\'s one who isn\'t asleep.', W2, cy + 62, '#e8d4ff', 14); g.globalAlpha = 1; } if (u > 470) { g.globalAlpha = clamp((u - 470) / 60, 0, 1); R(g, '#010208', 0, cy - B.VT - 4, B.W, B.H + B.VT + 90); g.globalAlpha = 1; } }
   }
 
