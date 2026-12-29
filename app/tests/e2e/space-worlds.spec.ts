@@ -32,3 +32,10 @@ test('a save with trip progress is read back whole', async ({ page }) => {
   await boot(page, true, { space: { '16-1': 1, 'g:16-1': 1, at: '16-2', seen: 1, junk: 'x' } });
   const p = await page.evaluate(() => (window as Any).__k11.progress()); expect(p.space['16-1']).toBe(1); expect(p.space.at).toBe('16-2'); expect(p.wallet).toBe(44); expect(Object.keys(p.levelsBeaten).length).toBe(140);   /* (World 12 keeps its own ids) */
 });
+test('PLAY with the mouse, then the keys: SPACE is a jump and the arrows are his own, the map keeps out of it', async ({ page }) => {   /* (the map stayed awake under the level: SPACE was its PLAY and began the level again) */
+  test.setTimeout(120_000); await boot(page, true, { space: { seen: 1, at: '16-1' } }); await page.evaluate(() => (window as Any).__k11.space.screen());
+  await page.waitForFunction(() => (window as Any).__k11.space.view()?.ready); await expect(page.locator('#spPlay')).toBeEnabled(); await page.locator('#spPlay').click();
+  await page.waitForFunction(() => (window as Any).__k11.levelInfo()?.id === 'lab-w16-1'); expect(await page.evaluate(() => (window as Any).__k11.space.on())).toBe(false);
+  const x = () => page.evaluate(() => (window as Any).__k11.probe().x); const x0 = await x(); await page.keyboard.down('ArrowRight'); await page.waitForFunction((a) => (window as Any).__k11.probe().x > a + 40, x0);
+  await page.keyboard.up('ArrowRight'); const x1 = await x(); await page.keyboard.press('Space'); await page.waitForTimeout(1200); expect(await x()).toBeGreaterThan(x1 - 4);
+});
