@@ -5,8 +5,10 @@
      B  the wind against him     from shelter to shelter, and lint balls come rolling
      C  the wind under him       two grates, one ledge that nobody asked for
      C2 both winds at once       little steps down low, or up the grate and along on the wind
-     D  musical chairs           four chairs. Then three, on wheels, and he holds his breath to trick you. Then two, high up on the line: only somebody with a friend on his lap stays put. Then one
-     E  a breeze                 from a friend
+     D  musical chairs           four chairs. Then three, on wheels, and he holds his breath to trick you. Then two, high up on the line: only somebody with a friend on his lap stays put
+     D2 inside the storm         the last chair is up in the sky. He grows, everything flies round and round: hop from thing to thing, and be on a chair with a sheet when he runs out of breath.
+                                 Then the other way round. Sit down up there, and float down. And one more round: that chair is for him
+     E  a breeze                 from a friend: he holds his head out over the edge
    ============================================================================ */
 (function () {
   var W = 360, h = [], c, hole = function (c) { return c >= 26 && c < 35 || c >= 46 && c < 56 || c >= 68 && c < 71 || c >= 77 && c < 81 || c >= 114 && c < 132 || c >= 178 && c < 196 || c > 236; }; for (c = 0; c < W; c++) h.push(hole(c) ? null : 192);
@@ -57,7 +59,8 @@
         [328, 'SHAD', 'That gap is too wide for you. Not for you and the wind!', 2.6, 'now'],
         [332, 'SHAD', 'Get behind something. When the washing hangs down, go!', 2.6, 'now'],
         [336, 'ANNIE', 'Stand on the grate and wait. It breathes in, then out.', 2.6, 'now'],
-        [340, 'KINAN', 'Sorry. Is this too much?', 1.5, 'now']
+        [344, 'TWISTER', 'AND THIS TIME IT\'S UP HERE!', 1.8, 'now'],
+        [348, 'SHAD', 'Everything falls down, bud. Only a chair with a sheet stays up!', 2.8, 'now']
       ],
       goal: { col: 210, row: 11 }
     }]
