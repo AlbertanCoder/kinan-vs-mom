@@ -17,7 +17,7 @@
       id: 'moon', name: 'DJ COMET', cols: W, heights: h, solid: [], s2checkpoints: [], candles: [], tiles: {}, goldenCandle: { col: 28, row: 8 },
       moon: {
         party: true, ring: false, same: { cues: 60, at: [-30, 7], len: 40 },
-        dj: { deck: [-20, 290, 150], ring: [520, 108, 164, 70, 9, 17], fam: [['dad', 22, 150], ['annie', 40, 150], ['mom', 58, 150], ['chenoa', 326, 200], ['shad', 714, 200]] },
+        dj: { deck: [-20, 290, 150], ring: [520, 108, 164, 70, 9, 17], fam: [['dad', 22, 150, 0], ['dad', 690, 200, 1], ['annie', 40, 150], ['mom', 58, 150], ['chenoa', 326, 200], ['shad', 714, 200]] },
         props: []
       },
       talk: [
