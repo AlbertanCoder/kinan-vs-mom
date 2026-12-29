@@ -6,7 +6,7 @@
 // NOT spoken: say(x, y, 'BONK!'), pop(), text(): floating words, signs and drawings. The engines moon-a to moon-h carry each other's code, so many of those are never even shown.
 // The game looks a recording up by the words as written, before anything is replaced: talkHash(WHO, words), FNV-1a of WHO + '|' + words (index.html lineClip).
 // usage: node tools/space-lines-extract.cjs <repo> <out.json>      only the list, for tools/rec-all-lines.py
-//        node tools/space-lines-extract.cjs <repo> <folder>        lines.json, lines.csv and README.md (all the game's lines without a recording: the older ones are added from all-lines-extract.cjs)
+//        node tools/space-lines-extract.cjs <repo> <folder>        lines.json, one-line-per-speaker.json, lines.csv and README.md (all the game's lines without a recording: the older ones are added from all-lines-extract.cjs)
 //        ALL_LINES=1: the lines that have a recording, too
 const fs = require('fs'), path = require('path'), vm = require('vm'), os = require('os'), { execFileSync } = require('child_process');
 const [root, out] = process.argv.slice(2), read = (f) => fs.readFileSync(path.join(root, f), 'utf8'), html = read('index.html'), warn = [];
@@ -87,10 +87,12 @@ for (const w of warn) console.log('LOOK: ' + w);
 if (!isFolder) fs.writeFileSync(out, JSON.stringify(list, null, 1));
 else {
   fs.mkdirSync(out, { recursive: true }); fs.writeFileSync(path.join(out, 'lines.json'), JSON.stringify(list, null, 1));
+  /* one line of every speaker, about 50 characters long: to listen to the voices before everything is recorded */
+  const one = [...new Set(list.map((l) => l.who))].map((w) => list.filter((l) => l.who === w).sort((a, b) => Math.abs(a.spoken.length - 50) - Math.abs(b.spoken.length - 50))[0]); fs.writeFileSync(path.join(out, 'one-line-per-speaker.json'), JSON.stringify(one, null, 1));
   const q = (s) => (/[",\n]/.test(s) ? '"' + String(s).replace(/"/g, '""') + '"' : s);
   fs.writeFileSync(path.join(out, 'lines.csv'), '\ufeff' + [['world', 'level', 'who', 'exact words', 'spoken text', 'file name', 'characters']].concat(list.map((l) => [l.world, l.levels.join(' '), l.who, l.text, l.spoken, 'audio/talk/' + l.hash + '.mp3', l.spoken.length])).map((r) => r.map(q).join(',')).join('\r\n') + '\r\n');
   const per = (list, f, name) => { const o = new Map(); for (const l of list) { const k = f(l), v = o.get(k) || [0, 0]; v[0]++; v[1] += l.spoken.length; o.set(k, v); } return [...o].map(([k, v]) => '| ' + name(k) + ' | ' + v[0] + ' | ' + v[1] + ' |'); };
-  const nameOf = (w) => { const s = SPACE.find((x) => x.w === w); return s ? 'World ' + w + ', ' + s.name[0] + s.name.slice(1).toLowerCase() : 'Older parts of the game'; };
+  const nameOf = (w) => { const s = SPACE.find((x) => x.w === w); return s ? 'World ' + w + ', ' + s.name.toLowerCase().replace(/^the |\b[a-z]/g, (x) => x[0].toUpperCase() + x.slice(1)).replace(/ And /, ' and ') : 'Older parts of the game'; };
   const who = count(list, (l) => l.who).map(([k, n]) => { const v = V[k]; return '| ' + k + ' | ' + n + ' | ' + list.filter((l) => l.who === k).reduce((a, l) => a + l.spoken.length, 0) + ' | ' + (v ? v[0] + ', ' + v[1] + ', ' + v[2] + (v[3] ? ', effect ' + v[3] : '') : '**none yet**') + ' |'; });
   const same = older.filter((l) => lines.has(l.hash)), rest = older.length - same.length; let commit = ''; try { commit = execFileSync('git', ['-C', root, 'log', '-1', '--format=%h, %ad', '--date=format:%Y-%m-%d %H:%M']).toString().trim(); } catch (e) { /* (not a git folder) */ }
   fs.writeFileSync(path.join(out, 'README.md'), `# The lines that still need a voice
@@ -98,6 +100,7 @@ else {
 **${list.length} lines, ${chars} characters** (counted as the voice reads them). Made from the game at ${commit || 'the version in the folder it was made from'}.
 
 - \`lines.json\` is what the recording tool reads.
+- \`one-line-per-speaker.json\` has ${one.length} of them, one for every speaker, to try the voices.
 - \`lines.csv\` is the same list to look at: world, level, who, exact words, what the voice reads, file name, characters.
 
 Every line is in the list once. When somebody says the same words in two places, it's one recording, and the level column names both.
@@ -108,7 +111,7 @@ Every line is in the list once. When somebody says the same words in two places,
 |---|---|---|
 ${per(list, (l) => l.world, nameOf).join('\n')}
 
-A line that comes back in a later world is counted where it's said first. ${space.length} of the lines are from the ${levels} levels and scenes of Worlds 16 to 20.
+A line that comes back in a later world is counted where it's said first. Worlds 16 to 20 have ${levels} levels and scenes, with ${space.length} of these lines.
 
 **Older parts of the game:** ${older.length ? older.length + (older.length === 1 ? ' line has' : ' lines have') + ' no recording: ' + older.map((l) => l.who + ', "' + l.text + '"').slice(0, 12).join('; ') + (older.length > 12 ? '; and more in lines.csv' : '') + '. ' + (rest ? rest + ' of them ' + (rest === 1 ? 'is' : 'are') + ' at the end of the list, the others belong to Worlds 16 to 20.' : 'That belongs to Worlds 16 to 20 and is counted there.') : 'none, every line has its recording.'}
 ${silent.length ? '\n**Silent on purpose:** ' + silent.map((s) => s[1] + ' in ' + s[3] + ', "' + s[2] + '"').join('; ') + '. There\'s nothing to say, so they aren\'t in the list.\n' : ''}${never.size ? '\n**Written in the level files, but never said,** so they aren\'t in the list either:\n' + [...never].map((k) => { const [l, w, t] = k.split('|'); return '- ' + l + ', ' + w + ': ' + t; }).join('\n') + '\n\nIf the game says one of them again some day, take it out of `NOT_SAID` in `tools/space-lines-extract.cjs`.\n' : ''}
@@ -118,7 +121,7 @@ ${silent.length ? '\n**Silent on purpose:** ' + silent.map((s) => s[1] + ' in ' 
 |---|---|---|---|
 ${who.join('\n')}
 
-The voices are in the table in \`tools/rec-all-lines.py\`. Nobody has listened to the new ones yet. Record one or two lines per speaker first and listen, before you record everything. A voice can be changed there; delete that speaker's mp3 files before you record them again.
+The voices are in the table in \`tools/rec-all-lines.py\`. Nobody has listened to the new ones yet. Record \`one-line-per-speaker.json\` first and listen, before you record everything. A voice can be changed there; delete that speaker's mp3 files before you record them again.
 
 KINAN'S VOICE and DAD'S VOICE are Kinan and Dad through a small speaker. RADIO, SOMEBODY'S MOM and MISS TALLY are one person, so they have one voice.
 
@@ -132,7 +135,7 @@ In the game's folder, on a computer with internet, \`edge-tts\` and \`ffmpeg\`:
 python tools/rec-all-lines.py ${path.join(path.resolve(out), 'lines.json')} .
 \`\`\`
 
-- Put \`--limit=20\` behind it to try the first 20.
+- For the first try, take \`one-line-per-speaker.json\` instead of \`lines.json\`. Or put \`--limit=20\` behind it for the first 20.
 - It leaves out what's there already. If it stops, start it again.
 - It writes one \`audio/talk/<hash>.mp3\` per line, and adds them to \`audio/talk/clips-all.js\`. The game finds a recording through that list, so put both in the same commit.
 - The file name comes from the speaker and the exact words. If one letter of a line changes, it needs a new recording.
@@ -140,7 +143,7 @@ python tools/rec-all-lines.py ${path.join(path.resolve(out), 'lines.json')} .
 
 ## When words have changed
 
-This makes all three files again. Run it in the game's folder:
+This makes all four files again. Run it in the game's folder:
 
 \`\`\`
 node tools/space-lines-extract.cjs . ${path.resolve(out)}
