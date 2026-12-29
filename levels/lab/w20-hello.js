@@ -33,7 +33,7 @@
   /* the pile: x, y, turn, which, size, pattern. The last one is on top */
   const HEAP = [[-9, 5, 0.3, 0, 1.1, 0], [8, 6, 2.8, 1, 1.1, 1], [-1, 8, -0.3, 6, 1, 2], [-12, 0, 1, 4, 1, 0], [11, 1, 2.2, 3, 1.35, 3], [-3, 1, 0.2, 5, 0.95, 1], [4, -3, 3.4, 2, 1.1, 0], [-7, -4, 0.7, 7, 1, 1], [1, -8, -0.2, 0, 0.55, 2], [5, -9, 2.7, 1, 1, 0], [-1, -13, 0.4, 4, 1.05, 2]];
   const gliOpt = (S) => { const v = S.v, t = S.v('sayGLITCHY'); return { a: v('gA'), ears: [v('gE') + v('gE1'), v('gE') + v('gE2')], sad: v('gS'), lid: v('gLid'), lx: v('gLx'), ly: v('gLy'), smile: v('gSm'), open: Math.max(t, v('gO')), joy: v('gJ'), tall: v('gT'), glitch: v('gG'), wet: v('gW'), tilt: v('gR'), sway: v('gSw'), n: v('gN'), hL: [-15 - 1 * v('gH'), -8 - 4 * v('gH')], hR: v('gHx') > 0.01 ? [14 + v('gHx'), -7 + v('gHy')] : [15, -5], up: v('gUp') }; };
-  const kinOpt = (S) => { const v = S.v, t = v('sayKINAN'); return { pose: S.kp || 'sit', a: v('kA'), b: v('kB'), lean: v('kLn'), lx: v('kLx'), ly: v('kLy'), lid: v('kLid'), brow: v('kBr'), up: v('kUp'), smile: v('kSm'), open: Math.max(t, v('kO')), wet: v('kW'), joy: v('kJ'), tilt: v('kR'), sad: v('kS'), wob: v('kWob'), tear: S.tear || 0, tied: 1, lamp: 1, hL: S.hL, hR: S.hR, w: S.kw }; };
+  const kinOpt = (S) => { const v = S.v, t = v('sayKINAN'); return { pose: S.kp || 'sit', a: v('kA'), b: v('kB'), lean: v('kLn'), lx: v('kLx'), ly: v('kLy'), lid: v('kLid'), brow: v('kBr'), up: v('kUp'), smile: v('kSm'), open: Math.max(t * (1 - v('kQ')), v('kO')), wet: v('kW'), joy: v('kJ'), tilt: v('kR'), sad: v('kS'), wob: v('kWob'), tear: S.tear || 0, tied: 1, lamp: 1, hL: S.hL, hR: S.hR, w: S.kw }; };
   const kinAt = (S) => [S.v('kX'), 6];
   /* a glove that is under way: from the heap over to a neat row on Kinan's other side */
   const laid = (j) => [KX + 26 + (j % 4) * 12, 8 + (j >> 2) * 9 + (j % 4) * 1.2, -0.2 + (j % 3) * 0.2];
@@ -73,15 +73,18 @@
   /* inside a picture the pen starts in its middle, and one unit is one pixel */
   const mid = (S, V, f, z) => { const p = new C.Pen(V.g || S.g, [V.x0, V.y0, V.x1, V.y1]); p.move(V.x0 + V.W / 2, V.y0 + V.H * (V.tall ? 0.42 : 0.5)); if (z) p.size(z); f(p); return p; };
   const PIC = {
-    /* the first yellow one: how it was, on the ceiling, in front of everybody */
+    /* the first yellow one: how it was, with a microphone, in front of everybody. (He stood on the ceiling. Here he's the right way up: it's his face that matters) */
     mic(S, p0, V, g) {
-      S.g = g; full(V, g, '#04060f', '#1a1408'); const t = S.pt, cx = V.x0 + V.W / 2, cy = V.y0 + V.H * (V.tall ? 0.4 : 0.44), z = 1 + t * 0.0007; mid(S, V, (p) => {
-        p.move(0, -14); p.size(z); const c = p.oval('#33205c', 0, 0, 92, 84, '#ffd23c'); p.within(c, () => { p.oval('#4c307c', 0, 30, 100, 60); for (let i = 0; i < 9; i++) { p.limb('#6a4aa4', [[-100 + i * 25, -90], [-60 + i * 15, 90]], 1.4); }
-          p.push(); p.move(-18, -78); p.size(1.35, -1.35); C.kinan(p, { pose: 'stand', a: 0.5, b: 0.4, brow: 0.8, lid: 0.12, lx: 0.4, ly: 0.2, wet: 0.5, open: B().line() ? 0.2 + 0.3 * abs(sin(S.t * 0.3)) : 0, smile: -0.3, hR: [15, -34], tied: 0 }); p.pop();
-          p.limb('#8b98ac', [[20, -80], [14, -34]], 3, 1); p.oval('#c9d4dc', 13, -30, 6, 6, 1); p.oval('#ffffff', 11, -32, 1.8, 1.8); p.box_('#1c1038', -100, -92, 200, 14, 0);
-          for (let i = 0; i < 11; i++) { const x = -84 + i * 17, y = 66 - abs(i - 5) * 3 + (i % 2) * 7; p.oval(['#5c4a94', '#6e4a88', '#4a4a94'][i % 3], x, y, 11, 11, 1); for (const e of [-1, 1]) { p.oval('#ffffff', x + e * 4, y - 3, 2.6, 3); p.oval(O, x + e * 4, y - 4, 1.2, 1.6); } } p.box_('rgba(255,200,40,.2)', -100, -100, 200, 200, 0); if (S.t % 47 < 3) p.box_('rgba(255,240,160,.35)', -100, -60 + S.t * 3 % 100, 200, 5, 0); });
+      S.g = g; full(V, g, '#04060f', '#1a1408'); const t = S.pt, cx = V.x0 + V.W / 2, cy = V.y0 + V.H * (V.tall ? 0.4 : 0.44), u = ease(0, 110, t); mid(S, V, (p) => {
+        p.move(0, -14); p.size(1.12); const c = p.oval('#33205c', 0, 0, 92, 84, '#ffd23c'); p.within(c, () => { p.push(); p.size(1 + 0.24 * u); p.move(0, 5 * u); p.oval('#4c307c', 0, 20, 100, 74); for (let i = 0; i < 9; i++) p.limb('#6a4aa4', [[-100 + i * 25, -90], [-120 + i * 30, 90]], 1.4);
+          /* one light on him, and everybody looks */
+          p.poly('rgba(255,236,170,.34)', [[-10, -100], [10, -100], [46, 52], [-46, 52]]); p.box_('#241446', -110, 48, 220, 60, 0, 1); p.oval('#8a6cc0', 0, 50, 46, 6);
+          p.push(); p.move(-5, 50); p.size(1.42); C.kinan(p, { pose: 'stand', a: 0.35 - 0.3 * u, b: 0.2, brow: 1, lid: 0.12, lx: 0.5 - 0.6 * u, ly: 0.1 + 0.5 * u, wet: 0.6, open: B().line() ? 0.12 + 0.2 * abs(sin(S.t * 0.3)) : 0, smile: -0.4, hR: [13, -37], hL: [-12, -20], tied: 0 }); p.pop();
+          p.limb('#8b98ac', [[22, 50], [20, 4]], 3, 1); p.oval('#c9d4dc', 18, -2, 6, 6, 1); p.oval('#ffffff', 16, -4, 1.8, 1.8); p.pop();
+          for (let i = 0; i < 9; i++) { const x = -88 + i * 22, y = 78 - (i % 2) * 8, q = ['#241c50', '#2c2048', '#1e1c4a'][i % 3]; p.oval(q, x, y, 13, 13, 1); p.oval('#4a3a7c', x - 4, y - 7, 4, 2.6); if (i % 3 === 1) for (const e of [-1, 1]) p.limb(q, [[x + e * 7, y - 9], [x + e * 10, y - 18]], 4, 1); }
+          p.box_('rgba(255,200,40,.13)', -110, -100, 220, 200, 0); if (S.t % 47 < 3) p.box_('rgba(255,240,160,.35)', -100, -60 + S.t * 3 % 100, 200, 5, 0); });
         for (let i = 0; i < 26; i++) { const a = i * 0.2417 + S.t / 90; p.oval(i % 3 ? '#ffd23c' : '#fff2a8', cos(a) * 97, sin(a) * 89, 2, 2); } });
-      B().glowDisc(cx, cy, 150, 'rgba(255,205,70,.8)', 0.24);
+      B().glowDisc(cx, cy, 160, 'rgba(255,205,70,.8)', 0.24);
     },
     /* where he was when he said it: among the lost things, between the shelves, or up on the dark roofs. Yellow, and a bit crackly */
     mem(S, p0, V, g) {
@@ -99,7 +102,7 @@
     card(S, p0, V, g) {
       S.g = g; full(V, g, '#1c2f5c', '#0c1636'); const t = S.pt, n = ease(66, 126, t), m = clamp((t - 150) / 105, 0, 1); mid(S, V, (p) => {
         p.move(0, -2); p.size(1 + ease(40, 280, t) * 0.12); p.blob('#46689e', [[-190, 60], [-120, 10], [-40, 26], [60, 14], [170, 22], [220, 90], [200, 180], [-200, 180]], 1); p.blob('#6488be', [[-170, 62], [-110, 22], [-50, 34], [-90, 60]]);
-        p.push(); p.move(0, -16 + (1 - ease(0, 24, t)) * 120); p.turn(-0.045); C.card(p, 236, n, m); p.pop();
+        p.push(); p.move(0, -16 + (1 - ease(0, 24, t)) * 120); p.turn(-0.045); card(p, 236, n, m); p.pop();
         /* the hand that holds it, and the hand with the stub of pencil */
         p.push(); p.move(0, (1 - ease(0, 24, t)) * 120); hand(p, -122, 58, 2.3, 0.5, -1); p.pop(); const w = t < 60 ? 0 : t < 130 ? n : 1, tx = t < 132 ? -104 + (n < 0.5 ? n * 2 : 2 - n * 2) * 58 : -100 + m * 60, ty = t < 132 ? 28 + sin(t * 0.8) * 1 : 13 + sin(t * 0.75) * 4 * (m < 1 && t > 148 ? 1 : 0), off = (1 - ease(34, 62, t)) + ease(268, 300, t);
         p.push(); p.move(tx + off * 150, ty + off * 110); p.limb('#f0b444', [[5, -6], [26, -30]], 8, 1); p.limb('#ffdc84', [[4, -9], [23, -31]], 2); p.limb('#f0a0b8', [[26, -30], [29, -33.4]], 8, 1); p.poly('#f4dcb4', [[1, 0], [1.4, -7.6], [8.4, -2]], 1); p.poly('#3a3248', [[0, 1], [0.8, -2.8], [4, -0.4]]); p.push(); p.move(30, 8); hand(p, 0, 0, 2.3, -0.9, 1); p.pop(); p.pop(); });
@@ -109,7 +112,7 @@
     takes(S, p0, V, g) {
       S.g = g; full(V, g, '#b4ccf2', '#7c9cdc'); const t = S.pt; mid(S, V, (p) => {
         for (let i = 0; i < 26; i++) p.oval(i % 2 ? '#cfe0fa' : '#a4c0ee', hash(i, 3) % 600 - 300, hash(i, 9) % 560 - 280, 26 + hash(i, 5) % 30, 4); p.blob('#8fb0e6', [[96, -46], [340, -60], [340, 86], [96, 64], [84, 10]]); p.blob('#a8c4f0', [[104, -36], [340, -48], [340, 66], [104, 50], [94, 8]]);
-        const u = ease(150, 196, t), pull = ease(236, 300, t), x = -30 - pull * 330, y = 4 + pull * 26; p.push(); p.move(x, y); p.turn(-0.05 - pull * 0.3); p.push(); p.move(3, 5); p.box_('rgba(50,80,150,.45)', -108, -61, 216, 122, 3); p.pop(); C.card(p, 216, 1, 1); p.pop();
+        const u = ease(150, 196, t), pull = ease(236, 300, t), x = -30 - pull * 330, y = 4 + pull * 26; p.push(); p.move(x, y); p.turn(-0.05 - pull * 0.3); p.push(); p.move(3, 5); p.box_('rgba(50,80,150,.45)', -108, -61, 216, 122, 3); p.pop(); card(p, 216, 1, 1); p.pop();
         const hx = -330 + u * 196 - (t > 100 && t < 130 ? 0 : 0) + (ease(60, 86, t) - ease(104, 122, t)) * 70 - pull * 330, hy = 58 + pull * 26, cl = ease(206, 230, t); p.limb(C.GP[1], [[hx - 190, hy + 46], [hx - 60, hy + 16], [hx - 10, hy]], [54, 50, 46], 1); p.limb(C.GP[0], [[hx - 190, hy + 40], [hx - 60, hy + 10], [hx - 10, hy - 4]], 38); p.oval(C.GP[0], hx, hy, 33, 31, 1); p.oval(C.GP[2], hx - 9, hy - 12, 14, 9);
         for (let i = 0; i < 3; i++) { const fy = hy - 18 + i * 17; p.limb(C.GP[0], [[hx + 14, fy], [hx + 40 - cl * 6, fy - 1 + i]], 15, 1); p.limb(C.GP[2], [[hx + 16, fy - 4], [hx + 34 - cl * 6, fy - 5 + i]], 3); } p.limb(C.GP[0], [[hx - 2, hy + 22], [hx + 18, hy + 40 - cl * 10]], 14, 1); });
       C.dark(g, V, 0.4, []); B().glowDisc(V.x0 + V.W / 2 - 20, V.y0 + V.H * 0.44, 190, 'rgba(255,222,120,.8)', 0.28);
@@ -134,6 +137,16 @@
       const l = S.lampOn(); { const cx = V.x0 + V.W / 2, cy = V.y0 + V.H * (V.tall ? 0.42 : 0.5); C.shade(g, V, 0.4, [[cx, cy + 10, 260, 0.4 + 0.5 * l]]); } B().glowDisc(V.x0 + V.W / 2 - 8, V.y0 + V.H * (V.tall ? 0.42 : 0.5) + 78, 100, 'rgba(255,220,100,.8)', 0.5 * l);
     }
   };
+  /* the card, and on it the same thing in small pictures: somebody purple; nobody, crossed out; and him */
+  function card(p, w, n, m) {
+    C.card(p, w, n, m); p.push(); p.size(w / 236); p.move(0, -13); const K = '#6a6480', arc = (x, y, r, a, b, sx) => Array.from({ length: 9 }, (z, i) => { const q = a + (b - a) * i / 8; return [x + cos(q) * r * (sx || 1), y + sin(q) * r]; });
+    { const x = -20; p.box_('#b47cf0', x - 11, -9, 22, 19, 3, '#7a3cc8'); p.oval('#ffffff', x + 3, -1, 6, 6, '#7a3cc8'); p.oval('#3a2a60', x + 4, 0, 2.4, 2.4); for (const e of [-1, 0, 1]) { p.limb('#2aa898', [[x + e * 6, -9], [x + e * 9, -17]], 1.8); p.oval('#2aa898', x + e * 9, -18, 1.8, 1.8); } p.limb('#7a3cc8', [[x - 6, 6], [x - 2, 7], [x + 2, 6]], 1.4); }
+    /* nobody: a head with dots for a line, and nothing in it */ for (let i = 0; i < 12; i++) p.oval('#9a94ac', 32 + cos(i / 12 * 2 * PI) * 13, sin(i / 12 * 2 * PI) * 13, 1.5, 1.5);
+    if (n > 0) p.limb('#3a3248', [[20, -12], [20 + 24 * Math.min(1, n * 2), -12 + 24 * Math.min(1, n * 2)]], 3); if (n > 0.5) p.limb('#3a3248', [[44, -12], [44 - 24 * (n * 2 - 1), -12 + 24 * (n * 2 - 1)]], 3);
+    /* him: hair, eyes, a smile; as well as he can draw */
+    if (m > 0) { const x = 84, u = (a, b) => clamp((m - a) / (b - a), 0, 1), cut = (q, v) => q.slice(0, Math.max(1, Math.ceil(q.length * v))), R_ = '#c03a4c'; if (m > 0.3) p.oval('#ffe0c0', x, 1, 11, 11); p.limb(R_, cut(arc(x, 0, 13, -PI * 0.5, PI * 1.5), u(0, 0.32)), 2.2); if (m > 0.32) p.limb('#6a3c22', cut([[x - 14, 9], [x - 14, -5], [x - 9, -13], [x, -15], [x + 9, -13], [x + 14, -5], [x + 14, 9]], u(0.32, 0.55)), 5); if (m > 0.55) p.limb('#6a3c22', cut([[x - 10, -8], [x - 4, -5], [x + 2, -8], [x + 9, -5]], u(0.55, 0.64)), 3.4); if (m > 0.64) p.oval('#3a2a40', x - 4.4, 1, 1.8, 2.2); if (m > 0.7) p.oval('#3a2a40', x + 4.4, 1, 1.8, 2.2); if (m > 0.76) p.limb(R_, cut(arc(x, 3, 5.4, PI * 0.9, PI * 0.1), u(0.76, 0.86)), 1.8);
+      if (m > 0.88) { const z = 1.1 * ease(0.88, 1, m); p.push(); p.move(32, -21); p.size(z); p.oval('#e8506a', -3, -2, 3.6, 3.4); p.oval('#e8506a', 3, -2, 3.6, 3.4); p.poly('#e8506a', [[-6.3, -0.6], [6.3, -0.6], [0, 7]]); p.pop(); } } p.pop();
+  }
   /* a big hand of his: s: which way the arm goes */
   function hand(p, x, y, z, r, s) { const K = C.SK, D = C.RED; p.push(); p.move(x, y); p.size(z * s, z); p.turn(r * s); p.limb(D[0], [[16, 26], [40, 70]], 34, 1); p.limb(D[2], [[8, 28], [28, 70]], 4); p.limb(C.GOLD, [[8, 20], [22, 13]], 8, 1); p.blob(K[0], [[-8, -6], [4, -10], [14, -2], [17, 10], [8, 18], [-6, 14], [-12, 4]], 1); p.oval(K[3], 0, -2, 6, 4); for (let i = 0; i < 3; i++) { p.limb(K[0], [[-3 + i * 2, -5 + i * 6], [-14 + i * 2, -7 + i * 6]], 6, 1); p.limb(K[3], [[-4 + i * 2, -6.4 + i * 6], [-12 + i * 2, -8.2 + i * 6]], 1.4); } p.pop(); }
 
@@ -161,9 +174,9 @@
       if (S.took < N && k > 24 && rest > 20 && (press || S.want || S.wait > idle)) { S.want = 0; if (S.wait > idle) S.wait = idle - 70; take(S); } else if (press && rest <= 20) S.want = 1; if (S.back1 > 0) S.back1--;
       /* his hand: to the next one, up with it, over, and back */
       const i = N - S.took, u = rest < 26 ? 1 : 0, g = u ? glovePos(S, i) : S.took < N ? glovePos(S, i - 1) : [KX - 20, 0]; const w = S.hand || (S.hand = [KX - 14, -6]); const f = u ? 0.5 : 0.16; w[0] += (g[0] - w[0]) * f; w[1] += (g[1] - 3 - w[1]) * f; S.hL = [w[0] - KX, w[1] - 6]; S.to('kLn', u ? -0.22 + 0.3 * ease(6, 26, rest) : S.took < N ? -0.4 : -0.1, 0.05); S.to('kLy', S.took === 5 && rest < 60 ? 0 : 0.8, 0.05);
-      if (S.took < N && rest > 26 && k > 40) S.tag = [PILE + HEAP[i - 1][0], HEAP[i - 1][1] - 22, S.took ? '' : 'GENTLY']; if (S.took >= N && rest > 74) { S.hL = null; return true; } } },
+      if (S.took < N && rest > 26 && k > 40) S.tag = [PILE + HEAP[i - 1][0], HEAP[i - 1][1] - 22, 'GENTLY']; if (S.took >= N && rest > 74) { S.hL = null; return true; } } },
     { id: 'found', n: 84, cam: [22, -9, 3.9], slow: 0.006, do(S, k) { if (k === 0) { S.hL = null; S.go({ kLn: [0, 0.02], gE1: 0 }); S.flies = Array.from({ length: S.sent.all }, () => ({ a: 0, u: 0 })); S.note(67, 0.5); } S.flies.forEach((f, i) => { f.a = ease(14 + i * 5, 30 + i * 5, k); f.u = f.a; }); if (k % 5 === 0 && k > 14 && k < 14 + S.flies.length * 5) S.note(72 + [0, 2, 4, 7, 9][(k / 5 | 0) % 5], 0.2); } },
-    { id: 'm1', say: say('m1'), n: 170, pic: 'mic', do(S, k) { if (k === 0) { S.wave = 1; S.pt = 0; } } },
+    { id: 'm1', say: say('m1'), n: 178, cam: [4, -17, 5], cut: 1, slow: 0.001, do(S, k) { S.pic = k < 118 ? 'mic' : null; if (k === 0) { S.wave = 1; S.pt = 0; } if (k === 124) S.to('gE2', 0.3, 0.09); if (k === 140) S.to('gE1', 0.24, 0.09); if (k === 160) { S.to('gE1', 0, 0.02); S.to('gE2', 0, 0.02); } } },
     { id: 'm2', say: say('m2'), n: 150, cam: [20, -13, 3.4], cut: 1, slow: 0.001, do(S, k) { if (k === 0) { S.played(); } if (k === 50) S.go({ gE: [0.34, 0.02], gS: [0.7, 0.01], gG: [0.7, 0.2] }); if (k === 74) S.to('gG', 0, 0.2); } },
     ...[0, 1, 2].map((n) => ({ id: 'p' + n, when: (S) => !!S.sent.p[n], say: (S) => row['y' + S.sent.p[n].join('')], n: 172, cut: 1, slow: 0.0012, cam: (S) => ({ joke: [6, -24, 4.8], here: TWO, sorry: [10, -17, 4.2] })[S.sent.p[n][0]], do(S, k) {
       const kd = S.sent.p[n][0]; S.now = S.sent.p[n]; S.pic = k < 92 ? 'mem' : null; if (k === 0) { S.pt = 0; S.wave = 1; S.go({ kLy: [0.3, 0.02], kLx: -0.8, kLid: 0.1 }); } if (k === 24) S.played();
@@ -175,15 +188,15 @@
     ...['jokes', 'none', 'one'].flatMap((w) => [{ id: w + 1, when: (S) => S.sent.kind === w, say: say(w + 1), n: 90, cam: [12, -22, 4.3], cut: 1, do(S, k) { if (k === 0) S.go({ gA: [1.05, 1], gLx: 0.5 }); } }, { id: w + 2, when: (S) => S.sent.kind === w, say: say(w + 2), n: 110, cam: KF, cut: 1, do(S, k) { if (k === 0) S.go({ kA: [-0.7, 1], kLy: [0.4, 0.03], kSm: [w === 'one' ? 0 : 0.2, 0.03] }); } }]),
     { id: 'late', say: say('late'), n: 110, cam: [14, -19, 4.6], cut: 1, slow: 0.001, do(S, k) { if (k === 0) S.go({ gN: [0, 0.05], gHx: [0, 0.03], gHy: [0, 0.03], gA: [1.12, 0.02], gLy: [0.7, 0.03], gLid: [0.42, 0.02], gE: 0.2, gLx: 0, kSm: 0 }); if (k === 60) S.go({ gLy: [-0.1, 0.03], gLx: [0.8, 0.03] }); } },
     { id: 'hum', say: say('hum'), n: 130, cam: TWO, cut: 1, slow: 0.0012, do(S, k) { if (k === 0) S.go({ kA: [-0.7, 1], kLx: -0.8, kLy: 0, kBr: 1 }); if (k === 76) S.go({ kA: [-0.25, 0.01], kLy: [1, 0.02], kLx: 0, kLid: [0.35, 0.02], kR: [-0.08, 0.01], kS: [0.9, 0.01], kW: [0.6, 0.01] }); } },
-    { id: 'need', say: say('need'), n: 90, cam: [62, -40, 5], cut: 1, slow: 0.0014, do(S, k) { if (k === 0) S.go({ kA: [-0.62, 0.02], kLx: [-0.8, 0.03], kLy: [0, 0.03], kLid: [0.08, 0.03], kR: 0, kW: 0.8, kSm: -0.1 }); } },
-    { id: 'sorry', say: say('sorry'), n: 110, cam: [66, -41, 5.8], slow: 0.0014, do(S, k) { if (k === 0) S.go({ kSm: [-0.25, 0.02] }); if (k === 40) S.go({ kLy: [0.5, 0.02], kLid: [0.2, 0.02] }); } },
-    { id: 'pocket', n: 90, cam: [70, -30, 3.4], cut: 1, do(S, k) { if (k === 0) { S.go({ kA: [-0.4, 0.02], kLy: [0.9, 0.03], kR: 0, kLx: 0 }); } const u = ease(6, 34, k), w = ease(46, 74, k); S.hR = [12 - 4 * u - 12 * w, -7 + 3 * u - 12 * w]; S.crd = k > 40; } },
+    { id: 'need', say: say('need'), n: 90, cam: [62, -40, 5], cut: 1, slow: 0.0014, do(S, k) { if (k === 0) S.go({ kA: [-0.62, 0.02], kLx: [-0.8, 0.03], kLy: [0, 0.03], kLid: [0.08, 0.03], kR: 0, kW: 0.8, kSm: -0.15, kQ: [0.45, 1] }); } },
+    { id: 'sorry', say: say('sorry'), n: 110, cam: [66, -41, 5.8], slow: 0.0014, do(S, k) { if (k === 0) S.go({ kQ: [0.66, 0.1], kSm: [-0.75, 0.05], kLy: [0.9, 0.04], kLx: [-0.2, 0.03], kLid: [0.42, 0.04], kBr: [1.3, 0.04], kR: [-0.05, 0.02] }); if (k === 84) S.go({ kLy: [0.1, 0.03], kLx: [-0.8, 0.03], kLid: [0.15, 0.03] }); } },
+    { id: 'pocket', n: 90, cam: [70, -30, 3.4], cut: 1, do(S, k) { if (k === 0) { S.go({ kQ: 0, kSm: -0.2, kA: [-0.4, 0.02], kLy: [0.9, 0.03], kR: 0, kLx: 0 }); } const u = ease(6, 34, k), w = ease(46, 74, k); S.hR = [12 - 4 * u - 12 * w, -7 + 3 * u - 12 * w]; S.crd = k > 40; } },
     { id: 'write', n: 296, pic: 'card', do(S, k) { if (k === 0) S.pt = 0; if (k > 66 && k < 126 && k % 7 === 0) S.tone(900 + hash(k, 1) % 300, 0.04, 'triangle', 0.018); if (k > 150 && k < 256 && k % 9 === 0) S.tone(700 + hash(k, 2) % 400, 0.05, 'triangle', 0.02); if (k === 258) S.note(76, 0.4); } },
     /* across the snow, a bit at a time */
     { id: 'push', play: 1, cam: (S) => [Math.min(44, 26 + (S.card || 56) * 0.3), -14, 2.75], cut: 1, slow: 0.006, do(S, k, press) {
       if (k === 0) { S.card = S.to_ = 58; S.hR = null; S.crd = 0; S.go({ kA: [-0.95, 1], kLy: [0.7, 0.05], kLx: -0.7, kLn: [-0.2, 0.03], gA: [1.42, 1], gLx: 0.2, gLy: 0.5, gLid: 0.3 }); } S.wait = press || S.dir < 0 ? 0 : (S.wait || 0) + 1; const end = 21;
       if (S.to_ > end && k > 20) { if (press && abs(S.to_ - S.card) < 3 || S.wait > 300) { S.to_ = Math.max(end, S.to_ - 6.4); S.pushN = (S.pushN || 0) + 1; if (S.wait > 300) S.wait = 210; S.tone(300, 0.22, 'sine', 0.035, 210); S.note([60, 62, 64, 65, 67, 69][Math.min(5, S.pushN - 1)], 0.26); S.dust(S.card - 9, 18, 3, 0.4); if (S.pushN === 3) S.go({ gLx: [0.75, 0.06], gLid: [0.12, 0.05] }); if (S.pushN === 5) S.go({ gE: [0.6, 0.05] }); } else if (S.dir < 0) S.to_ = Math.max(end, S.to_ - 0.2); }
-      S.card += (S.to_ - S.card) * 0.12; S.go({ kLn: [-0.16 - (58 - S.card) * 0.0235, 0.06] }); S.hL = [S.card + 9 - KX, 10]; if (k > 30 && S.to_ > end) S.tag = [S.card, -14, S.pushN > 1 ? '' : 'PUSH IT']; if (S.card < end + 0.4) { S.dn2 = (S.dn2 || 0) + 1; if (S.dn2 > 20) { S.hL = null; return true; } } } },
+      S.card += (S.to_ - S.card) * 0.12; S.go({ kLn: [-0.16 - (58 - S.card) * 0.0235, 0.06] }); S.hL = [S.card + 9 - KX, 10]; if (k > 30 && S.to_ > end) S.tag = [S.card, -14, 'PUSH IT']; if (S.card < end + 0.4) { S.dn2 = (S.dn2 || 0) + 1; if (S.dn2 > 20) { S.hL = null; return true; } } } },
     { id: 'back', n: 120, cam: TWO, slow: 0.003, do(S, k) { if (k === 0) S.go({ kLn: [0, 0.008], kLx: -0.8, kLy: [0.2, 0.02], kS: 0.5 }); if (k === 60) S.go({ gLy: [0.8, 0.02], gLx: 0.6 }); if (k === 110) S.go({ gE: [0.2, 0.02] }); } },
     { id: 'takes', n: 304, lock: 1, pic: 'takes', do(S, k) { if (k === 0) S.pt = 0; if (k === 150) S.tone(220, 0.1, 'sine', 0.03, 180); if (k === 226) S.tone(520, 0.06, 'triangle', 0.03, 380); } },
     /* a long time before anything else happens */
@@ -219,7 +232,7 @@
       if (k === 0) { S.go({ gig: [0, 1], kA: [-0.7, 1], kB: [-0.6, 1], kR: 0, kJ: [1, 0.1], gJ: [1, 0.1], kO: 0.6, gO: 0.6, kSm: 1, gSm: 1, shake: 0.3, gA: [0.42, 1], kLy: 0, gLy: 0 }); S.ha = 0; S.wait = 0; } S.wait = press ? 0 : S.wait + 1; const q = S.haT == null ? 99 : S.t - S.haT, a = 0.3 + S.ha * 0.18;
       if (k > 10 && q > 9 && (press || S.wait > (S.ha ? 50 : 150))) { if (!press) S.wait = 10; S.haT = S.t; const i = S.ha++; S.word(i % 2 ? 4 : KX, i % 2 ? -52 - i * 2 : -78, laughs[i % 6], i % 2 ? '#d9b4ff' : '#ffe27a', 46, 11 + i); for (let j = 0; j < 3; j++) S.tone((i % 2 ? 620 : 400) + i * 26 - j * 40, 0.07, 'triangle', 0.05); F.B.haptic(8); }
       S.set('kR', sin(S.t * 0.5) * 0.08 * a); S.set('gR', sin(S.t * 0.55 + 1) * 0.12 * a); S.set('kLn', -0.05 + sin(S.t * 0.45) * 0.08 * a + ease(4, 6, S.ha) * 0.3); S.set('kO', 0.45 + 0.4 * abs(sin(S.t * 0.4))); S.set('gO', 0.45 + 0.4 * abs(sin(S.t * 0.43 + 1))); S.set('gUp', abs(sin(S.t * 0.4)) * 2.4 * a);
-      if (S.ha < 6 && k > 20) S.tag = [38, -92, S.ha ? '' : 'LAUGH']; return S.ha >= 6 && q > 18; } },
+      if (S.ha < 6 && k > 20) S.tag = [38, -92, 'LAUGH']; return S.ha >= 6 && q > 18; } },
     { id: 'over', n: 34, lock: 1, cam: [38, -24, 2.6], do(S, k) { if (k === 0) { S.go({ gUp: 0 }); } S.set('kLn', 0.25 + ease(0, 22, k) * 1.2); S.set('gR', -ease(0, 22, k) * 1.3); if (k === 18) { S.dust(KX + 24, 4, 26, 2); S.dust(-20, 4, 20, 2); S.tone(90, 0.3, 'sine', 0.12, 50); F.B.shake(4); S.word(38, -60, 'FLUMP.', '#eef5ff', 40, 16); } } },
     { id: 'stars', n: 200, pic: 'stars', do(S, k) { if (k === 0) { S.pt = 0; S.go({ kLn: [0, 1], gR: [0, 1], kR: [0, 1], kB: [0, 1], laugh: [1, 1], kA: [-0.15, 1], gA: [0.1, 1], shake: 0 }); S.laughing = 1; } if (k % 26 === 4 && k < 150) S.word2 = 1; if (k === 150) { S.go({ laugh: [0, 0.01] }); } if (k === 196) S.laughing = 0; } },
     { id: 'out', n: 150, lock: 1, pic: 'stars', do(S, k) { if (k === 0) { S.laughing = 0; S.go({ kO: [0, 0.05], gO: [0, 0.05], kJ: [0, 0.03], gJ: [0, 0.03], kSm: 0.4, gSm: 0.4, kLy: [-0.3, 1], gLy: [-0.3, 1], kLx: 0, gLx: 0, kLid: 0, gLid: 0 }); } if (k === 16) S.lampF = 'last'; if (k === 48) { S.lampF = 'dead'; S.tone(500, 0.5, 'sine', 0.05, 120); } if (k === 104) S.go({ kLx: [-0.9, 0.1], gLx: [-0.9, 0.1], kUp: [1, 0.1] }); } },
