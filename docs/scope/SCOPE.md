@@ -4,7 +4,7 @@ Branch `claude/charming-davinci-nsjmwy`. Never push to main or another branch.
 
 | # | Section | Status | Commit |
 |---|---|---|---|
-| 1 | [Fresh eyes on the Builder](1-builder-fresh-eyes.md) | next | |
+| 1 | [Fresh eyes on the Builder](1-builder-fresh-eyes.md) | walked and fixed: ease 8, design 7.5 (aim was 8), power 8 | the commit "The Builder with fresh eyes" |
 | 2 | [Fresh eyes on the racing faults](2-racing-fresh-eyes.md) | to do | |
 | 3 | [Safari's engine and Firefox, the changed parts](3-engines.md) | to do | |
 | 4 | [Join, one full test, report](4-join-and-report.md) | waits until New Year's is live | |

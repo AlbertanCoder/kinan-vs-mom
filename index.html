@@ -1447,6 +1447,7 @@ html .screen .titlescr .titletip{display:none}
 @media (orientation:landscape) and (max-height:500px){
 .gpick{gap:8px;--gh:clamp(52px,20vh,84px)}.gtile{border-width:3px;border-image-width:3px}.gtile .gtx{padding:4px 5px 8px;gap:1px}.gtile b{font-size:18px}.gtile small{font-size:12.5px;line-height:1.15}
 .titleask{display:none}.scened .titleside .titlego{gap:8px}.titlewrap{width:100%;gap:4px}.titlego .xmasbtn{min-height:52px!important}.titlego .toughsay{display:none}.titlego .toughb{min-height:48px}.titlego .titlerow .titlebtn{padding:4px 12px 7px;font-size:15px!important}}
+@media (max-width:340px){.gtile b{font-size:13.5px;letter-spacing:0}}
 @media (orientation:landscape) and (max-width:739px){.gtile b{font-size:clamp(13.5px,2.4vw,17px)!important;letter-spacing:0}}
 @media (orientation:landscape) and (max-height:365px){.gtile .gtx{padding:3px 3px 7px}.gtile small{display:none}.gtile #saveNote{display:none}.titlego .modebtn small{display:none!important}}
 @media (max-width:360px){.gtile small{display:none}.titleask{display:none}}@media (max-width:360px) and (max-height:600px){.titlego .toughsay{display:none}.gpick{--gh:58px!important}.scened .titleside .titlego{gap:7px}.titlego .xmasbtn{min-height:52px!important}}
@@ -1636,7 +1637,7 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
   <div class="stage" id="stage" hidden>
     <canvas id="cv" width="432" height="240" aria-label="Game screen"></canvas>
     <div class="btools" id="btools" hidden></div>
-    <button class="bopt bback" id="bBackBtn" type="button" hidden>🔨 Back to building</button>
+    <button class="bopt bback" id="bBackBtn" type="button" hidden>◀ Back to building</button>
     <div class="bpanel" id="bPanel" hidden></div>
     <div class="bossbar" id="bossHud" hidden><span class="bname" id="bossName">MOM</span><div class="pips" id="bossPips"></div></div>
     <div class="combo" id="comboEl" hidden><span id="comboX">x2</span><small>COMBO</small></div>
@@ -12067,7 +12068,7 @@ function uiDress(g) {
   uiIco('#petsBtnP', (UI_URL['p' + eq[0]] = UI_URL['p' + eq[0]] || PET_SPRITES[eq[0] || 'cat1'].toDataURL()));
   const wm = progress.wmap, cm = progress.wallet || 0;
   $('#resumeBtn').dataset.sub = g ? 'Keep playing' : menuFrom === 'map' ? 'Back to the map' : 'Close the menu';
-  $('#mapBtnP').dataset.sub = g && smash ? 'Somebody else, another stage' : g && !(L && L.authored && !L.mine) ? '' : g && !L.cleared ? (progress[flagKey(L.levelId)] || {}).id === L.levelId ? 'Your flag is kept' : 'No flag yet: from the start again' : 'World ' + (wm ? wm.w : 1);   /* (2026-12-26: leaving before the first flag lost everything without a word) */
+  $('#mapBtnP').dataset.sub = g && partyFrom && (smash || kart) ? (smash ? 'Change your stage' : '') : g && smash ? 'Somebody else, another stage' : g && !(L && L.authored && !L.mine) ? '' : g && !L.cleared ? (progress[flagKey(L.levelId)] || {}).id === L.levelId ? 'Your flag is kept' : 'No flag yet: from the start again' : 'World ' + (wm ? wm.w : 1);   /* (2026-12-26: leaving before the first flag lost everything without a word) */
   $('#petsBtnP').dataset.sub = eq.length ? eq.map((id) => petName(id)).join(' + ') : 'Pick a cat and a dog';
   { const n = nextBuy(); $('#shopBtn').dataset.sub = caneShop(cm + (cm === 1 ? ' candle' : ' candles') + ' to spend'); $('#roomBtn').classList.toggle('can', !!n && n.room && !n.left); }
   const n = $$('#menuMore .mitem').filter((b) => !b.hidden).length;
@@ -12219,7 +12220,7 @@ function menuRefresh() {
   $('#restartBtn').hidden = !g || !!((smash && smash.online && smash.online.role === 'client') || (kart && kart.online && kart.online.role === 'client'));   /* a joined online player can't restart for the room */
   $('#resetKartBtn').hidden = !(g && kart); $('#movesBtn').hidden = !(g && smash); menuEl.classList.toggle('racing', !!(g && kart)); menuFight(!!(g && smash)); ['#restartBtn', ...CUP_WAYS].forEach((q) => sureOff($(q)));
   $('#padBtnP').hidden = !(g && !kart && !smash && touchFirst()); $('#introBtn').hidden = !$('#padBtnP').hidden || !!(g && smash);   /* in a level, on a phone or a tablet: how big his buttons are (the intro is on the title's menu and the map's) */
-  const mb = $('#mapBtnP'); mb.textContent = g ? mb.textContent.replace(/^[^A-Za-z]+/, '') : 'World map';   /* (its picture is on the button: uiDress) */
+  const mb = $('#mapBtnP'); mb.textContent = g ? (partyFrom && (smash || kart) ? 'Back to building' : mb.textContent.replace(/^[^A-Za-z]+/, '')) : 'World map';   /* (its picture is on the button: uiDress) */
   $('#jumpBtnP').hidden = !jumpAllowed(); $('#bookBtn').hidden = !(jumpXmas() || xmasDone() || xjN()) || !xmasOpen();
   $('#nyeMenuBtn').hidden = !nyeOpen(); $('#spaceMenuBtn').hidden = !spaceOpen(); $('#spaceMenuBtn').dataset.sub = spaceSub();
   $('#xmasMenuBtn').dataset.sub = xmasOpen() ? 'Four snowy mysteries' : 'Still wrapped. No peeking!';
@@ -49045,7 +49046,7 @@ function smashResults() {
         ' + ' + bonus + ' for ' + (place === 0 ? 'winning' : ['', '2nd', '3rd', '4th', '5th'][place] + ' place') + '</small></p>' : '') +
     '<div class="btnrow">' +
     (!online || online.role === 'host' ? '<button class="btn go" id="smAgain" type="button">Rematch</button>' : '<p class="tiny">Waiting for the host to start the next fight…</p>') +
-    (online ? '<button class="btn" id="smLobby" type="button">Back to the room</button>' : '<button class="btn" id="smPick" type="button">Change fighters</button>') + (own ? '<button class="btn" id="smBuild" type="button">🔨 Change the stage</button>' : '') +
+    (online ? '<button class="btn" id="smLobby" type="button">Back to the room</button>' : '<button class="btn" id="smPick" type="button">Change fighters</button>') + (own ? '<button class="btn" id="smBuild" type="button">Change the stage</button><button class="btn" id="smShare" type="button">Share it</button>' : '') +
     '<button class="btn ghost" id="smLeave" type="button">Leave</button></div>'
   );
   overStage(S);
@@ -49053,6 +49054,7 @@ function smashResults() {
   const again = $('#smAgain'); if (again) again.addEventListener('click', () => { SFX.click(); if (online) netStartFight(); else playSmash(smashAgainOpts(lastSmash)); });
   const lob = $('#smLobby'); if (lob) lob.addEventListener('click', () => { SFX.click(); smashLobbyScreen(); });
   const sb = $('#smBuild'); if (sb) sb.addEventListener('click', () => { SFX.click(); partyBuild(own); });
+  const ss = $('#smShare'); if (ss) ss.addEventListener('click', () => { SFX.click(); partyFrom = ''; builderThen(() => BE.party.share(BE.party.find(own))); });
   const pk = $('#smPick'); if (pk) pk.addEventListener('click', () => { SFX.click(); smashPickScreen(lastSmash.local2 ? 'local' : 'cpu'); });
   $('#smLeave').addEventListener('click', () => { SFX.click(); netLeave(); smashMenu(); });
 }
