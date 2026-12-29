@@ -854,6 +854,12 @@
   const softDisc = () => F.pic('endsoft', 96, 96, (g) => { const k = g.createRadialGradient(48, 48, 0, 48, 48, 48); k.addColorStop(0, 'rgba(255,255,255,1)'); k.addColorStop(0.4, 'rgba(255,255,255,.72)'); k.addColorStop(0.75, 'rgba(255,255,255,.22)'); k.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = k; g.fillRect(0, 0, 96, 96); }, true);
   const glow = (V, x, y, r, c, a) => { if (a > 0.01) F.B.glowDisc(Math.round(V.sx(x)), Math.round(V.sy(y)), r * V.c[2], c, a); };
 
+  /* the whole picture as a view with the camera c = [x, y, near]; pen(): a pen in its world */
+  function view(g, c) {
+    const m = g.getTransform(), V = { x0: Math.floor(-m.e / m.a), y0: Math.floor(-m.f / m.d) }; V.W = Math.ceil(g.canvas.width / m.a) + 1; V.H = Math.ceil(g.canvas.height / m.d) + 1; V.x1 = V.x0 + V.W; V.y1 = V.y0 + V.H; V.tall = V.H > 300; V.c = c; const [cx, cy, z] = c, mx = V.x0 + V.W / 2, my = V.y0 + V.H * (V.tall ? 0.44 : document.documentElement.classList.contains('sideways') ? 0.54 : 0.5);
+    V.sx = (x, p) => mx + (x - cx * (p || 1)) * (p ? 1 + (z - 1) * p : z); V.sy = (y, p) => my + (y - cy * (p || 1)) * (p ? 1 + (z - 1) * p : z); V.wx = (X) => cx + (X - mx) / z; V.wy = (Y) => cy + (Y - my) / z; V.pen = () => { const p = new Pen(g, [V.x0, V.y0, V.x1, V.y1]); p.move(V.sx(0), V.sy(0)); p.size(z); return p; }; return V;
+  }
+
   /* ---- THE MACHINE THAT RUNS A PLAYED SCENE ----
      scene(id, { rows, steps, init(S), tick(S), draw(S, p, V, g), light(S): lamps, front(S, g, V), dark, end })
      A step: { say: row or null, n: at least so many frames, cam: [x, y, near], cut: 1 (else it glides), slow, lock: 1 (nobody can press it away), do(S, k), play: 1 (the buttons belong to it: it ends when `do` returns true) }
@@ -890,9 +896,7 @@
       },
       below: () => true,
       over(M, g) {
-        const S = M.s, m = g.getTransform(), V = { x0: Math.floor(-m.e / m.a), y0: Math.floor(-m.f / m.d) }; V.W = Math.ceil(g.canvas.width / m.a) + 1; V.H = Math.ceil(g.canvas.height / m.d) + 1; V.x1 = V.x0 + V.W; V.y1 = V.y0 + V.H; V.tall = V.H > 300; V.c = S.c; const [cx, cy, z] = S.c, mx = V.x0 + V.W / 2, my = V.y0 + V.H * (V.tall ? 0.44 : document.documentElement.classList.contains('sideways') ? 0.54 : 0.5);
-        V.sx = (x, p) => mx + (x - cx * (p || 1)) * (p ? 1 + (z - 1) * p : z); V.sy = (y, p) => my + (y - cy * (p || 1)) * (p ? 1 + (z - 1) * p : z); V.wx = (X) => cx + (X - mx) / z; V.wy = (Y) => cy + (Y - my) / z; S.V = V;
-        g.save(); g.imageSmoothingEnabled = false; g.globalAlpha = 1; const p = new Pen(g, [V.x0, V.y0, V.x1, V.y1]); p.move(V.sx(0), V.sy(0)); p.size(z); D.draw(S, p, V, g);
+        const S = M.s, V = view(g, S.c); S.V = V; g.save(); g.imageSmoothingEnabled = false; g.globalAlpha = 1; const p = V.pen(); D.draw(S, p, V, g);
         for (const w of S.puffs) if (w.t > 0) { const u = 1 - w.t / w.n; g.globalAlpha = (w.s ? 0.9 : 0.34) * u; p.oval(w.s ? '#ffffff' : '#dce8ff', w.x, w.y, w.r, w.r); } g.globalAlpha = 1;
         if (D.after) D.after(S, p, V, g); const sn = [V.x0, V.x1];
         for (const w of S.words) { const X = clamp(V.sx(w.x), V.x0 + w.w.length * w.z * 0.3 + 6, V.x1 - w.w.length * w.z * 0.3 - 6), Y = max(V.y0 + 22, V.sy(w.y) - min(12, w.t * 0.5)); g.globalAlpha = clamp((w.n - w.t) / 14, 0, 1) * clamp(w.t / 4, 0.2, 1); F.text(g, w.w, X, Y, w.c, w.z); } g.globalAlpha = 1;
@@ -911,5 +915,5 @@
   /* a tap anywhere on the picture is a press, too (the buttons keep their own jobs) */
   const TAP = { on: 0, hit: 0 }; function grab() { const e = document.querySelector('.stage'); if (!e || e.__endtap) return; e.__endtap = 1; e.addEventListener('pointerdown', (v) => { const M = F.cur(); if (!M || !M.s || !M.s.D || v.target.closest('button,a,input,[data-k],[role=button],.pad,#pad')) return; TAP.on = 1; TAP.hit = 1; }); for (const n of ['pointerup', 'pointercancel']) window.addEventListener(n, () => { TAP.on = 0; }); }
 
-  F.cast = { Pen, on, frame: (g) => { base = { g: g, m: g.getTransform() }; }, scene, ease, wrap, WHO, head, bust, human, kinan, kinHead, glitchy, small, rock, torch, tally, toque, same, owl, post, lampHead, lantern, mitten, walkie, card, board, sky, snow, dark, shade, glow, softDisc, eye, mouth, paw, reach, curve, keyTag, wob, EDGE, NAMES, SN, SK, HR, RED, GOLD, LIL, GP, CYN, PNK, NB, TB, SUIT, TOQUE, KNIT, VEST, FE };
+  F.cast = { Pen, on, view, frame: (g) => { base = { g: g, m: g.getTransform() }; }, scene, ease, wrap, WHO, head, bust, human, kinan, kinHead, glitchy, small, rock, torch, tally, toque, same, owl, post, lampHead, lantern, mitten, walkie, card, board, sky, snow, dark, shade, glow, softDisc, eye, mouth, paw, reach, curve, keyTag, wob, EDGE, NAMES, SN, SK, HR, RED, GOLD, LIL, GP, CYN, PNK, NB, TB, SUIT, TOQUE, KNIT, VEST, FE };
 })();
