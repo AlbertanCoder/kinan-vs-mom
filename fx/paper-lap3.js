@@ -260,5 +260,5 @@ Object.assign(W.more.mover, {
   }
 });
 Object.assign(W.more.shot, { ring: (b) => b.at(0, 0, 0, 0, 1, 0.3).tube(0, -1.6, 0, 9, 9, 3.2, 16, [GOLD, RED], GOLD).tube(0, 1.7, 0, 5.6, 5.6, 0.3, 12, INK, INK).up(), can: (b) => b.grain(0, 0).tube(0, -8, 0, 5.6, 5.6, 16, 12, [STEEL, '#eef2f6'], STEEL).tube(0, -4, 0, 5.9, 5.9, 8, 12, [RED, '#fff']), ink: (b) => b.grain(0, 0).ball(0, 0, 0, 7, ['#2a1a4a', '#3a2466'], 10).ball(5, 3, 2, 3, '#6a4ab0', 7).ball(-5, -2, -3, 3.4, '#2a1a4a', 7), parcel: (b) => b.grain(0, 0).box(0, -7, 0, 14, 14, 14, '#2f9a4a').box(0, -7.2, 0, 3.4, 14.6, 14.6, RED).box(0, -7.2, 0, 14.6, 14.6, 3.4, RED).ball(-3, 9, 0, 2.6, RED, 7).ball(3, 9, 0, 2.6, RED, 7) });
-LP.S3 = S3; LP.umbrella = umbrella;
+LP.S3 = S3; LP.umbrella = umbrella; LP.strands = strands; LP.lights = lights;
 };

@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-/* The Last Lap, chapters 1 to 3 (kart/lap.js, lap2.js, lap3.js): Robin's garage, ten races, coins, parts, paint, cars, and what is kept.
+/* The Last Lap, chapters 1 to 4 (kart/lap.js, lap2.js to lap4.js): Robin's garage, twelve races, coins, parts, paint, cars, and what is kept.
    The flat look (no 3D in the test browsers), so every engine can run it. */
 const BASE = `http://127.0.0.1:${process.env.KVM_PORT || 4174}/index.html?devtools=1&lastlap=1`, KEY = 'kinan-remaster-v1';
 test.setTimeout(150000);
@@ -164,7 +164,7 @@ test('hopping for the newspaper camera takes a picture and the race goes on', as
 test('after race 10 Grandpa gets in, without 3D too, and only once', async ({ page }) => {
   await garage(page, { ...CH2, seen: { ...CH2.seen, three: 1 }, race: { ...WON6, 7: WON, 8: WON, 9: WON, 10: WON }, next: 'after10' }); await expect(page.locator('.lapbub')).toBeVisible(); const said: string[] = [];
   for (let k = 0; k < 24; k++) { const b = page.locator('#lapSay:not([hidden]) .lapbub'); if (!(await b.count())) break; said.push(await b.innerText()); await b.click({ timeout: 4000 }).catch(() => {}); } expect(said.join(' ')).toContain('Hold my sandwich');
-  await expect(page.locator('.lapmap')).toContainText('ONE lap'); await page.locator('.lapmap .btn').click(); expect(await page.evaluate(() => [(window as any).M.S().next, (window as any).M.S().seen.lap3])).toEqual(['', 1]);
+  await expect(page.locator('.lapmap')).toContainText('THE LAST LAP'); await page.locator('.lapmap .btn').click(); expect(await page.evaluate(() => [(window as any).M.S().next, (window as any).M.S().seen.lap3])).toEqual(['', 1]);
 });
 
 test('seven cars: on a phone four at a time, and the new ones can be bought and driven', async ({ page }) => {
@@ -177,4 +177,67 @@ test('everybody who says something has a face, and a tap on RACE! does not swall
   const errs: string[] = []; page.on('pageerror', (e) => errs.push(e.message)); await garage(page, { ...CH2, seen: { ...CH2.seen, three: 1 }, race: { ...WON6, 7: WON, 8: WON, 9: WON }, next: 'after9' });
   expect(await page.evaluate(() => { const M = (window as any).M; return [...new Set(Object.values(M.LINES).map((d: any) => d[0]))].filter((w) => !M.face(w)); })).toEqual([]);
   await expect(page.locator('.lapbub')).toContainText('Annie'); await page.locator('#lapGo').click(); await expect(page.locator('.lapbub')).toContainText('Santa Claws'); expect(await page.evaluate(() => (window as any).__k11.kart.state())).toBeNull(); expect(errs).toEqual([]);
+});
+
+/* ---- chapter 4 ---- */
+const WON10 = { ...WON6, 7: WON, 8: WON, 9: WON, 10: WON }, CH3 = { ...CH2, seen: { ...CH2.seen, three: 1, lap3: 1 }, race: WON10 };
+test('chapter 4 opens after race 10', async ({ page }) => {
+  await garage(page, CH3); await hush(page); await expect(page.locator('[data-n="11"]')).toBeEnabled(); await expect(page.locator('[data-n="12"]')).toBeDisabled();
+});
+
+/* as fast as it goes, one step at a time */
+const run = (page: Page, n: number, how: string) => page.evaluate(async ([n, how]) => {
+  const w = window as any, K = w.__k11, saw: Record<string, number> = {}; K.freeze(true); w.M.go(n); w.__kartAuto = true; for (const j of [1, 2, 3, 4]) K.kart.tweak(j, how === 'last' ? { skill: 1, top: 6 } : { skill: 0.3, top: 0.5 });
+  for (let g = 0; g < 26000 && K.kart.state(); g++) { const R = K.kart.raw(); if (R) { if (R.quit) { saw['quit ' + R.quit.ph] = 1; saw.help = Math.max(saw.help || 0, R.quit.H); if (how === 'nobody taps') w.__kartAuto = false; } if (R.itemNote && R.itemNote.t > 0) saw['said ' + R.itemNote.id] = 1; if (R.pass && R.pass.every((q: number) => q)) saw.pass = 1; saw.stamps = Math.max(saw.stamps || 0, (R.pass || []).reduce((a: number, b: number) => a + b, 0)); for (const m of R.movers || []) saw[m.kind] = 1; } K.step(1, {}); if (g % 400 === 0) await new Promise((r) => setTimeout(r)); } K.freeze(false); return saw; }, [n, how] as [number, string]);
+
+test('race 11 goes round the world, and the passport gets its stamps', async ({ page }) => {
+  const errs: string[] = []; page.on('pageerror', (e) => errs.push(e.message)); await garage(page, { ...CH3, seen: { ...CH3.seen, four: 1 } }); const saw = await run(page, 11, ''); for (const k of ['laprick', 'lapmango', 'lapblow', 'lapdaru', 'lappinat', 'lapcact', 'lapbag', 'lapcoo']) expect(saw[k], k).toBe(1); expect(saw.stamps).toBeGreaterThan(1);
+  await expect(page.locator('#lapPay')).toBeVisible(); expect(await page.evaluate(() => (window as any).M.S().race[11].ok)).toBe(1); expect(errs).toEqual([]);
+});
+
+/* the engine quits a stone's throw before the line. Whatever happened in the race, everybody gets there: the fast one, the last one, and one who never taps */
+for (const how of ['first', 'last', 'nobody taps']) test(`the Last Lap ends together (${how})`, async ({ page }) => {
+  const errs: string[] = []; page.on('pageerror', (e) => errs.push(e.message)); await garage(page, { ...CH3, seen: { ...CH3.seen, four: 1 }, race: { ...WON10, 11: WON } }); const saw = await run(page, 12, how);
+  for (const k of ['roll', 'quiet', 'dust', 'helm', 'push', 'over']) expect(saw['quit ' + k], k + ' in ' + JSON.stringify(saw)).toBe(1); for (const k of ['x1', 'x3', 'x4', 'h_dad']) expect(saw['said ' + k], k).toBe(1); expect(saw.help).toBeGreaterThan(11);
+  expect(await page.evaluate(() => { const s = (window as any).M.S(); return [s.race[12].ok, document.documentElement.classList.contains('lapscene')]; })).toEqual([1, false]);
+  await expect(page.locator('.lapbub')).toBeVisible(); const said: string[] = []; for (let k = 0; k < 24; k++) { const b = page.locator('#lapSay:not([hidden]) .lapbub'); if (!(await b.count())) break; said.push(await b.innerText()); await b.click({ timeout: 4000 }).catch(() => {}); }
+  expect(said.join(' ')).toContain('I just needed help'); await expect(page.locator('.lapmap')).toContainText('THE END'); await page.locator('.lapmap .btn').click(); expect(await page.evaluate(() => [(window as any).M.S().next, (window as any).M.S().seen.lap4])).toEqual(['', 1]); expect(errs).toEqual([]);
+});
+
+test('who the Dust Devil is stays a secret until the last race', async ({ page }) => {
+  await garage(page, CH3); const text = await page.evaluate(() => { const M = (window as any).M; return JSON.stringify([6, 7, 8, 9, 10, 11].map((n) => M.RACES[n]).map((r: any) => r && [r.name, r.what, r.place])); }); expect(text).not.toContain('Grandma'); await hush(page); expect(await page.locator('#lapBody').innerText()).not.toContain('Grandma');
+});
+
+/* what the Inspector found on 2026-12-27 */
+test('race 12: Grandpa sits beside him, and once it is done she has her name and Kinan is first, whoever was ahead', async ({ page }) => {
+  await garage(page, { ...CH3, seen: { ...CH3.seen, four: 1, lap4: 1, map: 1 }, race: { ...WON10, 11: WON, 12: WON } }); await hush(page);
+  const pal = await page.evaluate(() => { const g = (window as any).__k11; g.freeze(true); (window as any).M.go(12); g.step(420, {}); const K = g.kart.raw(), me = K.karts[K.me], p = K.movers.find((m: any) => m.kind === 'lapfig' && m.f && m.f.on); const r = [p && p.id, p && Math.hypot(p.x - me.x, p.y - me.y) < 12, K.karts.map((k: any) => k.name).join()]; g.freeze(false); return r; });
+  expect(pal.slice(0, 2)).toEqual(['gpaBack', true]); expect(pal[2]).toContain('Grandma'); expect(pal[2]).not.toContain('???');
+  const saw = await run(page, 12, 'last'); expect(saw['quit over']).toBe(1); await expect(page.locator('.overwrap')).toContainText('You won!'); await expect(page.locator('.overwrap')).toContainText('Grandma'); await expect(page.locator('.overwrap')).not.toContainText('???');
+});
+test('the name of a race is never under the faces', async ({ page }) => {
+  await garage(page, { ...CH3, seen: { ...CH3.seen, four: 1 }, race: { ...WON10, 11: WON } }); await hush(page);
+  for (const [w, h] of [[844, 390], [667, 375], [568, 320], [375, 667], [320, 568]]) { await page.setViewportSize({ width: w, height: h }); for (const n of [11, 12]) { await page.locator('[data-lap="race"]').click(); await page.locator(`[data-n="${n}"]`).click();
+    expect(await page.evaluate(() => { const r = document.createRange(); r.selectNodeContents(document.querySelector('.laprace h2')!); const a = r.getBoundingClientRect(); return [...document.querySelectorAll('.lapriv img')].filter((i) => { const b = i.getBoundingClientRect(); return b.left < a.right - 1 && b.right > a.left + 1 && b.top < a.bottom - 3 && b.bottom > a.top + 3; }).length; }), `${w}x${h} race ${n}`).toBe(0); } }
+});
+test('on Easy the rivals of the story wait for somebody who steers', async ({ page }) => {
+  await garage(page, { ...CH3, race: { ...WON10 }, seen: { ...CH3.seen, four: 1 } }); await hush(page);
+  const soft = await page.evaluate(() => { const g = (window as any).__k11; g.freeze(true); (window as any).M.go(9); const K = g.kart.raw(); for (let k = 0; k < 90; k++) g.step(10, { left: k % 2 === 0, right: k % 2 === 1 }); const s = [g.kart.soft(), K.karts[K.me].place]; g.freeze(false); return s; });
+  expect(soft[0]).toBeGreaterThan(0.1);
+});
+
+/* what the Inspector found on 2026-12-28 */
+for (const level of ['easy', 'normal', 'hard']) test(`the breakdown (${level}): nobody stands on his car, and her helmet stays on her own`, async ({ page }) => {
+  await page.addInitScript(([k, lv]) => localStorage.setItem(k, JSON.stringify({ unlocked: 30, beaten: [1, 2, 3], introSeen: true, portraitOk: true, levelsBeaten: { '1-1': 1 }, bTour: 1, kartLevel: lv })), [KEY, level]);
+  await garage(page, { ...CH3, seen: { ...CH3.seen, four: 1 }, race: { ...WON10, 11: WON } }); await hush(page);
+  const r = await page.evaluate(() => {
+    const g = (window as any).__k11, C = CanvasRenderingContext2D.prototype as any, kept: any = {}; for (const k of ['drawImage', 'fill', 'stroke', 'fillRect', 'fillText', 'strokeText']) { kept[k] = C[k]; C[k] = () => {}; }
+    try { g.freeze(true); (window as any).M.go(12); (window as any).__kartAuto = true; g.step(260, {}); let K = g.kart.raw(); const me = K.karts[K.me], len = K.path.len, skill = K.karts.find((k: any) => k.who === 'lapdust').skill; for (const k of K.karts) { k.lap = 3; k.prog += len * 2; }
+      /* the worst there is: all of them right beside him when the engine quits */
+      let near = 1e9, off = 0, hood = 0, seen: any = {}; for (let i = 0; i < 9000; i++) { g.step(1, {}); K = g.kart.raw(); if (!K) break; const Q = K.quit; if (!Q) { for (const k of K.karts) if (k !== me && me.prog > len * 3 - 480) { k.x = me.x + 6 * k.slot; k.y = me.y; } continue; } seen[Q.ph] = 1;
+        const dv = K.karts.find((k: any) => k.who === 'lapdust'); for (const k of K.karts) if (k !== me) near = Math.min(near, Math.hypot(k.x - me.x, k.y - me.y)); if (Q.ph === 'push' || Q.ph === 'over') { const h = K.movers.find((m: any) => m.id === 'helm' && m.f && m.f.on); if (h) { hood++; off = Math.max(off, Math.hypot(h.x - dv.x, h.y - dv.y)); } } }
+      return { near, off, hood, seen, skill }; } finally { Object.assign(C, kept); g.freeze(false); }
+  });
+  expect(r.skill, 'the level he chose').toBeCloseTo(0.985 * ({ easy: 0.9, normal: 0.96, hard: 1.015 } as any)[level], 3);
+  expect(r.seen).toEqual({ roll: 1, quiet: 1, dust: 1, helm: 1, push: 1, over: 1 }); expect(r.near).toBeGreaterThan(30); expect(r.hood).toBeGreaterThan(100); expect(r.off).toBeLessThan(24);
 });
