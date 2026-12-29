@@ -13190,11 +13190,12 @@ function noteDeathSpot(x) {
   let sp = L.deathSpots.find((q) => Math.abs(q.x - x) < HELP_SPOT || inT(q.x) && inT(x));
   if (!sp) { sp = { x: x, n: 0 }; L.deathSpots.push(sp); }
   sp.n++; sp.x = x;
-  if (isXmas(L.levelId) && (sp.n === 3 || sp.n === 4) && P.max < 5) { P.max++; P.hp = Math.min(P.max, P.hp + 1); updHud(); }   /* the Christmas levels: three tries lost in one spot and he quietly has a heart more */
+  if ((isXmas(L.levelId) || isSpace(L.levelId)) && (sp.n === 3 || sp.n === 4) && P.max < 5) { P.max++; P.hp = Math.min(P.max, P.hp + 1); updHud(); }   /* the Christmas levels: three tries lost in one spot and he quietly has a heart more */
   return sp;
 }
 function maybeOfferHelp(sp) {
   if (L.mine) return;   /* (his own level: it is as hard as he made it, and 🛡 is one tap away) */
+  if (isSpace(L.levelId)) return;   /* (Worlds 16 to 20: Glitchy is who they are on their way to. He gets the extra hearts above instead) */
   if (!sp || sp.n < (arenaSpot(sp) && isXmas(L.levelId) ? 3 : tough().help) || glitchyOffer || L.cleared || !running) return;
   if (isXmas(L.levelId) && (L.saidNo || []).some((x) => Math.abs(x - sp.x) < 2 * HELP_SPOT) && sp.n < 3 * tough().help) return;   /* (he said no here: the question comes back only if it stays really hard) */
   if (isXmas(L.levelId) && L.s2 && L.s2.bosses.some((b) => b.state === 'climb' || b.state === 'rise') && !L.s2.hazards.some((q) => sp.x > q.x0 - T && sp.x < q.x1 + T)) return;   /* (2026-12-24, the hunt: on a climb there is no path to make, every floor he has reached is saved anyway) */
@@ -40310,8 +40311,7 @@ const SPACE = [
   { w: 20, name: 'THE QUIET', start: '20-start', turn: ['20-road', '20-turn'], l: [['20-1', 'The last light bulb', 'q'], ['20-2', 'Stay', 'q'], ['20-3', 'The Shushes', 'q'], ['20-4', 'The antennas', 'q'], ['20-fort', 'The Moth', 'q'], ['20-5', 'New snow', 'q'], ['20-6', 'A lesson', 'q'], ['20-7', 'Two by two', 'q'], ['20-secret', 'The drawings', 'q'], ['20-8', 'One is awake', 'q'], ['20-castle', 'Nineteen small people, asleep', 'q']] }
 ];
 /* NOT BUILT YET: no file in levels/lab/. A scene in this list is passed over, a level in it stays shut. Take a name out when its file is there; empty: everything is there */
-const SP_LATER = ['19-2', '19-3', '19-4', '19-fort', '19-5', '19-6', '19-7', '19-secret', '19-8', '19-castle',
-  '20-start', '20-1', '20-2', '20-3', '20-4', '20-fort', '20-5', '20-6', '20-7', '20-secret', '20-8', '20-castle', '20-road', '20-turn'];
+const SP_LATER = ['20-start', '20-3', '20-4', '20-fort', '20-5', '20-6', '20-7', '20-secret', '20-8', '20-castle', '20-road', '20-turn'];
 const SP_FIRST = SPACE[0].w, SP_LAST = SPACE[SPACE.length - 1].w, SP_COUNT = SPACE.reduce((a, w) => a + w.l.length, 0), spLater = (k) => SP_LATER.includes(k);
 var spOn = false, spView = null, spTok = 0, spVer = '';   /* (var: hooks above may ask while the page is still being read) */
 const spKey = (id) => String(id || '').replace(/^lab-w/, ''), spWorld = (id) => SPACE.find((q) => q.w === parseInt(spKey(id), 10)) || SPACE[0];

@@ -46,10 +46,10 @@ const LOOK_FILES = ['scenery', 'kit', 'maps', 'w01', 'w02', 'w03', 'w04', 'w05',
 const NYE_FILES = ['paint', 'rooms', 'look1', 'look2', 'look3', 'look4', 'look5', 'look6', 'look7', 'look8'].map((f) => './nye/' + f + '.js');
 /* Worlds 16 to 20: their maps, the space engines and their levels (index.html block "WORLDS 16 TO 20"). A level of World 19 or 20 joins the last list when its file is there
    (the same day its name leaves SP_LATER in index.html) */
-const SPACE_FILES = ['map', 'moon-a', 'moon-b', 'moon-c', 'moon-d', 'moon-f', 'moon-g', 'moon-h', 'moon-z', 'moon-n'].map((f) => './space/' + f + '.js')
+const SPACE_FILES = ['map', 'moon-a', 'moon-b', 'moon-c', 'moon-d', 'moon-f', 'moon-g', 'moon-h', 'moon-z', 'moon-n', 'moon-q'].map((f) => './space/' + f + '.js')
   .concat([16, 17, 18].flatMap((w) => ['1', '2', '3', '4', 'fort', '5', '6', '7', '8', 'castle', 'secret'].concat(w > 16 ? ['turn'] : [])
     .map((k) => './levels/lab/w' + w + '-' + k + '.js')))
-  .concat(['19-start', '19-1'].map((k) => './levels/lab/w' + k + '.js'));
+  .concat(['19-start', '19-1', '19-2', '19-3', '19-4', '19-fort', '19-5', '19-6', '19-7', '19-secret', '19-8', '19-castle', '20-1', '20-2'].map((k) => './levels/lab/w' + k + '.js'));
 const ASSETS = [
   './',
   './index.html',
