@@ -3110,7 +3110,59 @@ html.mapfill .hud.hud.hud:has(~.screen.owmode:not([hidden]):not(.spmode)) .stat.
 /* his belt, on the map's menu */
 :root:root .menu.onmap #menuBelt{display:flex;align-items:center;gap:8px;margin:0 60px 0 auto;padding:0;background:none;box-shadow:none;border:0;font:700 var(--w3)/1.2 var(--read);color:#fff1cf}
 :root:root #owHost .km-l.km-l .km-btn.km-btn.km-btn{font-size:26px}
+/* THE ONLINE ROOMS and what stands in front of them: the same solid cards as every other page */
+:is(#pk_,.screen) .rooms.rooms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(var(--gp)*1.4);width:min(1000px,100%);margin:0!important;padding:4px;box-sizing:border-box;align-items:stretch}
+:is(#pk_,.screen) .rooms.one{grid-template-columns:minmax(0,560px)}
+:is(#pk_,.screen) .roomcard.roomcard.roomcard{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:clamp(6px,1.8vh,16px);padding:clamp(10px,2.4vh,24px) 18px clamp(12px,2.6vh,26px);background:var(--deck);box-shadow:var(--edge4);text-align:center;color:#fff}
+:is(#pk_,.screen) .roomcard.roomcard>b{font:700 var(--w2)/1.2 var(--display);color:var(--gof)}
+:is(#pk_,.screen) .roomcard.roomcard>span{font:600 var(--w3)/1.35 var(--read);color:#fff}
+:is(#pk_,.screen) .roomcard .btn.btn,:is(#pk_,.screen) .codeline .codein.codein{font-size:var(--w2)!important;min-height:var(--b1);margin:0}
+:is(#pk_,.screen) .roomcard .btn.go{margin-top:auto}
+:is(#pk_,.screen) .codeline.codeline{margin-top:auto;display:flex;gap:8px;align-items:stretch}
+:is(#pk_,.screen) .codein.codein{width:7.5ch;border:0;border-image:none;background:var(--ink);color:#fff;box-shadow:var(--edge4);font-family:var(--display);letter-spacing:.18em;text-align:center;padding:4px 4px 6px 10px}
+:is(#pk_,.screen) .codein::placeholder{color:#b9aedd;opacity:1}
+/* inside the room: the code as four keys, who is there as a list with their faces */
+:is(#pk_,.pk).roompk{align-content:start}:is(#pk_,.pk).roompk .rooms{flex:1 1 auto}
+:is(#pk_,.screen) .roomcode.roomcode{display:flex;gap:8px;letter-spacing:0;margin:0}
+:is(#pk_,.screen) .roomcode i{font:700 var(--w1)/1 var(--display);font-style:normal;color:var(--ink);background:var(--cream);box-shadow:var(--edge4);min-width:1.55em;padding:.3em 0 .36em;text-align:center}
+:is(#pk_,.screen) #lobbyList.lobbyList,:is(#pk_,.screen) #lobbyList{list-style:none;margin:0;padding:0;width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 12px}
+:is(#pk_,.screen) #lobbyList li{display:flex;align-items:center;gap:10px;min-height:34px;margin:0;padding:2px 8px;background:var(--ink);text-align:left}
+:is(#pk_,.screen) #lobbyList li>img{width:auto;height:28px;image-rendering:pixelated;object-fit:contain}
+:is(#pk_,.screen) #lobbyList li>b{font:700 var(--w2)/1.2 var(--display);color:#fff}:is(#pk_,.screen) #lobbyList li>span{font:600 var(--w3)/1.2 var(--read);color:var(--gof);margin-left:auto}
+:is(#pk_,.screen) .rcpu{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin-top:auto}
+:is(#pk_,.screen) .rcpu>b{font:700 var(--w2)/1.2 var(--display);color:#fff;text-align:left}
+:is(#pk_,.screen) .rstep{display:flex;align-items:center;gap:10px}:is(#pk_,.screen) .rstep .btn.btn{min-width:var(--b1);padding:0 0 5px}:is(#pk_,.screen) .rstep .optn{font:700 var(--w2)/1 var(--display);min-width:1.2em;text-align:center;color:#fff}
+:is(#pk_,.screen) .roomcard .why.why{color:#ffd98a}
+:is(#pk_,.screen) .hgo.off{filter:grayscale(.75) brightness(.8)}
+@media (max-width:640px) and (orientation:portrait){:is(#pk_,.screen) .rooms.rooms{grid-template-columns:minmax(0,1fr);gap:12px}}
+@media (max-height:499px) and (orientation:landscape){:is(#pk_,.screen) .roomcard.roomcard.roomcard{gap:6px;padding:8px 12px 12px}:is(#pk_,.screen) .roomcard>.uipic{display:none}:is(#pk_,.screen) .lede.mid{margin:0 0 8px;text-align:left}:is(#pk_,.screen) .roomcode i{padding:.2em 0 .26em}}
+:is(#pk_,.pk).pk.pgnew:has(>.pickrow){display:flex;flex-direction:column;gap:var(--gp);height:var(--ph,auto);min-height:0!important}
+:is(#pk_,.pk).roompk .rooms.rooms{flex:0 1 auto;min-height:0}
+:is(#pk_,.screen) .rbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:auto}
+:is(#pk_,.screen) .roomcard .arenabtn.arenabtn{font-size:var(--w2)!important;min-height:var(--b1);width:auto;padding-inline:14px}
+:is(#pk_,.screen) .lede.mid.mid{font:600 var(--w3)/1.35 var(--read)!important;text-align:left;color:#fff;margin:0 0 10px;padding-left:4px}
+.app:has(.roompk) #chatTab{display:none}
+@media (max-height:499px) and (orientation:landscape){.screen.screen.screen:has(.roompk) .scrhead h1.title{visibility:hidden}.screen.screen.screen:has(.roompk) .ptabs.ptabs .btn.ptab.ptab.ptab{padding-inline:clamp(7px,1.3vw,14px)}.screen.screen.screen:has(.roompk) .ptabs.ptabs{flex-wrap:nowrap}}
+@media (max-width:640px) and (orientation:portrait){.screen.screen.screen:has(.roompk) .scrhead h1.title .t2{white-space:nowrap;font-size:var(--w2)}}
+@media (max-width:640px) and (orientation:portrait){.screen.screen.screen:has(.roompk) .scrhead .hgo.hgo{min-width:0!important;width:auto;padding-inline:12px;flex:none}.screen.screen.screen:has(.roompk) .scrhead{gap:8px}:is(#pk_,.screen) .rooms .roomcard>.uipic{display:none}}
+/* an upright tablet: cards as high as their figures need, not as high as the page */
+@media (orientation:portrait) and (min-width:641px){:is(#pk_,.pk) .pickgrid.pickgrid{max-height:min(38vh,420px)}}
 /* ==== HOME CSS END ==== */
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
 .hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
 @media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
 @media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
@@ -48758,8 +48810,8 @@ function partyRowHTML(k, sel, list, own) {
   const put = (q) => card(q[0], q[1], q[2], q[3]);
   if (!own) { const n = list.length; return '<div class="arenarow pics" style="--c:' + (n < 9 ? 4 : n < 11 ? 5 : 6) + ';--pc:5;--pr:3;--sc:5;--ur:4">' + list.map(put).join('') + '</div>'; }
   /* 2026-12-29, after five reviews ("too much at once", words of 13 px): the places he can go to are big; the locked ones are behind one card, which turns the page round */
-  const mine = partyList(k).map((o) => card(o.id, '🔨 ' + escAttr(o.name), true, k === 't' ? kartBestTag(o.id) : null)), open = list.filter((q) => q[2]).map(put), shut = list.filter((q) => !q[2]).map(put);
-  const all = mine.concat(open, '<button type="button" class="btn picbtn pmake" id="partyMake"><i aria-hidden="true">+</i><span class="pn">Make one</span></button>', shut.length ? '<button type="button" class="btn picbtn pshut" id="partyShut" aria-pressed="false"><i aria-hidden="true">🔒</i><span class="pn">' + shut.length + ' locked</span></button>' : []);
+  const room = own === 'room', mine = (room ? [] : partyList(k)).map((o) => card(o.id, '🔨 ' + escAttr(o.name), true, k === 't' ? kartBestTag(o.id) : null)), open = list.filter((q) => q[2]).map(put), shut = list.filter((q) => !q[2]).map(put);
+  const all = mine.concat(open, room ? [] : '<button type="button" class="btn picbtn pmake" id="partyMake"><i aria-hidden="true">+</i><span class="pn">Make one</span></button>', shut.length ? '<button type="button" class="btn picbtn pshut" id="partyShut" aria-pressed="false"><i aria-hidden="true">🔒</i><span class="pn">' + shut.length + ' locked</span></button>' : []);
   /* how many beside and under each other: [a wide screen, a phone held sideways, upright, a tablet held upright], for the open ones and for the locked ones */
   const grid = (n, low) => { const w = n < 4 ? 3 : n < 9 ? 4 : n < 11 ? 5 : 6, p = low ? 4 : n < 4 ? 3 : n < 9 ? 4 : 5, t = n < 13 ? 3 : 4; return [[w, Math.ceil(n / w)], [p, Math.min(Math.ceil(n / p), low ? 4 : 2)], [2, Math.min(Math.ceil(n / 2), low ? 9 : 5)], [t, Math.ceil(n / t)]]; };
   const vars = (g, x) => g.map((q, i) => '--' + x + 'wput'[i] + 'c:' + q[0] + ';--' + x + 'wput'[i] + 'r:' + q[1]).join(';');
@@ -51135,26 +51187,62 @@ function netErrorText(e) {
   if (!navigator.onLine || /fetch|import|module|network library/i.test(m)) return 'Can\'t reach the internet, so online play can\'t start. Check the Wi-Fi or mobile data, then try again.';
   return 'Could not connect to the room. Check the internet, then try again.';
 }
-/* a room that couldn't open: why, with Try again and Back (instead of a room code that can't work) */
-/* the room is drawn inside #lobby (again whenever someone joins): its last row of buttons goes in the screen's bottom
-   bar like every other screen's main buttons, the row from the last drawing swapped out */
-function pinLobbyRow(box) {
-  const foot = el.screen.querySelector(':scope > .scrfoot');
-  if (!foot) return;
-  foot.querySelectorAll(':scope > .lobbyrow').forEach((r) => r.remove());
-  const rows = Array.from(box.children).filter((e) => e.classList.contains('btnrow') && e.querySelector('button'));
-  if (!rows.length) return;
-  const row = rows[rows.length - 1];
-  row.classList.add('lobbyrow');
-  foot.insertBefore(row, foot.firstChild);
+/* A ROOM IS THE PICK PAGES WITH ONE MORE IN FRONT (2026-12-29: it was a menu of its own, older than all the others, cut off on every phone). The same bar, the same names on
+   the pages, the same cards: Room (the code and who is there), the fighter or the ride, the rules, the place. Drawn once; refreshLobby() puts in what changes, so he stays on his page when somebody comes in */
+const roomKart = () => NET.mode === 'kart';
+function roomPage() {
+  const k = roomKart(), id = k ? 'k' : 'sm', host = NET.role === 'host', chars = k ? KART_ORDER : SMASH_ORDER, menu = () => { netLeave(); (k ? kartMenu : smashMenu)(); };
+  if (NET.status === 'error') {
+    const code = NET.code, role = NET.role;
+    showScreen(scrHead('netBack', 'No room') + '<div class="rooms one" id="lobby" data-as="error"><div class="roomcard">' + uiImg('globe') + '<b>The room did not open</b><span>' + escAttr(NET.error) + '</span><button class="btn go" id="netRetry" type="button">Try again</button></div></div>');
+    el.screen.querySelector('.scrc').classList.add('fillscr');
+    $('#netRetry').addEventListener('click', () => { SFX.click(); (k ? kartLobbyScreen : smashLobbyScreen)(code, role); });
+    $('#netBack').addEventListener('click', () => { SFX.click(); menu(); });
+    return;
+  }
+  if (host && k && !trackUnlocked(NET.arena)) NET.arena = lastTrack();
+  if (host && !k && !arenaUnlocked(NET.arena)) NET.arena = newestArena();
+  showScreen(scrHead(id + 'Leave', host ? 'Your room' : 'The room', host ? '<button class="btn go hgo" id="' + id + 'Start" type="button">' + (k ? 'RACE!' : 'FIGHT!') + '</button>' : '', 'Leave') +
+    '<div class="pgpart pk roompk" data-tab="Room" id="lobby" data-as="' + NET.role + '"></div>' +
+    '<div class="pgnew keep pk ' + (k ? 'ridepick' : 'roomfight') + '" data-title="' + (k ? 'Pick a ride' : 'Pick a fighter') + '" data-tab="' + (k ? 'Ride' : 'Fighter') + '"><div class="pickrow"><div class="pickgrid">' + chars.map((w) => (k ? kartPickCard : pickCard)(w, NET.myWho, 'data-tag="net"')).join('') + '</div><div class="pickside"><div class="pickinfo" id="roomInfo"></div></div></div></div>' +
+    (host && !k ? '<div class="pgnew keep pk pkr" data-title="The rules" data-tab="Rules"><div class="smrules" id="smRules">' + levelRowHTML(NET.level || gameLevel()) + teamsRowHTML(!!NET.teams) + itemsRowHTML() + speedRowHTML() + '</div></div>' : '') +
+    (host ? (k ? trackRowHTML(NET.arena, 'room') : arenaRowHTML(NET.arena, 'room')) : ''));
+  $$('.pickbtn', el.screen).forEach((b) => b.addEventListener('click', () => { SFX.click(); NET.myWho = b.dataset.who; if (NET.send) NET.send.pick({ who: NET.myWho, look: k ? null : lookFor(NET.myWho) }); refreshLobby(); }));
+  if (host) {
+    if (k) { bindTrackRow(el.screen, (i) => { NET.arena = i; }); bindShut('t'); } else {
+      bindArenaRow(el.screen, (i) => { NET.arena = i; }); bindShut('a'); bindItemsRow(el.screen); bindSpeedRow(el.screen);
+      bindLevelTeams(el.screen, (l) => { NET.level = l; }, (t) => { NET.teams = t; });
+    }
+    $('#' + id + 'Start').addEventListener('click', () => { SFX.click(); const why = roomWhy(); if (why) { toast(why, 2600); return; } (k ? kartNetStart : netStartFight)(); });
+  }
+  $('#' + id + 'Leave').addEventListener('click', () => { SFX.click(); menu(); });
 }
-function lobbyErrorHTML(box, title, retry, back) {
-  box.innerHTML = '<p class="eyebrow">' + title + ' · online</p><h1 class="title"><span class="t2">The room didn\'t open</span></h1>' +
-    '<p class="lede" style="color:#ff6b6b">' + escAttr(NET.error) + '</p>' +
-    '<div class="btnrow"><button class="btn go" id="netRetry" type="button">Try again</button><button class="btn ghost" id="netBack" type="button">Back</button></div>';
-  $('#netRetry', box).addEventListener('click', () => { SFX.click(); retry(); });
-  $('#netBack', box).addEventListener('click', () => { SFX.click(); back(); });
-  pinLobbyRow(box);
+function roomWhy() { const n = netPeerList().length + 1; return roomKart() ? startWhy(kartFill ? 2 : n, true) : startWhy(n + (NET.cpuN || 0)); }
+function refreshLobby() {
+  let box = $('#lobby'); if (!box) return;
+  const k = roomKart(), id = k ? 'k' : 'sm', host = NET.role === 'host', C = k ? KART_DRIVERS : SMASH_CHARS;
+  if (box.dataset.as !== (NET.status === 'error' ? 'error' : NET.role)) { roomPage(); box = $('#lobby'); }
+  if (NET.status === 'error') return;
+  const link = location.origin + location.pathname + (k ? '?kart=' : '?smash=') + (NET.code || ''), peers = netPeerList(), n = peers.length + 1, max = k ? 5 : SMASH_MAX, why = host && roomWhy();
+  const row = (who, more) => '<li>' + (C[who] ? gamePic(standPic(who), 1) + '<b>' + C[who].name + '</b>' : '<b>Still picking</b>') + '<span>' + more + '</span></li>';
+  box.innerHTML = '<div class="rooms"><div class="roomcard rcode"><b>The code</b><strong class="roomcode" aria-label="' + (NET.code || '') + '">' + (NET.code || '----').split('').map((c) => '<i>' + c + '</i>').join('') + '</strong><span>' + (host ? 'Tell it to everybody, or send them the link.' : NET.status === 'loading' ? 'Connecting…' : 'Wait here. The host starts the ' + (k ? 'race.' : 'fight.')) + '</span>' + '<span class="rbtns">' + (host ? '<button class="btn" id="' + id + 'Share" type="button">Send the link</button>' : '') + (peers.length ? '<button class="btn" id="roomChat" type="button"></button>' : '') + '</span>' + (NET.error ? '<span class="why">' + escAttr(NET.error) + '</span>' : '') + '</div>' +
+    '<div class="roomcard rwho"><b>In the room: ' + n + ' of ' + max + '</b><ul id="lobbyList">' + row(NET.myWho, 'you') + peers.map((p) => { const q = NET.peers[p]; return row(q.who, (q.role === 'host' ? 'host' : '') + (NET.ping[p] != null ? ' ' + Math.round(NET.ping[p]) + ' ms' : '')); }).join('') + '</ul>' +
+    (host ? '<div class="rcpu"><b>' + (k ? 'Computer drivers' : 'Computer players') + '</b>' + (k ? '<button class="arenabtn" type="button" id="kFill"></button>' : '<span class="rstep"><button class="btn" type="button" id="netCpuLess" aria-label="One computer player less">−</button><b class="optn">' + (NET.cpuN || 0) + '</b><button class="btn" type="button" id="netCpuMore" aria-label="One computer player more">+</button></span>') + '</div>' : '') + (why ? '<span class="why">' + why + '</span>' : '') + '</div></div>';
+  $$('.pickbtn', el.screen).forEach((b) => { const on = b.dataset.who === NET.myWho; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+  $('#roomInfo').innerHTML = k ? kartFacts(NET.myWho) : pickFacts(C[NET.myWho].name, SMASH_DESC[NET.myWho], '⭐', C[NET.myWho].superName) + pickStars(NET.myWho);
+  const rc = $('#roomChat'); if (rc) { rc.addEventListener('click', () => { SFX.click(); chatOpen(!CHAT.open); }); chatBadge(); }
+  if (!host) return;
+  const st = $('#' + id + 'Start'); st.classList.toggle('off', !!why); st.setAttribute('aria-disabled', String(!!why));
+  if (k) { const b = $('#kFill'); kSwitch('#kFill', 'Fill the room ' + (kartFill ? 'ON' : 'OFF')); b.addEventListener('click', () => { SFX.click(); kartFill = !kartFill; refreshLobby(); }); } else {
+    [['#netCpuLess', -1], ['#netCpuMore', 1]].forEach(([q, d]) => $(q).addEventListener('click', () => { SFX.click(); NET.cpuN = clamp((NET.cpuN || 0) + d, 0, SMASH_MAX - 1); refreshLobby(); }));
+  }
+  $('#' + id + 'Share').addEventListener('click', async () => {
+    SFX.click(); const name = k ? 'Family Kart' : 'Family Brawl';
+    try {
+      if (navigator.share) await navigator.share({ title: name, text: name + '! Join my room ' + NET.code + ': ' + link, url: link });
+      else { await navigator.clipboard.writeText(link); toast('Link copied! Paste it to the family.', 1800); }
+    } catch (e) { /* cancelled */ }
+  });
 }
 /* Open Relay's free TURN (metered.ca, static-auth): a fallback path when two home networks cannot connect directly */
 async function turnServers() {
@@ -51477,8 +51565,7 @@ function smashLobbyScreen(code, role) {
   if (code && (code !== NET.code || !NET.room)) {
     netJoin(code, role).catch((e) => { NET.status = 'error'; NET.error = netErrorText(e); refreshLobby(); });
   }
-  showScreen('<div id="lobby" class="smlobby"></div>');
-  refreshLobby();
+  NET.mode = 'smash'; roomPage(); refreshLobby();
 }
 /* why the host can't start yet ('' = ready): still connecting, or not enough players */
 function startWhy(k, race) {
@@ -51486,60 +51573,6 @@ function startWhy(k, race) {
   if (k < 2) return race ? 'A race needs 2 players: wait for someone to join, or turn on computer drivers.' : 'A fight needs 2 fighters: wait for someone to join, or add a computer player.';
   return '';
 }
-function refreshLobby() {
-  if (NET.mode === 'kart') { refreshKartLobby(); return; }
-  const box = $('#lobby');
-  if (!box) return;
-  if (NET.status === 'error') { const code = NET.code, role = NET.role; lobbyErrorHTML(box, 'Family Brawl', () => smashLobbyScreen(code, role), () => { netLeave(); smashMenu(); }); return; }
-  const link = location.origin + location.pathname + '?smash=' + (NET.code || '');
-  const peers = netPeerList();
-  const rows = ['<li><b style="color:' + SMASH_CHARS[NET.myWho].color + '">' + SMASH_CHARS[NET.myWho].name + '</b> · you' + (NET.role === 'host' ? ' · host' : '') + '</li>'].concat(peers.map((id) => {
-    const p = NET.peers[id];
-    const who = p.who && SMASH_CHARS[p.who] ? SMASH_CHARS[p.who] : null;
-    return '<li>' + (who ? '<b style="color:' + who.color + '">' + who.name + '</b>' : '<b>…picking</b>') + (p.role === 'host' ? ' · host' : '') + (NET.ping[id] != null ? ' · ' + Math.round(NET.ping[id]) + ' ms' : '') + '</li>';
-  }));
-  const n = peers.length + 1;
-  box.innerHTML =
-    '<div class="roomtop"><div><p class="eyebrow">Family Brawl · ' + (NET.role === 'host' ? 'your room' : 'joined room') + '</p>' +
-    '<h1 class="title"><span class="t2">Room code</span><span class="t1 roomcode">' + (NET.code || '----').split('').join(' ') + '</span></h1>' +
-    (NET.role === 'host' ? '<p class="tiny">Tell everyone the code, or send them the link:<br><span class="mono">' + escAttr(link) + '</span></p>' +
-      '<div class="btnrow"><button class="btn" id="smShare" type="button">Share the link</button></div>' : '') +
-    (NET.status === 'loading' && NET.role !== 'host' ? '<p class="tiny">Connecting…</p>' : '') +
-    (NET.error ? '<p class="tiny" style="color:#ff6b6b">' + escAttr(NET.error) + '</p>' : '') +
-    '</div><div><p class="eyebrow">In the room · ' + n + ' of ' + SMASH_MAX + '</p><ul class="credits" id="lobbyList">' + rows.join('') + '</ul>' +
-    (NET.role === 'host' && startWhy(n + (NET.cpuN || 0)) ? '<p class="tiny why">' + startWhy(n + (NET.cpuN || 0)) + '</p>' : '') + '</div></div>' +
-    '<p class="tiny opt phead"><b>Your fighter</b></p><div class="pickgrid">' + SMASH_ORDER.map((w) => pickCard(w, NET.myWho, 'data-tag="net"')).join('') + '</div>' +
-    (NET.role === 'host' ? itemsRowHTML() + speedRowHTML() +
-      '<p class="tiny opt"><b>Computer players</b> <button class="btn ghost small" type="button" id="netCpuLess">−</button> <b class="optn">' + (NET.cpuN || 0) + '</b> <button class="btn ghost small" type="button" id="netCpuMore">+</button></p>' +
-      levelRowHTML(NET.level || gameLevel()) + teamsRowHTML(!!NET.teams) + arenaRowHTML(arenaUnlocked(NET.arena) ? NET.arena : (NET.arena = newestArena())) : '') +
-    '<div class="btnrow">' +
-    (NET.role === 'host' ? '<button class="btn go' + (startWhy(n + (NET.cpuN || 0)) ? ' off" aria-disabled="true"' : '"') + ' id="smStart" type="button">START THE FIGHT · ' + (n + Math.min(NET.cpuN || 0, SMASH_MAX - n)) + ' fighter' + (n + Math.min(NET.cpuN || 0, SMASH_MAX - n) === 1 ? '' : 's') + '</button>' : '<p class="tiny">Waiting for the host to start the fight…</p>') +
-    '<button class="btn ghost" id="smLeave" type="button">Leave the room</button></div>';
-  $$('.pickbtn', box).forEach((b) => b.addEventListener('click', () => {
-    SFX.click(); NET.myWho = b.dataset.who;
-    if (NET.send) NET.send.pick({ who: NET.myWho, look: lookFor(NET.myWho) });
-    refreshLobby();
-  }));
-  bindArenaRow(box, (i) => { NET.arena = i; });
-  bindItemsRow(box); bindSpeedRow(box);
-  bindLevelTeams(box, (l) => { NET.level = l; }, (t) => { NET.teams = t; });
-  const cl = $('#netCpuLess', box), cm = $('#netCpuMore', box);
-  if (cl) cl.addEventListener('click', () => { SFX.click(); NET.cpuN = Math.max(0, (NET.cpuN || 0) - 1); refreshLobby(); });
-  if (cm) cm.addEventListener('click', () => { SFX.click(); NET.cpuN = Math.min(SMASH_MAX - 1, (NET.cpuN || 0) + 1); refreshLobby(); });
-  const sh = $('#smShare');
-  if (sh) sh.addEventListener('click', async () => {
-    SFX.click();
-    const text = 'Family Brawl! Join my room ' + NET.code + ': ' + link;
-    try {
-      if (navigator.share) await navigator.share({ title: 'Family Brawl', text: text, url: link });
-      else { await navigator.clipboard.writeText(link); toast('Link copied! Paste it to the family.', 1800); }
-    } catch (e) { /* cancelled */ }
-  });
-  const st = $('#smStart'); if (st) st.addEventListener('click', () => { SFX.click(); const why = startWhy(n + (NET.cpuN || 0)); if (why) { toast(why, 2600); return; } netStartFight(); });
-  $('#smLeave').addEventListener('click', () => { SFX.click(); netLeave(); smashMenu(); });
-  pinLobbyRow(box);
-}
-
 /* ============================================================
    FAMILY KART — race the family, early-90s style. The track is
    one big flat picture seen in perspective (the "Mode 7" look);
@@ -53367,10 +53400,10 @@ function kartBestTag(id) {
 }
 const kMirrorSay = () => '⇄ Mirror ' + (kartMirrorOn() ? 'ON' : 'OFF');
 function trackRowHTML(sel, own, cup) {   /* cup: the numbers of the cup's tracks, they get their place in it */
-  const all = KART_TRACKS.every((t, i) => trackUnlocked(i)), LOCK = { tag: '<small class="plock">🔒</small>' }, next = KART_TRACKS.filter((t, i) => trackUnlocked(i) && KART_TRACKS[i + 1] && !trackUnlocked(i + 1)).map((t) => t.name).concat(own && !cup ? rallyList().filter((n) => rallyOpen(n) && lapMod.RACES[n + 1] && !rallyOpen(n + 1)).map((n) => lapMod.RACES[n].name) : []);
+  const all = KART_TRACKS.every((t, i) => trackUnlocked(i)), LOCK = { tag: '<small class="plock">🔒</small>' }, next = KART_TRACKS.filter((t, i) => trackUnlocked(i) && KART_TRACKS[i + 1] && !trackUnlocked(i + 1)).map((t) => t.name).concat(own && own !== 'room' && !cup ? rallyList().filter((n) => rallyOpen(n) && lapMod.RACES[n + 1] && !rallyOpen(n + 1)).map((n) => lapMod.RACES[n].name) : []);
   return '<div class="pgnew' + (own ? ' keep trk pk' : '') + (cup ? ' cuprow' : kartMirrorOn() ? ' kmirrored' : '') + '" data-tab="' + (cup ? 'Cup' : 'Track') + '" data-title="' + (cup ? 'Family Cup' : 'Pick a track') + '"><p class="tiny opt phead' + (all && !cup && own ? ' bare' : '') + '"><b>' + (cup ? 'The cup' : 'Track') + '</b>' + (cup ? ' <span>' + cup.length + ' races with points, every second one mirrored</span>' : (next.length ? ' <span>Finish ' + next.slice(0, 2).join(' or ') + ' to open more</span>' : '') + (own ? '' : ' <button type="button" class="arenabtn' + (kartMirrorOn() ? ' on' : '') + '" data-mirror title="The same road the other way round, as in a mirror">' + kMirrorSay() + '</button>')) + '</p>' + partyRowHTML('t', sel, KART_TRACKS.map((t, i) => {
     const open = trackUnlocked(i); return [i, t.name, open, cup && cup.indexOf(i) >= 0 ? { tag: '<b class="cupno">' + (cup.indexOf(i) + 1) + '</b>' + (kartBestTag(i) || { tag: '' }).tag, cls: ' incup' } : open ? kartBestTag(i) : LOCK];
-  }).concat(own && !cup ? rallyList().map((n) => { const id = RALLY + n, open = rallyOpen(n); return [id, lapMod.RACES[n].name, open, open ? kartBestTag(id) : LOCK]; }) : []), own) + '</div>';
+  }).concat(own && own !== 'room' && !cup ? rallyList().map((n) => { const id = RALLY + n, open = rallyOpen(n); return [id, lapMod.RACES[n].name, open, open ? kartBestTag(id) : LOCK]; }) : []), own) + '</div>';
 }
 /* a locked track or stage: a switched-off button hears nothing, so its row listens and says what opens it */
 function lockedSay(root, say) {
@@ -53759,53 +53792,7 @@ function kartLobbyScreen(code, role) {
   if (code && (code !== NET.code || !NET.room || NET.mode !== 'kart')) {
     netJoin(code, role, 'kart').catch((e) => { NET.status = 'error'; NET.error = netErrorText(e); refreshLobby(); });
   }
-  showScreen('<div id="lobby"></div>');
-  refreshLobby();
-}
-function refreshKartLobby() {
-  const box = $('#lobby');
-  if (!box) return;
-  if (NET.status === 'error') { const code = NET.code, role = NET.role; lobbyErrorHTML(box, 'Family Kart', () => kartLobbyScreen(code, role), () => { netLeave(); kartMenu(); }); return; }
-  const link = location.origin + location.pathname + '?kart=' + (NET.code || '');
-  const peers = netPeerList();
-  const rows = ['<li><b style="color:' + KART_DRIVERS[NET.myWho].color + '">' + KART_DRIVERS[NET.myWho].name + '</b> · ' + KART_DRIVERS[NET.myWho].ride + ' · you' + (NET.role === 'host' ? ' · host' : '') + '</li>'].concat(peers.map((id) => {
-    const p = NET.peers[id], d = p.who && KART_DRIVERS[p.who] ? KART_DRIVERS[p.who] : null;
-    return '<li>' + (d ? '<b style="color:' + d.color + '">' + d.name + '</b> · ' + d.ride : '<b>…picking</b>') + (p.role === 'host' ? ' · host' : '') + (NET.ping[id] != null ? ' · ' + Math.round(NET.ping[id]) + ' ms' : '') + '</li>';
-  }));
-  const n = peers.length + 1;
-  box.innerHTML =
-    '<div class="roomtop"><div><p class="eyebrow">Family Kart · ' + (NET.role === 'host' ? 'your race room' : 'joined race room') + '</p>' +
-    '<h1 class="title"><span class="t2">Room code</span><span class="t1 roomcode">' + (NET.code || '----').split('').join(' ') + '</span></h1>' +
-    (NET.role === 'host' ? '<p class="tiny">Tell everyone the code, or send them the link:<br><span class="mono">' + escAttr(link) + '</span></p>' +
-      '<div class="btnrow"><button class="btn" id="kShare" type="button">Share the link</button></div>' : '') +
-    (NET.status === 'loading' && NET.role !== 'host' ? '<p class="tiny">Connecting…</p>' : '') +
-    (NET.error ? '<p class="tiny" style="color:#ff6b6b">' + escAttr(NET.error) + '</p>' : '') +
-    '</div><div><p class="eyebrow">In the room · ' + n + ' of 5</p><ul class="credits" id="lobbyList">' + rows.join('') + '</ul>' +
-    (NET.role === 'host' ? '<p class="tiny opt"><b>Computer drivers</b> <button class="btn ghost small" type="button" id="kFill" aria-pressed="' + kartFill + '">' + (kartFill ? 'ON 🤖' : 'OFF') + '</button> <span>fill the empty spots up to 5</span></p>' : '') +
-    (NET.role === 'host' && startWhy(kartFill ? 2 : n, true) ? '<p class="tiny why">' + startWhy(kartFill ? 2 : n, true) + '</p>' : '') + '</div></div>' +
-    '<p class="tiny opt phead"><b>Your ride</b></p><div class="pickgrid">' + KART_ORDER.map((w) => kartPickCard(w, NET.myWho, 'data-tag="knet"')).join('') + '</div>' +
-    (NET.role === 'host' ? trackRowHTML(trackUnlocked(NET.arena) ? NET.arena : (NET.arena = lastTrack())) : '') +
-    '<div class="btnrow">' +
-    (NET.role === 'host' ? '<button class="btn go' + (startWhy(kartFill ? 2 : n, true) ? ' off" aria-disabled="true"' : '"') + ' id="kStart" type="button">START THE RACE · ' + n + ' player' + (n === 1 ? '' : 's') + '</button>' : '<p class="tiny">Waiting for the host to start the race…</p>') +
-    '<button class="btn ghost" id="kLeave" type="button">Leave the room</button></div>';
-  $$('.pickbtn[data-tag="knet"]', box).forEach((b) => b.addEventListener('click', () => {
-    SFX.click(); NET.myWho = b.dataset.who;
-    if (NET.send) NET.send.pick({ who: NET.myWho, look: null });
-    refreshLobby();
-  }));
-  bindTrackRow(box, (i) => { NET.arena = i; });
-  const fb = $('#kFill'); if (fb) fb.addEventListener('click', () => { SFX.click(); kartFill = !kartFill; refreshLobby(); });
-  const sh = $('#kShare');
-  if (sh) sh.addEventListener('click', async () => {
-    SFX.click();
-    try {
-      if (navigator.share) await navigator.share({ title: 'Family Kart', text: 'Family Kart! Join my race room ' + NET.code + ': ' + link, url: link });
-      else { await navigator.clipboard.writeText(link); toast('Link copied! Paste it to the family.', 1800); }
-    } catch (e) { /* cancelled */ }
-  });
-  const st = $('#kStart'); if (st) st.addEventListener('click', () => { SFX.click(); const why = startWhy(kartFill ? 2 : n, true); if (why) { toast(why, 2600); return; } kartNetStart(); });
-  $('#kLeave').addEventListener('click', () => { SFX.click(); netLeave(); kartMenu(); });
-  pinLobbyRow(box);
+  NET.mode = 'kart'; roomPage(); refreshLobby();
 }
 const kWheel = { id: null, v: 0, cx: 0, span: 1 };
 /* "Tilt to steer" (answer 54): turn the phone or iPad like a steering wheel. The motion sensor says which way is down;
@@ -54954,7 +54941,7 @@ function chatOpen(on) {
   if (on) CHAT.unread = 0;
   chatRender(); chatBadge();
 }
-function chatBadge() { const b = $('#chatBadge'); b.hidden = !CHAT.unread; b.textContent = CHAT.unread > 9 ? '9+' : String(CHAT.unread); }
+function chatBadge() { const b = $('#chatBadge'); b.hidden = !CHAT.unread; b.textContent = CHAT.unread > 9 ? '9+' : String(CHAT.unread); const r = $('#roomChat'); if (r) r.textContent = 'Chat' + (CHAT.unread ? ' (' + b.textContent + ')' : ''); }
 function chatRender() {
   const log = $('#chatLog'); if (!log) return;
   log.innerHTML = CHAT.log.length ? CHAT.log.map((m) => '<li><b style="color:' + m.color + '">' + escAttr(m.n) + ':</b> ' + escAttr(m.m) + '</li>').join('') : '<li class="chatsub">Say hi to the room! 👋</li>';
