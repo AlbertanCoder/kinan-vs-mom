@@ -2566,7 +2566,7 @@
     (a.doors || []).forEach((q, i) => W.doors.push({ d: door('tri' + i, q[3], q[4], q[5]), y: (q[6] + 1) * T, b: [2, 1, 0].map((who, k) => ({ x: X(q[k]) + 8, who: who, t: 0, on: 0 })), was: 0 }));
     if (a.kite) { const K = W.kite = { x: X(a.kite[0]), st: 0, t: 0, L: [] }; let u = HOV + SH; for (let i = 0; i < a.kite[1]; i++) { u += KUP[i]; const q = { i: i, up: u, s: KSC[i], x: 0, f: 0, g: 1, face: 1, a: 0, sq: 0, hop: 0 }; q.m = pad({ x: 0, y: 9999, w: B.easy ? 34 : 28, fluff: true, up: u, f: () => { q.m.off = q.a < 0.9 || W.st !== 2; q.m.x = q.x - q.m.w / 2; q.m.y = q.f - q.up; } }); q.m.off = true; K.L.push(q); } }
     if (a.well) { const q = a.well; W.well = { x0: X(q.c[0]), x1: X(q.c[1] + 1), y0: q.y0 * T, top: q.top * T, lid: q.lid * T, last: q.last * T, hx: X(q.hatch) + 8, need: B.easy ? 3 : 4, hit: 0, st: 0, t: 0, lv: q.y0 * T + 60, up: 0, gr: 0, sw: 0, cells: (v) => { for (let c = q.hatch - 1; c <= q.hatch + 1; c++) for (let k = q.top; k < q.lid; k++) set(c, k, v); } }; W.well.cells(5); }
-    if (a.tip) W.tip = { x0: X(a.tip.from), z: a.tip.zones.map((q) => ({ x0: X(q[0]), x1: X(q[1] + 1), m: q[2], n: 0 })), beds: (a.tip.beds || []).map((q) => ({ x0: X(q[0]), x1: X(q[1] + 1), y: q[2] * T })), pics: (a.tip.pics || []).map((q) => ({ x: X(q[0]) + 8, y: (q[1] + 1) * T, k: q[2] })), on: 0, st: 0, t: 0, th: 0, v: 0, d: 1, bx: 0, bf: 0, al: 0, A: 0, At: 0, ph: 0, ht: 0, lt: 0 };
+    if (a.tip) W.tip = { x0: X(a.tip.from), land: a.tip.land ? [X(a.tip.land[0]), (a.tip.land[1] + 1) * T] : null, z: a.tip.zones.map((q) => ({ x0: X(q[0]), x1: X(q[1] + 1), m: q[2], n: 0 })), beds: (a.tip.beds || []).map((q) => ({ x0: X(q[0]), x1: X(q[1] + 1), y: q[2] * T })), pics: (a.tip.pics || []).map((q) => ({ x: X(q[0]) + 8, y: (q[1] + 1) * T, k: q[2] })), on: 0, st: 0, t: 0, th: 0, v: 0, d: 1, bx: 0, bf: 0, al: 0, A: 0, At: 0, ph: 0, ht: 0, lt: 0 };
     if (a.still) W.still = { x: X(a.still[0]) + 8, y: (a.still[4] + 1) * T, d: door('still', a.still[1], a.still[2], a.still[3]), n: 0, on: [0, 0, 0] };
   }
   function twoTick(M) {
@@ -2654,19 +2654,23 @@
     if (Q.st === 0) {
       const hop = 60, al = S.met && !S.lost && Math.abs(W.x - S.x) < 22 && Math.abs(W.f - S.f) < hop && K.L.every((q) => q.a > 0.9 && Math.abs(q.x - S.x) < 24 && Math.abs(q.f - S.f) < hop && Math.abs(q.up - TW7UP[q.i]) < 1), z = Q.z.find((q) => S.x >= q.x0 && S.x < q.x1);
       Q.al = al ? Math.min(60, Q.al + 1) : 0; Q.zn = z; if (S.g && !S.hop) Q.gf = S.f; const near = rid || Math.abs(P.x + 5 - S.x) < 36 && Math.abs(feet - (Q.gf || S.f)) < 40;
-      const go = (d) => { Q.st = 1; Q.t = 0; Q.d = d; Q.th = 0; Q.v = 0.007; Q.bx = S.x; Q.bf = Q.gf || S.f; Q.ht = Q.lt = 0; z.n++; S.miss = 0; say(S.x - d * 44, S.f - 64, 'TIMBER!', '#ffe27a', 70); B.AudioSys.tone(520, 0.9, { type: 'triangle', vol: 0.09, slide: -330 }); B.AudioSys.noise && B.AudioSys.noise(0.9, { filter: 'lowpass', freq: 520, vol: 0.12 }); B.haptic(18); S.sq = 8; };
-      if (al && z && near) {
+      const go = (d) => { Q.st = 1; Q.t = 0; Q.d = d; Q.th = 0; Q.v = 0.007; Q.bx = S.x; Q.bf = Q.gf || S.f; Q.ht = Q.lt = 0; Q.long = 0; Q.zz = z; z.n++; S.miss = 0; say(S.x - d * 44, S.f - 64, 'TIMBER!', '#ffe27a', 70); B.AudioSys.tone(520, 0.9, { type: 'triangle', vol: 0.09, slide: -330 }); B.AudioSys.noise && B.AudioSys.noise(0.9, { filter: 'lowpass', freq: 520, vol: 0.12 }); B.haptic(18); S.sq = 8; };
+      /* whoever has tried for long enough gets a gust of wind, and then it leans there for a good while */
+      if (z && z.m === 'tock' && P.x > z.x0) { z.t = (z.t || 0) + 1; if (z.t > (B.easy ? 900 : 2100) && rid && Math.abs(W.x - S.x) < 60 && K.L.every((q) => q.a > 0.9 && Math.abs(q.x - S.x) < 60)) { Object.assign(Q, { st: 4, t: 0, d: 1, bx: S.x, bf: Q.gf || S.f, A: 0, At: 0.42, ph: 0, off: 0, half: 0, push: 1, zz: z, help: 1, gust: 90 }); z.t = 600; } }
+      if (z && z.m === 'kick' && P.x > z.x0 && P.x < z.x1) { z.t = (z.t || 0) + 1; if (z.t > (B.easy ? 700 : 1500) && P.onGround && near && !rid && Math.abs(W.x - S.x) < 60 && K.L.every((q) => q.a > 0.9 && Math.abs(q.x - S.x) < 60)) { z.t = 0; Q.gust = 90; go(1); Q.long = 1; } }
+      if (Q.st === 0 && al && z && near) {
         if (z.m === 'gust' && Q.al > 26 && P.onGround) { Q.gust = 90; go(1); scue(27, 'cut'); }
-        else if (kk && z.m === 'tock') { Q.st = 4; Q.t = 0; Q.d = P.face || 1; Q.bx = S.x; Q.bf = Q.gf || S.f; Q.A = 0; Q.At = 0.42; Q.ph = 0; Q.off = 0; Q.half = 0; Q.push = 0; z.n++; Q.gust = 60; B.AudioSys.tone(392, 0.3, { type: 'triangle', vol: 0.1 }); }
+        else if (kk && z.m === 'tock') { Q.st = 4; Q.t = 0; Q.d = P.face || 1; Q.bx = S.x; Q.bf = Q.gf || S.f; Q.A = 0; Q.At = 0.42; Q.ph = 0; Q.off = 0; Q.half = 0; Q.push = 0; Q.help = 0; Q.zz = z; z.n++; Q.gust = 60; B.AudioSys.tone(392, 0.3, { type: 'triangle', vol: 0.1 }); }
         else if (kk && z.m === 'kick') go(P.face || 1);
       } else if (kk && z && z.m !== 'gust' && near && !al) { S.miss = (S.miss || 0) + 1; say(S.x, S.f - 40, 'SAME?', '#8fe8ff', 40); }
     }
     if (Q.st === 1) { Q.v = Math.min(B.easy ? 0.024 : 0.031, Q.v + 0.0012 * Math.sin(Q.th) + 0.00012); const n = Q.th + Q.v, hit = n > 0.3 && tw7Hits(W, Q, n); if (n >= TW7FL || hit) { if (!hit) Q.th = TW7FL; Q.st = 2; Q.ht = 0; Q.wob = 20; B.shake(4); B.haptic(26); B.AudioSys.tone(98, 0.3, { type: 'square', vol: 0.1, slide: -30 }); for (const q of K.L) { q.sq = 9; for (let i = 0; i < 5; i++) B.part(q.x + i * 6 - 12, q.f - q.up + 12, { vx: (i - 2) * 0.4, vy: 0.2, g: -0.002, life: 40, size: 2, color: i % 2 ? '#f4ecf8' : '#cdbcd8' }); if (seen(q.x, 1)) B.AudioSys.tone([523, 587, 659, 784, 880][q.i], 0.12, { type: 'triangle', vol: 0.05, at: q.i * 0.05 }); } } else Q.th = n; }
     if (Q.st >= 1) {
-      const away = P.onGround && !P.rideM && (Math.abs(P.x + 5 - Q.bx) > 44 || Math.abs(feet - Q.bf) > 30); Q.lt = away ? Q.lt + 1 : 0; Q.ht++;
-      if (Q.st === 2 && (Q.lt > 5 || Q.ht > (B.easy ? 460 : 300) && !(rid && Q.ht < 700))) Q.st = 3;
+      const away = P.onGround && !P.rideM && (!Q.zz || P.x + 5 < Q.zz.x0 - 8 || P.x + 5 > Q.zz.x1 + 8 || Math.abs(feet - Q.bf) > 30); Q.lt = away ? Q.lt + 1 : 0; Q.ht++;
+      if (Q.st === 2 && (Q.lt > 5 || Q.ht > (Q.long ? 1300 : B.easy ? 520 : 380) && !(rid && Q.ht < 900))) Q.st = 3;
       if (Q.st === 3) { Q.th = Math.max(0, Q.th - 0.075); if (Q.th === 0) { B.AudioSys.tone(300, 0.25, { type: 'triangle', vol: 0.07, slide: 400 }); W.sq = 8; tw7End(W, Q, S); } }
       if (Q.st === 4) {
+        if (Q.help && rid) { Q.At = Math.min(1.22, Q.At + 0.003); Q.push = 1; if (Q.A > 1 && Math.sin(Q.ph) * Q.d > 0.96 && Q.land) { Q.toss = { t: 0, x: P.x, y: P.y, x1: Q.land[0], y1: Q.land[1] - P.h, n: 50 }; Q.help = 0; say(P.x, P.y - 30, 'WHEEE!', '#ffe27a', 60); B.AudioSys.tone(392, 0.6, { type: 'triangle', vol: 0.1, slide: 500 }); } }
         const c0 = Math.cos(Q.ph); Q.ph += B.easy ? 0.0235 : 0.0265; Q.A += clamp(Q.At - Q.A, -0.012, 0.012); const c1 = Math.cos(Q.ph), way = (c1 > 0 ? 1 : -1) * Q.d;   /* which way it goes now */
         if (c0 * c1 < 0) { Q.half++; Q.push = 0; const r = way < 0; if (seen(Q.bx - 200, 400)) { say(W.kite.L[4].x, W.kite.L[4].f - W.kite.L[4].up - 26, Q.half % 2 ? 'TICK!' : 'TOCK!', '#ffe27a', 26); B.AudioSys.tone(r ? 988 : 740, 0.07, { type: 'square', vol: 0.06 }); } }
         /* a kick the way it goes: further. Just after the turn is early enough, and just before is late enough */
