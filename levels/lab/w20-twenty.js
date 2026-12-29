@@ -33,7 +33,7 @@
   /* ======== WHO IS IN IT ======== the cast of the kit, at the size of this stage. MAN: a unit of Kinan and of everybody who is small, HILL: one of Miss Tally's */
   var MAN = 0.52, HILL = 0.6, NAMES = C.NAMES, chat = function (v) { return 0.16 + (v || 0.4) * Math.abs(sin(NOW() * 0.31)) * (0.6 + 0.4 * sin(NOW() * 0.11)); }, blink = function (n) { return (NOW() + n * 31) % 173 < 6 ? 1 : 0; };
   /* how a face feels. `talk` opens the mouth: only a little where somebody's sad */
-  var FEEL = { calm: { smile: 0.15 }, kind: { smile: 0.55 }, glad: { joy: 1, smile: 1, open: 0.3 }, laugh: { joy: 1, smile: 1, open: 0.75 }, small: { smile: -0.2, brow: 0.9 }, worry: { smile: -0.25, brow: 0.8 }, sad: { smile: -0.5, brow: 1, wet: 1 }, tired: { smile: -0.08, lid: 0.34, brow: 0.5 }, soft: { smile: 0.35, brow: 0.35 }, smile: { smile: 0.6, brow: 0.1 }, wide: { smile: 0, up: 1, brow: 0.3 }, cry: { joy: 1, smile: 0.4, brow: 1 }, sorry: { smile: -0.35, brow: 1 }, firm: { smile: -0.12, brow: -0.5, lid: 0.12 }, proud: { smile: 0.75, brow: 0.45, lid: 0.16 }, moved: { smile: 0.3, brow: 1, wet: 1 } };
+  var FEEL = { calm: { smile: 0.15 }, kind: { smile: 0.55 }, glad: { joy: 1, smile: 1, open: 0.3 }, laugh: { joy: 1, smile: 1, open: 0.75 }, small: { smile: -0.2, brow: 0.9 }, worry: { smile: -0.25, brow: 0.8 }, sad: { smile: -0.5, brow: 1, wet: 1 }, tired: { smile: -0.08, lid: 0.34, brow: 0.5 }, soft: { smile: 0.35, brow: 0.35 }, smile: { smile: 0.6, brow: 0.1 }, wide: { smile: -0.05, up: 1.7, brow: 0.4, big: 0.8, open: 0.16 }, cry: { joy: 1, smile: 0.4, brow: 1 }, sorry: { smile: -0.35, brow: 1 }, firm: { smile: -0.12, brow: -0.5, lid: 0.12 }, proud: { smile: 0.75, brow: 0.45, lid: 0.16 }, moved: { smile: 0.3, brow: 1, wet: 1 } };
   function feel(m, tk, o) { var f = FEEL[m || 'calm'], q = Object.assign({ t: NOW() }, f); if (tk) q.open = Math.max(q.open || 0, chat(f.smile < 0.1 ? 0.16 : 0.42)); return Object.assign(q, o); }
   /* MISS TALLY. (x, y): the middle of her, on the ground. o: back; mood; talk; look [-1..1, -1..1]; arm [x, y] = where her finger points (from her middle); nose = the handkerchief; hide = mittens over her eyes; sit 0..1; low = the clipboard sinks; full = all of them ticked; lamp = her lantern */
   function tallyDraw(g, x, y, o) {
@@ -265,29 +265,29 @@
     [null, 210, { shot: 'vista', do: function (S, k) { if (k === 1) { S.vi = {}; gust(0.03); } if (k === 40) [60, 67, 72, 76].forEach(function (m, i) { note(m, 2.4, 0.035, 'sine', i * 0.24); }); } }],
     [null, 96, { cam: [120, -78, 1.5], cut: 1, do: function (S, k) { S.ta.nose = k < 80 ? 1 : 0; if (k === 34) { F.B.AudioSys.tone(180, 0.5, { type: 'sawtooth', vol: 0.09, slide: 120 }); F.B.AudioSys.tone(243, 0.5, { type: 'square', vol: 0.05, slide: 160 }); word(S, 150, -150, 'HOOONK', '#ffe27a', 50, 15); hopAll(S, 3); S.shake = 8; S.ljump = 20; } } }],
     [2, 50, { cam: [26, -13, 4], cut: 1, do: function (S, k) { S.pim.face = -1; S.pim.look = [-1, -1]; S.ki.f = 1; S.gl.face = -1; } }],
-    [3, 60, { km: 'smile', cam: [4, -24, 4.2] }],
+    [3, 60, { km: 'proud', cam: [4, -24, 4.2] }],
     [null, 128, { shot: 'vista', do: function (S, k) { S.vi = { n: clamp(Math.floor((k - 14) / 3.4), 0, 26) }; if (k > 14 && k < 14 + 89 && Math.floor((k - 14) / 3.4) !== Math.floor((k - 15) / 3.4)) note(64 + Math.floor((k - 14) / 3.4) % 13 * 2, 0.12, 0.03, 'sine'); } }],
     [null, 54, { cam: [40, -11, 5], cut: 1, do: function (S, k) { S.pim.nod = k < 40 ? Math.abs(sin(k / 5)) * 2 : 0; if (k === 1) S.words = []; } }],
     [4, 50, { cam: [40, -14, 4], do: function (S, k) { S.pim.look = [-1, -1]; if (k === 1) S.pim.v = 2; } }],
     [null, 190, { shot: 'vista', do: function (S, k) { S.vi = { w: 0.12 + ease(0, 190, k) * 0.86, jump: k > 60 ? 6 + (k - 60) * 0.1 : 0 }; if (k % 11 === 0) clank(0.4 + k / 190); if (k === 50) bong(0.05); if (k === 130) bong(0.09); } }],
     [null, 210, { cam: [-70, -84, 1], cut: 1, do: function (S, k) { var W = S.wa; W.on = 1; W.x = -640 + ease(0, 104, k) * 400 + ease(128, 176, k) * 112; W.v = k < 100 || k > 128 && k < 172 ? 1 : 0; turn(S, -1, -1); S.pim.back = ease(30, 90, k) * 8; S.ki.f = -1; S.gl.face = -1; S.owl = 'wide'; if (W.v && k % 9 === 0) clank(1.4); if (k === 104 || k === 176) { F.tone(700, 0.3, 'sawtooth', 0.03, 300); word(S, W.x, -130, k === 104 ? 'SKRRRK' : 'TSSSS', '#c8d0dc', 40, 11); } if (k === 118 || k === 186) { W.bell = 1; bong(0.13); word(S, W.x - 380, -190, 'BONG', '#ffe08a', 60, 16); hopAll(S, 2); } if (k === 180) W.sink = 0; W.lookX = 1; } }],
     [5, 60, { cam: [-74, -44, 1.7], do: function (S, k) { S.wa.sign = 'PAST SIX'; S.wa.neck = ease(0, 60, k) * 0.45; S.wa.look = [0.6, 0.8]; S.sm.face = -1; S.owl = null; if (k === 70) word(S, S.sm.x, -34, 'SAME!', '#8fe8ff', 50, 9); if (k === 71) S.sm.v = 2.6; S.pim.back = 8; } }],
-    [6, 60, { cam: [-74, -92, 1.6], do: function (S, k) { S.wa.sign = '...LAMP ON'; S.wa.neck = 0.45 * (1 - ease(10, 50, k)); S.wa.look = [0.8, -0.8]; S.ki.f = -1; } }],
-    [7, 50, { km: 'laugh', gm: 'glad', cam: [-162, -86, 2.3], cut: 1, do: function (S, k) { S.wa.wave = 1; S.wa.sign = '61'; S.wa.look = [0.4, 0.2]; } }],
-    [8, 60, { cam: [-196, -84, 2.3], do: function () { } }],
+    [6, 60, { cam: [-74, -99, 1.6], do: function (S, k) { S.wa.sign = '...LAMP ON'; S.wa.neck = 0.45 * (1 - ease(10, 50, k)); S.wa.look = [0.8, -0.8]; S.ki.f = -1; } }],
+    [7, 50, { km: 'laugh', gm: 'glad', cam: [-162, -94, 2.2], cut: 1, do: function (S, k) { S.wa.wave = 1; S.wa.sign = '61'; S.wa.look = [0.4, 0.2]; } }],
+    [8, 60, { cam: [-196, -92, 2.2], do: function () { } }],
     [9, 60, { cam: [-262, -152, 1.8], do: function (S, k) { if (k === 50) { word(S, S.wa.x - 158, -176, 'COULD BE USEFUL', '#ffe27a', 90, 10); note(84, 0.2, 0.04); } } }],
     /* the washing. The last thing on the line hangs right under the lamp */
     [null, 116, { cam: [-250, -210, 1.5], slow: 0.03, do: function (S, k) { S.wa.wave = 0; if (k === 60) gust(0.03); } }],
     [null, 170, { shot: 'vest', do: function (S, k) { S.sk = k; if (k === 1) gust(0.03); if (k === 60) { note(76, 1.4, 0.05, 'sine'); note(72, 1.8, 0.04, 'sine', 0.4); } } }],
     [null, 120, { cam: [96, -12, 3], cut: 1, slow: 0.01, do: function (S, k) { S.drift = 1; S.glint = clamp((k - 20) / 70, 0, 1); turn(S, -1, -1); } }],
     [null, 84, { km: 'wide', gm: 'small', cam: [8, -20, 4.2], cut: 1, do: function (S, k) { S.glint = 0; S.gl.x = 18; S.ki.f = k > 30 ? 1 : -1; S.gl.face = -1; S.gl.look = k > 40 ? -1 : 0; S.wa.wave = 0; } }],
-    [10, 60, { km: 'worry', cam: [-58, -46, 1.8], do: function (S, k) { S.ki.f = -1; S.wa.look = [0.6, 0.5]; } }],
-    [11, 90, { cam: [-116, -92, 2.4], slow: 0.03, do: function (S, k) { S.wa.sign = '...'; S.wa.lid = 0.5; S.wa.look = [ease(20, 60, k) * 0.7, 0.4 - ease(20, 60, k) * 1.2]; } }],
+    [10, 60, { km: 'worry', cam: [-62, -64, 1.6], do: function (S, k) { S.ki.f = -1; S.wa.look = [0.6, 0.5]; } }],
+    [11, 90, { cam: [-116, -100, 2.3], slow: 0.03, do: function (S, k) { S.wa.sign = '...'; S.wa.lid = 0.5; S.wa.look = [ease(20, 60, k) * 0.7, 0.4 - ease(20, 60, k) * 1.2]; } }],
     [null, 130, { cam: [10, -62, 1], cut: 1, do: function (S, k) { S.wa.look = [0.5, 0.4]; S.dim = ease(0, 60, k) * 0.5; S.focus = [48, -10, 90]; if (k === 20) gust(0.03); S.ta.mood = 'small'; turn(S, 1, 0); } }],
     [null, 110, { cam: [50, -11, 5], cut: 1, slow: 0.02, do: function (S, k) { S.pim.hands = 'rope'; S.pim.shiver = 1; S.pim.sad = 1; S.pim.look = [-1, k < 60 ? -1 : 1]; S.focus = [48, -10, 40]; } }],
     [12, 70, { cam: [38, -12, 5], do: function (S, k) { S.gl.x = 18 + ease(0, 30, k) * 10; S.gl.face = 1; S.gl.out = ease(24, 48, k); S.pim.shiver = k < 40; S.pim.look = [-1, 0]; } }],
     ['WALK', 0, { cam: [0, 0, 2.3] }],
-    [13, 70, { km: 'soft', gm: 'kind', cam: [4, -20, 4], do: function (S, k) { S.dim = 0.35 * (1 - ease(0, 60, k)); S.ki.f = 1; S.gl.face = -1; S.gl.out = 0; } }],
+    [13, 70, { km: 'moved', gm: 'glad', cam: [4, -20, 4], do: function (S, k) { S.dim = 0.35 * (1 - ease(0, 60, k)); S.ki.f = 1; S.gl.face = -1; S.gl.out = 0; } }],
     /* ---- 9. Number one ---- he brings his head down, till they are eye to eye */
     [null, 130, { cam: [-104, -40, 2], cut: 1, do: function (S, k) { var A = S.wa; A.sink = 0.6; A.low = k < 70 ? 1 : 0; A.neck = ease(0, 90, k); A.look = [-0.7, 0.4 + 0.3 * ease(0, 60, k)]; A.sign = ''; S.pim.x = -128 + ease(14, 60, k) * 6; S.pim.face = k < 14 ? -1 : 1; S.pim.look = [1, k < 60 ? -1 : 0]; S.pim.sad = 0; S.pim.hands = ''; A.lid = 0; if (k % 16 === 0 && k < 90) F.tone(230 - k, 0.1, 'triangle', 0.03, 200 - k); S.gl.out = 0; } }],
     [14, 50, { shot: 'up', do: function (S, k) { S.sk = k; S.wa.sign = '61'; S.wa.look = [-0.7, 0.8]; } }],
