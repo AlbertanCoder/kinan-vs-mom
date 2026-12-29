@@ -44,7 +44,7 @@
       if (S.st === 1 && M.asleep) { if (S.t === 130 || S.t === 158 || S.t === 200) { F.say(P.x + 5, P.y - 12, 'Click.', '#a8b8e4', 26, 10); F.tone(1400, 0.03, 'square', 0.03); S.click = 4; } if (S.t === 215) F.soon(2); }
       if (S.click > 0) S.click--;
       if (S.st < 2 && !M.asleep) { S.st = 2; S.t = 0; M.cq = []; M.said[1] = M.said[2] = 1; }
-      if (S.st === 2 && S.t === 40) { F.say(P.x + 5, P.y - 24, 'WHOA.', '#fffbe0', 110, 18); M.said[3] = 1; } if (S.st === 2 && S.t === 110 && X > 9) F.soon(4);
+      if (S.st === 2 && S.t === 40 && !S.whoa) { S.whoa = 1; F.say(P.x + 5, P.y - 24, 'WHOA.', '#fffbe0', 110, 18); M.said[3] = 1; } if (S.st === 2 && S.t === 110 && X > 9) F.soon(4);
       /* the snow comes off, and there are steps on the chimney */
       if (S.st === 2 && !S.open && S.t > 26) { S.open = 1; for (var k = 10; k < 13; k++) { B.L.g[(9 + (B.L.up | 0)) * B.L.w + k] = 7; B.dust(k * T + 8, 9 * T, 4, 'rgba(255,255,255,.9)'); } F.redraw(M, 9, 13); F.tone(180, 0.2, 'triangle', 0.06, 120); }
       /* the owls that shuffle off */

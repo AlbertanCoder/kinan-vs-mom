@@ -99,7 +99,7 @@
       if (S.owl) S.owl.forEach(function (o) { if (K.st !== 1) o.y = o.y0; });
       /* G: the scarf */
       if (K.st === 2 && Q.loose && F.beside(M) && P.onGround && X > 189 && !S.sc) { S.sc = 1; }
-      if (S.sc === 2 && ++S.sct === 150) { F.picture(M, 2.4); }
+      if (S.sc === 2) S.sct++; if (!S.pic && P.onGround && !B.L.cleared && (S.sc === 2 ? S.sct > 120 && !M.cq.length && !B.line() : K.st === 2 && X > 199)) { S.pic = 1; F.picture(M, 2.4); }
       /* gold: "stay" at the edge, and what his stamp shows down there */
       if (S.gold && !S.gold.got) { S.gt++; d = Math.min(1, S.gt / 60); S.gold.x = 29.6 * T; S.gold.y = (16 - 7.4 * d) * T + Math.sin(S.gt / 14) * 2; }
     },
