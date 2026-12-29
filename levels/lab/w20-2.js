@@ -62,6 +62,7 @@
     start: function (M) { var g = F.B.gold(), S = M.s; if (g) { g.y = 9999; } SHY.forEach(function (q) { F.B.candles.forEach(function (c) { if (Math.floor((c.x + 4) / T) === q[0] && Math.floor((c.y + 4) / T) === q[1]) { S.shy.push({ c: c, y: c.y }); c.y = 9999; } }); }); },
     pre: function (M) {
       var S = M.s, B = F.B, P = B.P, X = (P.x + 5) / T, Y = (P.y + P.h) / T, Q = M.same, d; S.t++;
+      if (Q.stay && !S.top && M.idle > 150 && !F.beside(M)) M.idle = 150;   /* down here he can't hear COME: nobody is told to press it */
       S.ped.forEach(function (o) { if (o.t > 0) o.t--; });
       S.bl.forEach(function (o) { if (o.hold > 0) o.hold--; var to = o.hold > 0 ? 1 : 0; o.a = F.clamp(o.a + (to ? 0.11 : -0.06), 0, 1); o.m.off = o.a < 0.75; });
       /* A: he stamps, it comes out, it goes back */
@@ -149,9 +150,10 @@
       x = Math.round(S.mat - ox); if (F.seen(S.mat - 40, 80)) { R(g, dark ? '#141e44' : '#3f78c8', x - 22, 2 * T - 4, 44, 5); R(g, dark ? '#2a3b74' : '#8fe8ff', x - 22, 2 * T - 4, 44, 1); for (i = 0; i < 3; i++) F.poly(g, dark ? '#24346a' : '#fff4dc', [[x - 14 + i * 11, 2 * T - 4], [x - 9 + i * 11, 2 * T - 2], [x - 14 + i * 11, 2 * T]]); }
       var sn = S.obs.find(function (o) { return o.snow; }); if (sn && !sn.done && F.seen(sn.x - 40, 80)) { x = sn.x - ox; y = lineY(sn.x); [[-22, 10, 7], [21, 10, 6], [-9, 13, 10], [10, 13, 11], [0, 15, 13]].forEach(function (q) { F.oval(g, dark ? '#2a3a70' : '#ffffff', x + q[0], y - q[2] * 0.55, q[1], q[2] * 0.75); }); [[-22, 9, 6], [21, 9, 5], [-9, 12, 9], [10, 12, 10], [0, 14, 12]].forEach(function (q) { F.oval(g, dark ? '#0d1430' : F.SNOW[1], x + q[0] + 1, y - q[2] * 0.55 + 2, q[1], q[2] * 0.75); }); R(g, dark ? '#0d1430' : F.SNOW[3], x - 28, y - 1, 56, 3); }
       /* the long line of the basket */
-      if (F.seen(86 * T, 104 * T)) for (i = Math.max(0, Math.floor((ox - 86 * T) / 8)); i < Math.min(104 * 2, (ox + F.B.W - 86 * T) / 8 + 1); i++) { x = 86 * T + i * 8; R(g, dark ? '#1c2a58' : '#c4d0ec', x - ox, lineY(x), 8, 1); if (i % 9 === 4 && !M.s.gone[i]) { if (dark) R(g, '#141e44', x - ox, lineY(x) + 1, 5, 6); else g.drawImage(F.garment(i / 9 | 0), 0, 0, 18, 18, Math.round(x - ox), Math.round(lineY(x)), 11, 11); } }
+      if (F.seen(86 * T, 104 * T)) for (i = Math.max(0, Math.floor((ox - 86 * T) / 8)); i < Math.min(104 * 2, (ox + F.B.W - 86 * T) / 8 + 1); i++) { x = 86 * T + i * 8; F.line(g, dark ? '#1c2a58' : '#c4d0ec', x - ox, Math.round(lineY(x)), x + 8 - ox, Math.round(lineY(x + 8)), 1); if (i === 104 * 2 - 1) { R(g, dark ? '#141e44' : '#6c5a7c', x + 6 - ox, lineY(x) - 6, 5, 8 * T - lineY(x) + 6); R(g, dark ? '#24346a' : '#b0a0cc', x + 6 - ox, lineY(x) - 6, 1, 8 * T - lineY(x) + 6); } if (i % 9 === 4 && !M.s.gone[i]) { if (dark) R(g, '#141e44', x - ox, lineY(x) + 1, 5, 6); else g.drawImage(F.garment(i / 9 | 0), 0, 0, 18, 18, Math.round(x - ox), Math.round(lineY(x)), 11, 11); } }
     },
     mid: function (M, g, ox) {
+      scarf(M, g, ox);
       var S = M.s, K = S.bk, R = F.R, x = Math.round(K.x - ox), y = Math.round(K.y + (K.dip || 0)), i, k; if (!S.gold && F.B.P.x > 22 * T && F.seen(29 * T, 40) && (F.B.frame >> 4) % 6 === 0) { R(g, '#ffe27a', 30 * T - ox, 14 * T + 4, 1, 5); R(g, '#ffe27a', 30 * T - 2 - ox, 14 * T + 6, 5, 1); }   /* something glints down there */
       if (!S.p1.n && F.B.P.x > 13 * T) { k = (F.B.frame % 130) / 90; if (k < 1) { var u1 = k < 0.55 ? k / 0.55 : (k - 0.55) / 0.45, a0 = k < 0.55 ? [29 * T, 12 * T - 20] : [17 * T, 9 * T - 14], a1 = k < 0.55 ? [17 * T, 9 * T - 14] : [S.p1.x + 22, 12 * T - 3], sx = Math.round(a0[0] + (a1[0] - a0[0]) * u1 - ox), sy = Math.round(a0[1] + (a1[1] - a0[1]) * u1); R(g, '#ffe27a', sx - 2, sy, 5, 1); R(g, '#ffe27a', sx, sy - 2, 1, 5); R(g, '#ffffff', sx, sy, 1, 1); } }   /* a spark runs along the line, from the blanket back to its pedal */
       if (S.sign && K.st === 0 && !M.same.on && !S.hop && F.seen(S.mat - 30, 60) && Math.abs(M.same.x - S.mat) > 14) { g.globalAlpha = 0.28 + 0.2 * Math.sin(S.t / 9); F.sameDraw(g, S.mat - ox, 2 * T - 4, { sq: 0, face: 1, up: 0, g: 1, t: 0, stay: 1 }); g.globalAlpha = 1; }   /* here somebody is missing */
@@ -164,6 +166,7 @@
     over: function (M, g, ox) {
       var S = M.s, K = S.bk, R = F.R, x = Math.round(K.x - ox), y = Math.round(K.y + (K.dip || 0)), i, j; if (F.seen(K.x - 60, 120)) { g.save(); g.translate(x, y); if (K.st === 0 && K.tip > 40) g.rotate(Math.sin(S.t * 0.6) * 0.05); g.drawImage(basketPic(), -32, -5); g.restore(); }
       if (S.held > 40 && F.B.P.onGround) F.keyTag(g, F.B.P.x + 5 - ox, F.B.P.y - 40, 'then ▼', 'JUMP');
+      if (S.sc === 2 && S.sct < 400 && !(M.pan && M.pan.z > 0)) { var bq = M.same; bow(g, bq.x + bq.shx - ox, bq.f - 7, S.sct < 14 ? 0.5 + S.sct / 12 : 1.6 - Math.min(0.6, (S.sct - 14) / 40)); }
       if (S.sc === 1 && F.beside(M) && F.B.P.onGround) F.keyTag(g, M.same.x + M.same.shx - ox, M.same.f - 42, 'SCARF');
     },
     look: function (M) { var S = M.s; return { s: { b1: S.b1.a, hold: S.b1.hold, peg: S.peg, back: S.back, flung: S.flung, top: S.top, bk: S.bk.st, bx: Math.round(S.bk.x / T), by: S.bk.y, sc: S.sc, tip: S.bk.tip, hop: !!S.hop, held: S.held || 0, obs: S.obs.map(function (o) { return o.done ? 1 : 0; }).join(''), gold: S.gold ? [S.gold.x, S.gold.y] : 0 } }; }
@@ -175,6 +178,12 @@
       for (x = 0; x < 62; x++) { var d = 9 + Math.round(3 * Math.abs(Math.sin(x * 0.2))); for (y = 0; y < d; y++) R(g, ((x >> 2) + (y >> 2)) % 2 ? '#fff6e4' : ((x >> 2) % 2 ? '#f08078' : '#e8605a'), x, y, 1, 1); R(g, '#a83c48', x, d, 1, 1); } R(g, '#ffffff', 1, 0, 60, 1);
     });
   }
+  /* the scarf: undone it lies a long way behind him in the snow, and flies when he rolls; and when it's tied there's a bow */
+  function scarf(M, g, ox) {
+    var S = M.s, Q = M.same, R = F.R, i, t = F.B.frame, d; if (!Q || Q.hide || !F.seen(Q.x - 70, 140) || S.bk.st !== 2) return; d = Q.face < 0 ? -1 : 1; S.sv = (S.sv || 0) * 0.86 + (Q.x - (S.sx0 == null ? Q.x : S.sx0)) * 0.14; S.sx0 = Q.x; var x0 = Q.x + Q.shx - ox - d * 11, y0 = Q.f - 8, v = F.clamp(Math.abs(S.sv) / 2.4, 0, 1);
+    if (Q.loose) { for (i = 0; i < 46; i++) { var u = i / 45, x = x0 - d * i * 0.95, fall = Math.min(6, i * 0.55) * (1 - v), y = y0 + fall + Math.sin(i / 5 - t / (v > 0.3 ? 3 : 14)) * (0.6 + 3 * v) * Math.min(1, i / 8) - v * 4 * u; R(g, F.O, x - 1, y - 1, 3, 8); R(g, i % 12 < 3 ? '#8fc0f4' : '#3f78c8', x, y, 2, 6); R(g, i % 12 < 3 ? '#d4ecff' : '#78a8ec', x, y, 2, 1); } for (i = 0; i < 3; i++) R(g, '#8fc0f4', x - d * (1 + i % 2), y + i * 2, 3, 1); }
+  }
+  function bow(g, x, y, k) { var R = F.R, d; for (d = -1; d < 2; d += 2) { F.poly(g, F.O, [[x, y - 2], [x + d * 9 * k, y - 5 * k], [x + d * 10 * k, y + 5 * k], [x, y + 3]]); F.poly(g, '#8fc8ff', [[x, y], [x + d * 8 * k, y - 3.4 * k], [x + d * 8.6 * k, y + 3.6 * k], [x, y + 1]]); F.line(g, '#e4f4ff', x + d * 3 * k, y - 1.4 * k, x + d * 7 * k, y - 2.8 * k, 1); } F.disc(g, F.O, x, y, 3.4); F.disc(g, '#e4f4ff', x, y, 2.2); }
   function P0(M) { return F.B.P.rideM === M.s.ham.m; }
   /* the height of the long line over column x. The snow on it pulls it down; without it it swings */
   function lineY(x) { return bare(x) + SAG.a * Math.exp(-(x - SAG.x) * (x - SAG.x) / 5200); }
