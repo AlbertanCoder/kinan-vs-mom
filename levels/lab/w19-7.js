@@ -121,7 +121,7 @@
       if (S.bend > 2 && !S.key && x > S4 * T - 40 && ++S.idle === 300) F.soon(3);
       if (!S.end && x > (TOP + 1) * T && P.onGround) { S.end = 1; F.cue(13); }
       if (S.end && x > (TOP + 8) * T && !S.ting) { S.ting = 1; F.tone(2093, 0.9, 'sine', 0.05); F.tone(3136, 0.7, 'sine', 0.025); } S.door = Math.min(1, (S.door || 0) + (S.ting ? 0.02 : 0));
-      if (B.L.cleared && !S.last) { S.last = 1; F.cue(14); }   /* (a line that holds: the level waits at the door till it's said) */
+      if (B.L.cleared && !S.last) { S.last = 1; M.fin = 1; F.cue(14); }   /* (a line that holds: the level waits at the door till it's said) */
       if (S.end && /He couldn/.test(B.line())) { S.end++; if (S.end === 120 || S.end === 144) { F.tone(S.end === 120 ? 880 : 1175, 0.16, 'square', 0.04); F.tone(S.end === 120 ? 440 : 587, 0.3, 'sine', 0.05); } }
       var g = S.goldOff ? null : B.gold(); if (g && !g.got) { if (S.gold) { S.gy = Math.max(-34, (S.gy || 0) - 1.4); g.x = KX - 6; g.y = KY + S.gy; } else g.y = 900; } else if (g) S.goldOff = 1;
     },
