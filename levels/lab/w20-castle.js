@@ -46,7 +46,7 @@
   var tin = function (c) { for (var i = 0; i < TIN.length; i++) if (c >= TIN[i][0] && c <= TIN[i][1]) return true; return false; };
 
   /* ---- THE NINETEEN. As high as his elbow, in snowsuits and orange vests: painted once for every pose ---- */
-  var SK = '#7488e8', SKD = '#5264bc', DK = '#1c2458', VE = '#ff8a2c', VD = '#c85a1c', YE = '#fff6a8';
+  var SK = '#5c74d8', SKD = '#4058b0', DK = '#1c2458', VE = '#ff8a2c', VD = '#c85a1c', YE = '#fff6a8';
   var SU = ['#5a90e8', '#4cb884', '#f088b4', '#b078e0', '#58c0c4', '#a4cc50', '#e8dcc8'], HA = ['#f0b040', '#f088b4', '#4cb884', '#e8605a', '#5a90e8', '#f4ecdc', '#b078e0', '#a4cc50'], suit = function (i) { return SU[(i * 3 + 1) % 7]; }, hat = function (i) { return i === 3 ? '#f0b040' : HA[(i * 5 + 3) % 8] === suit(i) ? '#f0b040' : HA[(i * 5 + 3) % 8]; }, dk = function (q) { return F.mix(q, '#2a1c58', 0.42); }, lt = function (q) { return F.mix(q, '#ffffff', 0.45); };
   function head(g, x, y, i, eye, open) {
     var q = hat(i), k; F.oval(g, SKD, x, y + 1, 6, 4); F.oval(g, SK, x, y, 6, 4); R(g, SK, x - 5, y - 3, 10, 3);
@@ -59,7 +59,7 @@
     F.oval(g, dk(q), x, y + 1, rx, ry); F.oval(g, q, x, y, rx, ry); F.oval(g, lt(q), x - rx * 0.3, y - ry * 0.55, rx * 0.4, Math.max(1, ry * 0.2));
     for (var k = v0; k <= v1; k++) { var u = (k - x) / rx, a = ry * Math.sqrt(Math.max(0, 1 - u * u)); if (a < 1) continue; R(g, VE, k, y - a, 1, a * 2 + 1); R(g, VD, k, y + a * 0.55, 1, a * 0.5); if (k === Math.round((v0 + v1) / 2)) R(g, YE, k, y - a, 2, a * 2); }
   }
-  function boot(g, x, y, d) { R(g, '#4a3a6a', x, y - 4, 4, 5); R(g, '#7a66a4', x, y - 4, 1, 4); R(g, '#4a3a6a', d > 0 ? x : x - 2, y - 1, 6, 2); R(g, '#c8b8e8', x, y - 5, 4, 1); }
+  function boot(g, x, y, d) { R(g, '#b05418', x, y - 4, 4, 5); R(g, '#f08a3c', x, y - 4, 1, 4); R(g, '#b05418', d > 0 ? x : x - 2, y - 1, 6, 2); R(g, '#ffd8a8', x, y - 5, 4, 1); }
   var PW = 48, PH = 34;   /* the floor is at y = 33, the middle at x = 24, and they look to the right */
   var POSE = {
     loaf: function (g, i, b, e) { var q = suit(i); boot(g, 3, 32, -1); boot(g, 7, 32, -1); body(g, 18, 27 - b * 0.5, 12, 5 + b * 0.6, q, 18, 24); head(g, 33, 27, i, e, b > 2); R(g, dk(q), 24, 30, 6, 3); R(g, hat(i), 29, 30, 4, 3); },
@@ -67,7 +67,7 @@
     sit: function (g, i, b, e) { var q = suit(i); body(g, 24, 28, 7, 4, q, 20, 28); boot(g, 18, 32, -1); boot(g, 27, 32, 1); R(g, dk(q), 16, 25, 4, 3); R(g, hat(i), 15, 27, 3, 3); R(g, dk(q), 29, 25, 4, 3); R(g, hat(i), 31, 27, 3, 3); head(g, 24, 20, i, e == null ? 1 : e, b > 1); },
     walk: function (g, i, b, e) { var q = suit(i); boot(g, b % 2 ? 19 : 21, 32, 1); boot(g, b % 2 ? 26 : 23, b % 2 ? 31 : 32, 1); body(g, 24, 27, 6, 4, q, 20, 28); R(g, dk(q), 28, 25, 6, 3); R(g, hat(i), 33, 25, 3, 3); head(g, 25, 19 + b % 2, i, e, false); },
     ball: function (g, i, b, e) { var q = suit(i); body(g, 24, 23, 10, 9, q, 14, 20); F.disc(g, dk(q), 27, 23, 7); head(g, 27, 22, i, e, false); boot(g, 26, 32, 1); },
-    legs: function (g, i, b) { var q = suit(i), d = b % 2; body(g, 24, 32, 9, 5, q, 17, 31); R(g, q, 17, 20, 5, 11); R(g, lt(q), 17, 20, 1, 11); R(g, q, 26, 20, 5, 11); R(g, lt(q), 26, 20, 1, 11); for (var k = 0; k < 2; k++) { var x = k ? 25 : 16, y = 17 - (k === d ? 1 : 0); R(g, '#4a3a6a', x, y, 8, 5); R(g, '#7a66a4', x, y, 8, 1); R(g, '#c8b8e8', x + 1, y - 1, 6, 1); R(g, '#4a3a6a', k ? x + 5 : x - 2, y, 5, 3); } }
+    legs: function (g, i, b) { var q = suit(i), d = b % 2; body(g, 24, 32, 9, 5, q, 17, 31); R(g, q, 17, 20, 5, 11); R(g, lt(q), 17, 20, 1, 11); R(g, q, 26, 20, 5, 11); R(g, lt(q), 26, 20, 1, 11); for (var k = 0; k < 2; k++) { var x = k ? 25 : 16, y = 17 - (k === d ? 1 : 0); R(g, '#b05418', x, y, 8, 5); R(g, '#f08a3c', x, y, 8, 1); R(g, '#ffd8a8', x + 1, y - 1, 6, 1); R(g, '#b05418', k ? x + 5 : x - 2, y, 5, 3); } }
   };
   function zpic(i, pose, b, e) { return F.pic('z' + i + pose + b + (e || 0), PW, PH, function (g) { POSE[pose](g, i, b, e || 0); }); }
   function stamp(g, i, pose, b, e, x, y, d, dark, o) { var im = zpic(i, pose, b, e); if (dark) im = F.night('z' + i + pose + b + (e || 0), im); g.save(); g.translate(Math.round(x), Math.round(y)); if (o && o.r) { g.translate(0, -10); g.rotate(Math.round(o.r * 5) / 5); g.translate(0, 10); } if (d < 0) g.scale(-1, 1); if (o && o.sy) g.scale(2 - o.sy, o.sy); g.drawImage(im, -25, -34); g.restore(); }
@@ -236,7 +236,7 @@
       if (!S.feet && X > 229 && P.onGround) { S.feet = 1; F.say(P.x + 5, P.y - 24, S.woken ? 'Forty feet. Phew.' : 'Forty feet, and not ONE sat up!', '#fffbe0', 110, 12); }
       /* the end of the rope */
       if (S.st === 0 && X > 236.2 && P.onGround) { S.st = 9; S.et = 0; S.ex = P.x; } if (X > 229 && S.st === 0) P.vx = clamp(P.vx, -1, 0.7);
-      if (S.st === 9) { S.et++; P.x = S.ex; P.vx = 0; P.face = 1; I.jumpBuf = 0; if (S.et === 1) glow(M, S.z[19]); if (S.et === 150) { F.tone(196, 1.2, 'sine', 0.06, 196); F.tone(233, 1.2, 'sine', 0.04, 233); } if (S.et === 560 && B.L.goal) { u = B.SFX.win; B.SFX.win = function () { B.SFX.win = u; }; B.L.goal.x = 0; B.L.goal.tx = 0; } }
+      if (S.st === 9) { S.et++; P.x = S.ex; P.vx = 0; P.face = 1; I.jumpBuf = 0; if (S.et === 1) glow(M, S.z[19]); if (S.et === 200) document.documentElement.classList.add('spfilm'); if (S.et === 150) { F.tone(196, 1.2, 'sine', 0.06, 196); F.tone(233, 1.2, 'sine', 0.04, 233); } if (S.et === 560 && B.L.goal) { u = B.SFX.win; B.SFX.win = function () { B.SFX.win = u; }; B.L.goal.x = 0; B.L.goal.tx = 0; } }
       /* the lamps: everybody a small one */
       var L = M.lamps; L.length = 0; if (S.st !== 9) L.push({ x: P.x + 5, y: P.y + 8, r: 66, a: 0.5 }); var dim = S.st === 9 ? clamp(1 - S.et / 90, 0.12, 1) : 1; S.z.forEach(function (q) { if (q.hide || !F.seen(q.x - 60, 120)) return; if (q.i === 19) { L.push({ x: q.x + 8 + (S.st === 9 ? clamp((S.et - 60) / 100, 0, 1) * 22 : 0), y: q.y - 6, r: S.st === 9 ? 44 : 34, a: 0.95 }); return; } var y = q.y - 8 - (q.off || 0); L.push({ x: q.x, y: y, r: (q.sit ? 60 : 46) + sin((B.frame + q.ph) / 108 * 6.28) * 4, a: 0.95 * dim }); if (q.w > 60) L.push({ x: q.x + q.w * 0.4, y: y, r: 44, a: 0.9 }); });
       if (F.seen(S.see.x - 60, 120)) L.push({ x: S.see.x, y: S.see.y, r: 50, a: 0.7 }); if (S.bub.r > 4 && F.seen(S.bub.x - 40, 80)) L.push({ x: S.bub.x, y: S.bub.y, r: 40, a: 0.8 }); if (S.hug < 2 && F.seen(61 * T, 40)) L.push({ x: 61.5 * T, y: 186, r: 34, a: 0.8 }); if (F.seen(184 * T, 120)) L.push({ x: 189.4 * T, y: -52, r: S.par.st === 3 ? 60 : 44, a: 0.85 }); S.pans.forEach(function (o) { if (F.seen(o.x - 30, 60)) L.push({ x: o.x, y: o.y - 4, r: 26, a: 0.7 }); });
@@ -267,11 +267,13 @@
   /* their teacher, from behind: a hill in an orange vest */
   function hillDraw(M, g, ox, dark) {
     var S = M.s, p = 0.34, x = Math.round(205 * T - ox) * p + B.W * 0.5, U = S.hill, cy = B.camY, w = 520, t = B.frame, br = 0.5 + 0.5 * sin(t / 110), k, y; if (x + w < 0 || x - w > B.W) return;
-    var im = F.pic('hill' + (dark ? 1 : 0), w, 270, function (q) {
-      var y, a, b, i, sk = dark ? '#0b1230' : '#3c4ea8', sh = dark ? '#090f28' : '#2c3a88', ve = dark ? '#2a1a24' : '#f07c28', st = dark ? '#4a4632' : '#fff0a0', ed = dark ? '#33457c' : '#8ca0f0';
+    var im = F.pic('hill' + (dark ? 1 : 0), 640, 270, function (q) {
+      /* her toque has slid off to the right (it's the one from the roof before this) */
+      F.cast.on(q, 432, 92, 1.1, function (p) { p.turn(0.95); F.cast.toque(p, 78, 62, 0); }); if (dark) { q.globalCompositeOperation = 'source-atop'; q.fillStyle = 'rgba(11,16,40,.86)'; q.fillRect(0, 0, 640, 270); q.globalCompositeOperation = 'source-over'; }
+      var y, a, b, i, sk = dark ? '#0b1230' : '#4058b0', sh = dark ? '#090f28' : '#293c84', ve = dark ? '#2a1a24' : '#f58a30', st = dark ? '#4a4632' : '#fff0a0', ed = dark ? '#33457c' : '#8ca0f0';
       for (y = 0; y < 270; y++) { a = 250 * Math.sqrt(1 - Math.pow(1 - Math.min(1, (y + 0.4) / 250), 2)); b = clamp((y - 84) / 26, 0, 1); R(q, sk, 260 - a, y, a * 2, 1); R(q, sh, 260 + a * 0.35, y, a * 0.65, 1); R(q, ed, 260 - a, y, 3 - (y > 60 ? 1 : 0), 1); if (y < 26) { i = 250 * Math.sqrt(1 - Math.pow(1 - Math.max(0, y - 1.6) / 250, 2)); R(q, ed, 260 - a, y, a - i, 1); if (y < 9) R(q, ed, 260 + i, y, a - i, 1); } if (b > 0) { R(q, ve, 260 - a * 0.97, y, a * 1.72, 1); if (y > 104 && y < 116 || y > 206 && y < 218) R(q, st, 260 - a * 0.97, y, a * 1.72, 1); } }
       for (i = 0; i < 26; i++) R(q, dark ? '#58b8d8' : '#c4f8ff', 150 + hash(i, 3) % 220, 10 + hash(i, 7) % 66, i % 3 ? 2 : 3, i % 3 ? 2 : 3); F.text(q, 'SMALL HANDS', 232, 144, dark ? '#5a5040' : '#fff6d0', 40, false); F.text(q, 'ON BOARD', 232, 180, dark ? '#5a5040' : '#fff6d0', 40, false);
-    }, true), up = (U.in || 0) * 26 + br * 9 - (S.snore > 0 ? sin((150 - S.snore) / 8) * 1.5 - 14 * clamp(S.snore / 140, 0, 1) : 0), H0 = 270 + up, W0 = w + up * 0.7; g.drawImage(im, Math.round(x - W0 / 2), Math.round(cy + 78 - up - cy * 0.05), Math.round(W0), Math.round(H0)); if (B.H > 300 || B.VT > 0) { y = Math.round(cy + 78 - up - cy * 0.05 + H0) - 1; R(g, dark ? '#2a1a24' : '#f07c28', x - 243 * W0 / 520, y, 430 * W0 / 520, 500); }
+    }, true), up = (U.in || 0) * 26 + br * 9 - (S.snore > 0 ? sin((150 - S.snore) / 8) * 1.5 - 14 * clamp(S.snore / 140, 0, 1) : 0), H0 = 270 + up, W0 = w + up * 0.7; g.drawImage(im, Math.round(x - W0 / 2), Math.round(cy + 78 - up - cy * 0.05), Math.round(W0 * 640 / 520), Math.round(H0)); if (B.H > 300 || B.VT > 0) { y = Math.round(cy + 78 - up - cy * 0.05 + H0) - 1; R(g, dark ? '#2a1a24' : '#f07c28', x - 243 * W0 / 520, y, 430 * W0 / 520, 500); }
     if (S.snore > 0 && dark) for (k = 0; k < 4; k++) { var u = ((t * 1.6 + k * 34) % 136) / 136; g.globalAlpha = (1 - u) * 0.9; F.text(g, k % 2 ? 'ZZZ' : 'HHHNNK', x - 60 - u * 120 + sin(u * 9 + k) * 8, cy + 96 - u * 90, '#7f98e0', 14 + Math.round(u * 14), false); g.globalAlpha = 1; }
   }
   function rope(M, g, ox, dark) {
@@ -344,6 +346,15 @@
     /* something blinks, further on */
     if (F.seen(246 * T, 20) && S.st !== 9) B.glowDisc(247 * T - ox, -38, 12, 'rgba(255,210,60,.9)', B.frame % 90 < 40 ? 0.5 : 0.12);
   }
+  /* the end of the rope from near by: the last one, and whose hand that is. It's the picture that the next part (w20-hello.js) begins in: the same roof, the same light */
+  function near(M, g) {
+    var S = M.s, C = F.cast, z = 4.3, tall = C.view(g, [0, 0, 1]), a = g.globalAlpha, V, p, u = clamp((S.et - 196) / 330, 0, 1), sq = sin(clamp((S.et - 330) / 40, 0, 1) * 3.14) * 0.8; V = C.view(g, [-8 + 34 * u * u * (3 - 2 * u) - (tall.W - 1) / 2 / z, tall.tall ? -20 : -23, z]);
+    C.sky(g, V); p = V.pen(); C.snow(p, V, { below: 1 }); p.limb('#8a6a44', [[-140, 6], [-90, 5], [-58, 6], [-30, -1], [-41, 0]], 2.6, 1); p.limb('#d8b47c', [[-140, 5.5], [-90, 4.5], [-58, 5.5], [-30, -1.5]], 1.1);
+    [[1, -58, 13], [2, -85, 5], [3, -112, 13]].forEach(function (q) { if (V.sx(q[1]) < V.x0 - 90) return; p.push(); p.move(q[1], q[2]); C.small(p, { i: q[0], pose: 'sleep', a: 0.2, lid: 1, smile: 0.35, t: B.frame }); p.pop(); });
+    p.push(); p.move(-30, 3); p.oval('rgba(40,70,140,.45)', 0, 0.6, 12, 2.4); C.small(p, { i: 0, pose: 'sleep', a: 0.2, lid: 1, smile: 0.35, hR: [15.5, -11], tilt: 0.12, torch: 1, t: B.frame }); p.pop();
+    C.glitchy(p, { a: 3.14, ears: 0.12, sad: 0.9, lid: 0.35, hL: [-16 + sq, -12 + sq * 0.5], hR: [15, -5], t: B.frame });
+    C.dark(g, V, 0.56, [[-20, -14, 46, 0.95], [4, -18, 40, 0.75 * u], [-58, -8, 40, 0.4]]); g.globalAlpha = a;
+  }
   function over(M, g, ox) {
     var S = M.s, P = B.P, sn = B.seen || [0, B.W], cy = Math.round(B.camY), i, x, y, u;
     /* on a phone the round button with the arrow down is only there in the air (the slam): here he needs it on the ground, too */
@@ -357,7 +368,8 @@
     if (S.st !== 9) { var n = 19, w = Math.min(11, Math.floor((sn[1] - sn[0] - 60) / 19)), x0 = Math.round((sn[0] + sn[1]) / 2 - (n - 1) * w / 2), at = 0; y = cy - B.VT + 42 + Math.round(B.VT * 0.5); for (i = 1; i < 19; i++) if (P.x > S.z[i].x + (i === 3 && S.hug === 1 ? 99 : -10)) at = i; var hs = [0, 20.5, 41.3, 47, 66.5, 78, 101, 121, 124, 129, 139, 150, 170, 178, 180, 181, 183, 185, 218, 240]; at = 0; for (i = 1; i < 20; i++) { if ((P.x + 5) / T > hs[i]) at = i; else { at = i - 1 + clamp(((P.x + 5) / T - hs[i - 1]) / (hs[i] - hs[i - 1]), 0, 1); break; } } R(g, O, x0 - 12, y - 1, n * w + 8, 4); R(g, '#c89858', x0 - 11, y, n * w + 6, 2); for (i = 0; i < n * w + 6; i += 4) R(g, '#fff0c0', x0 - 11 + i, y, 2, 1);
       for (i = 1; i < 20; i++) { x = x0 + (i - 1) * w; var q = S.z[i]; R(g, O, x - 3, y - 2, 7, 6); R(g, O, x - 2, y - 3, 5, 8); R(g, q.sit ? '#ffffff' : q.lit ? hat(i) : '#2c3766', x - 2, y - 1, 5, 4); R(g, q.sit ? '#ffffff' : q.lit ? hat(i) : '#2c3766', x - 1, y - 2, 3, 6); if (q.lit) R(g, '#ffffff', x - 1, y, 1, 1); } x = x0 + (at - 1) * w; R(g, O, x - 3, y - 9, 7, 7); R(g, '#e8404a', x - 2, y - 8, 5, 2); R(g, '#ffd8b0', x - 2, y - 6, 5, 3); }
     if (S.st === 9 && S.et > 60) { var e = clamp((S.et - 60) / 190, 0, 1), zo = 1 + 1.9 * e * e * (3 - 2 * e), m = g.getTransform(), cv = g.canvas, hx = m.e + (S.z[19].x + 30 - ox) * m.a, hy = m.f + (S.z[19].y - 8) * m.d, tx = hx + (cv.width / 2 - hx) * e, ty = hy + (cv.height * 0.6 - hy) * e; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; if (!S.cp || S.cp[0].width !== cv.width || S.cp[0].height !== cv.height) S.cp = F.canvas(cv.width, cv.height); S.cp[1].drawImage(cv, 0, 0); g.fillStyle = '#010208'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(S.cp[0], Math.round(tx - hx * zo), Math.round(ty - hy * zo), Math.round(cv.width * zo), Math.round(cv.height * zo)); g.restore(); }
-    if (S.st === 9) { u = S.et; var W2 = (sn[0] + sn[1]) / 2; if (u > 290) { g.globalAlpha = clamp((u - 290) / 40, 0, 1) * clamp((500 - u) / 40, 0, 1); F.text(g, 'There\'s one who isn\'t asleep.', W2, cy + 62, '#e8d4ff', 14); g.globalAlpha = 1; } if (u > 470) { g.globalAlpha = clamp((u - 470) / 60, 0, 1); R(g, '#010208', 0, cy - B.VT - 4, B.W, B.H + B.VT + 90); g.globalAlpha = 1; } }
+    if (S.st === 9 && S.et > 196) { g.save(); g.globalAlpha = clamp((S.et - 196) / 26, 0, 1); near(M, g); g.restore(); }
+    if (S.st === 9) { u = S.et; var W2 = (sn[0] + sn[1]) / 2; if (u > 290) { g.globalAlpha = clamp((u - 290) / 40, 0, 1) * clamp((500 - u) / 40, 0, 1); F.text(g, 'There\'s one who isn\'t asleep.', W2, cy + 62 - B.VT * 0.3, '#e8d4ff', 14); g.globalAlpha = 1; } if (u > 470) { g.globalAlpha = clamp((u - 470) / 60, 0, 1); R(g, '#010208', 0, cy - B.VT - 4, B.W, B.H + B.VT + 90); g.globalAlpha = 1; } }
   }
 
   KinanLevels.register({
