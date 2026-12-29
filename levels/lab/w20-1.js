@@ -84,6 +84,7 @@
       if (S.gong > 34 && !S.back && P.onGround && !P.dead) { S.back = 1; S.bt = 0; F.picture(M, 2.2, { fly: 190, ring: [184 * T, -1 * T], paint: function () { for (var c = 0; c < 214; c += 12) F.paint(M, c * T, (c < 75 ? 6 : c < 105 ? -2 : c < 160 ? -9 : -2) * T, (19 + 4 * Math.sin(c * 0.37)) * T); M.finds.forEach(function (o) { if (!o.lit && o.x > 0) F.found(M, o, null); }); } }); }
       if (S.back === 1 && ++S.bt === 288) { F.soon(8); S.back = 2; }
     },
+    fell: function (M) { var x = M.safe.x / T; if (x > 138 && x < 148) M.s.fl = (M.s.fl || 0) + 1; },
     /* at the edge: both of them in the picture, him and Same, whatever happens over there */
     hall: function (M) { var S = M.s; return S.edge === 1 && S.t > 40 && S.caught === 1 || S.look > 30 ? Math.round((F.B.P.x + M.same.x) / 2 - F.B.W / 2) : null; },
     ring: function (M, q) { var S = M.s; if (S.heap && (q.who === 'same' && S.caught === 1 || !q.who && Math.abs(q.x - 110.5 * T) < 3.4 * T && q.y < -6 * T && q.y > -13 * T)) { S.bySame = q.who === 'same'; drop(M); } },
@@ -105,7 +106,7 @@
       var P = F.B.P, S = M.s, X = P.x + 5, ahead = S.st === 2 && P.onGround && !S.gong && M.idle > 110 && !F.lit(X + 6.5 * T, P.y + 8);
       if (M.asleep && S.st === 1 && S.t > 235 && P.onGround) F.keyTag(g, X - ox, P.y - 26, 'then ▼', 'JUMP');
       else if (S.near && !S.edge && P.onGround && M.idle > 70 || ahead) F.keyTag(g, X - ox, P.y - 26, 'then ▼', 'JUMP');
-      else if (S.bn > 2 && !P.onGround && X > 106 * T) F.keyTag(g, X - ox, P.y - 24, 'higher', '▼');
+      else if ((S.bn > 2 && X > 106 * T || S.fl > 1 && X > 139 * T && X < 148 * T) && !P.onGround && !M.lift) F.keyTag(g, X - ox, P.y - 24, 'higher', '▼');
     },
     look: function (M) { return { s: { st: M.s.st, caught: M.s.caught, edge: M.s.edge, back: M.s.back, heap: M.s.heap, gong: M.s.gong || 0, bn: M.s.bn || 0, gold: M.s.g ? [M.s.g.x, M.s.g.y, M.s.g.got] : 0 } }; }
   });
@@ -124,9 +125,9 @@
         cues: CUES, len: 204, hue: 'blue', asleep: true, same: 3,
         chimneys: [[13, 6, 14, 11], [29, 11, 31], [36, 9, 38], [44, 10, 46], [83, 8, 85], [94, 4, 96], [195, -3, 197, 1]],
         secret: [[36, 9, 38, 40], [44, 10, 46, 40], [83, 8, 85, 40]],
-        facades: [[75, 6, 81], [89, -5, 93], [87, 2, 92], [97, -7, 104], [106, -12, 111], [112, -20, 123], [130, -15, 138], [139, -12, 147], [148, -18, 154], [157, -13, 165], [166, -7, 173]],
+        facades: [[75, 6, 81], [89, -5, 93], [87, 2, 92], [97, -7, 104], [106, -12, 111], [112, -20, 123], [128, -15, 138], [139, -12, 147], [148, -18, 154], [157, -13, 165], [166, -7, 173]],
         hidden: [[77, 9, 79, 'gutter'], [88, 5, 90, 'gutter'], [100, 1, 103, 'gutter'], [97, -2, 99, 'plank'], [90, -3, 92, 'plank'], [101, -5, 103, 'gutter'], [108, -10, 112, 'awning'], [113, -15, 116, 'gutter'], [121, -18, 126, 'gutter'], [148, -16, 153, 'awning'], [158, -12, 164, 'awning'], [167, -6, 172, 'awning'], [190, -1, 193, 'gutter']],
-        shelves: [[131, -14, 137, 'awning'], [140, -11, 146, 'awning']],
+        shelves: [[129, -14, 137, 'awning'], [140, -11, 146, 'awning']],
         finds: [['lid', 3, 11], ['pots', 21, 11], ['snowman', 23, 11], ['bump', 57, 10, { v: 4, on: function (M, o) { F.say(o.x, o.y - 30, 'Five more minutes...', '#ffd0e0', 100); } }], ['skylight', 60, 10], ['antenna', 63, 7], ['owl', 67, 7], ['owl', 69, 7, { v: 1 }], ['birdhouse', 55, 10], ['wash', 113, -8, { cols: 8, v: 3, front: 1 }], ['vane', 120, -8], ['antenna', 107, -8], ['owl', 132, -15, { v: 1 }], ['owl', 163, -13, { v: 2 }], ['skylight', 178, 1], ['snowman', 181, 1], ['boots', 201, 1]],
         yellow: { col: 122, row: -19, from: 99, to: 150, text: 'I found one sock. It says the other one\'s still looking.' },
         hints: [[25, 52, 5], [72, 105, 5], [126, 175, 5]]
