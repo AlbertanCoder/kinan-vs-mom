@@ -20,7 +20,7 @@ test('the pause menu opens with Resume chosen: Escape, then Enter or Space, goes
 test('one button asks at a time, and says what it will do', async ({ page }) => {
   await boot(page); await page.evaluate(() => (window as any).__k11.playLevel('1-4')); await page.waitForTimeout(700); await page.locator('#menuBtn').click();
   const again = page.locator('#restartBtn'), leave = page.locator('#titleBtnP'); await again.click(); await expect(again).toContainText(/Sure\? (Tap|Press) to restart/);
-  await leave.click(); await expect(leave).toContainText(/Sure\? (Tap|Press) to leave/); await expect(again).toHaveText('Restart level'); await expect(page.locator('#menu .sure')).toHaveCount(1);
+  await leave.click(); await expect(leave).toContainText(/Sure\? (Tap|Press) to leave/); await expect(again).toHaveText('Restart'); await expect(page.locator('#menu .sure')).toHaveCount(1);
 });
 
 test('the words of the fight and race pages stand on a solid board, and so do the rivals', async ({ page }) => {

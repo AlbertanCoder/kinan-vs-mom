@@ -37,7 +37,7 @@ The whole score is close to the plain average of the other five. Finding a game 
 ## The order of work
 
 1. Done: the building screen on phones. 28 buttons became 13, and no word is under 14 px. A test keeps it that way on six phone sizes.
-2. The three word sizes and two button heights on the pick pages (fighter, stage, ride, track).
-3. One pause menu for a level, a race, a fight and the World Builder.
+2. Done: the pick pages (fighter, stage, ride, track) and every other menu page on a phone use three word sizes: 14, 16 and a title. Locked stages and tracks stand behind one card. A test keeps it that way on four phone sizes.
+3. Done: one pause menu. Resume, then the same six buttons in the same six places in a level, a race and a fight: Restart, the way out, the game's own one, Settings, How to play, All games. "More" is gone. The World Builder has four of them, and its help shows the first steps on the level he is building.
 4. The world map's signs in the same sizes.
 5. Then one new blind review, not one after every step.

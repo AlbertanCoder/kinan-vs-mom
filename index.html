@@ -2046,10 +2046,10 @@ html:not(.navon) .menu #roomBtn{--c:#9a4c1a}html:not(.navon) .menu .mbig .mitem.
 :root:root :is(.menu,.screen) .mback{--c:var(--deck);--f:var(--deck);border-radius:0;font-size:18px;padding:3px 14px 8px}
 :root:root .scrright .wallet{border-radius:0;background:none;padding:0 4px;font:700 21px/1 var(--display)}
 /* ---- the menu in a level: one yellow key and six under it, the rest behind More ---- */
-#moreBack,.menu.moreon #resumeBtn,.menu:not(.moreon) #menuMore,.menu.moreon #menuMain .mbig{display:none}.menu.moreon #moreBack{display:inline-flex}
-:root:root .menu #menuBelt{display:none}:root:root .menu.moreon #menuBelt{display:flex;margin-right:58px}
+#menuMain #menuMore{display:none}
+:root:root .menu #menuBelt{display:none}
 :root:root #menuMain :is(.mbig,.msmall){flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:auto;gap:calc(var(--p)*4);height:auto;max-height:none;min-height:0;margin:0}
-:root:root .menu.moreon #menuMain .msmall{display:grid}:root:root .menu:not(.moreon) #menuMain .msmall,:root:root .menu.moreon #menuMain .mbig{display:none}
+:root:root #menuMain #menuMore.msmall{display:none}
 :root:root #menuMain .mitem{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;width:auto;height:auto;min-height:84px;max-height:none;margin:0;padding:6px 14px 14px 20px;font-size:23px;line-height:1.05;text-align:left;grid-column:auto;grid-row:auto}
 :root:root #menuMain .mitem[hidden]{display:none}
 :root:root #menuMain .mitem::before{flex:none;width:36px;height:36px;max-height:none;margin:0}:root:root #menuMain .mitem::after{display:none!important}
@@ -2282,7 +2282,6 @@ html.mapfill .hud.hud:has(~.screen.owmode:not([hidden]):not(.spmode)) .stat.next
 /* figures of a row stand on one line, whatever their names */
 @media (orientation:landscape){:root:root .screen .shoptabs~.shopgrid .shopcard.shopcard{align-content:start;grid-template-rows:auto 1fr auto}:root:root .screen .shoptabs~.shopgrid .shopcard b{align-self:center}}
 /* More: at the top of its panel, and the belt out of its way */
-:root:root .menu.moreon #menuMain{align-content:start}:root:root .menu.moreon #menuMain .msmall{margin-top:4px}:root:root .menu.moreon #menuBelt{display:none!important}
 /* the smallest phones: two in a row, so More of a game is whole */
 @media (orientation:portrait) and (max-height:700px){:root:root .hpop[data-kind=more]:has(>:nth-child(7)){display:grid;grid-template-columns:1fr 1fr;gap:12px 11px;padding:12px}:root:root .hpop[data-kind=more]:has(>:nth-child(7)) :is(h2,.hgold,.hx){grid-column:1/-1}:root:root .hpop[data-kind=more]:has(>:nth-child(7)) .hbtn{padding:0 7px 5px;font-size:15.5px;gap:7px;min-width:0;white-space:normal;line-height:1}}
 /* names of what is still closed can be read */
@@ -2311,14 +2310,10 @@ html.sideways:root:root .stage.buildmode .btools:not(.teach) .brow:first-child,h
 :root:root .mapscr #wmPlay.btn{border-radius:0;background:var(--gof);color:#3a1c06;box-shadow:var(--edge4),var(--keyup);font:700 24px/1 var(--display);padding-bottom:9px}:root:root .mapscr :is(#wmPrev,#wmNext).btn{border-radius:0;background:var(--card);box-shadow:var(--edge4),var(--keyup)}:root:root .mapscr .btn:active{transform:translateY(var(--p));box-shadow:var(--edge4),var(--keydn)}
 :root:root .mapscr .lvchip.lvchip{border-radius:0;background:rgba(12,6,34,.34);color:#fff;font-family:var(--display)}:root:root .mapscr .lvchip.lvchip:is(.on,.sel,[aria-pressed=true],[aria-current]){background:var(--cream);color:var(--ink2);box-shadow:var(--edge4)}:root:root .mapscr .lvchip.lvchip:is(.on,.sel,[aria-pressed=true],[aria-current]) *{color:var(--ink2)}:root:root .mapscr .lvchips{gap:9px;padding:var(--p)}
 :root:root .mapscr .mtool.mtool{border-radius:0;background:var(--card);box-shadow:var(--edge4),var(--keyup);padding-bottom:9px}:root:root .mapscr .mtool.mtool .tl{font-family:var(--display);color:#fff}:root:root .mapscr .maptools{gap:calc(var(--p)*4);padding:var(--p)}
-:root:root .menu.moreon #menuMain{justify-content:flex-start}:root:root .menu.moreon #menuMain .msmall{margin-top:0!important}:root:root .menu.moreon #menuMain .mhead h2,:root:root .menu.moreon #menuMain .mhead h1{white-space:nowrap}
 @media (max-width:640px) and (orientation:portrait){:root:root .screen:has(.bfolders) .scrhead.scrhead h1.title{font-size:19px!important;letter-spacing:0}:root:root .screen:has(.bfolders) .scrhead{gap:7px}:root:root .screen .kkbtn.kkbtn{padding-inline:7px;gap:5px}:root:root .screen .kkbtn.kkbtn span::after{font-size:15px}:root:root .screen:has(.bfolders) .scrhead .mback{padding-inline:8px}}
 @media (max-width:374px) and (orientation:portrait){:root:root .screen:has(.bfolders) .scrhead.scrhead h1.title{font-size:16px!important}}
 /* More: few keys, so big ones */
-:root:root .menu.moreon #menuMain .msmall{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))!important;flex:1 1 auto;grid-auto-rows:minmax(0,1fr);max-height:230px}:root:root .menu.moreon #menuMain .msmall .mitem.mitem:not([hidden]){display:grid!important;justify-items:center;align-content:center;gap:10px;height:auto!important;max-height:none;text-align:center;font-size:21px;white-space:normal;padding:8px 8px 12px;grid-template:auto auto/auto}:root:root .menu.moreon #menuMain .msmall .mitem.mitem:not([hidden])>:first-child{zoom:1.8;margin:0;justify-self:center}:root:root .menu.moreon #menuMain .msmall .mitem.mitem:not([hidden]) b{font-size:21px;text-align:center}
-@media (orientation:portrait) and (max-width:380px){:root:root .menu:not(.moreon) #menuMain .mgrid .mitem.mitem{gap:7px;padding-inline:9px}:root:root .menu:not(.moreon) #menuMain .mgrid .mitem.mitem b{font-size:17px}}
-:root:root .menu.moreon #menuMain .msmall .mitem.mitem:not([hidden]){grid-template-columns:minmax(0,1fr)!important;justify-content:stretch;justify-items:center;text-align:center}:root:root .menu.moreon #menuMain .msmall .mitem.mitem:not([hidden])::before{width:54px;height:54px;margin:0;justify-self:center;image-rendering:pixelated}
-@media (max-height:500px){:root:root .menu.moreon #menuMain .msmall .mitem.mitem:not([hidden])::before{width:36px;height:36px}}
+@media (orientation:portrait) and (max-width:380px){:root:root .menu #menuMain .mgrid .mitem.mitem{gap:7px;padding-inline:9px}:root:root .menu #menuMain .mgrid .mitem.mitem b{font-size:17px}}
 @media (orientation:portrait) and (max-width:640px) and (min-height:761px){:root:root .screen .shoptabs~.shopgrid .shopcard.shopcard img,:root:root .screen .shoptabs~.shopgrid .shopcard .shopico{height:min(var(--pic),calc(var(--shr) - 88px))}:root:root .screen .shoptabs~.shopgrid .shopcard b{line-height:1.04}}
 @media (orientation:portrait) and (min-width:641px){:root:root .screen .shoptabs~.shopgrid .shopcard b{font-size:22px}:root:root .screen .shoptabs~.shopgrid .shopcard small{font-size:20px!important}:root:root .screen .shoptabs .btn,:root:root .screen .shoptabs .bktab b{font-size:20px}}
 @media (max-width:379px){:root:root .menu #menuMoves .mhead{gap:4px}:root:root .menu #menuMoves .mhead .mback{padding-inline:7px}:root:root .menu #menuMoves .mhead .mtitle{font-size:17px}:root:root .menu #menuMoves .mvtabs{margin:0 48px 0 auto;gap:0}:root:root .menu #menuMoves .mvtabs .btn.btn{padding:0 4px 3px;font-size:14px}}
@@ -2751,6 +2746,8 @@ html.sideways:root:root .stage.buildmode .btools:not(.teach) .brow:first-child:n
 :root:root .stage .bpanel.xmore .xcard{padding:9px 5px 12px;min-height:104px;gap:7px}:root:root .stage .bpanel.xmore .xcard b{font-size:15px;line-height:1.1}
 :root:root .stage .bpanel.xmore .xcard canvas.xico{width:56px;height:56px}
 }
+/* the World Builder's own menu: four keys, two in a row (three while a guide talks) */
+:root:root .menu.building:not(.touring) #menuMain .mbig.mbig{grid-template-columns:repeat(2,minmax(0,1fr))}
 /* THE BLIND REVIEW OF 2026-12-28, 13:30 */
 /* the fight pages: words and rivals stand on solid boards, not on the picture */
 :root:root .screen.screen .sheets .opt.phead{width:fit-content;max-width:100%;box-sizing:border-box;margin:0 var(--p) 8px;padding:9px 14px 11px;background:#2a0f3f;color:#fff;box-shadow:var(--edge4)}
@@ -3084,7 +3081,24 @@ html .app:has(.stage.buildmode.phbuild:not([hidden])) .hud{display:none}
 @media (max-width:499px) and (orientation:portrait){.screen.screen.screen :is(.howtabs,.shoptabs).bktabs{flex-wrap:nowrap}.screen.screen.screen.screen :is(.howtabs,.shoptabs) .bktab.bktab.bktab{padding-inline:min(10px,1.6vw);min-width:44px}}
 @media (max-width:385px) and (orientation:portrait){:is(#pk_,.screen) :is(.howtabs,.shoptabs) .bktab.bktab.bktab,:is(#pk_,.screen) :is(.howtabs,.shoptabs) .bktab.bktab.bktab :is(b,span){font-size:var(--w3)!important}}
 @media (max-width:340px) and (orientation:portrait){.screen.screen.screen :is(.howtabs,.shoptabs).bktabs{flex-wrap:wrap}}
+/* the films' shelves on an upright phone: two rows of four, words only */
+@media (max-width:499px) and (orientation:portrait){.screen.screen.screen .fmtabs.fmtabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.screen.screen.screen .fmtabs>.btn.btn{padding-inline:2px;min-width:0;width:auto;margin:0;justify-content:center;text-align:center}.screen.screen.screen .fmtabs>.btn .ep{display:none}.screen.screen.screen .fmtabs>.tiny.tiny{align-self:center;justify-self:center;margin:0;position:static}.screen.screen.screen .fmtabs>.tiny i{display:none}}
 /* ==== HOME CSS END ==== */
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
 .hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
 @media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
 @media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
@@ -3588,7 +3602,7 @@ html .app:has(.stage.buildmode.phbuild:not([hidden])) .hud{display:none}
     <div class="mbunt" aria-hidden="true"></div>
     <button class="sheetx" id="menuX" type="button" aria-label="Close the menu">✕</button>
     <div class="mpage" id="menuMain">
-      <div class="mhead"><button class="btn mback" id="moreBack" type="button">◀ Back</button><h2 class="mtitle" id="menuTitle">Menu</h2><span class="mbelt" id="menuBelt"></span></div>
+      <div class="mhead"><h2 class="mtitle" id="menuTitle">Menu</h2><span class="mbelt" id="menuBelt"></span></div>
       <!-- the four he uses most: big, first, always in the same place -->
       <div class="mgrid mbig">
         <button class="mitem big go" id="resumeBtn" type="button">Resume</button>
@@ -3597,14 +3611,13 @@ html .app:has(.stage.buildmode.phbuild:not([hidden])) .hud{display:none}
         <button class="mitem big c-shop" id="shopBtn" type="button">Shop</button><button class="mitem c-shop" id="roomBtn" type="button">Kinan's room</button>
       </div>
       <div class="mgrid msmall" id="menuMore">
-        <button class="mitem c-red" id="restartBtn" type="button" hidden>Restart level</button>
+        <button class="mitem c-red" id="restartBtn" type="button" hidden>Restart</button>
         <button class="mitem c-red" id="s2QuitBtn" type="button" hidden title="Stop the test level here and send Shad your feedback">I'm done: send feedback</button>
         <button class="mitem c-pets" id="movesBtn" type="button" hidden>Moves</button>
-        <button class="mitem c-map" id="resetKartBtn" type="button" hidden>Back on the road</button>
+        <button class="mitem c-map" id="resetKartBtn" type="button" hidden>Back on track</button>
         <button class="mitem" id="jumpBtnP" type="button" title="Go straight to any world or level you have reached">Levels</button>
         <button class="mitem c-xmas" id="bookBtn" type="button" hidden>Christmas book</button>
         <button class="mitem" id="settingsBtn" type="button">Settings</button>
-        <button class="mitem" id="moreBtn" type="button">More</button>
         <button class="mitem" id="padBtnP" type="button" title="How big and how high the buttons on the screen are" hidden>Button size</button>
         <button class="mitem" id="partyBtn" type="button">All games</button>
         <button class="mitem" id="howBtn" type="button">How to play</button>
@@ -14003,8 +14016,6 @@ function uiDress(g) {
   $('#mapBtnP').dataset.sub = builder ? 'This one is saved' : g && smash ? 'Somebody else, another stage' : g && kart ? 'Another ride, another track' : g && !(L && L.authored && !L.mine) ? '' : g && !L.cleared ? flagKept() ? 'Your flag is kept' : 'This level starts over' : 'World ' + (wm ? wm.w : 1);   /* (2026-12-26: leaving before the first flag lost everything without a word) */
   $('#petsBtnP').dataset.sub = eq.length ? eq.map((id) => petName(id)).join(' + ') : 'Pick a cat and a dog';
   { const n = nextBuy(); $('#shopBtn').dataset.sub = caneShop(cm + (cm === 1 ? ' candle' : ' candles') + ' to spend'); $('#roomBtn').classList.toggle('can', !!n && n.room && !n.left); }
-  const n = $$('#menuMore .mitem').filter((b) => !b.hidden).length;
-  $('#menuMore').style.setProperty('--n', n <= 4 ? Math.max(1, n) : n <= 6 ? 3 : 4);   /* how many in a row (the last row fills up) */
 }
 /* who stands on the board: a few of the family, still, on whichever page is open */
 const MENU_CAST = { main: ['dad', 'chenoa', 'cat', 'kinan', 'dog', 'mom', 'shad'], settings: ['shad', 'kinan', 'annie'], move: ['kinan', 'dog', 'shad'], jump: ['cat', 'kinan', 'dog'], party: ['mom', 'dad', 'kinan', 'chenoa', 'shad'], book: ['dad', 'kinan', 'mom'], quit: ['shad', 'kinan'] };
@@ -14149,10 +14160,8 @@ function menuShow(on, page) {
 function menuLight() { const l = $$('.mpage:not([hidden]) button', menuEl).filter((b) => !b.disabled && b.getBoundingClientRect().width > 1), f = l.find((b) => b.id === 'resumeBtn') || l[0]; if (f) f.focus({ preventScroll: true }); }
 function menuGo(page) {
   if (page === 'main' && menuDirect && !menuEl.hidden) { menuShow(false); return; }
-  if (page === 'main' && !menuEl.hidden && ['jump', 'book'].includes(menuPage) && $('#menuMore').contains($(menuPage === 'jump' ? '#jumpBtnP' : '#bookBtn'))) page = 'more';   /* (one step back at a time) */
-  { const M = $('#menuMain'); if (menuPage === 'main' && page === 'more' && !M.hidden) M.style.minHeight = M.offsetHeight + 'px'; else if (page === 'main') M.style.minHeight = ''; }   /* More is as tall as the menu: the cross stays under his finger */
   menuPage = page;
-  $('#menuMain').hidden = page !== 'main' && page !== 'more'; menuEl.classList.toggle('moreon', page === 'more'); $('#menuTitle').textContent = page === 'more' ? 'More' : 'Menu'; $('#menuSettings').hidden = page !== 'settings'; $('#menuParty').hidden = page !== 'party';
+  $('#menuMain').hidden = page !== 'main'; $('#menuSettings').hidden = page !== 'settings'; $('#menuParty').hidden = page !== 'party';
   $('#menuMove').hidden = page !== 'move';   /* Settings › Move my save (block "MOVE MY SAVE") */
   $('#menuJump').hidden = page !== 'jump';
   $('#menuMoves').hidden = page !== 'moves'; if (page === 'moves') movesDraw();
@@ -14165,32 +14174,29 @@ function menuGo(page) {
   menuEl.dataset.page = page; menuArt(page); 
 }
 /* what this menu offers here: Restart while a game runs, Back on the road in a race (first, and far from Restart, which is last there), the World map entry's words */
-/* 2026-12-28, Shad: "make everything easy to find, but not crowded": Resume, and six keys under it, in the same order in every game: start over first, All games last. Whatever is not needed in the
-   middle of a game is behind More. */
-const MENU_FIRST = { level: ['restartBtn', 'mapBtnP', 'shopBtn', 'settingsBtn', 'moreBtn', 'titleBtnP'], race: ['restartBtn', 'resetKartBtn', 'mapBtnP', 'settingsBtn', 'howBtn', 'titleBtnP'], fight: ['restartBtn', 'movesBtn', 'mapBtnP', 'settingsBtn', 'howBtn', 'titleBtnP'],
-  map: ['jumpBtnP', 'shopBtn', 'petsBtnP', 'settingsBtn', 'moreBtn', 'titleBtnP'], build: ['mapBtnP', 'settingsBtn', 'titleBtnP'] };
-function menuPlaces(kind) {   /* 'level', 'race', 'fight', 'build' or 'map' */
-  const big = $('#menuMain .mbig'), more = $('#menuMore'), first = MENU_FIRST[kind], games = kind === 'fight' || kind === 'race';
+/* 2026-12-28, Shad: "make everything easy to find, but not crowded". 2026-12-29: ONE pause menu for every game: Resume, and the same six keys in the same six places: start over, the way out, the
+   game's own one, Settings, How to play, All games. There is no "More" (a word that said nothing): Levels, Pets and the Christmas book are on the map's menu, the room is on the bar at home. */
+const MENU_FIRST = { level: ['restartBtn', 'mapBtnP', 'shopBtn', 'settingsBtn', 'howBtn', 'titleBtnP'], race: ['restartBtn', 'mapBtnP', 'resetKartBtn', 'settingsBtn', 'howBtn', 'titleBtnP'], fight: ['restartBtn', 'mapBtnP', 'movesBtn', 'settingsBtn', 'howBtn', 'titleBtnP'],
+  map: ['jumpBtnP', 'shopBtn', 'petsBtnP', 'settingsBtn', 'howBtn', 'titleBtnP'], xmap: ['jumpBtnP', 'shopBtn', 'bookBtn', 'settingsBtn', 'howBtn', 'titleBtnP'], build: ['mapBtnP', 'settingsBtn', 'howBtn', 'titleBtnP'] };
+function menuPlaces(kind) {   /* 'level', 'race', 'fight', 'build', 'map' or 'xmap' (Christmas) */
+  const big = $('#menuMain .mbig'), more = $('#menuMore'), first = MENU_FIRST[kind].concat(s2CanQuit() ? ['s2QuitBtn'] : []);
   for (const b of $$('.mitem', big)) if (b.id !== 'resumeBtn' && !first.includes(b.id)) { more.appendChild(b); b.classList.remove('big'); }
   for (const id of first) { const b = $('#' + id); big.appendChild(b); b.classList.add('big'); }
-  for (const q of ['#shopBtn', '#roomBtn', '#petsBtnP']) $(q).hidden = games || kind === 'build';
-  if (kind === 'level' && !petsHere()) $('#petsBtnP').hidden = true;   /* (pets are changed on the map, or after a flag: a gray button that said so was a riddle, 2026-12-28) */
+  for (const b of $$('.mitem', big)) b.hidden = false;
+  for (const b of $$('.mitem', more)) b.hidden = true;
 }
 function menuRefresh() {
   const g = inGame();
-  $('#restartBtn').hidden = !g || !!((smash && smash.online && smash.online.role === 'client') || (kart && kart.online && kart.online.role === 'client'));   /* a joined online player can't restart for the room */
-  $('#resetKartBtn').hidden = !(g && kart && !smash); $('#movesBtn').hidden = !(g && smash); menuEl.classList.toggle('racing', !!(g && kart)); menuPlaces(builder ? 'build' : !g ? 'map' : smash ? 'fight' : kart ? 'race' : 'level'); ['#restartBtn', ...CUP_WAYS].forEach((q) => sureOff($(q)));
-  $('#padBtnP').hidden = true;   /* in a level, on a phone or a tablet: how big his buttons are (the intro is on the title's menu and the map's) */
+  menuEl.classList.toggle('racing', !!(g && kart)); menuPlaces(builder ? 'build' : !g ? jumpXmas() && xmasOpen() ? 'xmap' : 'map' : smash ? 'fight' : kart ? 'race' : 'level');
+  if ((smash && smash.online && smash.online.role === 'client') || (kart && kart.online && kart.online.role === 'client')) $('#restartBtn').hidden = true;   /* a joined online player can't restart for the room */
+  ['#restartBtn', ...CUP_WAYS].forEach((q) => sureOff($(q)));
   const way1 = $('#mapBtnP'), mb = way1; mb.textContent = g ? mb.textContent.replace(/^[^A-Za-z]+/, '') : 'World map';   /* (its picture is on the button: uiDress) */
-  $('#jumpBtnP').hidden = !jumpAllowed(); way1.hidden = !g; $('#bookBtn').hidden = !(jumpXmas() || xmasDone() || xjN()) || !xmasOpen();
+  if (!jumpAllowed()) $('#jumpBtnP').hidden = true;
   $('#nyeMenuBtn').hidden = !nyeOpen(); $('#spaceMenuBtn').hidden = !spaceOpen(); $('#spaceMenuBtn').dataset.sub = spaceSub();
   $('#xmasMenuBtn').dataset.sub = xmasOpen() ? 'Four snowy mysteries' : 'Still wrapped. No peeking!';
-  $('#s2QuitBtn').hidden = !s2CanQuit();   /* only in a Season 2 test level, while it is being played */   /* a level from the map, the map, the title: yes; a race, a fight, the builder, a cutscene: no */
   const br = beltRank();   /* taekwondo: the belt he has earned (block "BELTS") */
   $('#menuBelt').innerHTML = beltIconSvg(br) + '<span>' + escAttr(beltLabel(br)) + '</span>';
-  for (const q of ['#partyBtn', '#introBtn', '#endingBtn', '#finaleBtn']) $(q).hidden = true;   /* (the films are under More on the home screen, the games are the home screen) */
-  menuEl.classList.toggle('building', !!builder); $('#howBtn').hidden = !!builder; if (builder) { mb.textContent = 'My levels'; way1.hidden = false; } if (builder) for (const q of ['#petsBtnP', '#shopBtn', '#jumpBtnP', '#bookBtn']) $(q).hidden = true;   /* (building a level: pages with no way back to it are not offered) */
-  $('#moreBtn').hidden = !$$('#menuMore .mitem').some((b) => !b.hidden);
+  menuEl.classList.toggle('building', !!builder); if (builder) mb.textContent = 'My levels'; $('#howBtn').textContent = builder ? 'Show me how' : 'How to play'; menuEl.classList.toggle('touring', !!(builder && builder.tour)); if (builder && builder.tour) $('#howBtn').hidden = true;   /* (building: the guide of the first level, on this level; not while a guide or a lesson runs) */
   uiDress(g);
 }
 /* the Settings page shows the saved values and the switches this device has */
@@ -14295,7 +14301,6 @@ function jumpTo(n, at) {
   worldMapScreen({ notice: 'JUMPED TO ' + (st.k === 'level' ? String(st.s.id) : 'WORLD ' + n + ' ' + jumpCode(st)).toUpperCase() });
 }
 $('#jumpBtnP').addEventListener('click', () => { SFX.click(); jumpWorld = 0; menuGo('jump'); });
-$('#moreBtn').addEventListener('click', () => { SFX.click(); menuGo('more'); if (keyboardSeen) { const f = $$('#menuMore .mitem').find((b) => !b.hidden); if (f) f.focus({ preventScroll: true }); } }); $('#moreBack').addEventListener('click', () => { SFX.click(); menuGo('main'); });
 /* MY CHRISTMAS BOOK: three pages. A joke he has heard can be tapped to hear it again */
 let bookTab = 'jokes';
 const bookGold = () => XMAS_LEVELS.map(([id]) => id).filter((id) => goldenHas(id));
@@ -14575,10 +14580,10 @@ $('#petsBtnP').addEventListener('click', () => {
   if (menuFrom === 'game') { openCheckpointLoadout(); return; }   /* in a stage: only where pets can change (it says why otherwise) */
   petsScreen(menuBackTo());
 });
-$('#shopBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); const back = menuBackTo(); if (menuFrom === 'game') autoSave(); backpackScreen(back); });
+$('#shopBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); const back = menuBackTo(); if (menuFrom === 'game') autoSave(); shopPetsNext = menuFrom === 'game' && petsHere(); backpackScreen(back); });
 $('#roomBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); const back = menuBackTo(); if (menuFrom === 'game') autoSave(); backpackFrom = back; roomScreen(back); });   /* (backpackFrom: the shop's own way back, and how a Christmas level's shop knows its words) */
 var howSet = false; let howInSet = false; $('#setHowBtn').addEventListener('click', () => { howInSet = true; $('#howBtn').click(); howInSet = false; });   /* help has a place in Settings too: that is where people look */
-$('#howBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); howSet = howInSet; const back0 = menuBackTo(), back = !howInSet ? back0 : () => { back0(); (menuEl.hidden ? $('#navSet') : $('#settingsBtn')).click(); }; if (menuFrom === 'game') autoSave(); if (kart || smash) { Music.play('title'); gameHow('howBack', kart ? 'Family Kart' : 'Family Brawl', kart ? KART_HOW() : BRAWL_HOW, back); } else howToScreen(back); });   /* in a race the race's own help, in a fight the fight's */
+$('#howBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); if (builder && !howInSet) { menuShow(false); BE.guide(); return; } howSet = howInSet; const back0 = menuBackTo(), back = !howInSet ? back0 : () => { back0(); (menuEl.hidden ? $('#navSet') : $('#settingsBtn')).click(); }; if (menuFrom === 'game') autoSave(); if (kart || smash) { Music.play('title'); gameHow('howBack', kart ? 'Family Kart' : 'Family Brawl', kart ? KART_HOW() : BRAWL_HOW, back); } else howToScreen(back); });   /* in a race the race's own help, in a fight the fight's */
 $('#introBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); const back = menuBackTo(); if (menuFrom === 'game') autoSave(); menuShow(false); cutIntro({ replay: true, back: back }); });
 /* World 11: the ending again (it shows once the ending has been seen) */
 for (const [id, fin] of [['#endingBtn', false], ['#finaleBtn', true]]) $(id).addEventListener('click', () => { AudioSys.init(); SFX.click(); const back = menuBackTo(); if (menuFrom === 'game') autoSave(); menuShow(false); if (!cutEnding({ replay: true, s2final: fin, back: back }) && back) back(); });   /* World 11's, and the finale after World 15 (2026-12-25: that one could be seen only once) */
@@ -14605,7 +14610,7 @@ window.addEventListener('keydown', (e) => {
   if (e.target && e.target.tagName === 'TEXTAREA' && k !== 'Escape') { e.stopImmediatePropagation(); return; }   /* Move my save: a typed code's letters (P, M, F...) are the box's own */
   if (k === 'Escape' || k === 'KeyP') {   /* Esc goes one step back (from Settings to the menu, from the menu to the game), P closes it all */
     e.preventDefault(); e.stopImmediatePropagation(); if (e.repeat) return;
-    const back = k === 'Escape' && menuPage !== 'main' && $$('.mback', menuEl).filter((q) => q.getBoundingClientRect().width > 1)[0], from = { settings: '#settingsBtn', jump: '#jumpBtnP', book: '#bookBtn', moves: '#movesBtn', more: '#moreBtn' }[menuPage];
+    const back = k === 'Escape' && menuPage !== 'main' && $$('.mback', menuEl).filter((q) => q.getBoundingClientRect().width > 1)[0], from = { settings: '#settingsBtn', jump: '#jumpBtnP', book: '#bookBtn', moves: '#movesBtn' }[menuPage];
     if (back) { back.click(); if (menuPage === 'main' && !menuEl.hidden && from) $(from).focus({ preventScroll: true }); } else { SFX.click(); menuClose(); } return;
   }
   if (e.target && e.target.tagName === 'INPUT') return;   /* a volume slider's own arrows */
@@ -14748,7 +14753,7 @@ function startStage(i, silent, custom) {
   camY = custom && custom.up ? clamp(Math.round(spawn.y - H * 0.55), -custom.up * T, 0) : 0;
   const bb = $('#bBackBtn'); if (bb) bb.hidden = !(custom && custom.opts && custom.opts.editor);   /* 🔨 back to building, in a test play */
   el.stageLbl.textContent = custom ? (custom.authored && !custom.mine ? levelBarName(custom.levelId) + ' · ' + custom.levelName : 'BUILDER · ' + custom.src.name.toUpperCase()) : stageLabel(i);
-  $('#mapBtnP').textContent = custom && custom.opts && custom.opts.world ? '🗺️ My world' : custom && (custom.mine || !custom.authored) ? 'My levels' : custom && custom.authored ? (isNye(custom.levelId) ? '🎆 New Year map' : isXmas(custom.levelId) ? '🎄 Christmas levels' : '🗺️ World map') : 'Stage map';
+  $('#mapBtnP').textContent = custom && custom.opts && custom.opts.world ? '🗺️ My world' : custom && (custom.mine || !custom.authored) ? 'My levels' : custom && custom.authored ? (isNye(custom.levelId) ? '🎆 New Year map' : isXmas(custom.levelId) ? '🎄 Christmas map' : '🗺️ World map') : 'Stage map';
   updHud();
   const tune = custom && custom.song ? custom.song : (LV[i].song || (LV[i].final || LV[i].final2 ? 'final' : 'stage'));
   if (tune === Music.name && WORLD_TUNES[tune.slice(0, 3)]) Music.stop();   /* a new level: its tune starts from the beginning (a try from a checkpoint never comes through here: there it plays on) */
@@ -47456,9 +47461,9 @@ function bindPetLoadout(root, refresh) {
   });
 }
 /* THE BACKPACK — the one simple place for pets, hats and the Party Shop */
-let backpackFrom = 'title', shopCat = 'outfit';   /* shopCat: the shelf of the shop that is open */
+let backpackFrom = 'title', shopCat = 'outfit', shopPets = false, shopPetsNext = false;   /* shopPets: opened in a level where pets can be changed (after a flag): their tab stands where the costumes of the brawl do */   /* shopCat: the shelf of the shop that is open */
 function backpackScreen(from) {
-  if (from !== 'backpack') { backpackFrom = from; shopConfirm = null; }   /* a purchase redraws it as 'backpack': Done still goes back where it came from */
+  if (from !== 'backpack') { backpackFrom = from; shopConfirm = null; shopPets = shopPetsNext; shopPetsNext = false; if (shopPets && shopCat === 'costume') shopCat = 'outfit'; }   /* a purchase redraws it as 'backpack': Done still goes back where it came from */
   Music.play('title');
   const stars = hatCount();
   const hats = HATS.filter((h) => (!h.shop || ownsItem('hat:' + h.id)) && (!h.gift || (progress.xmas || {})[h.gift])).map((h) => {
@@ -47473,7 +47478,7 @@ function backpackScreen(from) {
     const f = own ? 0 : Math.min(1, (progress.wallet || 0) / it.price);   /* a price in gold: he can pay it. Else a thin line that fills up */
     return '<button type="button" class="shopcard' + (on ? ' on' : '') + (own ? ' own' : f >= 1 ? ' can' : ' save') + '" data-item="' + it.id + '"' + (own || f >= 1 ? '' : ' style="--f:' + Math.round(f * 100) + '%"') + '>' + shopPreview(it) + '<b>' + it.name + '</b><small>' + label + '</small></button>';
   };
-  const cats = [['outfit', 'Outfits'], ['hat', 'Hats'], ['mine', 'Prizes'], ['trail', 'Sparkles'], ['costume', 'Brawl']]; if (!cats.some((c) => c[0] === shopCat)) shopCat = 'outfit';
+  const cats = [['outfit', 'Outfits'], ['hat', 'Hats'], ['mine', 'Prizes'], ['trail', 'Sparkles'], shopPets ? ['pets', 'Pets'] : ['costume', 'Brawl']]; if (!cats.some((c) => c[0] === shopCat)) shopCat = 'outfit';
   const part = (id, html) => id === shopCat ? html : '<section class="shoppart" data-cat="' + id + '" hidden>' + html + '</section>';   /* (2026-12-28: one shelf at a time, with big pictures, like the tabs of How to play; it was two or three pages of small cards) */
   const cards = (c) => { const l = SHOP.filter((it) => it.cat === c[0]); return part(c[0], '<div class="shopgrid" data-n="' + (l.length + (c[0] === 'outfit' ? 1 : 0)) + '">' + (c[0] === 'outfit' ? '<button type="button" class="shopcard own' + (!progress.outfit || progress.outfit === 'classic' ? ' on' : '') + '" data-plain="1">' + imgOf(kinanSprites('').kStand, 3) + '<b>Birthday red</b><small>' + (!progress.outfit || progress.outfit === 'classic' ? 'Wearing ✓' : 'Wear it') + '</small></button>' : '') + l.map(card).join('') + '</div>' ); };   /* shop:first */
   const sx = shopX(), showCanes = sx ? caneWords : (h) => h;
@@ -47488,7 +47493,7 @@ function backpackScreen(from) {
   curScreen = 'shop';
   shopMsg = ''; $('#roomSign').addEventListener('click', () => { SFX.click(); shopConfirm = null; const away = navAway; roomScreen(() => { navAway = away; backpackScreen(backpackFrom); }, sx); });
   bindPetLoadout(el.screen, () => backpackScreen(from));
-  $$('.shoptabs [data-shop]').forEach((b) => b.addEventListener('click', () => { SFX.click(); $$('.toast.menutoast').forEach((q) => { q.hidden = true; }); shopConfirm = null; shopCat = b.dataset.shop; backpackScreen('backpack'); if (keyboardSeen) { const f = $('.shoptabs .on'); if (f) f.focus({ preventScroll: true }); } }));
+  $$('.shoptabs [data-shop]').forEach((b) => b.addEventListener('click', () => { SFX.click(); $$('.toast.menutoast').forEach((q) => { q.hidden = true; }); shopConfirm = null; if (b.dataset.shop === 'pets') { openCheckpointLoadout(); return; } shopCat = b.dataset.shop; backpackScreen('backpack'); if (keyboardSeen) { const f = $('.shoptabs .on'); if (f) f.focus({ preventScroll: true }); } }));
   refreshMenuCounters(shopX());   /* the header wallet follows the shop (round-2 P8/M7) */
   $$('.hatbtn', el.screen).forEach((b) => b.addEventListener('click', () => { if (b.disabled) return; progress.hat = b.dataset.hat; save(); SFX.save(); backpackScreen(from); }));
   $$('.shopcard', el.screen).forEach((b) => b.addEventListener('click', () => { if (b.dataset.plain) { shopConfirm = null; progress.outfit = 'classic'; save(); SFX.save(); backpackScreen('backpack'); return; } shopTap(b.dataset.item, 'backpack'); }));
@@ -48868,9 +48873,9 @@ function startSmash(opts) {
   el.hearts.innerHTML = ''; el.cnt.hidden = true; el.scoreEl.hidden = true; el.petStat.hidden = true;
   el.comboEl.hidden = true; el.bossHud.hidden = true; el.stage.classList.remove('bosstalk', 'lowtalk');
   el.stage.classList.remove('bossmode'); el.stage.classList.add('smashmode'); el.pad.classList.add('smashpad'); s2DpadOn(false);
-  $('#restartBtn').textContent = 'Rematch';
+  $('#restartBtn').textContent = 'Restart';
   $('#restartBtn').hidden = !!(smash.online && smash.online.role === 'client');
-  $('#mapBtnP').textContent = 'Leave the fight';
+  $('#mapBtnP').textContent = 'Leave';
   keysSay(smash.local2 && padList().length > 1 ? 'P1 and P2: stick move · A attack · B special · X or Y jump · RB shield' : smash.local2 ? 'P1: ← → move · ↑ jump · . attack · / special · Right Shift shield   P2: A D move · W jump · F attack · G special · H shield'
     : '← → move · SPACE jump · Z attack (hold = smash) · X special (with ↑ or ↓) · C shield · Esc menu');
   updateSmashPow(true); fightBar();
@@ -50724,7 +50729,7 @@ function endSmash() {
   smash = null; fightBar();
   el.stage.classList.remove('smashmode'); el.pad.classList.remove('smashpad', 'faintl', 'faintr', 'pitl', 'pitr', 'twopads'); padView.fl = padView.fr = 0; padView.L = null; s2RopePad(false);
   el.cnt.hidden = false; el.scoreEl.hidden = false;
-  $('#restartBtn').textContent = 'Restart level'; $('#restartBtn').hidden = false;
+  $('#restartBtn').textContent = 'Restart'; $('#restartBtn').hidden = false;
   $('#mapBtnP').textContent = 'Stage map';
   applyAutoRun();
   el.pow.textContent = 'POW'; el.pow.disabled = true; el.pow.classList.remove('super'); el.pow.title = '';
@@ -52248,9 +52253,9 @@ function startKart(opts) {
   el.hearts.innerHTML = ''; el.cnt.hidden = true; el.scoreEl.hidden = true; el.petStat.hidden = true;
   el.comboEl.hidden = true; el.bossHud.hidden = true; el.stage.classList.remove('bosstalk', 'lowtalk');
   el.stage.classList.remove('bossmode', 'smashmode'); el.stage.classList.add('kartmode');
-  $('#restartBtn').textContent = 'Restart the race';
+  $('#restartBtn').textContent = 'Restart';
   $('#restartBtn').hidden = !!(kart.online && kart.online.role === 'client');
-  $('#mapBtnP').textContent = kart.cup ? 'Leave the cup' : kart.lap && !rallyFree(kart) ? 'Back to the garage' : 'Leave the race';
+  $('#mapBtnP').textContent = kart.cup ? 'Leave the cup' : kart.lap && !rallyFree(kart) ? 'Garage' : 'Leave';
   keysSay('↑ gas · ↓ brake · ← → steer · SPACE hop (hold + turn = drift) · X item · C special · Esc menu');
   kTilt.base = null; kTilt.v = null; if (progress.kartTilt) listenTilt();   /* tilt: how you hold it at the start is straight ahead */
   $('#pad .jump').textContent = 'HOP';
@@ -52265,7 +52270,7 @@ function endKart() {
   kart = null; if (paperFx) paperFx.stop();
   el.stage.classList.remove('kartmode');
   el.cnt.hidden = false; el.scoreEl.hidden = false;
-  $('#restartBtn').textContent = 'Restart level'; $('#restartBtn').hidden = false;
+  $('#restartBtn').textContent = 'Restart'; $('#restartBtn').hidden = false;
   $('#mapBtnP').textContent = 'Stage map';
   applyAutoRun();
   $('#pad .jump').textContent = 'JUMP';
@@ -53309,7 +53314,7 @@ const KART_HOW_TOUCH = [
   ['star', '<b>Tricks:</b> press HOP when the last candle is lit for a <b>quick start</b>. Stay close behind somebody for a <b>slingshot</b>. In the air over a ramp, tap HOP.'],
   ['candle', 'Candles fill your <b>★ SPECIAL</b>. Everybody has a different one:<span class="hsp">' + KART_ORDER.map((w) => '<span><b>' + KART_SPECIALS[w].icon + ' ' + KART_DRIVERS[w].name + '</b> ' + KART_SPECIALS[w].does + '</span>').join('') + '</span>', 'hwide'],
   ['gift', '<b>ITEM</b> uses what a gift box gave you: 🍰 a speed boost, 🎂 three of them, 🍌 banana peel, 🎈 water balloon, 🧁 sticky frosting, 🎉 chases the one ahead, ⭐ birthday star, 🕯️ three candles.'],
-  ['road', 'Stuck, or facing the wrong way? Open the menu and tap <b>Back on the road</b>, or press <b>R</b>.'],
+  ['road', 'Stuck, or facing the wrong way? Open the menu and tap <b>Back on track</b>, or press <b>R</b>.'],
   ['globe', '<b>Online:</b> one player makes a room and gets a 4-letter code; everyone else types it in.']];
 function kartMenu() {
   partyFrom = ''; paperWarm();

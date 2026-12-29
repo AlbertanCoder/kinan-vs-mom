@@ -15,7 +15,7 @@ const SHELF = [
   ['🧱 Blocks', ['crate', 'crack', 'board', 'iceblock', 'ice', 'lava']],
   ['🛠 Make', ['boss', 'robot', 'foemaker', 'powmaker', 'paint', 'place']],
   ['📜 Rules', ['rules', 'goal', 'story']],
-  ['🏁 Race + brawl', ['track', 'stage']],
+  ['🏁 Party', ['track', 'stage']],
   ['🗺️ Worlds', ['world', 'keep']]
 ];
 /* act: tap a button, cells of the level [x0, y0, x1, y1], a square of a stage, a bit of a road, a loop drawn by hand, or type */

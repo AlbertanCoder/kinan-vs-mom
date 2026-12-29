@@ -53,7 +53,7 @@ async function openMenu(page: Page): Promise<void> {
   await expect(page.locator('#menuMain')).toBeVisible();
 }
 const SAVED = { introSeen: true, levelsBeaten: { '1-1': 1 }, wmap: { w: 1, at: 1 } };
-const ENTRIES = ['#resumeBtn', '#petsBtnP', '#shopBtn', '#settingsBtn', '#moreBtn', '#titleBtnP'];
+const ENTRIES = ['#resumeBtn', '#petsBtnP', '#shopBtn', '#settingsBtn', '#howBtn', '#titleBtnP'];
 
 test.describe('C2 · one menu button, nothing scattered', () => {
   test('one ☰ MENU button in the top corner on the title, the map and in a level; the old pause / sound / audio / install buttons and bottom rows are gone; the touch controls stay', async ({ page }, info) => {
@@ -139,7 +139,7 @@ test.describe('C2 · every menu entry works', () => {
     await expect(page.locator('#walletN')).toBeVisible();
     await page.locator('#petsBack').click(); await expect(page.locator('#resumeBtn')).toBeVisible(); await page.locator('#resumeBtn').click(); await mapUp(page);   /* back in the menu he came from (2026-12-28) */
     /* How to play */
-    await openMenu(page); await page.locator('#moreBtn').click(); await page.locator('#howBtn').click();
+    await openMenu(page); await page.locator('#howBtn').click();
     await expect(page.locator('#screen .howto')).toBeVisible();
     await page.locator('#backBtn').click(); await expect(page.locator('#resumeBtn')).toBeVisible(); await page.locator('#resumeBtn').click(); await mapUp(page);
     /* Settings: the sound switch, the three volumes, Auto-run, Install the app, credits */
@@ -200,7 +200,7 @@ test.describe('C2 · every menu entry works', () => {
     expect(await dev(page, (k) => k.state())).toMatchObject({ paused: true, running: true });
     expect(await dev(page, (k) => k.levelInfo().id)).toBe('1-2');
     /* How to play, then back */
-    await page.locator('#moreBtn').click(); await page.locator('#howBtn').click();
+    await page.locator('#howBtn').click();
     await expect(page.locator('#screen .howto')).toBeVisible();
     await page.locator('#backBtn').click();
     await expect(page.locator('#stage')).toBeVisible();

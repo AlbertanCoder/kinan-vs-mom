@@ -65,7 +65,7 @@ for (const vp of [{ width: 750, height: 342 }, { width: 844, height: 390 }]) {
         expect(t.height, 'as tall as the slim top bar allows (its tap area reaches 8 px further above and below)').toBeGreaterThanOrEqual(28);
       }
       await page.locator('#menuBtn').tap();
-      await page.locator('#moreBtn').tap(); await page.locator('#howBtn').tap();
+      await page.locator('#howBtn').tap();
       await expect(page.locator('#screen')).toContainText('The story and the moves');
       expect(errors).toEqual([]);
     });

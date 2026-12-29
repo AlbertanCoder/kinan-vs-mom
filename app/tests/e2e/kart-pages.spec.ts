@@ -113,10 +113,10 @@ test('MENU, How to play: the race\'s own help in a race, with all five specials,
   }
 });
 
-test('Restart in a race asks once, and does not look like "Back on the road"', async ({ page }) => {
+test('Restart in a race asks once, and does not look like "Back on track"', async ({ page }) => {
   await open(page); await race(page); await page.locator('#menuBtn').click(); const t = await run(page, (k) => k.kart.state().t);
   const L = await page.evaluate(() => ['#restartBtn', '#resetKartBtn'].map((q) => { const e = document.querySelector(q) as HTMLElement, r = e.getBoundingClientRect(); return { ico: e.style.getPropertyValue('--ico'), text: e.textContent!.trim(), x: r.left, y: r.top }; }));
-  expect(L[0].ico).not.toBe(L[1].ico); expect(L[1].text).toBe('Back on the road'); expect(L[0].text).toMatch(/Restart/);
+  expect(L[0].ico).not.toBe(L[1].ico); expect(L[1].text).toBe('Back on track'); expect(L[0].text).toMatch(/Restart/);
   await page.locator('#restartBtn').click(); await expect(page.locator('#restartBtn')).toHaveText(/Sure\?/); await expect(page.locator('#menu')).toBeVisible(); expect(await run(page, (k) => k.kart.state().t), 'the race is still there').toBeGreaterThanOrEqual(t);
   const fits = await page.locator('#restartBtn').evaluate((e) => e.scrollWidth <= e.clientWidth + 1 && e.getBoundingClientRect().height > 34); expect(fits, 'the question can be read').toBe(true);
   await page.waitForTimeout(450); await page.locator('#restartBtn').click(); await expect(page.locator('#menu')).toBeHidden(); expect(await run(page, (k) => k.kart.state().t)).toBeLessThan(200);
@@ -215,7 +215,7 @@ test('the Family Cup: four races with points, the standing between them, the pod
     if (r === 0) {
       for (const [width, height] of SIZES) { await page.setViewportSize({ width, height }); await expect.poll(() => whole(page, ['.credits li', '#kLaps', '#kEarned', '#cupNext', '#cupLeave']), { message: `standing ${width}x${height}` }).toEqual({ pages: 1, out: [] }); } await page.setViewportSize({ width: 844, height: 390 });
       /* the menu, its help and back: the standing is still there; leaving asks once */
-      await page.locator('#menuBtn').click(); await page.locator('#moreBtn').click(); await page.locator('#howBtn').click(); await page.locator('.scrhead .mback').click(); await expect(page.locator('#cupNext')).toBeVisible(); await page.locator('#menuBtn').click(); await page.locator('#titleBtnP').click(); await expect(page.locator('#titleBtnP')).toHaveText(/Sure\?/); await page.locator('#menuX').click(); await expect(page.locator('#cupNext')).toBeVisible();
+      await page.locator('#menuBtn').click(); await page.locator('#howBtn').click(); await page.locator('.scrhead .mback').click(); await expect(page.locator('#cupNext')).toBeVisible(); await page.locator('#menuBtn').click(); await page.locator('#titleBtnP').click(); await expect(page.locator('#titleBtnP')).toHaveText(/Sure\?/); await page.locator('#menuX').click(); await expect(page.locator('#cupNext')).toBeVisible();
       await page.locator('#cupLeave').click(); await expect(page.locator('#cupLeave')).toHaveText(/Sure\?/); await expect(page.locator('#cupLeave')).toHaveText('Leave the cup', { timeout: 6000 }); expect((await saved(page)).kartCups).toBeUndefined();
     }
     await page.locator('#cupNext').click();
@@ -237,7 +237,7 @@ test('a new player: three tracks and the cup are open, coming home on a track op
   await run(page, (k) => { k.kart.menu(); }); await page.locator('#kRace').click(); await page.locator('[data-kmode="cup"]').click(); await expect(page.locator('#kWhere')).toHaveText(/3 races/); await page.locator('#kGo').click(); await expect.poll(() => run(page, (k) => k.kart.state()?.cup?.tracks)).toEqual([0, 1, 2]);
   await home(page, ['kinan', 'shad', 'mom', 'dad', 'chenoa']); await page.locator('#cupLeave').click(); await page.waitForTimeout(450); await page.locator('#cupLeave').click(); await expect(page.locator('#kRace')).toBeVisible();
   /* it is really over: the menu does not ask any more, and a single race is a single race */
-  await race(page); expect(await run(page, (k) => k.kart.state().cup)).toBeNull(); await run(page, (k) => { k.step(400, {}); }); await page.locator('#menuBtn').click(); await expect(page.locator('#mapBtnP')).toHaveText(/Leave the race/); await page.locator('#mapBtnP').click(); await expect(page.locator('#mapBtnP')).toHaveText(/Sure\?/); await page.waitForTimeout(450); await page.locator('#mapBtnP').click(); await expect(page.locator('#kGo')).toBeVisible(); expect((await saved(page)).kartCups).toBeUndefined();
+  await race(page); expect(await run(page, (k) => k.kart.state().cup)).toBeNull(); await run(page, (k) => { k.step(400, {}); }); await page.locator('#menuBtn').click(); await expect(page.locator('#mapBtnP')).toHaveText('Leave'); await page.locator('#mapBtnP').click(); await expect(page.locator('#mapBtnP')).toHaveText(/Sure\?/); await page.waitForTimeout(450); await page.locator('#mapBtnP').click(); await expect(page.locator('#kGo')).toBeVisible(); expect((await saved(page)).kartCups).toBeUndefined();
 });
 test('Best time: alone on the track without gift boxes, against his own best; it gives no place and no medal', async ({ page }) => {
   await open(page, '', { kartTime: { 0: { t: 20000, lap: 6000 } } }); await run(page, (k) => { k.kart.menu(); }); await page.locator('#kRace').click(); await page.locator('[data-kmode="alone"]').click(); await expect(page.locator('#kWhere')).toHaveText('Bedroom Speedway'); await page.locator('#kGo').click();

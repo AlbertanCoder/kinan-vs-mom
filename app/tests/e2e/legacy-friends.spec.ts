@@ -121,8 +121,7 @@ test.describe('Friend Assist and checkpoint loadout', () => {
     await call(page, (k) => k.petCheckpoint());
     await page.locator('#menuBtn').click();
     await expect(page.locator('#menu')).toBeVisible();
-    await page.locator('#moreBtn').click(); await expect(page.locator('#petsBtnP')).toBeEnabled();   /* (2026-12-28: in a level Pets is behind More) */
-    await page.locator('#petsBtnP').click();
+    await page.locator('#shopBtn').click(); await page.locator('.shoptabs [data-shop=pets]').click();   /* (2026-12-29: in a level, after a flag, Pets is a tab of the shop) */
     await expect(page.locator('#screen h1.title')).toHaveText(/^Pets/);
     await page.locator('[data-equip="cat2"]').click();
     await page.locator('#petsBack').click();
@@ -133,12 +132,11 @@ test.describe('Friend Assist and checkpoint loadout', () => {
     expect(swapped.equippedDog).toBe('dog1');
     expect(swapped.liveCats).toBe(1);
     expect(swapped.liveDogs).toBe(1);
-    if (!(await page.locator('#petsBtnP').isVisible())) await page.locator('#moreBtn').click(); await expect(page.locator('#petsBtnP')).toBeVisible();
     await call(page, (k) => k.petSetBoss('fight'));
     /* 2026-12-28: during a boss attempt the menu does not offer Pets at all (a gray button that only said no was a riddle to a
        blind reviewer; before that, round-2 P14, it explained itself) */
     await page.locator('#menuX').click(); await expect(page.locator('#menu')).toBeHidden(); await page.locator('#menuBtn').click();
-    await expect(page.locator('#restartBtn')).toBeVisible(); await expect(page.locator('#petsBtnP')).toBeHidden();
+    await expect(page.locator('#restartBtn')).toBeVisible(); await expect(page.locator('#petsBtnP')).toBeHidden(); await page.locator('#shopBtn').click(); await expect(page.locator('.shoptabs [data-shop=hat]')).toBeVisible(); await expect(page.locator('.shoptabs [data-shop=pets]')).toHaveCount(0); await page.locator('#petsBack').click(); await expect(page.locator('#menu')).toBeVisible();
     /* ...and the lock itself still holds: no loadout opens during the attempt */
     await expect(page.locator('#screen')).toBeHidden();
     await expect(page.locator('#menu')).toBeVisible();

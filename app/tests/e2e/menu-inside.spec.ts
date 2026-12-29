@@ -18,19 +18,19 @@ test('the shop opened in a level: its things on the first page, only Back on top
     await page.locator('.shoptabs [data-shop=hat]').click(); await expect(page.locator('.shopcard[data-item="hat:cap"]')).toBeInViewport({ ratio: 0.95 }); await expect(page.locator('.scrright .wallet')).toBeVisible();
     await page.locator('#roomSign').click(); await expect(page.locator('#roomCv')).toBeVisible(); await page.keyboard.press('Escape'); await expect(page.locator('.shoptabs')).toBeVisible();   /* the room, back in the shop */
     await page.keyboard.press('Escape'); await expect(page.locator('#menu')).toBeVisible(); await expect(page.locator('#resumeBtn')).toBeVisible(); await expect(page.locator('#stage')).toBeVisible();
-    await page.locator('#moreBtn').click(); await page.locator('#howBtn').click(); await expect(page.locator('.howtabs')).toBeVisible(); await page.keyboard.press('Escape'); await expect(page.locator('#resumeBtn')).toBeVisible();
+    await page.locator('#howBtn').click(); await expect(page.locator('.howtabs')).toBeVisible(); await page.keyboard.press('Escape'); await expect(page.locator('#resumeBtn')).toBeVisible();
     await page.locator('#settingsBtn').click(); await page.keyboard.press('Escape'); await expect(page.locator('#resumeBtn')).toBeVisible(); await page.keyboard.press('Escape'); await expect(page.locator('#menu')).toBeHidden(); expect(await page.evaluate(() => (window as any).__k11.paused ?? false)).toBe(false);
   }
 });
 
 test('the same places in a level, a race and a fight: Resume, start over first, All games last; only what can be done there is offered', async ({ page }) => {
-  await boot(page); await level(page); await page.keyboard.press('Escape'); expect(await big(page)).toEqual(['resumeBtn', 'restartBtn', 'mapBtnP', 'shopBtn', 'settingsBtn', 'moreBtn', 'titleBtnP']); await page.locator('#moreBtn').click(); 
-  await expect(page.locator('#petsBtnP')).toBeHidden(); await expect(page.locator('#padBtnP')).toBeHidden(); expect(await page.evaluate(() => [...document.querySelectorAll('#menuMore .mitem')].filter((e) => e.getBoundingClientRect().width > 1).map((e) => e.id))).toEqual(['jumpBtnP', 'howBtn', 'roomBtn']);   /* (only what can be done here) */ await page.keyboard.press('Escape'); await expect(page.locator('#resumeBtn')).toBeVisible(); await page.keyboard.press('Escape');
+  await boot(page); await level(page); await page.keyboard.press('Escape'); expect(await big(page)).toEqual(['resumeBtn', 'restartBtn', 'mapBtnP', 'shopBtn', 'settingsBtn', 'howBtn', 'titleBtnP']); const spots = () => page.evaluate(() => [...document.querySelectorAll('#menuMain .mbig .mitem')].filter((e) => e.getBoundingClientRect().width > 1).map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width].map(Math.round).join(); })), at = await spots();
+  await expect(page.locator('#petsBtnP')).toBeHidden(); await expect(page.locator('#padBtnP')).toBeHidden(); expect(await page.evaluate(() => [...document.querySelectorAll('#menuMore .mitem')].filter((e) => e.getBoundingClientRect().width > 1).length)).toBe(0);   /* (2026-12-29: no page "More" any more) */ await page.keyboard.press('Escape');
   await page.evaluate(() => (window as any).__k11.kart.start({ track: 'bedroom', players: [{ who: 'kinan' }] })); await page.waitForTimeout(5500);   /* (after the countdown: before it nothing is lost, so nothing asks) */ await page.locator('#menuBtn').click();
-  expect(await big(page)).toEqual(['resumeBtn', 'restartBtn', 'resetKartBtn', 'mapBtnP', 'settingsBtn', 'howBtn', 'titleBtnP']); await expect(page.locator('#petsBtnP')).toBeHidden(); await expect(page.locator('#jumpBtnP')).toBeHidden(); expect(await page.locator('#mapBtnP').getAttribute('data-sub')).toBe('Another ride, another track');
+  expect(await big(page)).toEqual(['resumeBtn', 'restartBtn', 'mapBtnP', 'resetKartBtn', 'settingsBtn', 'howBtn', 'titleBtnP']); expect(await spots(), 'a race: every key where a level has it').toEqual(at); await expect(page.locator('#petsBtnP')).toBeHidden(); await expect(page.locator('#jumpBtnP')).toBeHidden(); expect(await page.locator('#mapBtnP').getAttribute('data-sub')).toBe('Another ride, another track');
   await page.locator('#titleBtnP').click(); await expect(page.locator('#titleBtnP')).toHaveText(/^Sure\? (Tap|Press) (again|to (restart|leave))$/); await page.waitForTimeout(400); await page.locator('#titleBtnP').click(); await expect(page.locator('.homescr')).toBeVisible();
   await page.evaluate(() => (window as any).__k11.smash.start({ arena: 0, players: [{ who: 'kinan' }, { who: 'mom', cpu: true }] })); await page.waitForTimeout(400); await page.locator('#menuBtn').click();
-  expect(await big(page)).toEqual(['resumeBtn', 'restartBtn', 'movesBtn', 'mapBtnP', 'settingsBtn', 'howBtn', 'titleBtnP']); await expect(page.locator('#resetKartBtn')).toBeHidden();
+  expect(await big(page)).toEqual(['resumeBtn', 'restartBtn', 'mapBtnP', 'movesBtn', 'settingsBtn', 'howBtn', 'titleBtnP']); expect(await spots(), 'a fight too').toEqual(at); await expect(page.locator('#resetKartBtn')).toBeHidden();
 });
 
 test('leaving a level before its first flag asks once, starting over always does', async ({ page }) => {
@@ -72,7 +72,7 @@ test('leaving goes where the button says: another ride, another fighter; a page 
   await leave(); await expect(page.locator('#kGo')).toBeVisible(); await page.keyboard.press('Escape'); await expect(page.locator('.htitle')).toHaveText('Family Kart');
   await page.locator('#titleBrawl').click(); await page.waitForTimeout(250); await page.locator('#smCpu').click(); await page.locator('#smGo').click(); await expect(page.locator('#stage')).toBeVisible(); await page.waitForTimeout(400); await leave(); await expect(page.locator('#smGo')).toBeVisible();
   await page.evaluate(() => (window as any).__k11.worldMap()); await page.waitForFunction(() => { const s = (window as any).__k11.mapState(); return s.mounted && !s.busy; });
-  for (const [b, q] of [['#petsBtnP', '.petgrid'], ['#shopBtn', '.shoptabs'], ['#roomBtn', '#roomCv']]) { if (!(await page.locator('#menu').isVisible())) await page.locator('#menuBtn').click(); if (b === '#roomBtn') await page.locator('#moreBtn').click(); await page.locator(b).click(); await expect(page.locator(q)).toBeVisible(); await page.keyboard.press('Escape'); await expect(page.locator('#resumeBtn')).toBeVisible(); await expect(page.locator('#owHost .km-canvas')).toBeVisible(); }
+  for (const [b, q] of [['#petsBtnP', '.petgrid'], ['#shopBtn', '.shoptabs']]) { if (!(await page.locator('#menu').isVisible())) await page.locator('#menuBtn').click(); await page.locator(b).click(); await expect(page.locator(q)).toBeVisible(); await page.keyboard.press('Escape'); await expect(page.locator('#resumeBtn')).toBeVisible(); await expect(page.locator('#owHost .km-canvas')).toBeVisible(); }
 });
 
 test('small phones: all five riders and what they are good at on the first page, nothing out of its card; more games than fit show an arrow', async ({ browser }) => {
@@ -148,10 +148,10 @@ test('somebody new in the shop: every thing of a shelf on one page, no empty sec
 
 test('MENU while he builds a level: Resume and My levels, which leads to his levels, with this one among them', async ({ browser }) => {
   for (const [w, h] of [[844, 390], [390, 844], [1366, 768]]) { const { c, page } = await phone(browser, w, h); await page.waitForFunction(() => !!(window as any).KV_BUILDER); await page.evaluate(() => { (window as any).__k11.builder.make('short'); }); await expect(page.locator('#btools')).toBeVisible(); await page.keyboard.press('Escape');
-    expect(await big(page)).toEqual(['resumeBtn', 'mapBtnP', 'settingsBtn', 'titleBtnP']); await expect(page.locator('#mapBtnP')).toHaveText('My levels'); await page.locator('#resumeBtn').click(); await expect(page.locator('#btools')).toBeVisible(); await page.keyboard.press('Escape'); await page.locator('#mapBtnP').click();
+    expect(await big(page)).toEqual(['resumeBtn', 'mapBtnP', 'settingsBtn', 'titleBtnP']); await page.locator('#resumeBtn').click(); await page.locator('#bTourSkip').click(); await page.waitForTimeout(450); await page.locator('#bTourSkip').click(); /* (it asks once) */ await expect(page.locator('#bTourSkip')).toHaveCount(0); await page.keyboard.press('Escape'); expect(await big(page)).toEqual(['resumeBtn', 'mapBtnP', 'settingsBtn', 'howBtn', 'titleBtnP']); await page.locator('#howBtn').click(); await expect(page.locator('#menu')).toBeHidden(); await expect(page.locator('#btools .btour')).toContainText('Bricks'); await page.keyboard.press('Escape'); await expect(page.locator('#mapBtnP')).toHaveText('My levels'); await page.locator('#resumeBtn').click(); await expect(page.locator('#btools')).toBeVisible(); await page.keyboard.press('Escape'); await page.locator('#mapBtnP').click();
     await expect(page.locator('.bcard:not(.bcnew)')).toHaveCount(1); await expect(page.locator('#menu')).toBeHidden(); await expect(page.locator('#btools')).toBeHidden(); await page.locator('#navGames').click(); await expect(page.locator('.homescr')).toBeVisible();
     /* and afterwards the map's menu and a level's are their usual selves */
-    await level(page); await page.locator('#menuBtn').click(); expect(await big(page)).toEqual(['resumeBtn', 'restartBtn', 'mapBtnP', 'shopBtn', 'settingsBtn', 'moreBtn', 'titleBtnP']); await expect(page.locator('#mapBtnP')).toHaveText('World map'); await c.close(); }
+    await level(page); await page.locator('#menuBtn').click(); expect(await big(page)).toEqual(['resumeBtn', 'restartBtn', 'mapBtnP', 'shopBtn', 'settingsBtn', 'howBtn', 'titleBtnP']); await expect(page.locator('#howBtn')).toHaveText('How to play'); await expect(page.locator('#mapBtnP')).toHaveText('World map'); await c.close(); }
 });
 
 test('every game has its own big picture, its sign and its card, and all of them arrive', async ({ browser }) => {
@@ -162,7 +162,7 @@ test('every game has its own big picture, its sign and its card, and all of them
 });
 
 test('one world open: Levels shows its levels at once, and Back is one step', async ({ page }) => {
-  await boot(page); await level(page); await page.keyboard.press('Escape'); await page.locator('#moreBtn').click(); await page.locator('#jumpBtnP').click(); await expect(page.locator('.jlevel')).toHaveCount(4); await page.locator('#jumpBack').click(); await expect(page.locator('#moreBack')).toBeVisible(); await page.locator('#moreBack').click(); await expect(page.locator('#resumeBtn')).toBeVisible();
+  await boot(page); await page.evaluate(() => (window as any).__k11.worldMap()); await page.waitForFunction(() => { const s = (window as any).__k11.mapState(); return s.mounted && !s.busy; }); await page.locator('#menuBtn').click(); await page.locator('#jumpBtnP').click(); await expect(page.locator('.jlevel')).toHaveCount(4); await page.locator('#jumpBack').click(); await expect(page.locator('#resumeBtn')).toBeVisible();
 });
 
 test('a pet he has not found yet: a tap says where it hides', async ({ page }) => {

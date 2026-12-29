@@ -97,7 +97,7 @@ for (const size of SIZES) {
     await check('the bar', '#navBar', 5);
     /* the map has THE MENU with everything on it */
     await tap('#startBtn'); await page.waitForFunction(() => { const s = (window as any).__k11.mapState(); return s.mounted && !s.busy; });
-    await tap('#menuBtn'); await check('menu', '#menu', 8); await corners('menu'); await tap('#moreBtn'); await check('menu, more', '#menu', 3); await corners('menu, more'); await tap('#moreBack');
+    await tap('#menuBtn'); await check('menu', '#menu', 8); await corners('menu');
     await tap('#settingsBtn');
     const tabs = await page.locator('#setTabs .settab:visible').count();
     if (tabs) for (const k of ['game', 'sound', 'picture', 'save']) { await tap(`.settab[data-tab="${k}"]`); await check('settings, ' + k, '#menu', 3); }
@@ -139,7 +139,7 @@ test('arrow keys walk the menu, Enter opens, Escape goes back, and the focus can
   await page.keyboard.press('ArrowRight'); expect(await at()).toBe('petsBtnP');
   await page.keyboard.press('ArrowLeft'); await page.keyboard.press('ArrowLeft'); expect(await at()).toBe('jumpBtnP');
   await page.keyboard.press('ArrowDown'); expect(await at()).toBe('settingsBtn');
-  await page.keyboard.press('ArrowRight'); expect(await at()).toBe('moreBtn'); await page.keyboard.press('ArrowLeft'); expect(await at()).toBe('settingsBtn');
+  await page.keyboard.press('ArrowRight'); expect(await at()).toBe('howBtn'); await page.keyboard.press('ArrowLeft'); expect(await at()).toBe('settingsBtn');
   expect(await page.evaluate(() => { const s = getComputedStyle(document.activeElement as Element); return s.outlineStyle === 'solid' && parseFloat(s.outlineWidth) >= 3; })).toBe(true);
   await page.keyboard.press('Enter'); await expect(page.locator('#menuSettings')).toBeVisible();   /* (also while someone on the map is still talking: the key is the menu's) */
   /* on a slider ◀ ▶ change it; ▲ ▼ move on */

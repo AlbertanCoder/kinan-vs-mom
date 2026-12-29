@@ -777,6 +777,11 @@ const BTOUR = [
 ];
 function bCount(v) { let n = 0; for (const x of G.builder.g) if (x === v) n++; return n; }
 function bTiles() { let n = 0; for (const x of G.builder.g) if (x) n++; return n; }
+/* MENU, Show me how: the guide of the first level, on the level he is building (it points at the Easy tools, so they stand there while it talks) */
+function guide() {
+  const B = G.builder; if (!B || B.tour) return; const b = B.b; if (b.view === 'power') b.view = undefined;
+  MK.stop(); bPanelClose(); B.pick = null; B.sel = null; B.pair = null; B.tool = 'ground'; B.tour = { step: 0, n: 0, c0: b.candles.length, f0: b.foes.length }; builderToolbar(); bTourCheck();
+}
 function bTourCheck() {
   const B = G.builder;
   if (!B || !B.tour || !tourSteps(B)[B.tour.step].done(B, B.tour)) return;
@@ -1713,5 +1718,5 @@ function lessonWon(b) {
   document.head.appendChild(s);
 })();
 
-return { picSize, shut, boss: BO, makers: MK, rules: RL, worlds: WD, party: PT, films: FM, keep: KP, bossArena: BO.arena, bind: bindBuilder, builderMenu, editBuild, updateBuilder, drawBuilder, lessonWon, lessonStart, LESSONS, lessonSteps: () => LESSON_STEPS, makersShut: (as) => { bookMake(as); const l = Object.keys(MAKER_AT).filter((k) => !xOpen(k)); bookMake(); return l; }, builderToolbar, bClampCam, newBuild, copyStage };
+return { picSize, shut, boss: BO, makers: MK, rules: RL, worlds: WD, party: PT, films: FM, keep: KP, bossArena: BO.arena, bind: bindBuilder, builderMenu, editBuild, updateBuilder, drawBuilder, lessonWon, lessonStart, guide, LESSONS, lessonSteps: () => LESSON_STEPS, makersShut: (as) => { bookMake(as); const l = Object.keys(MAKER_AT).filter((k) => !xOpen(k)); bookMake(); return l; }, builderToolbar, bClampCam, newBuild, copyStage };
 };
