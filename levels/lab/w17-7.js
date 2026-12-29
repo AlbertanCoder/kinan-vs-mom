@@ -35,7 +35,7 @@
       candles: C, tiles: { gift: [[57, -5], [121, -6, 'gold']] }, goldenCandle: { col: 121, row: -6 },
       moon: {
         mars: true, ring: false,
-        same: { cues: 356, at: [3, 11], met: true, len: 320, devils: [[48, 54, 5, 0.8]], hints: [[34, 46, 23, 500], [72, 96, 24, 700], [104, 125, 20, 700], [135, 151, 21, 1500], [156, 169, 23, 700], [184, 200, 28, 600], [214, 231, 29, 700], [242, 258, 30, 700], [276, 292, 22, 700]] },
+        same: { cues: 356, at: [3, 11], met: true, len: 320, devils: [[48, 54, 5, 0.8]], hints: [[34, 46, 23, 500], [72, 96, 24, 700], [104, 125, 20, 700], [135, 151, 21, 1500], [156, 169, 23, 700], [184, 200, 28, 600], [214, 231, 29, 700], [242, 258, 30, 700], [276, 292, 22, 1500]] },
         twin: { born: 19, doors: [[86, 80, 91, 97, 8, 11, 11]], pic: [37, 11], kite: [106, 5], still: [284, 291, -41, -38, -38],
           well: { c: [135, 150], y0: 2, top: -24, lid: -22, hatch: 146, last: -10 },
           tip: { from: 153, zones: [[153, 168, 'gust'], [182, 199, 'kick'], [213, 230, 'kick'], [236, 257, 'tock']], beds: [[169, 181, -19], [200, 212, -19]], pics: [[191, -25, 'kick'], [216, -25, 'ride'], [243, -34, 'tock']] } },
@@ -45,9 +45,9 @@
       talk: [
         [9, 'DAD', 'Windy.', 0.9],
         [73, 'ANNIE', 'A door for three. Who\'s been standing where?', 2.2],
-        [99, 'GRANDPA', '... NACHO cheese. Three out of ten. You rushed it.', 2.6],
-        [101, 'DAD', 'That\'s from the MOON!', 1.4],
-        [103, 'KINAN', 'He\'s right, though.', 1.3],
+        [90, 'GRANDPA', '... NACHO cheese. Three out of ten. You rushed it.', 2.6],
+        [93, 'DAD', 'That\'s from the MOON!', 1.4],
+        [95, 'KINAN', 'He\'s right, though.', 1.3],
         [126, 'KINAN', 'Grandpa, what DO you call him? The boy?', 2],
         [128, 'MOM', 'One thing at a time, sweetheart.', 1.6],
         [396, 'THE OTHER ONE', 'SAME.', 1.2, 'now'],

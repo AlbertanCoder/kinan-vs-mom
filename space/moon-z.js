@@ -2601,7 +2601,7 @@
   /* a copy of a copy of a copy */
   function kiteTick(M, W, S, P) {
     const K = W.kite, H = W.hh; const tip = W.tip && W.tip.st, kb = W.kb || BEAT; if (W.st === 2 && S.met && !S.lost && !tip) { H.push([W.x, W.f, W.g, W.face]); while (H.length > kb * (K.L.length + 1) + 2) H.shift(); }
-    if (!K.st && W.st === 2 && P.x > K.x && P.onGround && !P.dead && (!B.line() || P.x > K.x + 9 * T)) { K.st = 1; K.t = 0; B.AudioSys.noise && B.AudioSys.noise(2, { filter: 'bandpass', freq: 460, vol: 0.12 }); B.shake(2); }
+    if (!K.st && W.st === 2 && P.x > K.x && P.onGround && !P.dead && (!B.line() || P.x > K.x + 5 * T)) { K.st = 1; K.t = 0; B.AudioSys.noise && B.AudioSys.noise(2, { filter: 'bandpass', freq: 460, vol: 0.12 }); B.shake(2); }
     if (!K.st || W.st !== 2) return; K.t++;
     if (!tip) for (const q of K.L) { const r = H[Math.max(0, H.length - 1 - kb * (q.i + 1))]; if (!r) continue; if (Math.abs(r[1] - q.f) > 50 && q.a > 0.5) for (let i = 0; i < 6; i++) B.part(r[0] + i * 4 - 10, r[1] - q.up + 8, { vx: (i - 2.5) * 0.4, vy: -0.4, g: 0, life: 22, size: 2, color: '#f4ecf8' });
       if (!r[2] && q.g) { q.sq = 8; q.hop = 1; if (q.a > 0.9 && seen(q.x, 1)) B.AudioSys.tone([523, 587, 659, 784, 880][q.i], 0.09, { type: 'triangle', vol: 0.035, slide: 120 }); } if (r[2] && !q.g) { q.sq = 6; q.hop = 0; } if (q.sq > 0) q.sq--; q.vx = r[0] - q.x; q.x = r[0]; q.f = r[1]; q.g = r[2]; q.face = r[3];
