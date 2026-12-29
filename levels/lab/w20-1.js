@@ -37,14 +37,14 @@
   /* the owl who is hiding something: a bit of light comes out from under its wing */
   var thief = function (M, x, y) { var o = F.thing(M, 'owl', x, y, { mute: 1, v: 0, pose: 'back' }); o.on = function () { M.s.go.push({ o: o, t: 0 }); }; M.s.thief.push(o); };
   F.level('20-1', {
-    init: function (M) { M.s = { go: [], thief: [], st: 0, t: 0, caught: 0 }; thief(M, 7.2 * T, 12 * T); thief(M, 66 * T, 8 * T); thief(M, 116 * T, -7 * T); thief(M, 192.5 * T, -1 * T); },
+    init: function (M) { M.s = { go: [], thief: [], st: 0, t: 0, caught: 0 }; thief(M, 7.2 * T, 12 * T); thief(M, 71 * T, 8 * T); thief(M, 116 * T, -7 * T); thief(M, 192.5 * T, -1 * T); },
     pre: function (M) {
       var S = M.s, B = F.B, P = B.P, X = (P.x + 5) / T, Q = M.same; S.t++;
       if (S.st === 0 && X > 12.1) { S.st = 1; S.t = 0; F.soon(0, 1); F.tone(120, 0.12, 'triangle', 0.08, 90); B.dust(P.x + 12, P.y + 8, 3, 'rgba(200,215,255,.6)'); }
-      if (S.st === 1 && M.asleep) { if (S.t === 170 || S.t === 200 || S.t === 245) { F.say(P.x + 5, P.y - 12, 'Click.', '#a8b8e4', 26, 10); F.tone(1400, 0.03, 'square', 0.03); S.click = 4; } if (S.t === 270) F.soon(2); }
+      if (S.st === 1 && M.asleep) { if (S.t === 130 || S.t === 158 || S.t === 200) { F.say(P.x + 5, P.y - 12, 'Click.', '#a8b8e4', 26, 10); F.tone(1400, 0.03, 'square', 0.03); S.click = 4; } if (S.t === 215) F.soon(2); }
       if (S.click > 0) S.click--;
       if (S.st < 2 && !M.asleep) { S.st = 2; S.t = 0; M.cq = []; M.said[1] = M.said[2] = 1; }
-      if (S.st === 2 && S.t === 46) { F.soon(3); if (X > 9) F.soon(4); }
+      if (S.st === 2 && S.t === 40) { F.say(P.x + 5, P.y - 24, 'WHOA.', '#fffbe0', 110, 18); M.said[3] = 1; } if (S.st === 2 && S.t === 110 && X > 9) F.soon(4);
       /* the snow comes off, and there are steps on the chimney */
       if (S.st === 2 && !S.open && S.t > 26) { S.open = 1; for (var k = 10; k < 13; k++) { B.L.g[(9 + (B.L.up | 0)) * B.L.w + k] = 7; B.dust(k * T + 8, 9 * T, 4, 'rgba(255,255,255,.9)'); } F.redraw(M, 9, 13); F.tone(180, 0.2, 'triangle', 0.06, 120); }
       /* the owls that shuffle off */
@@ -69,7 +69,7 @@
       S.thief.forEach(function (o) { if (o.x > 0 && F.seen(o.x, 10)) { var u = Math.sin(B.frame / 20) * 0.1; B.glowDisc(Math.round(o.x - ox + 9), o.y - 8, 10, 'rgba(255,220,120,.9)', (o.lit ? 0.75 : 0.28) + u); } });
       if (S.caught === 1) { var Q = M.same; g.drawImage(F.garment(2), Math.round(Q.x - ox - 10), Math.round(Q.f - 26 - (Q.up || 0)), 20, 20); }
     },
-    over: function (M, g, ox) { var P = F.B.P, S = M.s; if (M.asleep && S.st === 1 && S.t > 290 && P.onGround) F.keyTag(g, P.x + 5 - ox, P.y - 26, 'then ▼', 'JUMP'); if (S.near && !S.edge && P.onGround && M.idle > 80) F.keyTag(g, P.x + 5 - ox, P.y - 26, 'then ▼', 'JUMP'); },
+    over: function (M, g, ox) { var P = F.B.P, S = M.s; if (M.asleep && S.st === 1 && S.t > 235 && P.onGround) F.keyTag(g, P.x + 5 - ox, P.y - 26, 'then ▼', 'JUMP'); if (S.near && !S.edge && P.onGround && M.idle > 80) F.keyTag(g, P.x + 5 - ox, P.y - 26, 'then ▼', 'JUMP'); },
     look: function (M) { return { s: { st: M.s.st, caught: M.s.caught, edge: M.s.edge, back: M.s.back, gold: M.s.gold } }; }
   });
   KinanLevels.register({
@@ -86,7 +86,7 @@
         facades: [[75, 6, 81], [87, 2, 92], [97, -7, 104], [106, -12, 111], [113, -19, 123], [126, -15, 133], [135, -12, 142], [144, -9, 151], [153, -6, 160], [162, -3, 169]],
         hidden: [[77, 9, 79, 'gutter'], [88, 5, 90, 'gutter'], [100, 1, 103, 'gutter'], [97, -2, 99, 'plank'], [101, -5, 103, 'gutter'], [107, -10, 109, 'plank'], [102, -13, 105, 'gutter'], [108, -16, 110, 'plank'], [114, -18, 117, 'gutter'], [120, -18, 123, 'gutter']],
         shelves: [[127, -14, 133, 'awning'], [136, -11, 142, 'awning'], [145, -8, 151, 'awning'], [154, -5, 160, 'awning'], [163, -2, 169, 'awning']],
-        finds: [['lid', 3, 11], ['pots', 21, 11], ['snowman', 23, 11], ['dish', 57, 10], ['skylight', 60, 10], ['antenna', 64, 7], ['owl', 68, 7], ['owl', 70, 7], ['birdhouse', 55, 10], ['wash', 112, -8, { cols: 7, v: 3 }], ['vane', 119, -8], ['antenna', 107, -8], ['skylight', 176, 1], ['snowman', 180, 1], ['lights', 185, 1, { cols: 8 }], ['boots', 188, 1], ['bucket', 62, 7]],
+        finds: [['lid', 3, 11], ['pots', 21, 11], ['snowman', 23, 11], ['bump', 57, 10, { v: 4, on: function (M, o) { F.say(o.x, o.y - 30, 'Five more minutes...', '#ffd0e0', 100); } }], ['skylight', 60, 10], ['antenna', 63, 7], ['owl', 67, 7], ['owl', 69, 7, { v: 1 }], ['birdhouse', 55, 10], ['wash', 112, -8, { cols: 7, v: 3 }], ['vane', 119, -8], ['antenna', 107, -8], ['skylight', 176, 1], ['snowman', 180, 1], ['lights', 185, 1, { cols: 8 }], ['boots', 188, 1]],
         yellow: { col: 120, row: -19, from: 99, to: 226, text: 'I found one sock. It says the other one\'s still looking.' },
         hints: [[25, 52, 5], [72, 105, 5]]
       },

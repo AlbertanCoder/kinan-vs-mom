@@ -77,7 +77,7 @@
       if (S.top && !Q.stay && X < 82) M.call = 0;
       /* E: the basket. It needs one from each side */
       var K = S.bk; K.dip = (K.dip || 0) * 0.86; if (X > 82 && Y < 4 && !S.sign && P.onGround) { S.sign = 1; F.soon(8); }
-      M.call = M.call || (X > 100 && Q.stay && K.st === 0) ? 1 : 0; if (K.st === 0) K.in = P.rideM === K.m && P.onGround;
+      M.call = M.call || (X > 100 && Q.stay && K.st === 0) ? 1 : 0; if (Q.on || S.hop) M.call = 0; if (K.st === 0) K.in = P.rideM === K.m && P.onGround;
       if (K.st === 0) {
         K.y = 3 * T + Math.sin(S.t / 40) * 2; if (K.in && !K.was) K.dip = 5; K.was = K.in; var sm = Q.on === K.m;
         if (K.in && sm) { K.st = 1; K.t = 0; K.m.home = 1; F.say(K.x, K.y - 50, 'DING!', '#ffe27a', 60, 16); F.tone(1047, 0.8, 'sine', 0.1); F.tone(1568, 0.8, 'sine', 0.06); B.confetti(); M.canStay = false; F.soon(9); K.tip = 0; }
@@ -106,7 +106,7 @@
     /* on the pedal he sits right in the middle */
     stay: function (M, Q) { var S = M.s; S.ped.forEach(function (o) { if (Math.abs(o.x - Q.x) < 40 && Math.abs(o.y - Q.f) < 10) Q.x = o.x; }); if (Math.abs(Q.x - S.mat) < 44 && Math.abs(Q.f - 2 * T) < 6) Q.x = S.mat; if (!M.said[1]) F.soon(1, 2, 3); },
     come: function (M, Q) {
-      var S = M.s, P = F.B.P, X = (P.x + 5) / T; if (S.hop) return true;
+      var S = M.s, P = F.B.P, X = (P.x + 5) / T; if (S.hop || Q.on) return true;
       if (S.bk.st === 0 && Math.abs(Q.x - S.mat) < 30 && X > 90 && Q.f < 4 * T) { S.hop = { t: 0, x0: Q.x, f0: Q.f }; F.say(P.x + 5, P.y - 16, 'COME!', '#fffbe0', 40); F.tone(440, 0.1, 'triangle', 0.06, 720); return true; }
       if (!F.beside(M) && !S.top) { F.say(P.x + 5, P.y - 16, 'SAME?', '#8fe8ff', 40); F.tone(300, 0.1, 'square', 0.02); return true; }
       return false;
