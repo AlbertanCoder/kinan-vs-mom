@@ -64,3 +64,4 @@ What was done about each, as a rule for every page and not one by one:
 - An empty list is one card that says what goes there, with its button on it.
 - Locked stages and tracks show their own picture in the dark. Back turns the page round first.
 - `app/tests/e2e/menu-deeper.spec.ts` checks 19 of the deeper pages on five screen sizes.
+- The how-to films use the same cream card, the same sheet at the end and a drawn hand. Two of them (a race track, a brawl stage) still pressed buttons from before the editor had pages: fixed.
