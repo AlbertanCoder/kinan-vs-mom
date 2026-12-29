@@ -19,8 +19,7 @@
     ['KINAN', 'That\'s you.', 1.2],
     ['SAME', 'SAME?', 0.7],
     ['KINAN', 'Well. Nearly. You could be his little brother.', 2.2],
-    ['KINAN', 'There\'s one more wheel on every one.', 1.8],
-    ['KINAN', 'He\'d be BIG by now.', 2.2]
+    ['KINAN', 'There\'s one more wheel on every one.', 1.8]
   ]);
 
   /* ---- CRAYON. Never quite straight, never quite full ---- */
@@ -158,7 +157,7 @@
   function finish(M, S, P) {
     const k = S.k, b = B(); S.et++; const t = S.et; if (S.e === 1) {
       P.x = Math.min(P.x, LAST - 92); if (P.x < LAST - 92 && P.onGround) P.x = Math.min(LAST - 92, P.x + 2.4); const tx = LAST + 8 + long(12) / 2, ty = 139; if (t < 70) { k.x += clamp((LAST - 40 - k.x) * 0.12, -4, 4); k.rot += 2; } else { const u = sm((t - 70) / 50); k.in = u; if (k.x0 == null) { k.x0 = k.x; F.tone(660, 0.5, 'triangle', 0.06, 990); } k.x = k.x0 + (tx - k.x0) * u; k.y = 12 * T + (ty - 12 * T) * u - Math.sin(u * 3.14) * 26; }
-      if (t === 150) F.soon(3, 4); if (t > 190 && !M.cq.length && !b.line()) { S.e = 2; S.et = 0; k.up = 1; F.tone(523, 0.3, 'triangle', 0.05); }
+      if (t === 150) F.soon(3); if (t > 190 && !M.cq.length && !b.line()) { S.e = 2; S.et = 0; k.up = 1; F.tone(523, 0.3, 'triangle', 0.05); }
     } else if (S.e === 2) {
       P.x = LAST - 92; P.vx = 0; P.face = 1; b.input.jumpBuf = 0; S.dim = sm(t / 110) * (1 - sm((t - 350) / 60)); if (t === 60) { S.hand = 1; F.tone(587, 0.3, 'triangle', 0.05); } if (t === 60 + 81) { S.hand2 = 1; F.tone(659, 0.3, 'triangle', 0.05); if (M.same) M.same.heart = 50; }
       if (t === 350) F.tone(262, 1.6, 'triangle', 0.05, 392); if (t > 412) { S.e = 3; S.hand = S.hand2 = 0; }

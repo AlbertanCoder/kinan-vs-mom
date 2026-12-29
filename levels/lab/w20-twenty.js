@@ -451,7 +451,7 @@
     pre: function (M) {
       var S = M.s, P = B.P, I = B.input, s = STEPS[S.st], o, k, i, q, done; M.notes.length = 0; if (M.t % 20 === 1) F.music(false); for (i of B.pets()) { i.x = P.x; i.vx = 0; if (i.pb) { i.pb.cool = 9; i.pb.safe = null; } } S.t++;
       for (q of S.cl.concat([S.pim, S.gl, S.ki, S.sm])) if (q.v || q.y) { q.y += q.v; q.v -= 0.34; if (q.y <= 0) { q.y = 0; q.v = 0; } } if (S.ljump > 0) S.ljump--; if (S.shake > 0) S.shake--; if (S.snow > 0) S.snow--; if (S.beam > 0) S.beam--; for (q of S.words) q.t++; S.words = S.words.filter(function (w) { return w.t < w.n; }); if (S.pim.nod == null) S.pim.nod = 0;
-      if (!s) { css(true, false); if (!S.over) { S.over = 1; S.fade = 1; if (B.filmOver) B.filmOver(); if (B.L.goal) { B.L.goal.x = 0; B.L.goal.tx = 0; } } return; }
+      if (!s) { css(true, false); if (!S.over) { S.over = 1; S.fade = 1; if (B.filmOver) B.filmOver(); else if (B.L.goal) { B.L.goal.x = 0; B.L.goal.tx = 0; } } return; }
       o = s[2]; k = S.k++; var play = typeof s[0] === 'string'; css(true, play && S.fade < 0.6);
       if (s[0] !== 'HOME') { if (I.jumpBuf > 0 && !S.press) S.press = 1; I.jumpBuf = 0; P.x = 60 * T; P.vx = 0; if (I.down) I.down = false; }
       if (s[0] === 'WALK') { S.press = 0; done = walkTick(M, S); S.ki.f = -1; } else if (s[0] === 'HAND') done = handTick(M, S); else if (s[0] === 'HOME') done = homeTick(M, S);

@@ -49,7 +49,7 @@ const NYE_FILES = ['paint', 'rooms', 'look1', 'look2', 'look3', 'look4', 'look5'
 const SPACE_FILES = ['map', 'moon-a', 'moon-b', 'moon-c', 'moon-d', 'moon-f', 'moon-g', 'moon-h', 'moon-z', 'moon-n', 'moon-q'].map((f) => './space/' + f + '.js')
   .concat([16, 17, 18].flatMap((w) => ['1', '2', '3', '4', 'fort', '5', '6', '7', '8', 'castle', 'secret'].concat(w > 16 ? ['turn'] : [])
     .map((k) => './levels/lab/w' + w + '-' + k + '.js')))
-  .concat(['19-start', '19-1', '19-2', '19-3', '19-4', '19-fort', '19-5', '19-6', '19-7', '19-secret', '19-8', '19-castle', '20-1', '20-2'].map((k) => './levels/lab/w' + k + '.js'));
+  .concat(['19-start', '19-1', '19-2', '19-3', '19-4', '19-fort', '19-5', '19-6', '19-7', '19-secret', '19-8', '19-castle', '20-start', '20-1', '20-2', '20-3', '20-4', '20-fort', '20-5', '20-6', '20-7', '20-secret', '20-8', '20-castle', '20-hello', '20-wait', '20-road', '20-twenty', '20-turn'].map((k) => './levels/lab/w' + k + '.js'));
 const ASSETS = [
   './',
   './index.html',
