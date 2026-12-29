@@ -475,6 +475,8 @@ html.sideways.kartpad .pad .acts button.gasb{width:clamp(66px,10.6vmin,94px);hei
 html.kartpad.autogas .pad .acts .gasb{display:none}html.kartpad.autogas .pad .acts{grid-template-columns:1fr 1.3fr}html.kartpad.autogas .pad .acts .spec{grid-column:1;grid-row:1}html.kartpad.autogas .pad .acts .pow{grid-column:2;grid-row:1}html.kartpad.autogas .pad .acts .brakeb{grid-column:1;grid-row:2}html.kartpad.autogas .pad .acts .jump{grid-column:2;grid-row:2;font-size:18px}
 html.kartpad .pad .acts button:is(.pow,.spec):disabled{opacity:.88!important;color:#eef2ff;background:#2c3468;filter:none}html.sideways.kartpad.autogas .pad .acts{grid-template-columns:auto auto}html.sideways.kartpad.autogas .pad .acts button.jump{width:clamp(72px,11.6vmin,100px);height:clamp(72px,11.6vmin,100px);font-size:16px}html.sideways.kartpad.autogas .pad .acts button:not(.held):not(.goon){opacity:.6}
 html.sideways .pad button.held{opacity:1}
+/* something to use: the button is as solid and bright as it gets (2026-12-29: it was see-through, and a child didn't see that he had something) */
+html.kartpad .pad .acts button:is(.pow,.spec):not(:disabled){opacity:1!important;font-size:22px!important;background:#ffd23f;color:#1b1220;border:3px solid #fff;box-shadow:0 0 0 3px #1b1220,0 0 16px 4px rgba(255,210,63,.75);filter:none}html.kartpad .pad .acts button.pow:not(:disabled){background:#ff6fae;box-shadow:0 0 0 3px #1b1220,0 0 16px 4px rgba(255,111,174,.75)}html.kartpad .pad .acts button:is(.pow,.spec):not(:disabled).held{filter:brightness(1.15)}
 html.sideways .keys,html.sideways .rotatehint,html.sideways .mobilefoot{display:none}
 /* story boxes float above the button row so no button covers the words or the ▶ */
 html.sideways .dialog{font-size:clamp(13px,1.6vw,17px);padding:5px 24px 5px 6px;min-height:40px;bottom:calc(clamp(66px,10.5vmin,96px) + 8px)}
@@ -1285,7 +1287,7 @@ html.menus .screen.win:not(.scened):not(.owmode){background:var(--panel) url("da
 .lapnums{display:flex;gap:7px;align-items:center;flex:none}.lapnum{position:relative;flex:0 1 46px;width:46px;min-width:33px;height:44px;padding:0;border:3px solid #1b1220;border-radius:9px;background:#fff8e8;color:#2b1d14;font:700 19px/1 inherit;font-family:inherit;cursor:pointer}.lapnum.on{background:#a5281f;color:#fff}.lapnum:disabled{opacity:.5;cursor:default;font-size:15px}.lapnum i{position:absolute;right:-7px;top:-9px;font-style:normal;font-size:17px}.lapmore{flex:1 1 0;min-width:0;font-size:12px;color:#8a6a4a;line-height:1.15}
 .laprace{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:4px;overflow:hidden}.laprace small{font-size:12.5px;color:#8a6a4a}.laprace h2{margin:0;font-size:25px;line-height:1;color:#2b1d14}.laprace p{font-size:15px;line-height:1.2}.lapbest{color:#2f7d45;font-weight:700}
 .lapriv{display:flex;gap:9px;align-items:flex-end;margin-top:auto}.lapriv>span{font-size:12px;color:#8a6a4a;align-self:center}.lapriv figure{margin:0;min-width:0;flex:0 1 auto;display:grid;justify-items:center;gap:1px}.lapriv img{max-width:100%;width:54px;height:42px;image-rendering:pixelated;object-fit:contain;background:#ead7b4;border:2px solid #1b1220;border-radius:8px}.lapriv figcaption{font-size:11.5px;font-weight:700}
-.lapgo.btn{flex:none;width:100%;min-height:50px;font-size:21px;margin:0}
+.lapend{display:flex;gap:8px;flex:none}.lapgo.btn{flex:1 1 0;min-width:0;min-height:50px;font-size:21px;margin:0}.lapgo.btn{white-space:nowrap}.lapgo.btn small{display:block;font-size:12px;line-height:1}.laplvl.btn{flex:0 0 auto;min-width:94px;min-height:50px;margin:0;padding:3px 10px 6px;font-size:17px;line-height:1.05;color:#f4e6d2;background:#5a4030;border-color:#1b1220}.laplvl.btn small{display:block;font:600 11.5px/1.2 inherit;font-family:inherit;color:#e8cfa6}
 .lapbars{display:grid;grid-template-columns:1fr 1fr;gap:3px 12px;flex:none;font-size:12.5px;font-weight:700}.lapbars span{display:grid;grid-template-columns:58px 1fr;align-items:center;gap:5px}.lapbars i{position:relative;height:10px;border:2px solid #1b1220;border-radius:6px;background:#e0cba4;overflow:hidden}.lapbars b{position:absolute;left:0;top:0;bottom:0;background:#d8432f}.lapbars u{position:absolute;top:0;bottom:0;background:#3fae57}
 .lapparts,.lapcars{flex:1 1 0;min-height:0;display:grid;grid-auto-rows:minmax(0,1fr);gap:6px}.lappart,.lapcar{display:flex;align-items:center;gap:8px;min-height:0;padding:3px 7px 3px 10px;border:2px solid #cfb489;border-radius:9px;background:#fff8e8;overflow:hidden}.lappart>div,.lapcar>div{flex:1 1 0;min-width:0;display:grid;line-height:1.12}.lappart small{font-size:12px;color:#8a6a4a}.lappart small span{color:#d8432f;letter-spacing:1px}.lappart b,.lapcar b{font-size:15.5px}.lappart em,.lapcar em{font-style:normal;font-size:12.5px;color:#6b4a2f}
 .lapbody .lapbuy,.lapcar .btn{margin:0;min-height:40px;padding:3px 10px;font-size:15.5px;min-width:76px;color:#f4e6d2;background:#5a4030;border-color:#1b1220;white-space:nowrap}.lapbody .lapbuy.go,.lapcar .btn.go{background:#f6c445;color:#241a05}.lapfull{font-size:22px;color:#2f7d45;padding:0 16px}
@@ -1303,7 +1305,7 @@ html.menus .screen.win:not(.scened):not(.owmode){background:var(--panel) url("da
 /* upright and small, or lying down and small: who races stands beside the name of the race, not in a row of its own */
 @media (max-width:420px) and (max-height:720px){.lappart b{white-space:normal}.lapmore{display:none}#lapFilm{margin-left:auto}.laprace{position:relative}.laprace h2{min-height:33px;padding-right:118px;font-size:20px;display:flex;align-items:center}.lapriv{position:absolute;right:0;top:0;gap:3px;margin:0}.lapriv>span{display:none}.lapriv img{width:36px;height:31px}}
 @media (max-height:500px) and (max-width:740px){.lapcar em,.laptab i,.laprace small,.lapmore{display:none!important}.lapcar u{display:block}.lapbody>.lapch:has(+.lapnums){display:none}#lapFilm{margin-left:auto}.laprace h2{min-height:32px;display:flex;align-items:center}.lapcar{gap:5px;padding:3px 5px}.lapcar img{width:36px;height:28px}.lapcar b{font-size:13px}.lapcar u{font-size:11px}.lapbody .lapcar .btn,.lapbody .lapbuy{min-width:56px;padding:1px 4px;font-size:13px}.lappart b{font-size:13px;line-height:1.05}}
-@media (max-height:500px){.lapg{gap:8px}.laptab{min-height:36px;font-size:12.5px;grid-auto-flow:column;align-items:center;gap:4px;align-content:center;justify-content:center}.laptab i{font-size:13px}.lapp{gap:5px}.lapbody{padding:6px 9px;gap:4px}.lapnum{height:36px;width:42px;font-size:17px}.laprace h2{font-size:20px}.laprace p{font-size:13.5px}.lapriv img{width:42px;height:32px}.lapgo.btn{min-height:42px;font-size:18px;padding:3px}.lappart b,.lapcar b{font-size:14px}.lappart em,.lapcar em{font-size:11.5px}.lapbody .lapbuy,.lapcar .btn{min-height:34px;font-size:14px;padding:1px 8px}.lapdab{min-height:30px}.lapdabs.str{flex-basis:34px}.lapbub{font-size:15px;padding:4px 8px 5px 6px}.lapbub img{width:46px;height:37px}.lapcar img{width:56px;height:36px}.lappurse{font-size:15px;padding:2px 9px}.laprace{position:relative;gap:2px}.laprace small,.laprace h2{padding-right:116px;white-space:nowrap;flex:none}.laprace small span{display:none}.laprace p{line-height:1.12}.lapriv{position:absolute;right:0;top:0;gap:4px;margin:0}.lapriv>span,.lapriv figcaption{display:none}.lapriv img{width:35px;height:31px}.lapbars{font-size:11.5px;gap:1px 10px}.lapbars i{height:8px}.lapparts{gap:4px}.lappart{padding:0 3px 0 8px}.lappart em{display:none}.lappart>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 6px}.lappart small{font-size:0;grid-column:2;grid-row:1;line-height:1}.lappart small span{font-size:9.5px}.lappart u{display:block;grid-column:2;grid-row:2;font-size:11px;line-height:1.1}.lappart b{grid-column:1;grid-row:1/3}.lappick{min-height:32px}.lappick .btn{min-height:32px;font-size:14px}.lapmap{flex-flow:row wrap;gap:6px 12px;padding:6px;align-content:center}.lapmap.three{align-content:flex-end;justify-content:space-between}.lapmap.three p{max-width:128px;text-align:left}.lapmap canvas{flex:0 0 100%;height:calc(100% - 50px);max-height:none;box-shadow:none}.lappick span{display:none}.lapdab small{font-size:11.5px;padding:1px 4px}.lapnew{font-size:13px;padding:3px 10px 4px;top:5px}.lapnew b{font-size:14.5px}.lapmap p{font-size:14px;padding:3px 10px}.lapmap .btn{min-height:40px;font-size:15px;padding:2px 14px}.lapbody .lapbuy{min-height:0;height:100%;padding:0 6px;min-width:66px}.lapfilm{min-height:28px;font-size:15px}}
+@media (max-height:500px){.lapg{gap:8px}.laptab{min-height:36px;font-size:12.5px;grid-auto-flow:column;align-items:center;gap:4px;align-content:center;justify-content:center}.laptab i{font-size:13px}.lapp{gap:5px}.lapbody{padding:6px 9px;gap:4px}.lapnum{height:36px;width:42px;font-size:17px}.laprace h2{font-size:20px}.laprace p{font-size:13.5px}.lapriv img{width:42px;height:32px}.lapgo.btn{min-height:42px;font-size:18px;padding:3px}.laplvl.btn{min-height:42px;font-size:15px;min-width:84px;padding:2px 8px 4px}.lappart b,.lapcar b{font-size:14px}.lappart em,.lapcar em{font-size:11.5px}.lapbody .lapbuy,.lapcar .btn{min-height:34px;font-size:14px;padding:1px 8px}.lapdab{min-height:30px}.lapdabs.str{flex-basis:34px}.lapbub{font-size:15px;padding:4px 8px 5px 6px}.lapbub img{width:46px;height:37px}.lapcar img{width:56px;height:36px}.lappurse{font-size:15px;padding:2px 9px}.laprace{position:relative;gap:2px}.laprace small,.laprace h2{padding-right:116px;white-space:nowrap;flex:none}.laprace small span{display:none}.laprace p{line-height:1.12}.lapriv{position:absolute;right:0;top:0;gap:4px;margin:0}.lapriv>span,.lapriv figcaption{display:none}.lapriv img{width:35px;height:31px}.lapbars{font-size:11.5px;gap:1px 10px}.lapbars i{height:8px}.lapparts{gap:4px}.lappart{padding:0 3px 0 8px}.lappart em{display:none}.lappart>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 6px}.lappart small{font-size:0;grid-column:2;grid-row:1;line-height:1}.lappart small span{font-size:9.5px}.lappart u{display:block;grid-column:2;grid-row:2;font-size:11px;line-height:1.1}.lappart b{grid-column:1;grid-row:1/3}.lappick{min-height:32px}.lappick .btn{min-height:32px;font-size:14px}.lapmap{flex-flow:row wrap;gap:6px 12px;padding:6px;align-content:center}.lapmap.three{align-content:flex-end;justify-content:space-between}.lapmap.three p{max-width:128px;text-align:left}.lapmap canvas{flex:0 0 100%;height:calc(100% - 50px);max-height:none;box-shadow:none}.lappick span{display:none}.lapdab small{font-size:11.5px;padding:1px 4px}.lapnew{font-size:13px;padding:3px 10px 4px;top:5px}.lapnew b{font-size:14.5px}.lapmap p{font-size:14px;padding:3px 10px}.lapmap .btn{min-height:40px;font-size:15px;padding:2px 14px}.lapbody .lapbuy{min-height:0;height:100%;padding:0 6px;min-width:66px}.lapfilm{min-height:28px;font-size:15px}}
 /* the garage with more than one chapter, and five cars in it (2026-12-26): no word between the numbers where there is no room for one, and on a phone lying down the cars in two columns */
 @media (max-height:500px),(max-width:500px){.lapnums:has(.lapto) .lapmore{display:none}.lapnums:has(.lapto) #lapFilm,.lapnums:has(.lapto) #lapFilm[hidden]+#lapMap{margin-left:auto}.lapnums{gap:6px}}
 @media (max-height:500px){.lapto{height:36px}.lapcars{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px}.lapbody .lapcar{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:1px 4px;padding:2px 4px 3px}.lapbody .lapcar img{width:42px;height:27px}.lapbody .lapcar b{font-size:12.5px;line-height:1;white-space:nowrap}.lapbody .lapcar em{display:none!important}.lapbody .lapcar u{display:block;font-size:11px;line-height:1}.lapbody .lapcar .btn{grid-column:1/3;min-height:0;height:24px;padding:0 6px;font-size:13px;width:100%}.lapsmall{font-size:11px;line-height:1}}
@@ -11911,7 +11913,7 @@ $('#mapBtnP').addEventListener('click', () => {
   setPaused(false); running = false; Music.stop();
   if (partyFrom && (smash || kart)) { if (smash) endSmash(); else endKart(); partyBuild(partyFrom); return; }   /* trying his own stage or track: back to building it */
   if (smash) { const online = smash.online; endSmash(); if (online) netLeave(); smashMenu(); return; }
-  if (kart) { const online = kart.online, lap = kart.lap; endKart(); if (online) netLeave(); if (lap && !lap.free && lapMod) lapMod.garage(); else kartMenu(); return; }
+  if (kart) { const online = kart.online, lap = kart.lap; endKart(); if (online) netLeave(); if (lap && !lap.free && lapMod) { lapMod.forget(); lapMod.garage(); } else kartMenu(); return; }
   if (L && L.authored && isNye(L.levelId)) { nyeScreen(); return; }
   if (L && L.authored && isSpace(L.levelId)) { spaceScreen(); return; }
   if (L && L.opts && L.opts.world && BE) { BE.worlds.map(L.opts.world); return; }   /* a level of his own world: back to its map */
@@ -50335,8 +50337,11 @@ const kartDriftTurn = (d, q) => 0.0185 + (q > 0 ? 0.54 * d.grip : 0.0135) * q;
    wobbled and steered came in 8 seconds after one who only held GAS, and last (2026-12-25) */
 const KART_HELP = { easy: { at: -12, max: 0.036, see: 30, slow: 0.04, stay: 0.5, rub: 0 }, normal: { at: -5, max: 0.03, see: 24, slow: 0.08, stay: 0, rub: 1 }, hard: { at: -4, max: 0.026, see: 18, slow: 0.26, stay: 0, rub: 1 } };
 const kartLvl = () => (kart.online ? 'normal' : kartLevelNow());
+/* in the story, The Last Lap, the net holds him sooner and stays on a little while he steers (2026-12-29: a child who steers late spent half of a Normal race on the grass) */
+const KART_HELP_LAP = { easy: { at: -16, max: 0.042, see: 34, slow: 0.02, stay: 0.75, rub: 0 }, normal: { at: -14, max: 0.04, see: 32, slow: 0.04, stay: 0.6, rub: 0.3 }, hard: { at: -4, max: 0.028, see: 20, slow: 0.18, stay: 0.15, rub: 0.7 } };
+const kartHelpNow = () => (kart.lap && !kart.lap.free ? KART_HELP_LAP : KART_HELP)[kartLvl()];
 function kartHelp(k, steer, turn) {
-  const q = KART_HELP[kartLvl()], path = kart.path, v = Math.max(1, k.v), edge = kart.track.width / 2 + q.at, e = kAng(k.a - k.slide - k.ta), free = k.drift ? 1 : Math.max(q.stay, 1 - Math.min(1, Math.abs(steer)));
+  const q = kartHelpNow(), path = kart.path, v = Math.max(1, k.v), edge = kart.track.width / 2 + q.at, e = kAng(k.a - k.slide - k.ta), free = k.drift ? 1 : Math.max(q.stay, 1 - Math.min(1, Math.abs(steer)));
   if (!free) return 0;
   /* the wrong way round and not steering: it slowly turns him to face the race again */
   if (Math.abs(e) > 1.4) return k.drift ? 0 : -Math.sign(e) * 0.03 * free;
@@ -50441,7 +50446,7 @@ function kartUpdate() {
     const sb = $('#specBtn'); if (sb) { const on = me.meter >= 100 && K.state === 'race'; if (sb.disabled === on) sb.disabled = !on; }
     if (el.pow.textContent !== lbl) el.pow.textContent = lbl;
   }
-  if (K.online) kartNetTick();
+  if (K.online) kartNetTick(); else if (K.lap && lapMod && K.raceT % 90 === 0) lapMod.mark(K);
   /* the race is over: show the results just after this frame (never in the middle of one) */
   if (K.endT > 0 && --K.endT === 0) {
     K.endT = -1;
@@ -50492,7 +50497,7 @@ function kartStep(k) {
   top *= k.boostT > 0 ? 1.45 : k.starT > 0 ? 1.22 : 1; if (k.boostT > 0) k.boostT--; if (k.starT > 0) k.starT--;   /* (a star on top of a boost used to make it 1.77 times as fast) */
   top *= 1 - clamp(up * 0.6, -0.12, 0.1);   /* a little slower up a hill, faster down */
   top *= 1 + 0.05 * kartTow(k);             /* in the wind shadow of somebody in front */
-  if (!k.drift && k.z <= 0) top *= 1 - Math.abs(steer) * kartRub(d) * (k.cpu ? 1 : KART_HELP[kartLvl()].rub) - (Math.abs(steer) < 0.1 ? (k.helpA || 0) * KART_HELP[kartLvl()].slow : 0);
+  if (!k.drift && k.z <= 0) top *= 1 - Math.abs(steer) * kartRub(d) * (k.cpu ? 1 : kartHelpNow().rub) - (Math.abs(steer) < 0.1 ? (k.helpA || 0) * kartHelpNow().slow : 0);
   if (off && k.boostT <= 0 && k.starT <= 0) { top *= 0.55; if (k.v > 1 && K.t % 3 === 0) kartDust(k); }
   if (k.spinT > 0) { k.spinT--; top *= 0.25; k.spinA += 0.42; } else k.spinA = 0;
   if (!racing || k.paused) top = 0;   /* k.paused: its player paused in an online race */
@@ -50511,7 +50516,7 @@ function kartStep(k) {
   if (ice) turn *= 0.6;
   if (Math.abs(steer) > 0.1 && !k.cpu) k.steerT = K.t;   /* (it fades out and never is quite 0) */
   let help = 0; if (k.assist && !k.spinT && k.v > 0.5 && k.z <= 0) { help = kartHelp(k, steer, turn); turn += help; }
-  k.helpA = (k.helpA || 0) * 0.85 + 0.15 * Math.min(1, Math.abs(help) / KART_HELP[kartLvl()].max);
+  k.helpA = (k.helpA || 0) * 0.85 + 0.15 * Math.min(1, Math.abs(help) / kartHelpNow().max);
   k.a = kAng(k.a + turn * (k.v < 0 ? -1 : 1));
   /* the tyres: the ride goes on the old way for a moment, more when it is fast, heavy or on ice. A drift swings the back out, further when steering in. */
   const loose = k.z > 0 ? 0 : (ice ? 0.24 : 0.07 + 0.012 * d.weight) * Math.min(1, Math.max(0, k.v) / 3);
@@ -50614,9 +50619,12 @@ const KART_CPU = { easy: { drift: 0, spark: 0, eyes: 0.2, line: 0.2, trick: 0.2,
    Only for somebody who steers (in the last four seconds): with it GAS alone won one race of six. Easy and online are as they were.
    ON HARD the same, much less of it (2026-12-27, the Inspector: "Hard can't be won without drifting", and he was right: a clean driver who never drifts won none of 30, one who drifts 9).
    The story, The Last Lap, has its own (KART_EASE_LAP; 2026-12-27: its rivals are quicker than those of a plain race, and a child who steers but never drifts came last there more often than not), on Easy too */
+/* more (2026-12-29): whoever is far ahead, where he can't see them, waits still more, up to by + more; idle: also for somebody who hardly steers;
+   tail: the slowest of them waits until he is that far behind, and doesn't hurry after him, so that a child who does his best is seldom last */
 function kartEase(K, me) {
-  const lv = kartLvl(), E = K.lap && !K.lap.free ? KART_EASE_LAP[lv] : lv === 'easy' ? null : lv === 'hard' ? KART_EASE.hard : KART_EASE; if (!E || !me || me.done || K.online || K.state !== 'race' || K.raceT < E.from) return; const on = K.t - (me.steerT || -1e9) < 240;
-  for (const k of K.karts) { if (!k.cpu) continue; const d = k.prog - me.prog; if (on && d > E.far) k.soft = Math.min(E.by, (k.soft || 0) + E.by / E.up * Math.min(1, d / 900)); else if ((!on || d < 0) && k.soft) k.soft = Math.max(0, k.soft - E.by / E.down); }
+  const lv = kartLvl(), E = K.lap && !K.lap.free ? KART_EASE_LAP[lv] : lv === 'easy' ? null : lv === 'hard' ? KART_EASE.hard : KART_EASE; if (!E || !me || me.done || K.online || K.state !== 'race' || K.raceT < E.from) return; const on = E.idle || K.t - (me.steerT || -1e9) < 240;
+  if (E.tail && !K.tail) K.tail = K.karts.filter((k) => k.cpu).sort((a, b) => a.skill - b.skill)[0];
+  for (const k of K.karts) { if (!k.cpu) continue; const d = k.prog - me.prog + (k === K.tail ? E.tail : 0); const by = E.by + (E.more || 0) * clamp((d - 700) / 1500, 0, 1); if (on && d > E.far) k.soft = Math.max(Math.min(by, (k.soft || 0) + E.by / E.up * Math.min(1, d / 900)), Math.min(k.soft || 0, (k.soft || 0) - E.by / E.down)); else if ((!on || d < 0) && k.soft) k.soft = Math.max(0, k.soft - E.by / E.down); }
 }
 /* where to steer to get round things: out of nine places across the road, the one nearest to where it wants to be that is free */
 function kartDodge(k, want, q) {
@@ -50663,7 +50671,7 @@ function kartAI(k) {
   }
   k.brake = 1;
   /* a little help or a little holding back, so races stay close */
-  if (me && k !== me && !k.done) k.rb = k.skill * (tr.pace || 1) * (1 + clamp((me.prog - k.prog) / 3000, -0.07, K.online || kartLvl() === 'easy' ? 0.07 : kartLvl() === 'hard' ? 0.09 : KART_EASE.back)) * (1 - (k.soft || 0));
+  if (me && k !== me && !k.done) k.rb = k.skill * (tr.pace || 1) * (1 + clamp((me.prog - k.prog) / 3000, -0.07, K.online || kartLvl() === 'easy' ? 0.07 : kartLvl() === 'hard' ? 0.09 : k === K.tail ? 0.06 : KART_EASE.back)) * (1 - (k.soft || 0));
   else k.rb = 1;
   /* the special when it does something (somebody close enough to hit, a straight for the turbo), or after a few seconds anyway */
   if (k.meter >= 100 && !k.done && K.state === 'race') {
@@ -51037,7 +51045,7 @@ function drawKartScene() {
   const me = kartMe(), m0 = me && K.state !== 'countdown' ? kProj(me.x, me.y, me.z) : null, mw = m0 ? 15 * m0.s : 0;
   const veil = (p, w, h) => { ctx.globalAlpha = m0 && p.d < m0.d - 5 && Math.abs(p.x - m0.x) < w / 2 + mw && p.y - h < m0.y && p.y > m0.y - 34 * m0.s ? 0.2 : 1; };
   /* two names never lie on each other: seen from the nearest ride on, one that would cover another is left out */
-  for (let i = list.length - 1; i >= 0; i--) { const o = list[i].o; if (list[i].t !== 'kart') continue; const b = o === me || K.state === 'countdown' ? null : kartTagBox(o, list[i].p); o.tagOn = !!b && !K.shot && !K.tagAt.some((q) => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1]); if (o.tagOn) K.tagAt.push(b); }
+  for (let i = list.length - 1; i >= 0; i--) { const o = list[i].o; if (list[i].t !== 'kart') continue; const b = o === me || K.state === 'countdown' ? null : kartTagBox(o, list[i].p); o.tagOn = !!b && !K.shot && !(K.lap && !K.lap.free && K.raceT > 420 && (K.tagAt.length || list[i].p.d > 300)) && !K.tagAt.some((q) => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1]); if (o.tagOn) K.tagAt.push(b); }
   for (const it of list) {
     const p = it.p, o = it.o; ctx.globalAlpha = 1;
     if (it.t === 'deco') {
@@ -51397,7 +51405,7 @@ function kartPickScreen(atTracks) {
 /* who has never come home in a race starts on Easy (2026-12-26: a beginner on Normal came fifth in 41 races of 41), unless he has chosen himself, here or for the whole game;
    his first race writes it down (kartResults), so the second is not suddenly harder */
 const KART_EASE = { by: 0.3, far: 40, up: 350, down: 900, from: 480, back: 0.22, hard: { by: 0.24, far: 50, up: 400, down: 700, from: 480 } },
-  KART_EASE_LAP = { easy: { by: 0.36, far: 0, up: 240, down: 1500, from: 300 }, normal: { by: 0.36, far: 0, up: 250, down: 1500, from: 300 }, hard: KART_EASE.hard };
+  KART_EASE_LAP = { easy: { by: 0.36, more: 0.2, far: 0, up: 240, down: 1500, from: 300, idle: 1, tail: 420 }, normal: { by: 0.38, more: 0.22, far: 0, up: 230, down: 1600, from: 270, tail: 520 }, hard: { by: 0.36, more: 0.12, far: 0, up: 250, down: 1400, from: 300, tail: 220 } };
 function kartNew() { for (const L of [progress.kartBest, progress.kartTime]) for (const id in L) if (L[id] && L[id].t > 0) return false; return true; }
 const kartLevelNow = () => (KART_LEVELS[progress.kartLevel] ? progress.kartLevel : { easy: 'easy', hard: 'hard' }[progress.tough] || (kartNew() ? 'easy' : 'normal'));
 const KART_LEVELS = { easy: [0.8, 0.83, 0.86, 0.89], normal: [0.877, 0.897, 0.917, 0.937], hard: [0.91, 0.93, 0.95, 0.97] };
@@ -51813,6 +51821,7 @@ function bindWheel() {
 function kartRestart() {
   const K = kart; if (!K) return;
   if (K.online) { if (K.online.role === 'host') kartNetStart(); return; }
+  if (K.lap && !K.lap.free && lapMod) lapMod.forget();
   if (K.cup && kartCup) { cupRace(); return; }   /* this race once more, the points from before it stay */
   playKart(Object.assign(K.alone ? kartAlone(kartMe().who, K.ti) : kartCpuRace(kartMe().who, K.ti), { mirror: K.mirror }));
 }
@@ -52194,7 +52203,7 @@ const LAP_STORY = true, lapStory = () => LAP_STORY;
 let lapMod = null, lapP = null, lapPaper = null;
 function lapBridge() {
   return { $, $$, el, AudioSys, SFX, Music, VO, lineClip, lineSecs, showScreen, scrHead, imgOf, uiImg, uiPic, confetti, toast, save, playKart, startKart, endKart, kartMenu, KART_DRIVERS, KART_THEMES, KART_SPECIALS, KSHOT, KDECO, KMOVER, KART_MODELS, KRIDES,
-    kartRideSprites, kartPath, kartPointAt, kartLocate, kWrap, kartSpin, kartBoostFx, kartMe, kTime, touchFirst, bake, bakeMap, SP, legs, LEGS, recolor, xBackOf, outlined, paperPic, escAttr, kSeed, reduced, KART_LEVELS, kartLevelNow, END_FRIENDS, arenaSprites, H, kartDecoSprite, xfilmPlay, xfilmWarm, clamp, buzz, kartFinalRows, refreshMenuCounters, titleScreen, GRANDPA, whoOfVoice, partyOver, driverPicOf: driverPic, paperCtx: () => ctx, kinanNow: () => kinanSprites(progress.outfit).kStand, gpNeed: () => { endFace('GRANDPA'); }, glitchyPic: () => endFace('Glitchy')[0],
+    kartRideSprites, kartPath, kartPointAt, kartLocate, kartCamera, kWrap, kartSpin, kartBoostFx, kartMe, kTime, touchFirst, bake, bakeMap, SP, legs, LEGS, recolor, xBackOf, outlined, paperPic, escAttr, kSeed, reduced, KART_LEVELS, kartLevelNow, END_FRIENDS, arenaSprites, H, kartDecoSprite, xfilmPlay, xfilmWarm, clamp, buzz, kartFinalRows, refreshMenuCounters, titleScreen, GRANDPA, whoOfVoice, partyOver, driverPicOf: driverPic, paperCtx: () => ctx, kinanNow: () => kinanSprites(progress.outfit).kStand, gpNeed: () => { endFace('GRANDPA'); }, glitchyPic: () => endFace('Glitchy')[0],
     get paper() { return lapPaper && paperNow() ? { fx: paperFx, lap: lapPaper } : null; }, get paperSoon() { return !!paperP && !lapPaper && !paperNo && paperCap() > 0; }, paperWarm: lapPaperWarm,
     tapped: () => { const t = input.jumpBuf > 0 || input.fireBuf > 0 || input.specBuf > 0; input.jumpBuf = input.fireBuf = input.specBuf = 0; return t; },
     get progress() { return progress; }, get kart() { return kart; }, get paused() { return paused; }, pause: (v) => { paused = v; } };
