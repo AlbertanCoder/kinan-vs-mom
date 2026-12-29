@@ -171,7 +171,7 @@
   const tone = (f, len, type, vol, slide) => B.AudioSys.tone(f, len, { type: type || 'triangle', vol: vol || 0.08, slide: slide || f });
   function say(x, y, w, c, t, z) { const M = cur(); if (M.words.length > 8) M.words.shift(); M.words.push({ x: x, y: y, w: w, c: c || '#fffbe0', t: 0, len: t || 60, z: z || 14 }); }
   /* cue(k): talk row k of this level now; again: also if it was said before. soon(k): it waits until nobody else is talking */
-  function cue(k, again) { const M = cur(), t = B.L.talk && B.L.talk.find((q) => q.cue === k || Math.round(q.x / T) === M.cues + 4 * k); if (!t || M.said[k] && !again) return false; M.said[k] = 1; t.cue = k; t.x = B.P.x - 1; t.done = false; return true; }
+  function cue(k, again) { const M = cur(), t = B.L.talk && B.L.talk.find((q) => q.cue === k || Math.round(q.x / T) === M.cues + 4 * k); if (!t || M.said[k] && !again) return false; M.said[k] = 1; t.cue = k; t.x = B.P.x - 40; t.done = false; return true; }
   function soon() { const M = cur(); for (const k of arguments) if (!M.said[k] && !M.cq.includes(k)) M.cq.push(k); }
   /* what a kind of thing is: { w, h: how big; draw(g, thing, x, y): round its middle; stick: false (it never sticks); land(thing): after it stuck; spring: how much higher he jumps off it } */
   function kind(n, o) { KINDS[n] = Object.assign({ w: 26, h: 10 }, o); }
@@ -274,6 +274,7 @@
   /* ---- EVERY FRAME ---- */
   function pre() {
     const M = cur(), P = B.P; if (!M) return; M.t++;
+    if (M.px != null && !P.dead && Math.abs(P.x - M.px) + Math.abs(P.y - M.py) > 90) { M.lastX = M.px; again(); } M.px = P.x; M.py = P.y;   /* a fall that cost one heart puts him back without telling anybody: that is an `again`, too */
     if (M.onT && !P.onGround && P.vy < -3 && !P.dead) { P.vy -= KINDS[M.onT.k].spring || 0; M.onT.sq = 10; tone(260, 0.12, 'triangle', 0.06, 520); }   /* off a soft thing he jumps a bit higher */
     M.onT = P.onGround && P.rideM && P.rideM.thing && P.rideM.thing.st === 'stuck' ? P.rideM.thing : null;
     if (M.cq.length && !B.line() && M.t > (M.cw || 0)) { cue(M.cq.shift()); M.cw = M.t + 20; }
@@ -283,7 +284,7 @@
     if (B.L.cleared && !M.quiet) { if (P.onGround && !B.input.left && !B.input.right && B.frame % 42 === 0) { P.vy = -3.6; P.onGround = false; } if (!M.fin) { M.fin = 1; B.confetti(true); } for (const f of M.fam) if (!f.vy && f.hop === 0 && (B.frame + f.who.length * 17) % 46 === 0) f.vy = 1.7; }
     for (const f of M.fam) if (f.vy || f.hop > 0) { f.hop += f.vy; f.vy -= 0.13; if (f.hop <= 0) { f.hop = 0; f.vy = 0; } }
   }
-  function again() { const M = cur(); if (!M) return; const P = B.P; for (const t of M.things) if (t.by) t.st = 'gone'; if (M.same) { M.same.q = []; if (M.same.met) { M.same.x = P.x - 14; M.same.f = P.y + P.h; } } for (const h of M.hints) if (M.lastX > h.a && M.lastX < h.b) { if (++h.n === 2) soon(h.k); } M.gy = P.y + P.h; if (M.run.again) M.run.again(M); }
+  function again() { const M = cur(); if (!M) return; const P = B.P; M.px = null; for (const t of M.things) if (t.by) t.st = 'gone'; if (M.same) { M.same.q = []; if (M.same.met) { M.same.x = P.x - 14; M.same.f = P.y + P.h; } } for (const h of M.hints) if (M.lastX > h.a && M.lastX < h.b) { if (++h.n === 2) soon(h.k); } M.gy = P.y + P.h; if (M.run.again) M.run.again(M); }
   function slam(x, y) { const M = cur(); if (!M) return; M.stats.slams++; if (M.run.slam) M.run.slam(M, x, y); }
 
   /* ---- THE CAMERA: it holds still in an ordinary jump, and follows what he stands on ---- */
