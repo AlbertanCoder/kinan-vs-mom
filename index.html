@@ -261,6 +261,7 @@ html.padsmall .pad.smashpad{--bk:.84}html.padlarge .pad.smashpad{--bk:1.22}   /*
 #pad .acts button.slamb{position:absolute;right:0;bottom:calc(100% + 10px);flex:none;width:58px;height:58px;min-width:0;min-height:0;max-width:none;padding:0;border-radius:50%;font-size:22px;line-height:1;opacity:.62;background:rgba(27,18,32,.55);color:#fff;box-shadow:none;z-index:6;pointer-events:auto}
 html.uprightplay #pad:not(.smashpad) .acts button.slamb{bottom:calc(100% + 10px + var(--wordsh,0px))}
 #pad .acts button.slamb.held{opacity:1;background:var(--gold);color:var(--night)}
+html.lapscene #pad{visibility:hidden}
 html.sideways #pad .acts button.slamb{right:14px;bottom:calc(100% - 4px);width:clamp(46px,7.4vmin,62px);height:clamp(46px,7.4vmin,62px);font-size:18px}
 #pad.smashpad .acts button.slamb,html.kartpad #pad .acts button.slamb{display:none!important}
 .pad button.atk{background:#c81e3a;color:var(--night);font-size:24px}.pad button.shieldb{background:#6fc8ff;color:var(--night);font-size:21px}
@@ -472,7 +473,7 @@ html.sideways.kartpad .pad .acts button{width:clamp(46px,7.4vmin,66px);height:cl
 html.sideways.kartpad .pad .acts button.jump,html.sideways.kartpad .pad .acts button.brakeb{width:clamp(54px,8.6vmin,76px);height:clamp(54px,8.6vmin,76px);font-size:12px}
 html.sideways.kartpad .pad .acts button.gasb{width:clamp(66px,10.6vmin,94px);height:clamp(66px,10.6vmin,94px);font-size:15px}
 html.kartpad.autogas .pad .acts .gasb{display:none}html.kartpad.autogas .pad .acts{grid-template-columns:1fr 1.3fr}html.kartpad.autogas .pad .acts .spec{grid-column:1;grid-row:1}html.kartpad.autogas .pad .acts .pow{grid-column:2;grid-row:1}html.kartpad.autogas .pad .acts .brakeb{grid-column:1;grid-row:2}html.kartpad.autogas .pad .acts .jump{grid-column:2;grid-row:2;font-size:18px}
-html.sideways.kartpad.autogas .pad .acts{grid-template-columns:auto auto}html.sideways.kartpad.autogas .pad .acts button.jump{width:clamp(72px,11.6vmin,100px);height:clamp(72px,11.6vmin,100px);font-size:16px}html.sideways.kartpad.autogas .pad .acts button:not(.held):not(.goon){opacity:.6}
+html.kartpad .pad .acts button:is(.pow,.spec):disabled{opacity:.88!important;color:#eef2ff;background:#2c3468;filter:none}html.sideways.kartpad.autogas .pad .acts{grid-template-columns:auto auto}html.sideways.kartpad.autogas .pad .acts button.jump{width:clamp(72px,11.6vmin,100px);height:clamp(72px,11.6vmin,100px);font-size:16px}html.sideways.kartpad.autogas .pad .acts button:not(.held):not(.goon){opacity:.6}
 html.sideways .pad button.held{opacity:1}
 html.sideways .keys,html.sideways .rotatehint,html.sideways .mobilefoot{display:none}
 /* story boxes float above the button row so no button covers the words or the ▶ */
@@ -1286,7 +1287,7 @@ html.menus .screen.win:not(.scened):not(.owmode){background:var(--panel) url("da
 .lapbody p{margin:0}.lapch{font-size:14px;color:#6b4a2f;line-height:1.2}.lapch b{color:#a5281f;margin-right:4px}
 .lapnums{display:flex;gap:7px;align-items:center;flex:none}.lapnum{position:relative;flex:0 1 46px;width:46px;min-width:33px;height:44px;padding:0;border:3px solid #1b1220;border-radius:9px;background:#fff8e8;color:#2b1d14;font:700 19px/1 inherit;font-family:inherit;cursor:pointer}.lapnum.on{background:#a5281f;color:#fff}.lapnum:disabled{opacity:.5;cursor:default;font-size:15px}.lapnum i{position:absolute;right:-7px;top:-9px;font-style:normal;font-size:17px}.lapmore{flex:1 1 0;min-width:0;font-size:12px;color:#8a6a4a;line-height:1.15}
 .laprace{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:4px;overflow:hidden}.laprace small{font-size:12.5px;color:#8a6a4a}.laprace h2{margin:0;font-size:25px;line-height:1;color:#2b1d14}.laprace p{font-size:15px;line-height:1.2}.lapbest{color:#2f7d45;font-weight:700}
-.lapriv{display:flex;gap:9px;align-items:flex-end;margin-top:auto}.lapriv>span{font-size:12px;color:#8a6a4a;align-self:center}.lapriv figure{margin:0;display:grid;justify-items:center;gap:1px}.lapriv img{width:54px;height:42px;image-rendering:pixelated;object-fit:contain;background:#ead7b4;border:2px solid #1b1220;border-radius:8px}.lapriv figcaption{font-size:11.5px;font-weight:700}
+.lapriv{display:flex;gap:9px;align-items:flex-end;margin-top:auto}.lapriv>span{font-size:12px;color:#8a6a4a;align-self:center}.lapriv figure{margin:0;min-width:0;flex:0 1 auto;display:grid;justify-items:center;gap:1px}.lapriv img{max-width:100%;width:54px;height:42px;image-rendering:pixelated;object-fit:contain;background:#ead7b4;border:2px solid #1b1220;border-radius:8px}.lapriv figcaption{font-size:11.5px;font-weight:700}
 .lapgo.btn{flex:none;width:100%;min-height:50px;font-size:21px;margin:0}
 .lapbars{display:grid;grid-template-columns:1fr 1fr;gap:3px 12px;flex:none;font-size:12.5px;font-weight:700}.lapbars span{display:grid;grid-template-columns:58px 1fr;align-items:center;gap:5px}.lapbars i{position:relative;height:10px;border:2px solid #1b1220;border-radius:6px;background:#e0cba4;overflow:hidden}.lapbars b{position:absolute;left:0;top:0;bottom:0;background:#d8432f}.lapbars u{position:absolute;top:0;bottom:0;background:#3fae57}
 .lapparts,.lapcars{flex:1 1 0;min-height:0;display:grid;grid-auto-rows:minmax(0,1fr);gap:6px}.lappart,.lapcar{display:flex;align-items:center;gap:8px;min-height:0;padding:3px 7px 3px 10px;border:2px solid #cfb489;border-radius:9px;background:#fff8e8;overflow:hidden}.lappart>div,.lapcar>div{flex:1 1 0;min-width:0;display:grid;line-height:1.12}.lappart small{font-size:12px;color:#8a6a4a}.lappart small span{color:#d8432f;letter-spacing:1px}.lappart b,.lapcar b{font-size:15.5px}.lappart em,.lapcar em{font-style:normal;font-size:12.5px;color:#6b4a2f}
@@ -1349,7 +1350,7 @@ html.menus .screen.win:not(.scened):not(.owmode){background:var(--panel) url("da
 /* his lap times under the picture; the fastest is gold */
 .laps{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}.laps span{display:grid;gap:2px;padding:5px 11px 6px;background:var(--sign);border:2px solid var(--ink);font:600 13px/1.1 var(--read);color:#c9c6e6}.laps span b{font:700 17px/1.1 var(--read);font-variant-numeric:tabular-nums;color:#fff}.laps .fast,.laps .fast b,.laps p b{color:var(--gold)}.laps .fast{border-color:var(--gold)}.laps p{flex:1 0 100%;margin:0;font:600 14.5px/1.25 var(--read);color:#dcdaf0}
 @media (max-height:500px){.wherebtn .uipic{width:30px;height:30px}}
-@media (max-width:700px){.podium{--pz:3;--sz:3;grid-column:1;grid-row:auto;gap:4px}.podium b{font-size:15px}.podium small{font-size:12px}.podwrap .overpic .uipic{width:90px}.overwrap{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.screen .overlist{grid-column:1;grid-row:auto}.overpic img{max-height:130px}.overpic canvas{width:auto;max-width:100%;height:clamp(76px,100svh - 560px,150px)}}
+@media (max-width:700px){.podium{--pz:3;--sz:3;grid-column:1;grid-row:auto;gap:4px}.podium b{font-size:15px}.podium small{font-size:12px}.podwrap .overpic .uipic{width:90px}.overwrap{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.screen .overlist{grid-column:1;grid-row:auto}.overpic img{max-height:130px}.overpic canvas{width:auto;max-width:100%;height:clamp(76px,100svh - 560px,150px)}.overwrap:has(#lapPay) .overlist li{grid-template-columns:44px minmax(0,1fr) auto}.overwrap:has(#lapPay) .overlist :is(i,em){grid-row:1/3}.overwrap:has(#lapPay) .overlist em{grid-column:3;grid-row:1/3}.overwrap:has(#lapPay) .overlist :is(li>b,span){grid-column:2}}   /* (the story's rides have long names: under the driver, they ran into the time) */
 /* the end of a fight on a tablet or a laptop: as big as the page has room for, and its buttons in the middle under it (2026-12-26: they sat small in the corner) */
 .screen:has(#smStage)>.scrfoot>.btnrow{justify-content:center}
 @media (min-width:701px) and (min-height:640px){.overwrap:has(#smStage){zoom:1.22;gap:12px 26px}.screen:has(#smStage)>.scrfoot>.btnrow .btn{min-height:64px;padding:10px 30px 14px;font-size:22px}}
@@ -1881,22 +1882,22 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
      file; registry.js holds the data contract and loads them (window.KinanLevels). -->
 <!-- KV_BUILD: this build's number, the same as sw.js CACHE (app/tests/unit/levels-registry.test.ts checks). Every script is
      asked for with ?v=KV_BUILD, so an old copy kept by the browser is never mixed with a new page. Bump both together. -->
-<script>window.KV_BUILD='131';
+<script>window.KV_BUILD='132';
 /* a script of the page that did not arrive is asked for again, three times */
 window.kvAgain=function(s,n){n=n||1;if(n>3)return;setTimeout(function(){var t=document.createElement('script');t.src=s.src.replace(/&r=.*$/,'')+'&r='+n;t.onerror=function(){window.kvAgain(t,n+1);};document.head.appendChild(t);},400*n);};</script>
 <!-- World 12, the Bahamas: the sea (docs/BAHAMAS-KIT.md). BEFORE levels/registry.js: the level files of World 12 build on it while they are read (one of the
      three that does not arrive is asked for again there, and World 12 waits for it) -->
-<script src="sea/core.js?v=131"></script>
-<script src="sea/scenes.js?v=131"></script>
-<script src="sea/folk.js?v=131"></script>
-<script src="levels/manifest.js?v=131" onerror="kvAgain(this)"></script>
-<script src="levels/registry.js?v=131" onerror="kvAgain(this)"></script>
+<script src="sea/core.js?v=132"></script>
+<script src="sea/scenes.js?v=132"></script>
+<script src="sea/folk.js?v=132"></script>
+<script src="levels/manifest.js?v=132" onerror="kvAgain(this)"></script>
+<script src="levels/registry.js?v=132" onerror="kvAgain(this)"></script>
 <!-- V1: the Worlds 1-5 story lines (GENERATED by tools/story-lines.mjs; block "STORY LINES" plays them) -->
-<script src="audio/lines/lines.js?v=131" onerror="kvAgain(this)"></script>
-<script src="audio/dad-lines.js?v=131" onerror="kvAgain(this)"></script>
-<script src="audio/story-fixes.js?v=131" onerror="kvAgain(this)"></script>
-<script src="audio/talk/clips.js?v=131" onerror="kvAgain(this)"></script>
-<script src="audio/talk/clips-all.js?v=131" onerror="kvAgain(this)"></script>
+<script src="audio/lines/lines.js?v=132" onerror="kvAgain(this)"></script>
+<script src="audio/dad-lines.js?v=132" onerror="kvAgain(this)"></script>
+<script src="audio/story-fixes.js?v=132" onerror="kvAgain(this)"></script>
+<script src="audio/talk/clips.js?v=132" onerror="kvAgain(this)"></script>
+<script src="audio/talk/clips-all.js?v=132" onerror="kvAgain(this)"></script>
 <script>
 /* ============================================================
    M1 QUARANTINE — legacy 3D experiment (reference only)
@@ -2261,7 +2262,7 @@ const VO_DIR = 'audio/vo2/';
    an entry here (Grandpa, Grandma, Aiden and Milo were missing: his 5 story lines had no voice at all). */
 const VO_WHO = {
   KINAN: 'k', MOM: 'm', CHENOA: 'c', DAD: 'd', ROBIN: 'd', SHAD: 's', GLITCHY: 'gl', ANNIE: 'a', AMANDEEP: 'a',
-  GRANDPA: 'd', GRANDMA: 'm', AIDEN: 'k', MILO: 'b', REX: 'mech', FOREMAN: 'f',
+  'THE MONSOON FROG': 'f', GRANDPA: 'd', GRANDMA: 'm', AIDEN: 'k', MILO: 'b', REX: 'mech', FOREMAN: 'f',
   'SAFETY FOREMAN': 'f', LIFEGUARD: 'lg', CONDUCTOR: 'cd', BARKER: 'br', LUMBERJACK: 'lj', 'PROFESSOR STATIC': 'ps',
   DRIZZLE: 'dz', 'BIG KID': 'b', 'NOSY NEIGHBOUR': 'n', NEIGHBOUR: 'n', 'MEGA-MECH': 'mech',
   /* 2026-11-03 audit: speakers that had no entry (they fell back to "any English voice", often the wrong sex) */
@@ -43076,7 +43077,7 @@ if (window.__k11DevOnly && window.__k11DevOnly()) window.__nye = { lift: () => n
 /* its monsters are a surprise: the levels find them by name, but no list of monsters (the Builder's) shows them */
 for (const k of Object.keys(FOE)) if (!NYE_FOE0.has(k)) Object.defineProperty(FOE, k, { enumerable: false });
 /* ==== NYE BLOCK END ==== */
-const XFILMS = { lap3: { file: 'film/last-lap-grandpa.js', name: 'LastLapGrandpa', label: 'THE LAST LAP', sign: '🥪', wait: 'Grandpa is putting his sandwich down' }, lap2: { file: 'film/last-lap-dust.js', name: 'LastLapDust', label: 'THE LAST LAP', sign: '🌪️', wait: 'The wind is picking up' }, lap: { file: 'film/last-lap-opening.js', name: 'LastLapOpening', label: 'THE LAST LAP', sign: '🔧', wait: 'The barn door is opening' }, intro: { file: 'film/opening.js', name: 'KvmOpening', alone: true }, belt: { file: 'film/belt.js', name: 'KvmBelt', alone: true }, end2: { file: 'film/ending.js', name: 'KvmEnding', alone: true }, opening: { file: 'film/xmas-opening.js', name: 'XmasOpening' }, ending: { file: 'film/xmas-ending.js', name: 'XmasEnding' } }, XFILM3 = 'map/worlds/vendor/three-0.160.0/build/three.module.js';
+const XFILMS = { lap4: { file: 'film/last-lap-home.js', name: 'LastLapHome', label: 'THE LAST LAP', sign: '🏁', wait: 'Everybody is catching their breath' }, lap3: { file: 'film/last-lap-grandpa.js', name: 'LastLapGrandpa', label: 'THE LAST LAP', sign: '🥪', wait: 'Grandpa is putting his sandwich down' }, lap2: { file: 'film/last-lap-dust.js', name: 'LastLapDust', label: 'THE LAST LAP', sign: '🌪️', wait: 'The wind is picking up' }, lap: { file: 'film/last-lap-opening.js', name: 'LastLapOpening', label: 'THE LAST LAP', sign: '🔧', wait: 'The barn door is opening' }, intro: { file: 'film/opening.js', name: 'KvmOpening', alone: true }, belt: { file: 'film/belt.js', name: 'KvmBelt', alone: true }, end2: { file: 'film/ending.js', name: 'KvmEnding', alone: true }, opening: { file: 'film/xmas-opening.js', name: 'XmasOpening' }, ending: { file: 'film/xmas-ending.js', name: 'XmasEnding' } }, XFILM3 = 'map/worlds/vendor/three-0.160.0/build/three.module.js';
 let xfilm = null;
 /* a file that waits for nobody and that nobody waits for: the map loads while the opening plays, and a film that hangs may not hold it up */
 function xfilmAlone(src) { return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src + '?v=' + window.KV_BUILD; s.async = true; s.onload = () => ok(); s.onerror = () => { s.remove(); no(new Error('could not load ' + src)); }; document.body.appendChild(s); }); }
@@ -43109,7 +43110,8 @@ function xfilmPlay(k, then) {
   xfilmGet(k).then((m) => {
     if (told) return; clearTimeout(slow);
     try { localStorage.setItem('kv-film', k); } catch (e) { /* no store */ }
-    const f = m.play({ host: document.body, three: XFILM3, ...(k === 'lap' || k === 'lap2' || k === 'lap3' ? lapFilm(k) : null), clip: (who, text) => lineClip([who, text]), audio: AudioSys.ctx, sound: AudioSys.on && progress.voices !== false, onStart: wait, onDone: end });
+    window.addEventListener('pagehide', () => { try { localStorage.removeItem('kv-film'); } catch (e) { /* no store */ } }, { once: true });   /* (he closed or reloaded the page himself: it may play again. A page that died says no goodbye) */
+    const f = m.play({ host: document.body, three: XFILM3, ...(k === 'lap' || k === 'lap2' || k === 'lap3' || k === 'lap4' ? lapFilm(k) : null), clip: (who, text) => lineClip([who, text]), audio: AudioSys.ctx, sound: AudioSys.on && progress.voices !== false, onStart: wait, onDone: end });
     if (f && f.stop) me.stop = f.stop;
   }).catch(() => end('failed'));
 }
@@ -46723,13 +46725,17 @@ function arenaNorm(a) {
   partyLook(a, out, 16, (x, y) => x >= 0 && x <= 26 && y >= 1 && y <= 9); if (Number.isInteger(a.tl) && a.tl !== out.theme && ARENAS.some((q, i) => arenaTheme(i) === a.tl)) out.tl = a.tl; if (a.moon) out.moon = 1; if (a.old) out.old = 1;
   if (typeof a.ok === 'string') out.ok = a.ok; if (a.mail) out.mail = 1; return out;
 }
+/* the places of The Last Lap for a track of his own, each with the number of its race. The list is here so that a track keeps its place also while the
+   story's files are not in yet (or can't come): then it is drawn as RALLY_WAIT, and nothing about it is lost */
+const RALLY_LOOKS = { lapfarm: 1, lapstreet: 2, lapschool: 3, lapoil: 4, lapmall: 5, lapbad: 6, lapstam: 7, laprain: 8, laproof: 9, lappass: 10, lapworld: 11, laplast: 12 }, RALLY_WAIT = 'playground';
+const rallyLook = (th) => (Object.prototype.hasOwnProperty.call(RALLY_LOOKS, th) ? RALLY_LOOKS[th] : 0), rallyLookOpen = (n) => n < 4 || !!((progress.lap && progress.lap.race) || {})[n];
 function trackNorm(t) {
   if (!t || typeof t !== 'object' || !partyId('t', t.id)) return null;
   const part = (v) => typeof v === 'number' && v > 0 && v < 1, size = t.size === 2048 ? 2048 : 1536, some = (v, n) => (Array.isArray(v) ? v : []).filter(part).slice(0, n);
   const pts = (Array.isArray(t.pts) ? t.pts : []).filter((q) => Array.isArray(q) && Number.isFinite(q[0]) && Number.isFinite(q[1])).slice(0, 32).map((q) => [clamp(Math.round(q[0]), 100, size - 100), clamp(Math.round(q[1]), 100, size - 100)]);
-  const out = { id: t.id, name: partyText(t.name).trim() || 'My track', theme: Object.prototype.hasOwnProperty.call(KART_THEMES, t.theme) ? t.theme : 'bedroom', w: t.w === 0 || t.w === 2 ? t.w : 1, size: size, pts: pts.length >= 6 ? pts : [], ramp: some(t.ramp, 4), boost: some(t.boost, 4),
+  const out = { id: t.id, name: partyText(t.name).trim() || 'My track', theme: rallyLook(t.theme) || Object.prototype.hasOwnProperty.call(KART_THEMES, t.theme) ? t.theme : 'bedroom', w: t.w === 0 || t.w === 2 ? t.w : 1, size: size, pts: pts.length >= 6 ? pts : [], ramp: some(t.ramp, 4), boost: some(t.boost, 4),
     ice: (Array.isArray(t.ice) ? t.ice : []).filter((z) => Array.isArray(z) && part(z[0]) && part(z[1]) && z[1] <= 0.1).slice(0, 3).map((z) => [z[0], z[1]]), mov: Array.isArray(t.mov) && Object.prototype.hasOwnProperty.call(KMOVER, t.mov[0]) && t.mov[1] >= 1 ? [t.mov[0], Math.min(4, Math.round(t.mov[1]))] : null };
-  partyLook(t, out, 40, (x, y) => x >= 4 && y >= 4 && x <= size / 8 - 4 && y <= size / 8 - 4); if (typeof t.wl === 'string' && t.wl !== out.theme && Object.prototype.hasOwnProperty.call(KART_THEMES, t.wl)) out.wl = t.wl; if (Number.isInteger(t.rc) && t.rc >= 1 && t.rc < PARTY_ROADS.length) out.rc = t.rc; if (Number.isInteger(t.laps) && t.laps >= 1 && t.laps <= 5 && t.laps !== 3) out.laps = t.laps; if (t.own) out.own = 1;
+  partyLook(t, out, 40, (x, y) => x >= 4 && y >= 4 && x <= size / 8 - 4 && y <= size / 8 - 4); if (typeof t.wl === 'string' && t.wl !== out.theme && !rallyLook(t.wl) && Object.prototype.hasOwnProperty.call(KART_THEMES, t.wl)) out.wl = t.wl; if (Number.isInteger(t.rc) && t.rc >= 1 && t.rc < PARTY_ROADS.length) out.rc = t.rc; if (Number.isInteger(t.laps) && t.laps >= 1 && t.laps <= 5 && t.laps !== 3) out.laps = t.laps; if (t.own) out.own = 1;
   /* up: hills on the road, [where, 1 small 2 middle 3 big]; old: the original flat look instead of paper 3D */
   const up = (Array.isArray(t.up) ? t.up : []).filter((z) => Array.isArray(z) && part(z[0]) && [1, 2, 3].includes(z[1])).slice(0, 8).map((z) => [z[0], z[1]]); if (up.length) out.up = up; if (t.old) out.old = 1;
   if (typeof t.ok === 'string') out.ok = t.ok; if (t.mail) out.mail = 1; return out;
@@ -46743,9 +46749,9 @@ function trackOf(i) {
   if (typeof i !== 'string') return KART_TRACKS[i];
   if (i.slice(0, 4) === 'lap:') return lapMod ? lapMod.track(i) : null;   /* The Last Lap (kart/lap.js) */
   const t = partyId('t', i) && partyList('t').filter((o) => o.id === i)[0]; if (!t) return null;
-  const key = JSON.stringify([t.name, t.theme, t.w, t.size, t.pts, t.ramp, t.boost, t.ice, t.mov, t.sky, t.air, t.d, t.wl, t.rc, t.laps, t.own, t.up, t.old]); if (mineTr && mineTr.key === key) return mineTr;
+  const lk = KART_THEMES[t.theme] ? t.theme : RALLY_WAIT, race = lk === t.theme && lapMod && lapMod.RACES[rallyLook(lk)], key = JSON.stringify([t.name, lk, t.w, t.size, t.pts, t.ramp, t.boost, t.ice, t.mov, t.sky, t.air, t.d, t.wl, t.rc, t.laps, t.own, t.up, t.old]); if (mineTr && mineTr.key === key) return mineTr;
   const home = KART_TRACKS.filter((q) => q.theme === t.theme)[0];
-  return (mineTr = { key: key, name: t.name, stage: home ? home.stage : 0, theme: t.theme, width: [92, 112, 136][t.w], size: t.size, pts: t.pts, rampAt: t.ramp, boostAt: t.boost, ice: t.ice, movers: t.mov ? [t.mov] : [], sky: t.sky, air: t.air, d: t.d, wl: t.wl, rc: t.rc, laps: t.laps, own: t.own, up: t.up, old: t.old });
+  return (mineTr = { key: key, name: t.name, stage: home ? home.stage : 0, tune: race ? race.tune : undefined, theme: lk, width: [92, 112, 136][t.w], size: t.size, pts: t.pts, rampAt: t.ramp, boostAt: t.boost, ice: t.ice, movers: t.mov ? [t.mov] : [], sky: t.sky, air: t.air, d: t.d, wl: t.wl, rc: t.rc, laps: t.laps, own: t.own, up: t.up, old: t.old });
 }
 function buildMineArena(a) {
   const w = 27 + ARENA_PAD * 2, A = ARENA_PAD, g = new Uint8Array(w * ROWS), n = a.f[1] - a.f[0];
@@ -46757,7 +46763,8 @@ function buildMineArena(a) {
     spots: [0.5, 0.12, 0.88, 0.3, 0.7].map((f) => Math.round(a.f[0] + n * f)) };   /* where everybody starts: over the floor, however wide it is */
 }
 let partyFrom = '';   /* he came from the Builder to try this one: leaving goes back there */
-function partyPlay(id) {
+function partyPlay(id, tried) {
+  const at = id[0] === 't' && !tried && partyList('t').filter((o) => o.id === id)[0]; if (at && rallyLook(at.theme) && !(lapMod && (lapPaper || !paperNow()))) { rallyReady().then(() => partyPlay(id, 1)); return; }   /* its place comes first; if it can't come he races all the same */
   AudioSys.init();
   if (id[0] === 't') { if (progress.kartTilt) tiltAllowed(); playKart(kartCpuRace(kartPicks.who, id)); }
   else playSmash({ players: [{ who: smashPicks.p1, look: lookFor(smashPicks.p1) }].concat(newRivals(2, [smashPicks.p1]).map((w) => ({ who: w, cpu: true }))), arena: id, items: progress.smashItems !== false, level: 'easy', speed: smashSpeedPick() });
@@ -49588,7 +49595,7 @@ const KART_TRACKS = [
 ];
 /* three tracks (and with them the Family Cup) are open from the start; home on one opens the next, and so does its stage in the story, as always (2026-12-25: a new player had one track of six) */
 const trackHome = (i) => ((progress.kartTime || {})[i] || {}).t > 0 || ((progress.kartBest || {})[i] || {}).t > 0;
-/* THE RALLY PLACES (2026-12-26: "only six tracks"): the ten places of The Last Lap are tracks for everybody too. The first three are open; home on one opens the next, like the other six (and so does its race in the story).
+/* THE RALLY PLACES (2026-12-26: "only six tracks"): the twelve places of The Last Lap are tracks for everybody too. The first three are open; home on one opens the next, like the other six (and so does its race in the story).
    Raced with the family's own rides nobody tells the story (rallyFree) and it counts like any other race; what happens on the road there happens all the same */
 const RALLY = 'lap:', rallyOpen = (n) => !!lapMod && (n < 4 || !!((progress.lap && progress.lap.race) || {})[n] || trackHome(RALLY + n) || trackHome(RALLY + (n - 1))), rallyList = () => (lapMod ? Object.keys(lapMod.RACES).map(Number).sort((a, b) => a - b) : []);
 const rallyFree = (K) => !!(K && K.lap && K.lap.free);
@@ -49720,7 +49727,7 @@ const KART_THEMES = {
 /* the same pattern every time a track is drawn */
 function kSeed(n) { let s = n >>> 0 || 1; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
 /* a track's colours: its world's, with the wall and the road he chose on one of his own */
-const kartTheme = (tr) => (tr.wl || tr.rc ? Object.assign({}, KART_THEMES[tr.theme], tr.wl ? { wall: KART_THEMES[tr.wl].wall } : null, tr.rc ? Object.assign({ groove: null, sprinkles: false, bands: null }, PARTY_ROADS[tr.rc]) : null) : KART_THEMES[tr.theme]);
+const kartTheme = (tr) => (tr.wl || tr.rc ? Object.assign({}, KART_THEMES[tr.theme] || KART_THEMES[RALLY_WAIT], tr.wl ? { wall: KART_THEMES[tr.wl].wall } : null, tr.rc ? Object.assign({ groove: null, sprinkles: false, bands: null }, PARTY_ROADS[tr.rc]) : null) : KART_THEMES[tr.theme] || KART_THEMES[RALLY_WAIT]);
 function kartGround(x, th, size, rnd) {
   const g = th.ground;
   x.fillStyle = g[0]; x.fillRect(0, 0, size, size);
@@ -49739,6 +49746,7 @@ function kartGround(x, th, size, rnd) {
     if (th.gkind === 'snow') for (let k = 0; k < 40; k++) { x.strokeStyle = 'rgba(160,180,205,.35)'; x.lineWidth = 3; x.beginPath(); const sx = rnd() * size, sy = rnd() * size; x.moveTo(sx, sy); x.quadraticCurveTo(sx + 60, sy + rnd() * 80 - 40, sx + 120, sy + rnd() * 60 - 30); x.stroke(); }
     if (th.gkind === 'choc') for (let k = 0; k < 60; k++) { x.fillStyle = g[3]; x.beginPath(); x.ellipse(rnd() * size, rnd() * size, 16 + rnd() * 40, 10 + rnd() * 26, rnd() * 3, 0, 6.284); x.fill(); }
   }
+  if (th.over) th.over(x, size, rnd);   /* a ground of more than one country */
 }
 function kartStraightSpots(tr, n) {
   if (tr.mir) return kartStraightSpots(tr.of, n);
@@ -50361,6 +50369,7 @@ function startKart(opts) {
   Music.play(tr.tune || 'race'); Music.rate = tr.tempo || 1;
 }
 function endKart() {
+  document.documentElement.classList.remove('lapscene');
   if (kart) lastKart = kart; Music.rate = 1; { const b = $('#pad [data-k="jump"]'); if (b) b.classList.remove('goon'); }
   kart = null; if (paperFx) paperFx.stop();
   el.stage.classList.remove('kartmode');
@@ -50673,9 +50682,10 @@ const KART_CPU = { easy: { drift: 0, spark: 0, eyes: 0.2, line: 0.2, trick: 0.2,
    and with him far in front they come back a little quicker (back). (2026-12-26: a decent driver won 37 races of 42 on Easy and none of 42 on Normal, seven seconds behind. Holding them
    back by the distance alone did not help: they stayed just in front of him. Now, in 72 races each: the decent one wins 20, a good one 52.) from: not in the first seconds, when he starts from the last place.
    Only for somebody who steers (in the last four seconds): with it GAS alone won one race of six. Easy and online are as they were.
-   ON HARD the same, much less of it (2026-12-27, the Inspector: "Hard can't be won without drifting", and he was right: a clean driver who never drifts won none of 30, one who drifts 9) */
+   ON HARD the same, much less of it (2026-12-27, the Inspector: "Hard can't be won without drifting", and he was right: a clean driver who never drifts won none of 30, one who drifts 9).
+   The story, The Last Lap, has its own (KART_EASE_LAP; 2026-12-27: its rivals are quicker than those of a plain race, and a child who steers but never drifts came last there more often than not), on Easy too */
 function kartEase(K, me) {
-  if (!me || me.done || K.online || K.state !== 'race' || K.raceT < KART_EASE.from || kartLvl() === 'easy') return; const E = kartLvl() === 'hard' ? KART_EASE.hard : KART_EASE, on = K.t - (me.steerT || -1e9) < 240;
+  const lv = kartLvl(), E = K.lap && !K.lap.free ? KART_EASE_LAP[lv] : lv === 'easy' ? null : lv === 'hard' ? KART_EASE.hard : KART_EASE; if (!E || !me || me.done || K.online || K.state !== 'race' || K.raceT < E.from) return; const on = K.t - (me.steerT || -1e9) < 240;
   for (const k of K.karts) { if (!k.cpu) continue; const d = k.prog - me.prog; if (on && d > E.far) k.soft = Math.min(E.by, (k.soft || 0) + E.by / E.up * Math.min(1, d / 900)); else if ((!on || d < 0) && k.soft) k.soft = Math.max(0, k.soft - E.by / E.down); }
 }
 /* where to steer to get round things: out of nine places across the road, the one nearest to where it wants to be that is free */
@@ -50988,6 +50998,7 @@ function kartPlaces() {
 function kartCamera(snap) {
   const K = kart, me = kartMe(), c = K.cam;
   if (!me) return;
+  if (K.shot) { c.a = K.shot.a; c.x = K.shot.x; c.y = K.shot.y; c.h = K.shot.h; return; }   /* a scene in the middle of a race places it by hand (kart/lap4.js) */
   const want = kAng(me.a - me.slide * 0.6);
   c.a = snap ? want : kAng(c.a + kAng(want - c.a) * 0.16);
   c.x = me.x - Math.cos(c.a) * me.camD; c.y = me.y - Math.sin(c.a) * me.camD;
@@ -51096,7 +51107,7 @@ function drawKartScene() {
   const me = kartMe(), m0 = me && K.state !== 'countdown' ? kProj(me.x, me.y, me.z) : null, mw = m0 ? 15 * m0.s : 0;
   const veil = (p, w, h) => { ctx.globalAlpha = m0 && p.d < m0.d - 5 && Math.abs(p.x - m0.x) < w / 2 + mw && p.y - h < m0.y && p.y > m0.y - 34 * m0.s ? 0.2 : 1; };
   /* two names never lie on each other: seen from the nearest ride on, one that would cover another is left out */
-  for (let i = list.length - 1; i >= 0; i--) { const o = list[i].o; if (list[i].t !== 'kart') continue; const b = o === me || K.state === 'countdown' ? null : kartTagBox(o, list[i].p); o.tagOn = !!b && !K.tagAt.some((q) => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1]); if (o.tagOn) K.tagAt.push(b); }
+  for (let i = list.length - 1; i >= 0; i--) { const o = list[i].o; if (list[i].t !== 'kart') continue; const b = o === me || K.state === 'countdown' ? null : kartTagBox(o, list[i].p); o.tagOn = !!b && !K.shot && !K.tagAt.some((q) => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1]); if (o.tagOn) K.tagAt.push(b); }
   for (const it of list) {
     const p = it.p, o = it.o; ctx.globalAlpha = 1;
     if (it.t === 'deco') {
@@ -51149,7 +51160,7 @@ function kartTagBox(k, p) {
 }
 const KART_FLAT = { shad: 0.86, chenoa: 0.68, mom: 0.72, dad: 0.7 };   /* the big ones a size smaller in the simple look: they hid the road (2026-12-26) */
 function drawKartRide(k, p) {
-  const rs = kartRideSprites(k.who), c = kart.cam;
+  const rs = kartRideSprites(k.look || k.who), c = kart.cam;
   const rel = kAng(k.a + k.spinA + (k.trickA || 0) - Math.atan2(k.y - c.y, k.x - c.x));
   const fi = ((Math.round(rel / (Math.PI / 8)) % 16) + 16) % 16, img = rs.frames[fi], sc = p.s * KVOX / KV_S * (KART_FLAT[k.who] || 1), al = ctx.globalAlpha;   /* al: under 1 while it is between the camera and you */
   ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(p.x, p.y, k.r * p.s * 0.95, k.r * p.s * 0.34, 0, 0, 6.284); ctx.fill();
@@ -51224,6 +51235,7 @@ function kartWords(at, tags) {
 function drawKartHud() {
   const K = kart, me = kartMe();
   if (!me) return;
+  if (K.track.hud && K.track.hud(K, ctx, { W, H, PT, PL, PR, KZ, me, paper: paperHud, text: hudInk, card: (x, y, w, h) => { if (paperHud) hudCard(x, y, w, h); else { ctx.fillStyle = 'rgba(10,11,24,.62)'; ctx.fillRect(x, y, w, h); } } })) return;   /* what a track adds to it; true: nothing else is shown now */
   const xl = Math.max(0, PL - 6), xr = Math.max(0, PR - 6);   /* everything stands under the top bar, clear of the notch */
   const from = (x) => { ctx.save(); ctx.translate(x, 0); ctx.scale(KZ, KZ); ctx.translate(-x, 0); }, card = (x, y, w, h) => { if (paperHud) hudCard(x, y, w, h); else { ctx.fillStyle = 'rgba(10,11,24,.62)'; ctx.fillRect(x, y, w, h); } };   /* from: bigger, from its own edge (KZ) */
   ctx.save(); ctx.translate(xl, PT); from(0);
@@ -51309,7 +51321,7 @@ function drawKartHud() {
 const kFaces = {};
 function kartFace(who) { let c = kFaces[who]; if (!c) { const p = driverPic(who, false).c; c = kFaces[who] = document.createElement('canvas'); c.width = 18; c.height = 12; c.getContext('2d').drawImage(p, -15, -19); } return c; }
 function kartClose(seen) {
-  const K = kart, me = kartMe(); K.near = []; if (!me || K.alone || K.state !== 'race' || me.done) return;
+  const K = kart, me = kartMe(); K.near = []; if (!me || K.alone || K.shot || K.state !== 'race' || me.done) return;
   const c = Math.cos(K.cam.a), s = Math.sin(K.cam.a), R = 11 * KZ, L = [];
   for (const k of K.karts) {
     if (k === me || k.left) continue; const dx = k.x - me.x, dy = k.y - me.y, f = dx * c + dy * s, sd = dy * c - dx * s, on = f < 26 && f > -170 && Math.abs(sd) < 120 && !seen(k); k.nearT = clamp((k.nearT || 0) + (on ? 1 : -1), 0, 8);
@@ -51454,7 +51466,8 @@ function kartPickScreen(atTracks) {
 /* the computer drivers: what he chose here, and until then the game's own difficulty (2026-12-25) */
 /* who has never come home in a race starts on Easy (2026-12-26: a beginner on Normal came fifth in 41 races of 41), unless he has chosen himself, here or for the whole game;
    his first race writes it down (kartResults), so the second is not suddenly harder */
-const KART_EASE = { by: 0.3, far: 40, up: 350, down: 900, from: 480, back: 0.22, hard: { by: 0.24, far: 50, up: 400, down: 700, from: 480 } };
+const KART_EASE = { by: 0.3, far: 40, up: 350, down: 900, from: 480, back: 0.22, hard: { by: 0.24, far: 50, up: 400, down: 700, from: 480 } },
+  KART_EASE_LAP = { easy: { by: 0.36, far: 0, up: 240, down: 1500, from: 300 }, normal: { by: 0.36, far: 0, up: 250, down: 1500, from: 300 }, hard: KART_EASE.hard };
 function kartNew() { for (const L of [progress.kartBest, progress.kartTime]) for (const id in L) if (L[id] && L[id].t > 0) return false; return true; }
 const kartLevelNow = () => (KART_LEVELS[progress.kartLevel] ? progress.kartLevel : { easy: 'easy', hard: 'hard' }[progress.tough] || (kartNew() ? 'easy' : 'normal'));
 const KART_LEVELS = { easy: [0.8, 0.83, 0.86, 0.89], normal: [0.877, 0.897, 0.917, 0.937], hard: [0.91, 0.93, 0.95, 0.97] };
@@ -52202,7 +52215,7 @@ function builderBridge() {
     levelTheme, LV, makeFoe, Music, playCustom, pop, ROWS, run, s2Build, save, saveBuild, scrHead, SFX, showGame, showScreen, solid, SP,
     stageName, stopTyping, T, themesOpen, tileAt, titleScreen, toast, uiImg, W, worldOpen, xmasDone, xmasOpen,
     buildId, confetti, moveB64, moveCheck, moveDrawQr, moveUnB64, moveZip, MOVE_ZIP, qrMatrix, uiCast,
-    ARENAS, arenaNorm, arenaTheme, arenaUnlocked: (i) => (typeof i === 'string' ? arenaUnlocked(i) : arenaWon(i)), buildMineArena, KART_OFF, KART_THEMES, KART_TRACKS, KDECO, KMOVER, kartTheme, PARTY_AIR, PARTY_ROADS, PARTY_SIZE, PARTY_THINGS, PARTY_TINT, partyImg, partyThings, kartHills, kartPath, kartPointAt, partyPlay, partySig, trackNorm, trackUnlocked,
+    ARENAS, arenaNorm, arenaTheme, arenaUnlocked: (i) => (typeof i === 'string' ? arenaUnlocked(i) : arenaWon(i)), RALLY_LOOKS, rallyLook, rallyLookOpen, rallyReady, buildMineArena, KART_OFF, KART_THEMES, KART_TRACKS, KDECO, KMOVER, kartTheme, PARTY_AIR, PARTY_ROADS, PARTY_SIZE, PARTY_THINGS, PARTY_TINT, partyImg, partyThings, kartHills, kartPath, kartPointAt, partyPlay, partySig, trackNorm, trackUnlocked,
     addCandle, customGoal, giveItem, portraitFor, s2CamSnap, say,
     drawPickup, flashScreen, hurt, killFoe, moveX, part, sparks, updHud,
     ARENA_KINDS, ARENA_LINES, ARENA_ROLLERS, arenaBotInput, arenaSprites, drawArenaBody, drawArenaShot, fitPicture, FX, fxSet, mineSig, screenPage, applyAutoRun, talkEnd: () => { Story.stop(); VO.stop(); }, update,
@@ -52246,28 +52259,30 @@ function builderNeed() {
 }
 let builderTok = 0;
 /* THE LAST LAP (2026-12-26): the story of Family Kart, in files of its own: kart/lap.js (what happens in it) and fx/paper-lap.js (how it looks in 3D). Fetched when it is opened */
-/* THE STORY IS CLOSED FOR NOW: it opens later. LAP_STORY = true opens it for everybody (its button in Family Kart's menu). Until then only here, on this computer, with ?lastlap=1;
-   its ten places are tracks like the others in the meantime */
-const LAP_STORY = false, lapStory = () => LAP_STORY || !!(window.__k11DevOnly && window.__k11DevOnly()) && /[?&]lastlap=1(&|$)/.test(location.search);
+/* THE STORY IS OPEN (2026-12-29, build 132). LAP_STORY = false closes it again: its button in Family Kart's menu goes, and its twelve places stay tracks like the others */
+const LAP_STORY = true, lapStory = () => LAP_STORY;
 let lapMod = null, lapP = null, lapPaper = null;
 function lapBridge() {
   return { $, $$, el, AudioSys, SFX, Music, VO, lineClip, lineSecs, showScreen, scrHead, imgOf, uiImg, uiPic, confetti, toast, save, playKart, startKart, endKart, kartMenu, KART_DRIVERS, KART_THEMES, KART_SPECIALS, KSHOT, KDECO, KMOVER, KART_MODELS, KRIDES,
     kartRideSprites, kartPath, kartPointAt, kartLocate, kWrap, kartSpin, kartBoostFx, kartMe, kTime, touchFirst, bake, bakeMap, SP, legs, LEGS, recolor, xBackOf, outlined, paperPic, escAttr, kSeed, reduced, KART_LEVELS, kartLevelNow, END_FRIENDS, arenaSprites, H, kartDecoSprite, xfilmPlay, xfilmWarm, clamp, buzz, kartFinalRows, refreshMenuCounters, titleScreen, GRANDPA, whoOfVoice, partyOver, driverPicOf: driverPic, paperCtx: () => ctx, kinanNow: () => kinanSprites(progress.outfit).kStand, gpNeed: () => { endFace('GRANDPA'); }, glitchyPic: () => endFace('Glitchy')[0],
     get paper() { return lapPaper && paperNow() ? { fx: paperFx, lap: lapPaper } : null; }, get paperSoon() { return !!paperP && !lapPaper && !paperNo && paperCap() > 0; }, paperWarm: lapPaperWarm,
+    tapped: () => { const t = input.jumpBuf > 0 || input.fireBuf > 0 || input.specBuf > 0; input.jumpBuf = input.fireBuf = input.specBuf = 0; return t; },
     get progress() { return progress; }, get kart() { return kart; }, get paused() { return paused; }, pause: (v) => { paused = v; } };
 }
 function lapPaperWarm() {
   paperWarm(); if (!paperP || lapPaper || !lapMod) return Promise.resolve(!!lapPaper);
-  return paperP.then(() => (window.KV_PAPER_LAP ? null : owScripts(['fx/paper-lap.js', 'fx/paper-lap2.js', 'fx/paper-lap3.js']))).then(() => { if (!lapPaper && paperFx) paperFx.add((K, W, R, P) => { lapPaper = window.KV_PAPER_LAP(K, W, R, P); if (window.KV_PAPER_LAP2) window.KV_PAPER_LAP2(K, W, R, P, lapPaper); if (window.KV_PAPER_LAP3) window.KV_PAPER_LAP3(K, W, R, P, lapPaper); }); if (lapPaper) lapMod.dressed(); return !!lapPaper; }).catch(() => false);
+  return paperP.then(() => (window.KV_PAPER_LAP ? null : owScripts(['fx/paper-lap.js', 'fx/paper-lap2.js', 'fx/paper-lap3.js', 'fx/paper-lap4.js']))).then(() => { if (!lapPaper && paperFx) paperFx.add((K, W, R, P) => { lapPaper = window.KV_PAPER_LAP(K, W, R, P); if (window.KV_PAPER_LAP2) window.KV_PAPER_LAP2(K, W, R, P, lapPaper); if (window.KV_PAPER_LAP3) window.KV_PAPER_LAP3(K, W, R, P, lapPaper); if (window.KV_PAPER_LAP4) window.KV_PAPER_LAP4(K, W, R, P, lapPaper); }); if (lapPaper) lapMod.dressed(); return !!lapPaper; }).catch(() => false);
 }
 /* what its film needs: the same car, barn and paper as the races, or nothing when this device draws the simple look (then the garage tells it in words) */
 function lapFilm(k) { return { lap: lapPaperWarm().then(() => (paperNow() && lapPaper) || null), ...(lapMod ? lapMod.film(k) : null) }; }
 function lapThen(f, quiet) {
   if (lapMod) { f(lapMod); return; }
   const slow = quiet ? 0 : setTimeout(() => toast('🔧 Opening the garage…', 4000), 350);
-  if (!lapP) lapP = (window.KV_LAP ? Promise.resolve() : owScripts(['kart/lap2.js', 'kart/lap3.js', 'kart/lap.js'])).then(() => { lapMod = window.KV_LAP(lapBridge()); lapPaperWarm(); return lapMod; }).catch((e) => { lapP = null; throw e; });
+  if (!lapP) lapP = (window.KV_LAP ? Promise.resolve() : owScripts(['kart/lap2.js', 'kart/lap3.js', 'kart/lap4.js', 'kart/lap.js'])).then(() => { lapMod = window.KV_LAP(lapBridge()); lapPaperWarm(); return lapMod; }).catch((e) => { lapP = null; throw e; });
   lapP.then((m) => { clearTimeout(slow); f(m); }, () => { clearTimeout(slow); if (!quiet) toast('The garage door is stuck. Check the internet and try again.', 3000); });
 }
+/* the places of the story for one of his own tracks: in when this is done (true), or not to be had now (false) */
+const rallyReady = () => new Promise((yes) => { const t = setTimeout(() => yes(false), 8000), end = (v) => { clearTimeout(t); yes(v); }; lapQuiet(() => lapPaperWarm().then(() => end(true))); if (lapP) lapP.catch(() => end(false)); });
 function builderThen(f) {   /* do it now, or as soon as the file is in; if it can't come, say so with a way out */
   if (BE) { f(); return; }
   const tok = ++builderTok, slow = setTimeout(() => { if (tok === builderTok) toast('🔨 Getting the Builder ready…', 4000); }, 350);

@@ -30,7 +30,7 @@ const LINES = {
   w7: ['KINAN', "Seat belt, Grandpa.", 1.85, '8942a365'],
   w8: ['GRANDPA', "Your mother raised you right.", 1.78, '9a376b0d']
 };
-const WORDS = { place: 'Home, that evening', first: 'Grandpa Gets In', last: 'ONE LAP TO GO' };
+const WORDS = { place: 'Home, that evening', first: 'Grandpa Gets In', last: 'TWO RACES TO GO' };
 
 /* the family, pixel for pixel as in the other films */
 const PAL = { g: '#4a4f57', w: '#f4f1e8', h: '#4a2c1a', s: '#d9a27a', k: '#1b1220', r: '#c2414f', c: '#ece4d2', m: '#7d1f33', y: '#f6c445', j: '#3f63a8', H: '#2b2126', t: '#b88a3e', d: '#3b2618', p: '#9b2d6b', J: '#2b2f45', b: '#2a5bd7', o: '#ff8a3d', R: '#e8364b', P: '#f39ac0', u: '#7a3f26', E: '#44c55a', G: '#2f6b3a', T: '#c4ad84', V: '#8a8a98', q: '#6b6f7a', Q: '#c9c9cf', F: '#4f7a5a', a: '#9a9aa6', A: '#5e5e6a', n: '#a8692e', L: '#6b3f18', W: '#f0e2c8', Y: '#f3e6a6', S: '#c98d63', l: '#c6f03a', v: '#5b46a8', K: '#b97f57', x: '#43328a', X: '#7a5847', z: '#1f2236', f: '#ecbd98', e: '#2f9a95', i: '#b49ad8' };
