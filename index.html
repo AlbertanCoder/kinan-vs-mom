@@ -925,7 +925,7 @@ html.mapfill.menus #owHost .guestoffer{top:calc(var(--padT) + 70px);max-width:mi
   .iconbtn{min-width:44px}
 }
 
-/* THE MENU (2026-10-28): one ☰ MENU button in the header's corner; one panel over everything */
+/* THE MENU (2026-10-28): one ☰ Menu button in the header's corner; one panel over everything */
 .iconbtn.menubtn{width:auto;min-width:76px;padding:0 12px;gap:6px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;letter-spacing:.06em;color:var(--night);background:var(--gold);border-color:var(--edge)}
 .iconbtn.menubtn:hover{background:#ffd76a}
 html.sideways .hud .iconbtn.menubtn{width:auto;min-width:76px;font-size:13px}
@@ -3200,10 +3200,11 @@ html.navon.navtab.navtab :is(#pk_,.screen) .scrhead.scrhead:has(>.tabline){displ
 @media (max-width:600px) and (max-height:499px) and (orientation:landscape){:is(#pk_,.screen) .shopgrid .shopcard.shopcard.shopcard :is(b,small){font-size:var(--w3)!important;letter-spacing:0;overflow-wrap:normal}}
 @media (max-width:600px) and (max-height:499px) and (orientation:landscape){:is(#pk_,.screen) .howto.howto.howto li{padding:4px 6px 5px;line-height:1.2!important}:is(#pk_,.screen) .howto.howto.howto li>.uipic{display:none}:is(#pk_,.screen) .hatrow.hatrow .hatbtn.hatbtn.hatbtn{min-height:0;height:calc(100svh - 150px);padding:4px 2px 9px}:is(#pk_,.screen) .hatrow.hatrow .hatbtn.hatbtn.hatbtn img{height:calc(100svh - 250px)}:is(#pk_,.screen) .hatrow .hatbtn.hatbtn.hatbtn span{font-size:var(--w3)!important}:is(#pk_,.screen) .petcard.petcard{gap:2px 6px;padding:5px 6px 9px}}
 @media (max-width:340px) and (orientation:portrait){:is(#pk_,.screen) .kkbox.kkbox.kkbox p{font-size:var(--w3)!important}:is(#pk_,.screen) .kkbox.kkbox.kkbox .btn.btn{font-size:var(--w3)!important;padding-inline:8px}:is(#pk_,.screen) .kkbox.kkbox.kkbox .btnrow{flex-wrap:nowrap}}
+@media (max-width:600px) and (max-height:499px) and (orientation:landscape){:root:root .screen .tabsaway~section .hatrow.hatrow.hatrow,:root:root .screen .tabsaway~.hatrow.hatrow.hatrow{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:7px}:root:root .screen .hatrow.hatrow .hatbtn.hatbtn{padding-inline:0;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center}:root:root .screen .hatrow.hatrow:has(>:nth-child(6)) .hatbtn.hatbtn small.small,:root:root .screen .hatrow.hatrow:has(>:nth-child(6)) .hatbtn.hatbtn small{white-space:normal}}
 /* MOVES, the CHRISTMAS BOOK: the same strip of tabs in the same place, solid cards, the three sizes */
 :is(#pk_,.menu) #menuMoves#menuMoves .mhead,:is(#pk_,.menu) #menuBook .mhead{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px clamp(8px,1.2vw,18px)}
 :is(#pk_,.menu) #menuMoves#menuMoves .mvtabs.mvtabs{grid-area:2/1/3/4;justify-self:start;margin:0 0 0 4px;padding:0}
-:is(#pk_,.menu) #menuMoves#menuMoves .mhead .mtitle{display:block!important;text-align:left}
+:is(#pk_,.menu) #menuMoves#menuMoves .mhead .mtitle{display:block!important;position:static;width:auto;height:auto;clip-path:none;margin:0;font-size:var(--wt,24px);text-align:left}
 :is(#pk_,.menu) #menuMoves#menuMoves .mvwho{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--gp);width:100%;max-width:1000px;margin:0;padding:4px;box-sizing:border-box}
 :is(#pk_,.menu) #menuMoves#menuMoves .mvwho .mvpic.mvpic{min-width:0;min-height:var(--b1);padding:4px 6px 8px;gap:8px;font-size:var(--w2)!important}
 :is(#pk_,.menu) #menuMoves#menuMoves .mvwho .mvpic b{font:700 var(--w2)/1.1 var(--display)!important}
@@ -3230,7 +3231,104 @@ html:not(.navon) :is(#pk_,.menu) #menuMoves#menuMoves .mhead{padding-right:58px}
 @media (max-height:499px) and (orientation:landscape){:is(#pk_,.menu) #menuBook#menuBook .bksay{margin-block:6px;padding:4px 12px}}
 @media (max-width:340px) and (orientation:portrait){:is(#pk_,.menu) #menuMoves#menuMoves .mvlist{gap:5px;margin-top:5px}:is(#pk_,.menu) #menuMoves#menuMoves .mvlist li{padding:2px 8px;gap:8px}:is(#pk_,.menu) #menuMoves#menuMoves .mvlist li b{font-size:var(--w3)!important}:is(#pk_,.menu) #menuMoves#menuMoves .mvlist li span{line-height:1.12!important}:is(#pk_,.menu) #menuMoves#menuMoves .mhead{row-gap:6px}:is(#pk_,.screen) .scrhead:has(>.tabline):has(.roomgo)>h1.title{visibility:hidden}}
 @media (max-width:600px) and (max-height:499px) and (orientation:landscape){:is(#pk_,.menu) #menuMoves#menuMoves .mvlist{gap:6px;margin-top:4px}:is(#pk_,.menu) #menuMoves#menuMoves .mvlist li{padding:1px 8px 3px;gap:8px}:is(#pk_,.menu) #menuMoves#menuMoves .mvlist li b{font-size:var(--w3)!important}:is(#pk_,.menu) #menuMoves#menuMoves .mvlist li span{line-height:1.12!important}:is(#pk_,.menu) #menuMoves#menuMoves .mvwho .mvpic.mvpic{min-height:40px;font-size:var(--w3)!important}:is(#pk_,.screen) .scrhead:has(>.tabline):has(.roomgo) .howtabs .bktab.bktab.bktab.bktab{font-size:var(--w3)!important;padding-inline:6px}}
+/* MAKE ONE (a race track or a brawl stage), 2026-12-29: the tools in one tidy grid of the kit's own keys, the chosen one cream, the way on yellow; the three word sizes */
+.screen .kpwrap.kpwrap{gap:14px;padding:calc(var(--p) + 1px);box-sizing:border-box}
+.screen .kpmap.kpmap{border:0;border-radius:0;box-shadow:var(--edge4)}
+.screen .kpbar.kpbar{flex:0 0 clamp(262px,27vw,470px);grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(var(--p)*2 + 6px);padding:0 var(--p) calc(var(--p) + 6px);margin:0;overflow:hidden auto;box-sizing:border-box}
+:is(#pk_,.screen) .kpbar.kpbar .btn.small.small{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:clamp(46px,9.6vh,104px);height:auto;margin:0;padding:3px 2px 8px;border:0;border-radius:0;outline:0;font:700 var(--w3)/1.05 var(--display)!important;letter-spacing:0;text-align:center;white-space:normal;opacity:1;color:#fff;background:var(--card);box-shadow:var(--edge4),var(--keyup)}
+:is(#pk_,.screen) .kpbar.kpbar .btn.small.small:hover:not(.on,:disabled){filter:brightness(1.12)}
+:is(#pk_,.screen) .kpbar.kpbar .btn.small.small.on{background:var(--cream);color:var(--ink2);text-shadow:none;box-shadow:var(--edge4),inset 0 calc(var(--p)*-1.4) #e2c48e}
+:is(#pk_,.screen) .kpbar.kpbar .btn.small.small:disabled{background:var(--deck);color:#a99bc9;box-shadow:var(--edge4);filter:none}
+:is(#pk_,.screen) .kpbar.kpbar .btn.small.small:disabled .ep{opacity:.45}
+:is(#pk_,.screen) .kpbar.kpbar .btn.small .ep{width:clamp(20px,3.4vh,36px);height:clamp(20px,3.4vh,36px);margin:0}
+:is(#pk_,.screen) .kpbar.kpbar :is(#kpLooksX,#kpUndo,#kpMenu,#kpLook,#kpDice){background:var(--deck);box-shadow:var(--edge4)}
+:is(#pk_,.screen) .kpbar.kpbar:not(.looks):has(>:nth-child(11)) #kpMenu{grid-column:span 2}
+:is(#pk_,.screen) .kpbar.kpbar.opts{grid-template-columns:repeat(2,minmax(0,1fr))}
+:is(#pk_,.screen) .kpbar.kpbar.opts .btn.small.small{flex-direction:row;gap:6px;min-height:clamp(44px,6.6vh,72px)}
+:is(#pk_,.screen) .kpbar.kpbar.things{grid-template-columns:repeat(4,minmax(0,1fr))}
+:is(#pk_,.screen) .kpbar.kpbar.things :is(#kpLooksX,#kpUndo){grid-column:span 2;flex-direction:row;min-height:44px}
+:is(#pk_,.screen) .kpmap.kpmap .kwtip{left:50%;right:auto;top:50%;bottom:auto;transform:translate(-50%,-50%);pointer-events:none;width:max-content;max-width:min(calc(100% - 28px),48%);box-sizing:border-box;margin:0;padding:7px 16px 9px;border:0;border-radius:0;background:var(--cream);box-shadow:var(--edge4);color:var(--ink2);font:600 var(--w3)/1.25 var(--read);text-align:center}
+:is(#pk_,.screen) .kpmap.kpmap .kwtip b{font:700 var(--w3)/1.2 var(--display);color:#9c2460}
+:is(#pk_,.screen) .kpscr.kpscr #kpName#kpName{height:46px;min-width:0;width:clamp(120px,30vw,420px);box-sizing:border-box;padding:0 12px 3px;border:0;border-radius:0;background:var(--deck);box-shadow:var(--edge4);color:var(--gof);font:700 var(--w2)/1.2 var(--display);letter-spacing:0;text-align:left;text-overflow:ellipsis}
+:is(#pk_,.screen) .kpmap.stagey .kwtip{top:10px;transform:translateX(-50%);max-width:calc(100% - 28px)}
+:is(#pk_,.screen) .kpbar.kpbar #kpLooksX{flex-direction:row;gap:5px}
+@media (max-aspect-ratio:1/1){.screen .kpwrap.kpwrap{flex-direction:column}.screen .kpbar.kpbar{flex:0 0 auto;grid-template-columns:repeat(4,minmax(0,1fr));max-height:50vh;gap:calc(var(--p)*2 + 4px)}
+:is(#pk_,.screen) .kpbar.kpbar .btn.small.small{min-height:clamp(46px,6.2vh,84px)}:is(#pk_,.screen) .kpbar.kpbar.opts{grid-template-columns:repeat(3,minmax(0,1fr))}:is(#pk_,.screen) .kpbar.kpbar.things{grid-template-columns:repeat(6,minmax(0,1fr))}:is(#pk_,.screen) .kpbar.kpbar.things :is(#kpLooksX,#kpUndo){grid-column:span 3}
+:is(#pk_,.screen) .kpbar.kpbar .btn.small .ep{width:clamp(20px,2.6vh,34px);height:clamp(20px,2.6vh,34px)}:is(#pk_,.screen) .kpscr.kpscr #kpName#kpName{width:100%}}
+@media (max-height:499px) and (min-aspect-ratio:1/1){.screen .kpwrap.kpwrap{gap:12px}.screen .kpbar.kpbar{gap:8px;flex-basis:clamp(226px,33vw,300px)}:is(#pk_,.screen) .kpbar.kpbar .btn.small.small{min-height:clamp(40px,calc((100svh - 174px)/4),58px);gap:1px;padding:1px 2px 6px}:is(#pk_,.screen) .kpbar.kpbar.opts .btn.small.small{min-height:44px}:is(#pk_,.screen) .kpbar.kpbar.things{grid-template-columns:repeat(6,minmax(0,1fr));gap:7px 6px}:is(#pk_,.screen) .kpbar.kpbar.things :is(#kpLooksX,#kpUndo){grid-column:span 3;min-height:40px}:is(#pk_,.screen) .kpbar.kpbar.things .btn.small[data-thing]{min-height:42px;padding:0 0 5px}.kpbar.things canvas{width:32px;height:29px}}
+@media (max-height:340px) and (min-aspect-ratio:1/1){.screen .kpbar.kpbar{gap:6px}:is(#pk_,.screen) .kpbar.kpbar .btn.small.small{padding:0 2px 5px}:is(#pk_,.screen) .kpbar.kpbar .btn.small .ep{width:18px;height:18px}}
+@media (max-width:350px) and (orientation:portrait){:is(#pk_,.screen) .kpscr.kpscr #kpName#kpName{font-size:var(--w3);padding:0 6px 3px}:is(#pk_,.screen) .kpbar.kpbar .btn.small.small{padding-inline:0}:is(#pk_,.screen) .kpbar.kpbar.things{gap:6px 7px}:is(#pk_,.screen) .kpbar.kpbar.things .btn.small.small{min-height:42px;padding-bottom:5px}}
+/* PRACTICE, the four buttons over the fight: the same keys as everywhere */
+.fightbar.fightbar .btn.btn{border:0;border-radius:0;min-height:46px;padding:2px 14px 7px;font:700 var(--w3)/1 var(--display)!important;letter-spacing:0;color:#fff;background:#2b1f5e;box-shadow:var(--edge4),var(--keyup);opacity:1}
+.fightbar.fightbar .btn.btn.go{background:var(--gof);color:var(--ink2);text-shadow:none}
+.fightbar.fightbar[data-kind="prac"]{gap:calc(var(--p)*2 + 4px)}
+.fightbar.fightbar[data-kind="prac"] .btn.btn{padding-inline:10px}
+@media (max-width:760px) and (max-height:499px) and (orientation:landscape){.fightbar.fightbar[data-kind="prac"]{display:grid;grid-template-columns:repeat(2,auto)}.fightbar.fightbar[data-kind="prac"][hidden]{display:none}}
+@media (max-width:499px) and (orientation:portrait){.fightbar.fightbar[data-kind="prac"]{flex-wrap:nowrap;gap:7px}.fightbar.fightbar[data-kind="prac"] .btn.btn{padding-inline:6px}}
+.fightbar.fightbar .btn .ep{width:20px;height:20px}
+.bpanel.bpanel .mkico .ep{width:30px;height:30px;margin:0}
+.bpanel.bpanel .xcard .ep{margin:0}
 /* ==== HOME CSS END ==== */
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
 .hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
 @media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
 @media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
@@ -3757,7 +3855,7 @@ html:not(.navon) :is(#pk_,.menu) #menuMoves#menuMoves .mhead{padding-right:58px}
       <button class="stat nextup" id="nextUp" type="button" title="Kinan's room" hidden></button>
       <span class="stat" id="petStat" title="Pets" hidden></span>
       <span class="stat" id="scoreEl" title="Golden candles"><i class="candle-ico gold"></i><b>0</b></span>
-      <button class="iconbtn menubtn" id="menuBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="menu"><span aria-hidden="true">☰</span> MENU</button>
+      <button class="iconbtn menubtn" id="menuBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="menu"><span aria-hidden="true">☰</span> Menu</button>
     </div>
   </header>
 
@@ -3860,7 +3958,7 @@ html:not(.navon) :is(#pk_,.menu) #menuMoves#menuMoves .mhead{padding-right:58px}
     <button class="btn go" id="sheetOk" type="button">GOT IT</button>
   </div>
 </div>
-<!-- THE MENU (2026-10-28, Shad): one ☰ MENU button in the top corner opens this one panel on every screen. In a
+<!-- THE MENU (2026-10-28, Shad): one ☰ Menu button in the top corner opens this one panel on every screen. In a
      level, a race or a fight it pauses the game (it IS the pause). Settings and All games are pages of it. -->
 <div class="menu" id="menu" hidden role="dialog" aria-modal="true" aria-labelledby="menuTitle">
  <div class="menuwrap">
@@ -7136,7 +7234,7 @@ function giftScreen(wrong) {
   Story.stop(); owLeave();
   showScreen('<p class="eyebrow xpeye">🎄 The Christmas Special</p><h1 class="title"><span class="t2">No peeking!</span></h1>' +
     '<div class="xpwrap giftwrap"><canvas id="xpCanvas" class="xpcanvas" width="260" height="124" role="img" aria-label="A big wrapped present with a padlock on its bow"></canvas>' +
-    '<div class="xpsay"><p id="giftSay" aria-live="polite">It is still <b>wrapped</b>! Open your present first, then press PLAY in it.</p>' +
+    '<div class="xpsay"><p id="giftSay" aria-live="polite">It is still <b>wrapped</b>! Open your present first, then press Play in it.</p>' +
     '<form class="giftform" id="giftForm"><input id="giftCode" type="text" maxlength="40" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="The magic words" aria-label="The magic words from your present"><button class="btn go" type="submit">🎀 Open</button></form></div>' +
     '<button class="btn titlebtn" id="giftBack" type="button">◀ Back to the game</button></div>');
   { const sc = el.screen.querySelector('.scrc'); if (sc) sc.classList.add('midscr'); }
@@ -7364,7 +7462,7 @@ function xmasScreen(o) {
       gift.type = jump.type = 'button'; gift.className = jump.className = 'km-btn km-jump';
       gift.id = 'xmasGift'; gift.textContent = '🎁'; gift.setAttribute('aria-label', 'Open the present'); gift.hidden = true;
       gift.addEventListener('click', () => { AudioSys.init(); SFX.click(); xmasOpenBox((progress.xmap || spot).w - 1); });
-      jump.id = 'owJump'; jump.textContent = 'LEVELS'; jump.setAttribute('aria-label', 'Jump to a Christmas world or level');
+      jump.id = 'owJump'; jump.textContent = 'Levels'; jump.setAttribute('aria-label', 'Jump to a Christmas world or level');
       jump.addEventListener('click', () => { SFX.click(); jumpWorld = 0; menuShow(true, 'jump'); });
       r.insertBefore(jump, r.firstChild); r.insertBefore(gift, jump);
     }
@@ -7687,7 +7785,7 @@ function worldMapScreen(o) {
     const jr = host.querySelector('.km-r');
     if (jr && !o.replay) {
       const jb = document.createElement('button');
-      jb.type = 'button'; jb.className = 'km-btn km-jump'; jb.id = 'owJump'; jb.textContent = 'LEVELS';
+      jb.type = 'button'; jb.className = 'km-btn km-jump'; jb.id = 'owJump'; jb.textContent = 'Levels';
       jb.setAttribute('aria-label', 'Jump to a world or level you have reached');
       jb.addEventListener('click', () => { SFX.click(); jumpWorld = 0; menuShow(true, 'jump'); });
       jr.insertBefore(jb, jr.firstChild);
@@ -14107,7 +14205,7 @@ window.addEventListener('resize', () => { if (document.documentElement.classList
 
 /* ============================================================
    THE MENU (2026-10-28, Shad: one Menu button, a clean panel, no codes).
-   ☰ MENU in the top corner (every screen) opens #menu: Resume · World map · Pets · Shop · Settings ·
+   ☰ Menu in the top corner (every screen) opens #menu: Resume · World map · Pets · Shop · Settings ·
    How to play · Watch the intro · All games · Title screen (+ Restart / Reset kart while a game runs).
    In a level, a race or a fight it IS the pause (setPaused shows it); on the title, the map and the other
    screens it opens over them and Resume closes it. Settings: the sound switch, music / effects / voice
@@ -14260,10 +14358,43 @@ Object.assign(UI_ART, {
   'b-kid': [['#4a2b1a', 4, 1, 8, 4], ['#4a2b1a', 3, 3, 10, 6], ['#e0a878', 5, 4, 6, 5], ['#1b1220', 6, 6, 1, 1], ['#1b1220', 9, 6, 1, 1], ['#e8364b', 4, 9, 8, 4], ['#f6c445', 7, 10, 2, 2], ['#4a8fe0', 5, 13, 2, 2], ['#4a8fe0', 9, 13, 2, 2]],
   'b-flag': [['#c9d2dd', 3, 1, 2, 14], ['#e8364b', 5, 2, 9, 6], ['#ff7a8a', 5, 2, 9, 1], ['#a81f34', 5, 7, 9, 1]]
 });
+Object.assign(UI_ART, {   /* 2026-12-29: the last computer emoji on the pages become pixel pictures like all the others */
+  pencil: [['#f6c445', 9, 2, 4, 4], ['#f6c445', 7, 4, 4, 4], ['#f6c445', 5, 6, 4, 4], ['#f0c8a0', 3, 9, 4, 4], ['#1b1220', 2, 12, 2, 2], ['#ff9ac4', 11, 1, 4, 3], ['#c9d2dd', 10, 3, 3, 1]],
+  hill: [['#6b4024', 1, 12, 14, 2], ['#8a5a34', 2, 10, 12, 2], ['#8a5a34', 4, 7, 8, 3], ['#8a5a34', 5, 5, 6, 2], ['#fff', 6, 3, 4, 2], ['#fff', 7, 2, 2, 1], ['#dfe9f5', 5, 5, 2, 1], ['#dfe9f5', 9, 5, 2, 2]],
+  ramp: [['#8f9aa8', 1, 12, 14, 2], ['#f6c445', 11, 4, 3, 8], ['#f6c445', 8, 6, 3, 6], ['#f6c445', 5, 8, 3, 4], ['#f6c445', 2, 10, 3, 2], ['#1b1e46', 11, 6, 3, 2], ['#1b1e46', 8, 8, 3, 2], ['#1b1e46', 5, 10, 3, 1]],
+  boost: [['#ff9a3d', 2, 3, 3, 10], ['#ff9a3d', 5, 5, 2, 6], ['#ff9a3d', 7, 7, 1, 2], ['#ffd25e', 8, 3, 3, 10], ['#ffd25e', 11, 5, 2, 6], ['#ffd25e', 13, 7, 1, 2]],
+  ice: [['#6fc8ff', 2, 3, 12, 11], ['#cfeeff', 3, 4, 10, 4], ['#fff', 4, 5, 3, 1], ['#fff', 4, 5, 1, 3], ['#4a8fe0', 3, 12, 10, 1], ['#a8dcff', 9, 9, 3, 2]],
+  car: [['#e8364b', 1, 7, 14, 4], ['#e8364b', 4, 4, 8, 3], ['#cfeeff', 5, 5, 3, 2], ['#cfeeff', 9, 5, 2, 2], ['#f6c445', 14, 8, 1, 1], ['#1b1220', 3, 10, 3, 3], ['#1b1220', 10, 10, 3, 3], ['#c9d2dd', 4, 11, 1, 1], ['#c9d2dd', 11, 11, 1, 1]],
+  turn: [['#8ec4ff', 3, 3, 8, 2], ['#8ec4ff', 2, 4, 2, 5], ['#8ec4ff', 9, 1, 2, 6], ['#8ec4ff', 11, 2, 2, 4], ['#f6c445', 5, 11, 8, 2], ['#f6c445', 12, 7, 2, 5], ['#f6c445', 5, 9, 2, 6], ['#f6c445', 3, 10, 2, 4]],
+  board: [['#c98a4a', 3, 2, 10, 13], ['#f4f1e8', 4, 4, 8, 10], ['#8f9aa8', 6, 1, 4, 3], ['#8f9aa8', 5, 6, 6, 1], ['#8f9aa8', 5, 8, 6, 1], ['#8f9aa8', 5, 10, 4, 1]],
+  folder: [['#d99a24', 1, 3, 6, 2], ['#d99a24', 1, 4, 14, 9], ['#f6c445', 1, 6, 14, 7], ['#fff3b0', 1, 6, 14, 1]],
+  bin: [['#8f9aa8', 3, 5, 10, 9], ['#c9d2dd', 2, 3, 12, 2], ['#c9d2dd', 6, 1, 4, 2], ['#5f6a78', 5, 7, 1, 5], ['#5f6a78', 7, 7, 2, 5], ['#5f6a78', 10, 7, 1, 5]],
+  fist: [['#d9a27a', 3, 5, 10, 7], ['#d9a27a', 4, 4, 9, 1], ['#f0c8a0', 4, 5, 2, 4], ['#f0c8a0', 7, 5, 2, 4], ['#f0c8a0', 10, 5, 2, 4], ['#b87a48', 6, 5, 1, 4], ['#b87a48', 9, 5, 1, 4], ['#b87a48', 3, 9, 7, 1], ['#e8364b', 5, 12, 7, 3]],
+  banana: [['#f6c445', 11, 2, 3, 5], ['#f6c445', 9, 6, 4, 4], ['#f6c445', 5, 9, 6, 3], ['#f6c445', 2, 10, 4, 3], ['#fff3b0', 10, 6, 1, 3], ['#8a5a34', 12, 1, 2, 2], ['#8a5a34', 1, 11, 1, 2]],
+  cupcake: [['#ff9ac4', 3, 5, 10, 4], ['#ff9ac4', 5, 3, 6, 2], ['#ffd0e2', 5, 4, 3, 1], ['#e8364b', 7, 1, 2, 2], ['#4a8fe0', 4, 9, 8, 5], ['#9fd0ff', 5, 9, 1, 5], ['#9fd0ff', 8, 9, 1, 5], ['#9fd0ff', 11, 9, 1, 5]],
+  pic: [['#8a5a34', 1, 2, 14, 12], ['#8ec4ff', 2, 3, 12, 6], ['#6cc644', 2, 9, 12, 4], ['#4a9a34', 4, 7, 4, 2], ['#4a9a34', 9, 6, 4, 3], ['#f6c445', 4, 4, 2, 2]],
+  paper: [['#f4f1e8', 3, 1, 10, 14], ['#cfd6e4', 10, 1, 3, 3], ['#8f9aa8', 5, 6, 6, 1], ['#8f9aa8', 5, 8, 6, 1], ['#8f9aa8', 5, 10, 6, 1], ['#8f9aa8', 5, 12, 4, 1]],
+  moon: [['#ffe58a', 5, 2, 5, 12], ['#ffe58a', 3, 4, 4, 8], ['#ffe58a', 9, 11, 4, 2], ['#ffe58a', 9, 2, 2, 1], ['#d9b04a', 4, 6, 2, 2], ['#d9b04a', 6, 10, 2, 2], ['#fff', 12, 4, 2, 2]],
+  flake: [['#fff', 7, 1, 2, 14], ['#fff', 1, 7, 14, 2], ['#cfeeff', 3, 3, 2, 2], ['#cfeeff', 11, 3, 2, 2], ['#cfeeff', 3, 11, 2, 2], ['#cfeeff', 11, 11, 2, 2], ['#cfeeff', 5, 5, 6, 6], ['#fff', 6, 6, 4, 4]],
+  rocket: [['#f4f1e8', 6, 2, 4, 10], ['#f4f1e8', 7, 1, 2, 1], ['#e8364b', 6, 1, 4, 3], ['#4a8fe0', 7, 6, 2, 2], ['#e8364b', 4, 9, 2, 4], ['#e8364b', 10, 9, 2, 4], ['#ff9a3d', 6, 12, 4, 2], ['#ffd25e', 7, 13, 2, 2]],
+  sun: [['#ffd25e', 5, 5, 6, 6], ['#ffd25e', 4, 6, 8, 4], ['#fff3b0', 6, 6, 2, 2], ['#ff9a3d', 7, 1, 2, 2], ['#ff9a3d', 7, 13, 2, 2], ['#ff9a3d', 1, 7, 2, 2], ['#ff9a3d', 13, 7, 2, 2], ['#ff9a3d', 3, 3, 1, 1], ['#ff9a3d', 12, 3, 1, 1], ['#ff9a3d', 3, 12, 1, 1], ['#ff9a3d', 12, 12, 1, 1]],
+  dawn: [['#8ec4ff', 1, 2, 14, 5], ['#ffc9a0', 1, 7, 14, 3], ['#ffd25e', 5, 5, 6, 5], ['#fff3b0', 6, 6, 4, 2], ['#6cc644', 1, 10, 14, 4], ['#4a9a34', 1, 12, 14, 2]],
+  dusk: [['#7a3f8f', 1, 2, 14, 4], ['#e8604a', 1, 6, 14, 3], ['#ffb03d', 1, 9, 14, 2], ['#ffe58a', 6, 7, 4, 4], ['#1b2152', 1, 11, 14, 3], ['#ffd25e', 7, 12, 2, 1]],
+  rain: [['#c9d2dd', 4, 2, 7, 6], ['#c9d2dd', 2, 4, 12, 4], ['#fff', 5, 3, 3, 1], ['#4a8fe0', 3, 10, 1, 3], ['#4a8fe0', 6, 11, 1, 3], ['#4a8fe0', 9, 10, 1, 3], ['#4a8fe0', 12, 11, 1, 3]],
+  leaf: [['#e8803d', 7, 2, 6, 6], ['#e8803d', 4, 5, 7, 6], ['#ffb03d', 8, 4, 2, 4], ['#ffb03d', 5, 8, 4, 1], ['#8a5a34', 3, 11, 2, 2], ['#8a5a34', 2, 13, 1, 2]],
+  rainbow: [['#e8364b', 2, 4, 12, 2], ['#e8364b', 1, 6, 2, 8], ['#e8364b', 13, 6, 2, 8], ['#f6c445', 4, 6, 8, 2], ['#f6c445', 3, 8, 2, 6], ['#f6c445', 11, 8, 2, 6], ['#4a8fe0', 6, 8, 4, 2], ['#4a8fe0', 5, 10, 2, 4], ['#4a8fe0', 9, 10, 2, 4]],
+  mirror: [['#fff', 7, 1, 2, 14], ['#8ec4ff', 4, 5, 2, 6], ['#8ec4ff', 2, 7, 2, 4], ['#f6c445', 10, 5, 2, 6], ['#f6c445', 12, 7, 2, 4]],
+  width: [['#fff', 4, 7, 8, 2], ['#fff', 3, 5, 2, 6], ['#fff', 1, 7, 2, 2], ['#fff', 11, 5, 2, 6], ['#fff', 13, 7, 2, 2]],
+  narrow: [['#fff', 1, 7, 4, 2], ['#fff', 4, 5, 2, 6], ['#fff', 6, 7, 1, 2], ['#fff', 11, 7, 4, 2], ['#fff', 10, 5, 2, 6], ['#fff', 9, 7, 1, 2]],
+  dots: [['#fff', 1, 6, 4, 4], ['#fff', 6, 6, 4, 4], ['#fff', 11, 6, 4, 4]]
+});
+Object.assign(EMO, { '⛰': 'hill', '🚧': 'ramp', '⏩': 'boost', '🧊': 'ice', '🚗': 'car', '🔄': 'turn', '🔁': 'turn', '📋': 'board', '📂': 'folder', '🗑': 'bin', '👊': 'fist', '🎂': 'cake', '🍌': 'banana', '🧁': 'cupcake', '🕯': 'candle', '✏': 'pencil', '⏪': 'b-undo', '🌳': 'tree', '🖼': 'pic', '📄': 'paper',
+  '🌙': 'moon', '❄': 'flake', '🚀': 'rocket', '🛣': 'road', '☀': 'sun', '🌅': 'dawn', '🌇': 'dusk', '🌧': 'rain', '🍂': 'leaf', '🎊': 't-confetti', '🫧': 't-bubbles', '🌈': 'rainbow', '🪞': 'mirror', '↔': 'width', '🗜': 'narrow', '🌀': 'spring', '⋯': 'dots', '🎮': 'pad', '🌍': 'globe', '💬': 'talk', '🔊': 'sound', '📺': 'tv', '🤖': 'robot', '📬': 'inbox' });
 Object.assign(EMO, { '🟫': 'b-ground', '➖': 'b-shelf', '👾': 'b-foe', '🧒': 'b-kid', '🚩': 'b-flag', '🧽': 'b-erase', '🪣': 'b-fill', '✂': 'b-copy', '🔍': 'b-zoom', '🎨': 'b-look', '📏': 'b-size', '🛡': 'shield', '⚖': 'b-scale', '📍': 'b-pin', '🎓': 'b-cap', '❓': 'b-ask' });
 const EMO_BUILD = { '⚙': 'gear', '🔵': 'b-jump', '↩': 'b-undo', '↪': 'b-redo', '⚡': 'b-bolt' };   /* (these only on the builder's buttons) */
 new MutationObserver((L0) => { for (const r of L0) { if (r.type === 'characterData') emoPics(r.target); else r.addedNodes.forEach((n) => emoPics(n)); } }).observe(el.screen, { childList: true, subtree: true, characterData: true });
 new MutationObserver((L0) => { for (const r of L0) if (r.type === 'characterData') emoPics(r.target, true); else r.addedNodes.forEach((n) => emoPics(n, true)); }).observe($('#btools'), { childList: true, subtree: true, characterData: true });
+new MutationObserver((L0) => { for (const r of L0) if (r.type === 'characterData') emoPics(r.target, true); else r.addedNodes.forEach((n) => emoPics(n, true)); }).observe($('#bPanel'), { childList: true, subtree: true, characterData: true });   /* the builder's cards: Look, Makers, More */
 function uiIco(q, url) { const e = typeof q === 'string' ? $(q) : q; if (e) { e.style.setProperty('--ico', 'url(' + url + ')'); e.classList.add('pi'); } }
 /* the pictures that never change */
 Object.entries({ jumpBtnP: 'jump', bookBtn: 'book', settingsBtn: 'gear', howBtn: 'how', setHowBtn: 'how', introBtn: 'film', endingBtn: 'star', finaleBtn: 'globe', galleryBtn: 'gift', partyBtn: 'pad', titleBtnP: 'pad', restartBtn: 'again', movesBtn: 'spark', s2QuitBtn: 'flag', resetKartBtn: 'road',
@@ -14788,7 +14919,7 @@ $('#moveYes').addEventListener('click', () => {
   applyLite(); applyPads();
   menuShow(false);
   titleScreen();
-  toast('✅ <b>Save moved!</b> Press PLAY to carry on.', 3000);
+  toast('✅ <b>Save moved!</b> Press Play to carry on.', 3000);
 });
 /* a level or a world somebody made (builder/worlds.js): the link holds it after the #, which a browser never sends to anybody */
 function mailFromLink() {
@@ -42655,7 +42786,7 @@ function spaceScreen(o) {
   o = o || {}; if (!spaceOpen()) { worldMapScreen(); return; } spTok++; progress.space = progress.space || {}; const first = !progress.space.seen; progress.space.seen = 1; save(); Story.stop();
   showScreen('<div class="owscr spmap" id="spHost" role="region" aria-label="The map of Worlds 16 to 18"><div class="spcv"><canvas id="spCv" width="432" height="240"></canvas><p id="spNote" role="status" hidden></p></div>' +
     '<div class="spbar"><button class="km-btn" type="button" id="spPrev" aria-label="Back one stop">◀</button><button class="km-btn" type="button" id="spNext" aria-label="On one stop">▶</button><p id="spCap"></p>' +
-    '<button class="km-btn" type="button" id="spHome" aria-label="Back to the map of Worlds 1 to 15">EARTH</button><button class="km-btn go" type="button" id="spPlay">PLAY</button></div></div>');
+    '<button class="km-btn" type="button" id="spHome" aria-label="Back to the map of Worlds 1 to 15">EARTH</button><button class="km-btn go" type="button" id="spPlay">Play</button></div></div>');
   store.set('kinan-lastmap-v1', 'space'); spOn = true; curScreen = 'space'; el.screen.classList.add('spmode', 'owmode'); document.documentElement.classList.add('mapfill'); const tok = spTok; Music.play('title'); refreshMenuCounters();
   $('#spCap').innerHTML = '<b>Painting the map...</b>'; $('#spHome').onclick = () => { SFX.click(); worldMapScreen(); };
   $('#spPrev').onclick = () => spGo(-1); $('#spNext').onclick = () => spGo(1); $('#spPlay').onclick = spGoPlay;
@@ -47613,7 +47744,7 @@ function startOverScreen() {
   el.screen.querySelector('.scrc').classList.add('fillscr', 'askscr'); pagerFor(el.screen.querySelector('.scrv'));   /* one page: the question and its two answers together (2026-12-25: on a phone sideways Yes and No were on page 2) */
   uiCast($('#overArt'), ['mom', 'kinan', 'cat', 'dog'], window.innerWidth < 640 || window.innerHeight < 500 ? 2 : 4);
   $('#startOverNo').addEventListener('click', () => { SFX.click(); titleScreen(); });
-  $('#startOverYes').addEventListener('click', () => { SFX.click(); startOver(); titleScreen(); toast('🔄 <b>A brand-new game!</b> Press PLAY to start at World ' + (GUEST ? 9 : 1) + '.', 2600); });
+  $('#startOverYes').addEventListener('click', () => { SFX.click(); startOver(); titleScreen(); toast('🔄 <b>A brand-new game!</b> Press Play to start at World ' + (GUEST ? 9 : 1) + '.', 2600); });
 }
 function startOver() {
   clearBank(true); clearBank('nye');
@@ -47656,7 +47787,7 @@ function howToScreen(back, tab) {   /* back: where Back goes (the title by defau
       ['spark', 'Secrets', '3 of them and a golden candle in every numbered level. Look for a glint.'],
       [own(PET_SPRITES.cat1), '4 cats and 2 dogs', 'In glowing crates in Worlds 1 to 5. Their powers work all by themselves.'],
       ['crown', 'A castle boss', 'At the end of every world, smarter every time. Jump at the gold ▼.'],
-      ['map', 'The world map', 'Walk to a stop and press PLAY. It saves itself after every level.'],
+      ['map', 'The world map', 'Walk to a stop and press Play. It saves itself after every level.'],
       ['hat', 'A hard hat', 'Shad drops in and leaves you one. It blocks a hit.']]),
     family: () => howList([['k', 'Kinan', 'The birthday boy. Very good at jumping on things.'], ['m', 'Mom', 'The first boss. Sees EVERYTHING. Bakes, too.'], ['c', 'Chenoa', "Big sister, 6'3&quot;. Runs a restaurant."],
       ['d', 'Dad', 'Works in the oilfield. Brings burgers, never runs out of jokes.'], ['s', 'Shad', 'Big brother, carpenter apprentice. He made this game.']].map(([k, n, w]) => [own(SP[k + 'Stand']), n, w]).concat([[own(PET_SPRITES.dog1), 'The troublemakers', 'Plotting socks, a rude robot vacuum and an army of broccoli.']])),
@@ -48796,13 +48927,13 @@ const SMASH_CHARS = {
     moves: {
       jab2: { start: 3, active: 3, end: 8, fx: 2, y: 4, w: 16, h: 8, dmg: 3, kx: 0.9, ky: -0.5, txt: 'JAB', next: 'jab3' }, jab3: { start: 5, active: 4, end: 19, fx: 0, y: 2, w: 15, h: 11, dmg: 6, kx: 3.6, ky: -3.0, txt: 'POW!' },   /* (as everybody's, but he stands there longer after it: his punch alone won every fight) */
       dash: { start: 3, active: 12, end: 10, fx: -2, y: 8, w: 15, h: 8, dmg: 8, kx: 1.6, ky: -4.2, push: 3.7, pose: 'slide', sw: 'line', txt: 'SLIDE', say: 'He slides in low and they fly up.' },
-      dair: { start: 5, active: 16, end: 6, y: 11, w: 15, h: 10, dmg: 7, kx: 1.4, ky: -2.4, bounce: true, pose: 'pogo', txt: 'POGO', say: 'He bounces off their heads, again and again.' }
+      dair: { start: 5, active: 16, end: 6, y: 11, w: 15, h: 10, dmg: 7, kx: 1.4, ky: -2.4, bounce: true, pose: 'pogo', txt: 'POGO', say: 'He bounces off their heads.' }
     } },
   shad: { name: 'Shad', w: 10, h: 16, sprite: 's', color: '#ff8a3d', spd: 0.97, jump: 1.0, power: 1.07, weight: 0.98, reach: 1.0, quick: 0,
     special: 'Plank Swing', pow: 'SWING', sp: { side: 'Plank Swing', up: 'Hammer Rocket', down: 'Construction Slam' }, superName: 'Wrecking Ball',
     moves: {
-      fsmash: { start: 11, active: 6, end: 22, fx: -1, y: 1, w: 36, h: 13, dmg: 13, kx: 5.4, ky: -3.9, pose: 'ladder', txt: 'LADDER', say: 'Slow, but his ladder reaches twice as far.' },
-      dtilt: { start: 7, active: 7, end: 15, fx: 0, y: 9, w: 27, h: 8, dmg: 5, kx: 2.4, ky: -2.2, pose: 'toolbox', sw: 'line', txt: 'TOOLBOX', say: 'He shoves his toolbox along the floor.' }
+      fsmash: { start: 11, active: 6, end: 22, fx: -1, y: 1, w: 36, h: 13, dmg: 13, kx: 5.4, ky: -3.9, pose: 'ladder', txt: 'LADDER', say: 'Slow, but it reaches far.' },
+      dtilt: { start: 7, active: 7, end: 15, fx: 0, y: 9, w: 27, h: 8, dmg: 5, kx: 2.4, ky: -2.2, pose: 'toolbox', sw: 'line', txt: 'TOOLBOX', say: 'He shoves his toolbox.' }
     } },
   chenoa: { name: 'Chenoa', w: 12, h: 21, sprite: 'c', color: '#5be37a', spd: 0.97, jump: 1.04, power: 1.02, weight: 1.02, reach: 1.4, quick: 1,
     special: 'Order Up! (plates)', pow: 'PLATES', sp: { side: 'Order Up!', up: 'Tray Spin', down: 'Send It Back' }, superName: 'Dinner Rush',
@@ -48813,13 +48944,13 @@ const SMASH_CHARS = {
   mom: { name: 'Mom', w: 10, h: 16, sprite: 'm', color: '#f39ac0', spd: 1.06, jump: 1.02, power: 1.03, weight: 0.98, reach: 1.0, quick: 0,
     special: 'Laundry Lob', pow: 'LOB', sp: { side: 'Laundry Lob', up: 'Mop Vault', down: 'Big Hug' }, superName: 'Spring Cleaning',
     moves: {
-      fsmash: { start: 5, active: 15, end: 17, fx: -1, y: 0, w: 19, w2: 28, h: 14, dmg: 5, kx: 0.4, ky: -0.8, twice: 9, dmg2: 8, kx2: 4.8, ky2: -3.9, pose: 'onetwo', txt: 'ONE-TWO', say: 'Pillow left, pillow right: two hits.' },
-      dtilt: { start: 6, active: 8, end: 11, fx: null, cx: 0, y: 10, w: 46, h: 7, dmg: 6, kx: 1.8, ky: -3.4, pose: 'broom', sw: 'all', txt: 'SWEEP', say: 'Her broom sweeps in front and behind.' }
+      fsmash: { start: 5, active: 15, end: 17, fx: -1, y: 0, w: 19, w2: 28, h: 14, dmg: 5, kx: 0.4, ky: -0.8, twice: 9, dmg2: 8, kx2: 4.8, ky2: -3.9, pose: 'onetwo', txt: 'ONE-TWO', say: 'Pillow left, pillow right!' },
+      dtilt: { start: 6, active: 8, end: 11, fx: null, cx: 0, y: 10, w: 46, h: 7, dmg: 6, kx: 1.8, ky: -3.4, pose: 'broom', sw: 'all', txt: 'SWEEP', say: 'Her broom, front and back.' }
     } },
   dad: { name: 'Dad', w: 10, h: 16, sprite: 'd', color: '#6fc8ff', spd: 0.84, jump: 0.95, power: 1.24, weight: 0.84, reach: 1.08, quick: 2,
     special: 'Hydro Vac', pow: 'VAC', sp: { side: 'Hydro Vac', up: 'Water Jet', down: 'Mud Stomp' }, superName: 'Vac Truck',
     moves: {
-      jab: { start: 4, active: 4, end: 9, fx: 0, y: 2, w: 17, h: 11, dmg: 5, kx: 1.4, ky: -1.0, next: 'jab3', pose: 'push', txt: 'BIG PUSH', say: 'Both hands: slow, but two are enough.' },
+      jab: { start: 4, active: 4, end: 9, fx: 0, y: 2, w: 17, h: 11, dmg: 5, kx: 1.4, ky: -1.0, next: 'jab3', pose: 'push', txt: 'BIG PUSH', say: 'Slow, but very strong.' },
       dash: { start: 4, active: 12, end: 17, fx: -4, y: 1, w: 15, h: 14, dmg: 7, kx: 4.2, ky: -2.8, push: 2.9, tough: true, pose: 'belly', sw: 'line', txt: 'BELLY BUMP', say: 'Small hits do not stop him.' }
     } }
 };
@@ -49206,7 +49337,7 @@ function updateSmash() {
   if (S.state === 'countdown') {
     S.count--;
     if (S.count === 90 || S.count === 30) SFX.click();
-    if (S.count <= 0) { S.state = 'fight'; SFX.flag(); toast('<b>FIGHT!</b> ' + (S.practice ? 'Try everything. Nobody loses a heart here.' : L.sink ? 'Keep climbing: the floor is going under!' : 'Knock everyone else off the stage.'), 1600); smashEvent('go'); }
+    if (S.count <= 0) { S.state = 'fight'; SFX.flag(); toast('<b>Fight!</b> ' + (S.practice ? 'Try everything. Nobody loses a heart here.' : L.sink ? 'Keep climbing: the floor is going under!' : 'Knock everyone else off the stage.'), 1600); smashEvent('go'); }
     S.fighters.forEach((f) => { f.inv = 20; });
     updateFx(); smashCamera(); if (S.online) smashNetTick(); return;
   }
@@ -51029,18 +51160,18 @@ function pickCard(who, sel, attr) {
    device, and what they do */
 let movesWho = 'kinan';
 const MOVES_SAY = {
-  kinan: ['A confetti shot. It flies far.', 'Balloons lift you up and hold you there for a moment.', 'A brick on the floor. Ouch, whoever steps on it!', 'A storm of giant confetti, in front and behind.'],
-  shad: ['A big swing with a plank, right in front.', 'A rocket hammer shoots you up, back to the stage.', 'Up, then crash down on everybody close by.', 'A giant ball swings across the stage and back.'],
-  chenoa: ['Three plates fly in a bow.', 'Spin up with the tray, back to the stage.', 'The tray goes up: hits and shots go back to whoever sent them.', 'Plates rain down on everybody else.'],
-  mom: ['A heavy basket flies in a high bow.', 'The highest and widest leap of all, back to the stage.', 'A shield does not stop a hug, and she feels better after it.', 'A tornado sweeps the floor and pulls everybody in.'],
-  dad: ['Sucks a rival in and spits him out. A shield stops it.', 'A jet of water lifts you up and splashes whoever is under you.', 'The ground shakes on both sides.', 'The big truck drives right across the stage.']
+  kinan: ['A confetti shot. It flies far.', 'Balloons carry you up.', 'A brick on the floor. Ouch!', 'A storm of giant confetti.'],
+  shad: ['A big swing with a plank.', 'A rocket hammer shoots you up.', 'Up, then crash down.', 'A giant ball swings by, twice.'],
+  chenoa: ['Three plates fly in a bow.', 'Spin up with the tray.', 'The tray sends shots back.', 'Plates rain down on everybody else.'],
+  mom: ['A heavy basket flies in a high bow.', 'The highest leap of all.', 'No shield stops a hug.', 'A tornado pulls everybody in.'],
+  dad: ['Sucks a rival in and spits him out.', 'A jet of water lifts you up.', 'The ground shakes on both sides.', 'The big truck drives right across the stage.']
 };
 /* the attacks everybody has (2026-12-25, the review: this page showed the specials alone, and nothing said that ▲ with 👊 hits upwards). [button, held?, whose names, what it does]:
    the names come from the table he fights with */
 const ATK_ROWS = [
-  ['', 0, ['jab', 'jab3'], 'Tap, tap, tap: a quick combo.'], ['', 1, ['fsmash'], 'Hold, then let go: the longer, the harder.'],
-  ['▲', 0, ['utilt'], 'Over your head. Hold it for a big one.'], ['▼', 0, ['dtilt'], 'Low, at their feet.'],
-  ['run', 0, ['dash'], 'While you run.'], ['air', 0, ['nair', 'fair', 'uair', 'dair'], 'In the air: alone, ◀ ▶, ▲ or ▼.']];
+  ['', 0, ['jab', 'jab3'], 'Tap, tap, tap: a quick combo.'], ['', 1, ['fsmash'], 'Hold it, then let go.'],
+  ['▲', 0, ['utilt'], 'Hits over your head.'], ['▼', 0, ['dtilt'], 'Hits their feet.'],
+  ['run', 0, ['dash'], 'While you run.'], ['air', 0, ['nair', 'fair', 'uair', 'dair'], 'In the air: ◀ ▶ ▲ ▼']];
 /* a fighter's own version of an attack (SMASH_CHARS[who].moves, with a name and a line of its own) comes before everybody's */
 const atkOf = (who, id) => (SMASH_CHARS[who].moves || {})[id] || MOVES[id], atkName = (who, id) => { const t = atkOf(who, id).txt; return t.charAt(0) + t.slice(1).toLowerCase(); };
 let movesTab = 'sp';   /* a small screen shows one of the two lists */
@@ -51049,15 +51180,16 @@ function movesDraw() {
   const how = keys ? [k(sp), k('↑', sp), k('↓', sp), k(sp)] : [k('✨'), k('▲', '✨'), k('▼', '✨'), k('SUPER')], names = [c.sp.side, c.sp.up, c.sp.down, c.superName], arrows = (t) => (keys ? t.replace('◀ ▶', '← →').replace('▲', '↑').replace('▼', '↓') : t), word = { run: '◀ ▶', air: 'air' };
   $('#movesTry').hidden = !!(S && (S.online || S.practice || partyFrom));
   $('#movesBody').innerHTML = '<div class="mvwho" role="tablist" aria-label="Fighter">' + SMASH_ORDER.map((q) => '<button type="button" role="tab" class="mvpic' + (q === w ? ' on' : '') + '" aria-selected="' + (q === w) + '" data-mv="' + q + '">' + imgOf(fighterImage({ who: q, vx: 0, onGround: true, anim: 0, look: lookFor(q) }), 2) + '<b>' + SMASH_CHARS[q].name + '</b></button>').join('') + '</div>' + pickStars(w).replace('kstat', 'kstat mvstars') +
-    '<ul class="mvlist" data-ml="sp" aria-label="Specials">' + names.map((n, i) => '<li' + (i === 3 ? ' class="sup"' : '') + '>' + how[i] + '<div><b>' + (i === 3 ? '⭐ ' : '') + escAttr(n) + '</b><span>' + MOVES_SAY[w][i] + (i === 3 ? ' <i>When your meter is full.</i>' : '') + '</span></div></li>').join('') + '</ul>' +
+    '<ul class="mvlist" data-ml="sp" aria-label="Specials">' + names.map((n, i) => '<li' + (i === 3 ? ' class="sup"' : '') + '>' + how[i] + '<div><b>' + (i === 3 ? '⭐ ' : '') + escAttr(n) + '</b><span>' + MOVES_SAY[w][i] + (i === 3 ? ' <i>Needs a full meter.</i>' : '') + '</span></div></li>').join('') + '</ul>' +
     '<ul class="mvlist" data-ml="at" aria-label="Attacks">' + ATK_ROWS.map(([b, held, ids, say]) => { const own = ids.map((id) => atkOf(w, id)).filter((m) => m.say); return '<li class="' + (held ? 'held' : '') + (own.length ? ' own' : '') + '">' + k(...(b ? [arrows(word[b] || b)] : []), at) + '<div><b>' + [...new Set(ids.map((id) => atkName(w, id)))].map(escAttr).join(' · ') + '</b><span>' + (own.length && ids.length < 3 ? escAttr(own[0].say) : arrows(say)) + '</span></div></li>'; }).join('') + '</ul>';
   movesTabs();
   $$('[data-mv]', $('#movesBody')).forEach((b) => b.addEventListener('click', () => { SFX.click(); movesWho = b.dataset.mv; movesDraw(); const n = $('[data-mv="' + movesWho + '"]'); if (n && keyboardSeen) n.focus({ preventScroll: true }); }));
 }
 function movesTabs() { $('#movesBody').dataset.mt = movesTab; $$('#mvTabs [data-mt]').forEach((b) => { const on = b.dataset.mt === movesTab; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); }); }
+new MutationObserver(() => emoPics($('#movesBody'))).observe($('#movesBody'), { childList: true });
 $('#mvTabs').addEventListener('click', (e) => { const b = e.target.closest('[data-mt]'); if (b) { SFX.click(); movesTab = b.dataset.mt; movesTabs(); } });
 /* PRACTICE: one rival who stands still (or walks, or fights back), nobody loses a heart, and he leaves when he likes */
-const PRAC = [['stand', 'Rival: stands'], ['walk', 'Rival: walks'], ['fight', 'Rival: fights']];
+const PRAC = [['stand', 'Rival stands'], ['walk', 'Rival walks'], ['fight', 'Rival fights']];
 function practiceStart(who) {
   if (menuIsOpen()) { if (inGame()) setPaused(false); else menuShow(false); }
   const a = smash ? smash.arena : smashPicks.arena;
@@ -51075,8 +51207,8 @@ function fightBar() {
   const S = smash, b = el.fightBar, kind = !S ? '' : S.practice ? 'prac' : S.watch ? (S.online ? 'wait' : 'watch') : ''; b.hidden = !kind; b.dataset.kind = kind; const out = kind === 'watch' || kind === 'wait'; el.pad.classList.toggle('gone', out); el.stage.classList.toggle('watching', !!kind); if (!kind) { b.innerHTML = ''; return; }
   const btn = (id, cls, t) => '<button type="button" class="btn small ' + cls + '" id="' + id + '">' + t + '</button>', on = (id, fn) => $('#' + id).addEventListener('click', (e) => { e.currentTarget.blur(); SFX.click(); fn(); });
   if (kind === 'prac') {
-    b.innerHTML = btn('fbRival', '', PRAC.find((q) => q[0] === S.practice)[1]) + btn('fbReset', '', 'Damage: 0 %') + btn('fbSuper', '', '⭐ Super') + btn('fbLeave', 'mback', 'Leave');
-    on('fbRival', () => { const i = PRAC.findIndex((q) => q[0] === S.practice); S.practice = PRAC[(i + 1) % PRAC.length][0]; $('#fbRival').textContent = PRAC[(i + 1) % PRAC.length][1]; });
+    b.innerHTML = btn('fbRival', '', PRAC.find((q) => q[0] === S.practice)[1]) + btn('fbReset', '', '0 % damage') + btn('fbSuper', '', '⭐ Super') + btn('fbLeave', 'mback', 'Leave');
+    emoPics(b); on('fbRival', () => { const i = PRAC.findIndex((q) => q[0] === S.practice); S.practice = PRAC[(i + 1) % PRAC.length][0]; $('#fbRival').textContent = PRAC[(i + 1) % PRAC.length][1]; });
     on('fbReset', () => { S.fighters.forEach((f) => { f.dmg = 0; }); S.traps.length = 0; }); on('fbSuper', () => { S.fighters[0].meter = 100; }); on('fbLeave', () => { running = false; Music.stop(); smashMenu(); });
   } else {
     const mine = myFighter(), team = mine && S.teams;
@@ -51177,7 +51309,7 @@ function smashPickScreen(mode) {
   Music.play('title'); picksLoad();
   if (!arenaUnlocked(smashPicks.arena)) smashPicks.arena = newestArena();
   showScreen(
-    scrHead('smBack', two ? 'Player 1' : 'Pick a fighter', whereStep('smWhere', 'a', smashPicks.arena) + '<button class="btn go hgo" id="smGo" type="button">FIGHT!</button>') +
+    scrHead('smBack', two ? 'Player 1' : 'Pick a fighter', whereStep('smWhere', 'a', smashPicks.arena) + '<button class="btn go hgo" id="smGo" type="button">Fight!</button>') +
     '<div class="pgpart pk brawlpick" data-tab="' + (two ? 'Fighters' : 'Fighter') + '"><div class="lineup"><div class="places" id="smPlaces"></div><div class="linebtns"><button class="btn smout" type="button" id="smOut">✕ Take out</button><button class="btn" id="smSurprise" type="button" title="Other rivals, whoever comes up">🎲 Surprise<em class="lng"> me</em></button></div></div>' +
     '<div class="pickrow"><div class="pickgrid">' + SMASH_ORDER.map((w) => pickCard(w, '', '')).join('') + '</div><div class="pickside"><div class="pickinfo" id="smInfo"></div><button class="btn smmoves" type="button" id="smMoves">Moves</button></div></div></div>' +
     '<div class="pgnew keep pk pkr" data-title="The rules" data-tab="Rules"><div class="smrules" id="smRules">' + levelRowHTML(smashPicks.level) + teamsRowHTML(lineOf(two).teams, two) + itemsRowHTML() + speedRowHTML() + '</div></div>' +
@@ -51664,7 +51796,7 @@ function smashClientEvent(m) {
   const d = m.d || {};
   if (m.t === 'hit') { if (d.dmg >= 12) smashSpot(d.x + 5, d.y + 8, 11 + Math.min(16, d.dmg * 0.6)); pop(d.x, d.y - 10, d.txt, 34, '#ff6fae'); sparks(d.x + 5, d.y + 6, 10, ['#ff6b6b', '#fff', '#f6c445']); SFX.hit(); shakeIt(3); }
   else if (m.t === 'ko') { SFX.lose(); shakeIt(6); smashFlash(); toast('<b>' + escAttr(d.name || 'Someone') + '</b> ' + (d.where || 'is off the stage') + '! ' + (d.stocks > 0 ? d.stocks + ' ❤ left' : 'Out of hearts!'), 1500); }
-  else if (m.t === 'go') { SFX.flag(); toast('<b>FIGHT!</b> ' + (L && L.sink ? 'Keep climbing: the floor is going under!' : 'Knock everyone else off the stage.'), 1600); }
+  else if (m.t === 'go') { SFX.flag(); toast('<b>Fight!</b> ' + (L && L.sink ? 'Keep climbing: the floor is going under!' : 'Knock everyone else off the stage.'), 1600); }
   else if (m.t === 'special') { const c = SMASH_CHARS[d.who]; if (c) { pop(d.x, d.y - 10, (d.dir && c.sp[d.dir] ? c.sp[d.dir] : c.pow).toUpperCase() + '!', 24, '#f6c445'); if (d.who === 'dad' && d.dir === 'side') AudioSys.noise(0.8, { filter: 'lowpass', freq: 500, vol: 0.14 }); else SFX.pew(); } }
   else if (m.t === 'super') { const c = SMASH_CHARS[d.who]; if (c) { SFX.boss(); smashFlash(); toast('<b>' + escAttr(d.name || c.name) + ':</b> SUPER ' + c.superName.toUpperCase() + '! ✨', 1800); } }
   else if (m.t === 'slam') { SFX.thud(); shakeIt(7); rings.push({ x: d.x + 5, y: d.y, r: 4, t: 26 }); }
@@ -53590,7 +53722,7 @@ function kartPickScreen(atTracks) {
   Music.play('title'); kartCup = null; const T = cupTracks(), mode = kartPicks.mode, cup = mode === 'cup';
   if (!trackUnlocked(kartPicks.track)) kartPicks.track = lastTrack(true);
   showScreen(
-    scrHead('kBack', 'Pick a ride', (cup ? '<button type="button" class="btn wherebtn" id="kWhere" title="The tracks of the cup">' + uiImg('cup1') + '<span>Family Cup<small>' + T.length + ' races</small></span></button>' : whereStep('kWhere', 't', kartPicks.track)) + '<button class="btn go hgo" id="kGo" type="button">RACE!</button>') +
+    scrHead('kBack', 'Pick a ride', (cup ? '<button type="button" class="btn wherebtn" id="kWhere" title="The tracks of the cup">' + uiImg('cup1') + '<span>Family Cup<small>' + T.length + ' races</small></span></button>' : whereStep('kWhere', 't', kartPicks.track)) + '<button class="btn go hgo" id="kGo" type="button">Race!</button>') +
     '<div class="pgpart pk ridepick" data-tab="Ride"><div class="pickrow"><div class="pickgrid">' + KART_ORDER.map((w) => kartPickCard(w, kartPicks.who, 'data-tag="kart"')).join('') + '</div><div class="pickside"><div class="pickinfo" id="kInfo">' + kartFacts(kartPicks.who) + '</div></div></div></div><div class="pgnew keep pk pkr" id="kRules" data-title="The rules" data-tab="Rules"><div class="kopts">' +
     '<p class="tiny opt"><b>Race</b> <button type="button" class="arenabtn' + (mode === 'one' ? ' on' : '') + '" data-kmode="one">One race</button> <button type="button" class="arenabtn' + (cup ? ' on' : '') + '" data-kmode="cup">🏆 Family Cup</button> <button type="button" class="arenabtn' + (mode === 'alone' ? ' on' : '') + '" data-kmode="alone" title="Alone on the track: beat your own best time">⏱ Best time</button></p>' +
     '<p class="tiny opt"><b>How tough?<small>the other drivers</small></b> ' + ['easy', 'normal', 'hard'].map((l) => '<button type="button" class="arenabtn kartlvl' + (kartLevelNow() === l ? ' on' : '') + '" data-lvl="' + l + '">' + (l === 'normal' ? 'Medium' : l[0].toUpperCase() + l.slice(1)) + '</button>').join(' ') + '</p>' +

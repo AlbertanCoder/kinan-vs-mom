@@ -12,12 +12,12 @@ async function open(page: any, more: object) {
 test('after a win: the sign opens the page with the thing it names, NEXT is still NEXT after the shop, and PLAY pressed on the way is kept', async ({ page }) => {
   await page.setViewportSize({ width: 1180, height: 820 }); await open(page, {});
   await page.evaluate(() => { const k = (window as unknown as Any).__k11; k.playLevel('1-1'); const w = k.petWorld(); w.P.x = w.L.goal.x - 40; for (let i = 0; i < 12 && !document.querySelector('#stage[hidden]'); i++) k.step(60, { right: true }); });
-  const play = page.locator('#owPlay'); await expect(play).toHaveText('NEXT', { timeout: 30000 });
+  const play = page.locator('#owPlay'); await expect(play).toHaveText('Next', { timeout: 30000 });
   await expect(page.locator('#nextUp')).toHaveText('Hard hat: you can buy it!'); await page.locator('#nextUp').click();
   await expect(page.locator('#screen h1.title')).toHaveText(/Party Shop/); const hat = page.locator('.shopcard[data-item="hat:hardhat"]');
   const seen = () => hat.evaluate((c: Element) => { const r = c.getBoundingClientRect(), t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return !!t && c.contains(t); });
   await expect.poll(seen).toBe(true); await hat.click(); await hat.click(); await expect(hat).toHaveClass(/own/); expect(await seen(), 'he still sees what he has bought').toBe(true);
-  await page.locator('#petsBack').click(); await expect(play).toHaveText('NEXT', { timeout: 30000 });
+  await page.locator('#petsBack').click(); await expect(play).toHaveText('Next', { timeout: 30000 });
   await page.waitForFunction(() => { const s = (window as unknown as Any).KINAN.state(); return s.mounted && !s.busy && !s.walking; });
   await page.locator('#owNext').click(); await page.waitForFunction(() => (window as unknown as Any).KINAN.state().walking); await play.click();
   await expect(page.locator('#stage')).toBeVisible({ timeout: 30000 }); expect(await page.evaluate(() => (window as unknown as Any).__k11.petWorld().L.levelId)).toBe('1-2');

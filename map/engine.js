@@ -578,7 +578,7 @@ let tapTo=null;
    A tap on the stop he stands on still plays that one again */
 let onward=false;
 function nextOn(){const w=cur();if(!onward||is3D(w)||w.travel)return -1;let i=at+1;while(i<w.stops.length&&(kindOf(w.stops[i])==='secret'||kindOf(w.stops[i])==='bonus'||w.stops[i].hide))i++;const s=w.stops[i];if(s&&kindOf(s)!=='travel')return s.state==='locked'||s.built===false?-1:i;return at===lastStop(w)&&worldDone(w)&&W[wi+1]&&canCross(1)?w.stops.length:-1;}
-function label1(){const b=root&&root.querySelector('#owPlay'),n=nextOn()>=0;if(b&&b.dataset.n!==String(n)){b.dataset.n=String(n);b.textContent=n?'NEXT':'PLAY';b.setAttribute('aria-label',n?'Go on to the next level':'Play this level');}}
+function label1(){const b=root&&root.querySelector('#owPlay'),n=nextOn()>=0;if(b&&b.dataset.n!==String(n)){b.dataset.n=String(n);b.textContent=n?'Next':'Play';b.setAttribute('aria-label',n?'Go on to the next level':'Play this level');}}
 function stay(){if(onward){onward=false;label1();}}
 function tapOn(){if(tapTo&&tapTo.w===cur()&&tapTo.i===at){const p=tapTo.play;tapTo=null;if(p)play();return;}if(!tapTo||tapTo.w!==cur()){tapTo=null;return;}const a=at;go(tapTo.i>at?1:-1);if(!walk||walk.from!==a)tapTo=null;}
 function tap(e){if(!mounted||busy||fly||cross||banner||is3D(cur())||cur().travel)return;const r=cv.getBoundingClientRect(),gb=goalBox,gx=(e.clientX-r.left)*VW/r.width,gy=(e.clientY-r.top)*VH/r.height;if(gb&&opts.onGoal&&gx>gb[0]-6&&gx<gb[0]+gb[2]+6&&gy>gb[1]-5&&gy<gb[1]+gb[3]+8){opts.onGoal();return;}const X=(e.clientX-r.left)*VW/r.width+camX,Y=(e.clientY-r.top)*VH/r.height+camY,w=cur();
@@ -747,7 +747,7 @@ function mount(host,o){unmount();opts=o||{};W=opts.set==='xmas'?XM:opts.set==='n
   root.innerHTML='<div class="km-side km-l"><button type="button" class="km-btn" id="owPrev" aria-label="Walk back to the last stop">◀</button><button type="button" class="km-btn" id="owNext" aria-label="Walk on to the next stop">▶</button></div>'+
     '<div class="km-stage"><div class="km-screen"></div></div>'+
     '<p class="km-cap" aria-live="polite"></p>'+
-    '<div class="km-side km-r"><button type="button" class="km-btn km-play" id="owPlay">PLAY</button></div>';
+    '<div class="km-side km-r"><button type="button" class="km-btn km-play" id="owPlay">Play</button></div>';
   scr=root.querySelector('.km-screen');scr.appendChild(cv);host.appendChild(root);
   root.querySelector('#owPrev').addEventListener('click',()=>{tapTo=null;stay();go(-1);});root.querySelector('#owNext').addEventListener('click',()=>{tapTo=null;stay();go(1);});cv.onclick=tap;tapTo=null;onward=!!opts.won;root.querySelector('#owPlay').addEventListener('click',()=>play());
   if(window.ResizeObserver){ro=new ResizeObserver(fit);ro.observe(scr.parentNode);ro.observe(root.querySelector('.km-cap'));ro.observe(root.querySelector('.km-r'));}

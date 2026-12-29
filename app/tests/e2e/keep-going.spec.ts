@@ -35,10 +35,10 @@ test('every level of Worlds 1 to 15 with a flag: left in the middle, opened agai
 
 test('after a win PLAY says NEXT and starts the next level; a step on the map makes it PLAY again', async ({ page }) => {
   test.setTimeout(150_000); const errors = await open(page, { wmap: { w: 1, at: 1 }, levelsBeaten: { '1-1': 1, '1-2': 1 }, beaten: [1, 2] });
-  await page.evaluate(() => document.getElementById('startBtn')!.click()); await map(page); await expect(page.locator('#owPlay')).toHaveText('PLAY');
+  await page.evaluate(() => document.getElementById('startBtn')!.click()); await map(page); await expect(page.locator('#owPlay')).toHaveText('Play');
   await page.evaluate(() => (window as any).KINAN.play()); await page.waitForFunction(() => document.getElementById('screen')!.hidden, undefined, { timeout: 30_000 });
   await page.evaluate(() => { const k = (window as any).__k11; k.storyStop(); k.freeze(false); k.winLevel(); }); await page.waitForFunction(() => { const K = (window as any).KINAN; return !!K && K.state().mounted; }, undefined, { timeout: 60_000 }); await map(page);
-  expect(await page.evaluate(() => (window as any).KINAN.state().at)).toBe(1); await expect(page.locator('#owPlay')).toHaveText('NEXT');
+  expect(await page.evaluate(() => (window as any).KINAN.state().at)).toBe(1); await expect(page.locator('#owPlay')).toHaveText('Next');
   await page.evaluate(() => { (window as any).KINAN.speed(4); document.getElementById('owPlay')!.click(); });
   await page.waitForFunction(() => document.getElementById('screen')!.hidden, undefined, { timeout: 40_000 }); expect(await page.evaluate(() => (window as any).__k11.levelId())).toBe('1-3');
   expect(errors).toEqual([]);

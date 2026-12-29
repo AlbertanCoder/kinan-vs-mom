@@ -19,7 +19,7 @@ const BTOOLS = [
   { id: 'brick', icon: '🧱', name: 'Bricks', tile: 2, what: 'bricks', help: 'Solid blocks. Stand on them or bump them with your head. Drag to paint a wall, a bridge or a tower.' },
   { id: 'gift', icon: '🎁', name: 'Gift block', tile: 3, what: 'gift blocks', help: 'Bump it from below and something pops out. Tap a gift block again to change what is inside: a candle, a Party Popper, cake or a heart.' },
   { id: 'shelf', icon: '➖', name: 'Shelf', tile: 7, what: 'a shelf', help: 'You can jump up through a shelf from below and land on top. Great for climbing up high.' },
-  { id: 'spring', icon: '🔵', name: 'Trampoline', tile: 6, what: 'a trampoline', help: 'Land on it and BOING: you fly up high!' },
+  { id: 'spring', icon: '🔵', name: 'Spring', tile: 6, what: 'a spring', help: 'Land on it and BOING: you fly up high!' },
   { id: 'candle', icon: '<i class="candle-ico lg"></i>', name: 'Candle', help: 'Tap or drag to put candles anywhere in the air. Can you grab them all?' },
   { id: 'foe', icon: '👾', name: 'Enemy', help: 'Pick an enemy in the row under the tools, then tap where it should go. Tap a block and it stands on top. Flying ones float a little higher. Up to 40.' },
   { id: 'start', icon: '🧒', name: 'Start', help: 'Tap where Kinan starts the level. Tap a block and he starts on top of it.' },
@@ -35,7 +35,7 @@ const BHELP_MORE = [
   { icon: '🔍', name: 'Zoom', help: 'See more of your level at once: each tap on 🔍 zooms out more. On a long level the last step is a map of the whole level: tap a spot on it to jump there. One more tap comes back.' },
   { icon: '🎨', name: 'Look', help: 'Mix and match: the style (the new look or the original), the background, the ground, the song and the time of day.' },
   { icon: '📏', name: 'Size', help: 'Make your level longer or shorter, and up to 3 screens tall.' },
-  { icon: '🛡', name: "Can't get hurt", help: 'Turn it on to try out your level without losing any hearts.' },
+  { icon: '🛡', name: 'Safe mode', help: 'Turn it on to try out your level without losing any hearts.' },
   { icon: '▶', name: 'Play', help: '▶ Here starts right where you are looking. ▶ Play starts at the start. While you play, 🔨 takes you straight back to building.' }
 ];
 const GIFT_ICON = { candle: '💰', popper: '🎉', cake: '🍰', heart: '❤' };
@@ -452,7 +452,7 @@ function bUndo() { const B = G.builder; if (!B || !B.undo.length) return; B.redo
 function bRedo() { const B = G.builder; if (!B || !B.redo.length) return; B.undo.push(bSnap()); bRestore(B.redo.pop()); SFX.click(); }
 /* ---- the toolbar: tools along the top, what the tool can do under them, and the big buttons along the bottom.
    On a small screen the bottom buttons show only their pictures (.bl words hidden, .bs short words shown). ---- */
-const BSHORT = { gift: 'Gift', spring: 'Bouncer', goal: 'Finish', copy: 'Copy' };   /* the word under a tool's picture, where there is room for it */
+const BSHORT = { gift: 'Gift', goal: 'Finish', copy: 'Copy' };   /* the word under a tool's picture, where there is room for it */
 /* ---- ON A PHONE (2026-12-28; five reviews in a row named this screen: 28 small buttons, words of 11 px). What he uses all the time stands on the screen, with its word;
    all the rest is one tap away: more pieces under "Pieces", everything about the level under "Menu". Nothing here is smaller than 44 px, no word smaller than 14 px ---- */
 const bPhone = () => Math.min(innerWidth, innerHeight) < 500;
@@ -468,7 +468,7 @@ function phoneBar(B, tool, piece, power, opts, bubble) {
     '<div class="phsheet"' + (B.lvOpen ? '' : ' hidden') + '><div class="phbox" role="dialog" aria-label="Building menu"><b class="pht1">' + escAttr(B.b.name || 'My level') + '</b><button type="button" class="phb phgo" id="bKeep"><b>Keep building</b></button><div class="phgrid">' +
       phBtn('bHere', '▶', 'Play here', { at: 'aria-label="Play from here"' }) + phBtn('bLook', '🎨', 'Look') + phBtn('bSize', '📏', 'Size') +
       phBtn('bZoom', '🔍', 'Zoom out') + phBtn('bZoomIn', '🔍', 'Zoom in', { off: !(B.map || bStepAt()) }) + phBtn('bRedo', '↪', 'Redo', { off: !B.redo.length }) +
-      phBtn('bSafe', '🛡', 'No hurting', { cls: 'phsw' + (G.progress.bSafe ? ' on' : ''), at: sw(G.progress.bSafe) }) + phBtn('bMode', '⚡', 'Power', { cls: 'phsw' + (power ? ' on' : ''), at: sw(power) }) + phBtn('bWeigh', '⚖️', 'Weight: ' + BO.WEIGHTS[w]) +
+      phBtn('bSafe', '🛡', 'Safe mode', { cls: 'phsw' + (G.progress.bSafe ? ' on' : ''), at: sw(G.progress.bSafe) }) + phBtn('bMode', '⚡', 'Power', { cls: 'phsw' + (power ? ' on' : ''), at: sw(power) }) + phBtn('bWeigh', '⚖️', 'Weight: ' + BO.WEIGHTS[w]) +
       phBtn('bHelpBtn', '❓', 'Help') + phBtn('bBarMenu', '🎮', 'Game menu') + phBtn('bDone', '💾', 'Save and leave') + '</div></div></div>';
 }
 let phWas = null;
@@ -502,7 +502,7 @@ function builderToolbar() {
     '<span class="bgap"></span><button type="button" class="bopt" id="bHere" aria-label="Play from here">▶<span class="bl"> Here</span><span class="bs">📍</span></button><button type="button" class="bopt go" id="bPlay" aria-label="Play">▶<span class="bl"> Play</span></button><button type="button" class="bopt" id="bDone" aria-label="Done">💾<span class="bw"> Done</span></button></div>' +
     /* the level's own things, one tap away (2026-12-28: they were six more buttons among the tools, "too busy") */
     ('<div class="blevel" role="dialog" aria-label="This level"' + (B.lvOpen ? '' : ' hidden') + '><b class="blvt">This level</b><button type="button" class="bopt" id="bLook" aria-label="Look">🎨<span> Look</span></button><button type="button" class="bopt" id="bSize" aria-label="Size">📏<span> Size</span></button>' +
-      '<button type="button" class="bopt bsafe' + (G.progress.bSafe ? ' on' : '') + '" id="bSafe" aria-pressed="' + !!G.progress.bSafe + '" aria-label="Can\'t get hurt">🛡<span> Can\'t get hurt</span></button><span class="blvm"></span></div>');
+      '<button type="button" class="bopt bsafe' + (G.progress.bSafe ? ' on' : '') + '" id="bSafe" aria-pressed="' + !!G.progress.bSafe + '" aria-label="Safe mode">🛡<span> Can\'t get hurt</span></button><span class="blvm"></span></div>');
   if (B.b.temp && B.b.lesson) bt.insertAdjacentHTML('beforeend', '<span class="btag">🎓 Practice level</span>');   /* all the time: what he builds here is not in his list (2026-12-25) */
   if (!lesson && !ph) { const w = BO.weigh(B.b).lv, q = document.createElement('button'); q.type = 'button'; q.className = 'bweigh w' + w; q.innerHTML = '⚖️<span class="bwl"> ' + BO.WEIGHTS[w] + '</span>'; q.setAttribute('aria-label', 'Weight: ' + BO.WEIGHTS[w]); q.addEventListener('click', () => { SFX.click(); B.lvOpen = false; builderToolbar(); BO.weightPanel(); }); const m = bt.querySelector('.blvm'); if (m) m.appendChild(q); }
   $$('[data-tool]', bt).forEach((x) => x.addEventListener('click', () => { SFX.click(); B.lvOpen = false; B.tool = x.dataset.tool; B.sel = null; B.pair = null; builderToolbar(); bTourCheck(); }));
@@ -516,7 +516,7 @@ function builderToolbar() {
     on('bKeep', () => { SFX.click(); B.lvOpen = false; builderToolbar(); }); on('bMode', () => { SFX.click(); powerSet(!powerOn()); }); on('bWeigh', () => { SFX.click(); builderToolbar(); BO.weightPanel(); });
     $('.phsheet', bt).addEventListener('click', (e) => { if (e.target.classList.contains('phsheet')) { SFX.click(); B.lvOpen = false; builderToolbar(); } });
   }
-  on('bLevelGo', () => { SFX.click(); B.lvOpen = !B.lvOpen; builderToolbar(); if (ph) { const k = $('#bKeep'); if (B.lvOpen && k) k.focus({ preventScroll: true }); } });
+  on('bLevelGo', () => { SFX.click(); B.lvOpen = !B.lvOpen; el.toast.hidden = true; builderToolbar(); if (ph) { const k = $('#bKeep'); if (B.lvOpen && k) k.focus({ preventScroll: true }); } });
   const scroll = (dx, dy) => { if (B.map) return; const k = B.zoom * B.near; B.cam += dx * T * 8 / k; B.camY += dy * T * 4 / k; bClampCam(); };
   on('bClipNew', () => { SFX.click(); B.clip = null; builderToolbar(); });
   on('pwPoint', () => { SFX.click(); B.tool = 'point'; B.sel = null; B.pair = null; bPanelClose(); builderToolbar(); }); on('pwBuild', () => { SFX.click(); if (!lesson) xMorePanel('pieces'); }); on('pwMake', () => { SFX.click(); if (!lesson) MK.makersPanel(); }); on('pwWorld', () => { SFX.click(); B.pick = null; MK.worldPanel(); bTourCheck(); }); on('pwRules', () => { SFX.click(); B.pick = null; RL.panel(); });

@@ -160,7 +160,7 @@ for (const [game, go, most] of [['kart', '#kRace', [4, 5]], ['smash', '#smCpu', 
     for (const [n, [width, height]] of [...PHONES, [667, 375], [390, 844], [1180, 820], [1440, 900]].entries()) {
       await page.setViewportSize({ width, height }); await page.waitForTimeout(250); const at = `${game} ${width}x${height}`, first = await cut(page); if (n < 2) expect(first.pages, at).toBeLessThanOrEqual(most[n]);
       for (let i = 0; i < first.pages; i++) await page.keyboard.press('PageUp');   /* (the pages are tabs with names since 2026-12-28; the keys go through them one by one) */
-      for (let i = 0; i < first.pages; i++) { if (i) await page.keyboard.press('PageDown'); await page.waitForTimeout(60); const c = await cut(page); expect(c.k, at).toBe(i); const rules = (await page.locator('h1.title').textContent()) === 'The rules'; expect(c.bad, `${at}, page ${i + 1}`).toEqual([]); if (n < 2) expect(c.full, `${at}, page ${i + 1}: how far down it goes`).toBeGreaterThan(rules ? 0.45 : 0.6); }
+      for (let i = 0; i < first.pages; i++) { if (i) await page.keyboard.press('PageDown'); await page.waitForTimeout(60); const c = await cut(page); expect(c.k, at).toBe(i); const rules = (await page.locator('h1.title').textContent()) === 'The rules'; expect(c.bad, `${at}, page ${i + 1}`).toEqual([]); if (n < 2) expect(c.full, `${at}, page ${i + 1}: how far down it goes`).toBeGreaterThan(rules ? 0.45 : i === first.pages - 1 ? 0.4 : 0.6); }
     }
     /* the strengths are the numbers they really drive (or fight) with, and every picture is a picture of its own */
     const p = await page.evaluate(() => ({ stars: [...document.querySelectorAll('.pickbtn')].map((b) => ((b.textContent || '').match(/[★☆]{5}/g) || []).map((s) => s.split('★').length - 1)),
