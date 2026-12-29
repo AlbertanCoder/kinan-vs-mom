@@ -6124,7 +6124,8 @@
   "level": "17-turn",
   "title": "the story after the castle",
   "levels": [
-   "17-turn"
+   "17-turn",
+   "20-start"
   ]
  },
  {
@@ -12033,19 +12034,6 @@
   ]
  },
  {
-  "hash": "9a210573",
-  "who": "KINAN",
-  "text": "Hello?",
-  "spoken": "Hello?",
-  "where": "space 20-start",
-  "world": 20,
-  "level": "20-start",
-  "title": "the film before the world",
-  "levels": [
-   "20-start"
-  ]
- },
- {
   "hash": "dab87f40",
   "who": "SAME",
   "text": "...SAME?",
@@ -12072,10 +12060,10 @@
   ]
  },
  {
-  "hash": "626e69d8",
+  "hash": "74a29e84",
   "who": "KINAN",
-  "text": "It's DARK up here.",
-  "spoken": "It's dark up here.",
+  "text": "He came up here ALONE?",
+  "spoken": "He came up here alone?",
   "where": "space 20-start",
   "world": 20,
   "level": "20-start",
@@ -12085,10 +12073,10 @@
   ]
  },
  {
-  "hash": "35453024",
+  "hash": "2beee203",
   "who": "SOMEBODY'S MOM",
-  "text": "...seventeen... eighteen... nineteen.",
-  "spoken": "...seventeen... Eighteen... Nineteen.",
+  "text": "...eighteen...",
+  "spoken": "...eighteen...",
   "where": "space 20-start",
   "world": 20,
   "level": "20-start",
@@ -12098,10 +12086,10 @@
   ]
  },
  {
-  "hash": "632cb64d",
+  "hash": "eaa67040",
   "who": "SOMEBODY'S MOM",
-  "text": "Two minutes, sweeties. Then we really have to...",
-  "spoken": "Two minutes, sweeties. Then we really have to...",
+  "text": "...nineteen.",
+  "spoken": "...nineteen.",
   "where": "space 20-start",
   "world": 20,
   "level": "20-start",
@@ -12111,10 +12099,10 @@
   ]
  },
  {
-  "hash": "f5773a5e",
+  "hash": "8de5ec45",
   "who": "KINAN",
-  "text": "Boots. Really SMALL boots.",
-  "spoken": "Boots. Really small boots.",
+  "text": "Boots. Too SMALL for Glitchy.",
+  "spoken": "Boots. Too small for Glitchy.",
   "where": "space 20-start",
   "world": 20,
   "level": "20-start",
@@ -12124,18 +12112,29 @@
   ]
  },
  {
-  "hash": "adfb704c",
-  "who": "SAME",
-  "text": "SAME?",
-  "spoken": "Same?",
+  "hash": "80e5dea9",
+  "who": "KINAN",
+  "text": "It went where the BOOTS went! And GLITCHY!",
+  "spoken": "It went where the boots went! And glitchy!",
   "where": "space 20-start",
   "world": 20,
   "level": "20-start",
   "title": "the film before the world",
   "levels": [
-   "20-start",
-   "20-2",
-   "20-secret"
+   "20-start"
+  ]
+ },
+ {
+  "hash": "e8426d70",
+  "who": "SOMEBODY'S MOM",
+  "text": "...nineteen? There should be one MORE.",
+  "spoken": "...nineteen? There should be one more.",
+  "where": "space 20-start",
+  "world": 20,
+  "level": "20-start",
+  "title": "the film before the world",
+  "levels": [
+   "20-start"
   ]
  },
  {
@@ -12305,6 +12304,20 @@
   "title": "Stay",
   "levels": [
    "20-2"
+  ]
+ },
+ {
+  "hash": "adfb704c",
+  "who": "SAME",
+  "text": "SAME?",
+  "spoken": "Same?",
+  "where": "space 20-2",
+  "world": 20,
+  "level": "20-2",
+  "title": "Stay",
+  "levels": [
+   "20-2",
+   "20-secret"
   ]
  },
  {
