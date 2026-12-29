@@ -5,8 +5,8 @@ Branch `claude/charming-davinci-nsjmwy`. Never push to main or another branch.
 | # | Section | Status | Commit |
 |---|---|---|---|
 | 1 | [Fresh eyes on the Builder](1-builder-fresh-eyes.md) | done, own grade 8 / 8 / 8 | `4d58104a` and the next one |
-| 2 | [Fresh eyes on the racing faults](2-racing-fresh-eyes.md) | now | |
-| 3 | [Safari's engine and Firefox, the changed parts](3-engines.md) | to do | |
+| 2 | [Fresh eyes on the racing faults](2-racing-fresh-eyes.md) | done | `The Last Lap with fresh eyes` |
+| 3 | [Safari's engine and Firefox, the changed parts](3-engines.md) | next | |
 | 4 | [Join, one full test, report](4-join-and-report.md) | waits until New Year's is live | |
 | 5 | [Later, parked](5-later.md) | not now | |
 

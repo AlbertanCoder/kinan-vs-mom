@@ -112,3 +112,4 @@ Afterwards the calendar in the garage is crossed off, with the next job under it
 - **A race lives through a reload**: `mark`, `mid`, `putBack` in kart/lap.js, one note in `localStorage['kinan-lap-mid']`, a day old at most. The garage then offers Carry on or Start over.
 - Less on the road: two strings of flags instead of six, names only over whoever is right ahead, ITEM and the special are solid and bright when there is something to use.
 - The push of race 12: everybody comes in from the side away from the camera; a computer is always told SPACE.
+- Fresh eyes after that (section 2 of docs/scope): whoever waits does it in the bends (`kartSoftHere`), names keep clear of the cards (`K.taken`), Dad climbs in from behind, Grandpa's corner signs stand clear of the map.

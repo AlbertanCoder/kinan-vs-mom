@@ -24338,7 +24338,7 @@ function paperSlower() {
   if (!paperTop) toast('This game now has the <b>simpler look</b>, so it runs smoothly.', 3000);
 }
 function paperBridge() {
-  return { cv: cv, kVox: kVox, KART_MODELS: KART_MODELS, KVOX: KVOX, kartTheme: kartTheme, DRIVERS: KART_DRIVERS, KART_OFF: KART_OFF, kartGround: kartGround, kartPointAt: kartPointAt, kartHills: kartHills, kartHillAt: kartHillAt, kWrap: kWrap, kartStage: kartStage, KART_GLOW: KART_GLOW, kartVacTo: kartVacTo, kartShotZ: kartShotZ, SHOT_BIG: KART_SHOT_BIG, fighterPic: fighterPic, safe: (f) => smashSafe(f), driverPic: driverPic, crowdPics: crowdPics, raceCrowd: raceCrowd, itemPic: itemPic, youLabel: youLabel, get barLow() { return PT + PB; }, fightPose: fightPose, poseWarm: poseWarm, TEAM: TEAM_COLORS, CHARS: SMASH_CHARS, get pops() { return pops; }, reduced: reduced, get lv() { return paperCap(); }, get idle() { return FX.idle; }, slower: paperSlower, get shake() { return shake; } };
+  return { cv: cv, kVox: kVox, KART_MODELS: KART_MODELS, KVOX: KVOX, kartTheme: kartTheme, DRIVERS: KART_DRIVERS, KART_OFF: KART_OFF, kartGround: kartGround, kartPointAt: kartPointAt, kartTagCut: kartTagCut, kartHills: kartHills, kartHillAt: kartHillAt, kWrap: kWrap, kartStage: kartStage, KART_GLOW: KART_GLOW, kartVacTo: kartVacTo, kartShotZ: kartShotZ, SHOT_BIG: KART_SHOT_BIG, fighterPic: fighterPic, safe: (f) => smashSafe(f), driverPic: driverPic, crowdPics: crowdPics, raceCrowd: raceCrowd, itemPic: itemPic, youLabel: youLabel, get barLow() { return PT + PB; }, fightPose: fightPose, poseWarm: poseWarm, TEAM: TEAM_COLORS, CHARS: SMASH_CHARS, get pops() { return pops; }, reduced: reduced, get lv() { return paperCap(); }, get idle() { return FX.idle; }, slower: paperSlower, get shake() { return shake; } };
 }
 /* our own tests run in the simple look, which is quick (they ask for the other with kinan-paper-test). Anybody else who plays through a program gets the look everybody gets
    (2026-12-26: a checker saw only the simple look, and judged that) */
@@ -50622,12 +50622,15 @@ const KART_CPU = { easy: { drift: 0, spark: 0, eyes: 0.2, line: 0.2, trick: 0.2,
    ON HARD the same, much less of it (2026-12-27, the Inspector: "Hard can't be won without drifting", and he was right: a clean driver who never drifts won none of 30, one who drifts 9).
    The story, The Last Lap, has its own (KART_EASE_LAP; 2026-12-27: its rivals are quicker than those of a plain race, and a child who steers but never drifts came last there more often than not), on Easy too */
 /* more (2026-12-29): whoever is far ahead, where he can't see them, waits still more, up to by + more; idle: also for somebody who hardly steers;
+   wake: how quickly he speeds up again once he is nearly in sight;
    tail: the slowest of them waits until he is that far behind, and doesn't hurry after him, so that a child who does his best is seldom last */
 function kartEase(K, me) {
   const lv = kartLvl(), E = K.lap && !K.lap.free ? KART_EASE_LAP[lv] : lv === 'easy' ? null : lv === 'hard' ? KART_EASE.hard : KART_EASE; if (!E || !me || me.done || K.online || K.state !== 'race' || K.raceT < E.from) return; const on = E.idle || K.t - (me.steerT || -1e9) < 240;
   if (E.tail && !K.tail) K.tail = K.karts.filter((k) => k.cpu).sort((a, b) => a.skill - b.skill)[0];
-  for (const k of K.karts) { if (!k.cpu) continue; const d = k.prog - me.prog + (k === K.tail ? E.tail : 0); const by = E.by + (E.more || 0) * clamp((d - 700) / 1500, 0, 1); if (on && d > E.far) k.soft = Math.max(Math.min(by, (k.soft || 0) + E.by / E.up * Math.min(1, d / 900)), Math.min(k.soft || 0, (k.soft || 0) - E.by / E.down)); else if ((!on || d < 0) && k.soft) k.soft = Math.max(0, k.soft - E.by / E.down); }
+  for (const k of K.karts) { if (!k.cpu) continue; const d = k.prog - me.prog + (k === K.tail ? E.tail : 0); const by = E.by + (E.more || 0) * clamp((d - 700) / 1500, 0, 1); if (on && d > E.far) k.soft = Math.max(Math.min(by, (k.soft || 0) + E.by / E.up * Math.min(1, d / 900)), (k.soft || 0) - (E.wake && k.prog - me.prog < 900 ? E.wake : E.by / E.down)); else if ((!on || d < 0) && k.soft) k.soft = Math.max(0, k.soft - E.by / E.down); }
 }
+/* in the story whoever waits does it mostly in the bends (a careful driver), less on a straight, where he would crawl along in plain sight (2026-12-29) */
+const kartSoftHere = (k, road) => (!k.soft ? 0 : !kart.lap || kart.lap.free ? k.soft : Math.min(0.62, k.soft * (0.7 + 0.45 * clamp(Math.abs(road(-10, 130)) / 0.6, 0, 1))));
 /* where to steer to get round things: out of nine places across the road, the one nearest to where it wants to be that is free */
 function kartDodge(k, want, q) {
   const K = kart, path = K.path, half = K.track.width / 2 - k.r * 0.7, see = 50 + k.v * 48, L = [];
@@ -50673,7 +50676,7 @@ function kartAI(k) {
   }
   k.brake = 1;
   /* a little help or a little holding back, so races stay close */
-  if (me && k !== me && !k.done) k.rb = k.skill * (tr.pace || 1) * (1 + clamp((me.prog - k.prog) / 3000, -0.07, K.online || kartLvl() === 'easy' ? 0.07 : kartLvl() === 'hard' ? 0.09 : k === K.tail ? 0.06 : KART_EASE.back)) * (1 - (k.soft || 0));
+  if (me && k !== me && !k.done) k.rb = k.skill * (tr.pace || 1) * (1 + clamp((me.prog - k.prog) / 3000, -0.07, K.online || kartLvl() === 'easy' ? 0.07 : kartLvl() === 'hard' ? 0.09 : k === K.tail ? 0.06 : KART_EASE.back)) * (1 - kartSoftHere(k, road));
   else k.rb = 1;
   /* the special when it does something (somebody close enough to hit, a straight for the turbo), or after a few seconds anyway */
   if (k.meter >= 100 && !k.done && K.state === 'race') {
@@ -51047,7 +51050,7 @@ function drawKartScene() {
   const me = kartMe(), m0 = me && K.state !== 'countdown' ? kProj(me.x, me.y, me.z) : null, mw = m0 ? 15 * m0.s : 0;
   const veil = (p, w, h) => { ctx.globalAlpha = m0 && p.d < m0.d - 5 && Math.abs(p.x - m0.x) < w / 2 + mw && p.y - h < m0.y && p.y > m0.y - 34 * m0.s ? 0.2 : 1; };
   /* two names never lie on each other: seen from the nearest ride on, one that would cover another is left out */
-  for (let i = list.length - 1; i >= 0; i--) { const o = list[i].o; if (list[i].t !== 'kart') continue; const b = o === me || K.state === 'countdown' ? null : kartTagBox(o, list[i].p); o.tagOn = !!b && !K.shot && !(K.lap && !K.lap.free && K.raceT > 420 && (K.tagAt.length || list[i].p.d > 300)) && !K.tagAt.some((q) => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1]); if (o.tagOn) K.tagAt.push(b); }
+  for (let i = list.length - 1; i >= 0; i--) { const o = list[i].o; if (list[i].t !== 'kart') continue; const b = o === me || K.state === 'countdown' ? null : kartTagBox(o, list[i].p); o.tagOn = !!b && !K.shot && !kartTagCut(K, b) && !(K.lap && !K.lap.free && K.raceT > 420 && (K.tagAt.length || list[i].p.d > 300)) && !K.tagAt.some((q) => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1]); if (o.tagOn) K.tagAt.push(b); }
   for (const it of list) {
     const p = it.p, o = it.o; ctx.globalAlpha = 1;
     if (it.t === 'deco') {
@@ -51094,6 +51097,8 @@ function drawKartScene() {
   kartWords(kProj, K.tagAt);
 }
 /* the box of the name over a ride: left, top, right, bottom, whose, and where it is written */
+/* in the story a name goes away rather than stand half under a card of the score, the map, a button or the edge of the picture (2026-12-29) */
+const kartTagCut = (K, q, g = 0) => !!K.taken && (q[0] - g < 0 || q[2] + g > W || K.taken.some((t) => q[0] - g < t[2] && q[2] + g > t[0] && q[1] - g < t[3] && q[3] + g > t[1]));
 function kartTagBox(k, p) {
   if (p.d >= 520 || p.d <= 30) return null; const rs = kartRideSprites(k.who), fi = ((Math.round(kAng(k.a + k.spinA + (k.trickA || 0) - Math.atan2(k.y - kart.cam.y, k.x - kart.cam.x)) / (Math.PI / 8)) % 16) + 16) % 16, y = Math.round(p.y + (rs.tops[fi] - rs.ay) * p.s * KVOX / KV_S - k.z * p.s - 2);
   ctx.font = 'bold 8px "Pixelify Sans",monospace'; const w = ctx.measureText(k.name).width / 2 + 2; return [p.x - w, y - 8, p.x + w, y + 3, k.slot, y];
@@ -51175,6 +51180,7 @@ function kartWords(at, tags) {
 function drawKartHud() {
   const K = kart, me = kartMe();
   if (!me) return;
+  if (K.lap && !K.lap.free) { K.taken = kartTaken(); if (K.pass) { const x = Math.max(0, PL - 6); K.taken.push([x, PT + 82 * KZ, x + 82 * KZ, PT + 110 * KZ]); } }
   if (K.track.hud && K.track.hud(K, ctx, { W, H, PT, PL, PR, KZ, me, paper: paperHud, text: hudInk, card: (x, y, w, h) => { if (paperHud) hudCard(x, y, w, h); else { ctx.fillStyle = 'rgba(10,11,24,.62)'; ctx.fillRect(x, y, w, h); } } })) return;   /* what a track adds to it; true: nothing else is shown now */
   const xl = Math.max(0, PL - 6), xr = Math.max(0, PR - 6);   /* everything stands under the top bar, clear of the notch */
   const from = (x) => { ctx.save(); ctx.translate(x, 0); ctx.scale(KZ, KZ); ctx.translate(-x, 0); }, card = (x, y, w, h) => { if (paperHud) hudCard(x, y, w, h); else { ctx.fillStyle = 'rgba(10,11,24,.62)'; ctx.fillRect(x, y, w, h); } };   /* from: bigger, from its own edge (KZ) */
@@ -51407,7 +51413,7 @@ function kartPickScreen(atTracks) {
 /* who has never come home in a race starts on Easy (2026-12-26: a beginner on Normal came fifth in 41 races of 41), unless he has chosen himself, here or for the whole game;
    his first race writes it down (kartResults), so the second is not suddenly harder */
 const KART_EASE = { by: 0.3, far: 40, up: 350, down: 900, from: 480, back: 0.22, hard: { by: 0.24, far: 50, up: 400, down: 700, from: 480 } },
-  KART_EASE_LAP = { easy: { by: 0.36, more: 0.2, far: 0, up: 240, down: 1500, from: 300, idle: 1, tail: 420 }, normal: { by: 0.38, more: 0.22, far: 0, up: 230, down: 1600, from: 270, tail: 520 }, hard: { by: 0.36, more: 0.12, far: 0, up: 250, down: 1400, from: 300, tail: 220 } };
+  KART_EASE_LAP = { easy: { by: 0.36, more: 0.2, wake: 0.002, far: 0, up: 240, down: 1500, from: 300, idle: 1, tail: 420 }, normal: { by: 0.38, more: 0.22, wake: 0.002, far: 0, up: 230, down: 1600, from: 270, tail: 520 }, hard: { by: 0.36, more: 0.12, wake: 0.002, far: 0, up: 250, down: 1400, from: 300, tail: 220 } };
 function kartNew() { for (const L of [progress.kartBest, progress.kartTime]) for (const id in L) if (L[id] && L[id].t > 0) return false; return true; }
 const kartLevelNow = () => (KART_LEVELS[progress.kartLevel] ? progress.kartLevel : { easy: 'easy', hard: 'hard' }[progress.tough] || (kartNew() ? 'easy' : 'normal'));
 const KART_LEVELS = { easy: [0.8, 0.83, 0.86, 0.89], normal: [0.877, 0.897, 0.917, 0.937], hard: [0.91, 0.93, 0.95, 0.97] };
