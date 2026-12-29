@@ -19,91 +19,51 @@
   function halo(c) { return F.pic('tw_glow' + c, 64, 64, function (g) { var q = g.createRadialGradient(32, 32, 0, 32, 32, 32), k = c.replace(/rgba?\(|\)/g, '').split(',').slice(0, 3).join(','); q.addColorStop(0, 'rgba(' + k + ',1)'); q.addColorStop(0.4, 'rgba(' + k + ',.42)'); q.addColorStop(1, 'rgba(' + k + ',0)'); g.fillStyle = q; g.fillRect(0, 0, 64, 64); }, true); }
   function glowNow(g, x, y, r, c, a) { if (a <= 0 || r <= 0) return; g.save(); g.imageSmoothingEnabled = true; g.globalAlpha = clamp(a, 0, 1) * 0.75; g.drawImage(halo(c), x - r, y - r, r * 2, r * 2); g.restore(); }
   function glow(g, x, y, r, c, a) { if (GQ) GQ.push([x, y, r, c, a]); else glowNow(g, x, y, r, c, a); }
-  /* f(q) draws in stage coordinates; it shows with the camera c = [x, y, near] whose middle lies at (W / 2, py) */
+  /* f(q) draws in stage coordinates; it shows with the camera c = [x, y, near] whose middle lies at (W / 2, py). who(q, x, y, size, f(pen)): somebody of the cast (F.cast), at the
+     screen's own size: what has been drawn on the small canvas so far is laid down first, so that everything lies in the order in which it was drawn */
+  var C = F.cast, CUR = null, WET = 0;
   function layer(g, c, z, W, H, x0, y0, py, f) {
-    var iw = Math.ceil(W / z) + 6, ih = Math.ceil((H + 20) / z) + 6, l = Math.floor(c[0] - W / 2 / z) - 2, t = Math.floor(c[1] - (py - y0 + 10) / z) - 2; if (!LAY || LAY[0].width < iw || LAY[0].height < ih) LAY = F.canvas(Math.max(iw, W + 8), Math.max(ih, H + 28)); var q = LAY[1]; q.setTransform(1, 0, 0, 1, 0, 0); q.globalAlpha = 1; q.clearRect(0, 0, iw, ih); q.save(); q.translate(-l, -t); GQ = []; f(q); q.restore(); var Q = GQ; GQ = null;
-    g.imageSmoothingEnabled = false; g.drawImage(LAY[0], 0, 0, iw, ih, Math.round(W / 2 + (l - c[0]) * z), Math.round(py + (t - c[1]) * z), iw * z, ih * z); Q.forEach(function (e) { glowNow(g, W / 2 + (e[0] - c[0]) * z, py + (e[1] - c[1]) * z, e[2] * z, e[3], e[4]); });
+    var iw = Math.ceil(W / z) + 6, ih = Math.ceil((H + 20) / z) + 6, l = Math.floor(c[0] - W / 2 / z) - 2, t = Math.floor(c[1] - (py - y0 + 10) / z) - 2; if (!LAY || LAY[0].width < iw || LAY[0].height < ih) { LAY = F.canvas(Math.max(iw, W + 8), Math.max(ih, H + 28)); ['fillRect', 'drawImage', 'fillText', 'fill', 'stroke'].forEach(function (k) { var o = LAY[1][k]; LAY[1][k] = function () { WET = 1; return o.apply(this, arguments); }; }); } var q = LAY[1]; q.setTransform(1, 0, 0, 1, 0, 0); q.globalAlpha = 1; q.clearRect(0, 0, iw, ih); q.save(); q.translate(-l, -t); GQ = []; WET = 0;
+    CUR = { q: q, g: g, X: function (x) { return W / 2 + (x - c[0]) * z; }, Y: function (y) { return py + (y - c[1]) * z; }, z: z, down: function () { if (!WET) return; g.imageSmoothingEnabled = false; g.drawImage(LAY[0], 0, 0, iw, ih, Math.round(W / 2 + (l - c[0]) * z), Math.round(py + (t - c[1]) * z), iw * z, ih * z); q.save(); q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, iw, ih); q.restore(); WET = 0; } };
+    f(q); CUR.down(); CUR = null; q.restore(); var Q = GQ; GQ = null; Q.forEach(function (e) { glowNow(g, W / 2 + (e[0] - c[0]) * z, py + (e[1] - c[1]) * z, e[2] * z, e[3], e[4]); });
   }
-  /* one figure, z times as big, its foot at (x, y) */
-  function cel(g, x, y, z, w, h, f) { var q = cel.c || (cel.c = F.canvas(240, 220)); q[1].setTransform(1, 0, 0, 1, 0, 0); q[1].clearRect(0, 0, w, h + 8); q[1].save(); q[1].translate(w >> 1, h); var k = GQ; GQ = []; f(q[1]); GQ = k; q[1].restore(); g.imageSmoothingEnabled = false; g.drawImage(q[0], 0, 0, w, h + 8, Math.round(x - (w >> 1) * z), Math.round(y - h * z), w * z, (h + 8) * z); }
+  function who(g, x, y, s, f) { if (CUR && CUR.q === g) { CUR.down(); C.on(CUR.g, CUR.X(x), CUR.Y(y), s * CUR.z, f); } else C.on(g, x, y, s, f); }
   var hz = function (m) { return 440 * Math.pow(2, (m - 69) / 12); }, note = function (m, l, v, w, at) { F.B.AudioSys.tone(hz(m), l || 0.5, { type: w || 'triangle', vol: v || 0.06, at: at || 0 }); };
 
-  /* ======== WHO IS IN IT ======== */
-  var BLUE = ['#26305e', '#3a4880', '#181f42', '#5468a8'], VEST = ['#f08030', '#ffb060', '#b8501c', '#ffe27a'], SUIT = ['#5878c0', '#a05c8c', '#4c9080', '#8068b8', '#c06a5c', '#4888b0'];
-
-  /* MISS TALLY: as big as a hill, round, dark blue, freckles that glow a little, an orange vest, a whistle, a clipboard, and a very kind face. (x, y): the middle of her, on the ground.
-     o: back 1 = we see her back; mood 'kind' | 'small' | 'cry' | 'glad'; talk; look [-1..1, -1..1]; arm [x, y] = where her finger points (from her middle); nose = the handkerchief; sit 0..1; blink */
+  /* ======== WHO IS IN IT ======== the cast of the kit, at the size of this stage. MAN: a unit of Kinan and of everybody who is small, HILL: one of Miss Tally's */
+  var MAN = 0.52, HILL = 0.6, NAMES = C.NAMES, chat = function (v) { return 0.16 + (v || 0.4) * Math.abs(sin(NOW() * 0.31)) * (0.6 + 0.4 * sin(NOW() * 0.11)); }, blink = function (n) { return (NOW() + n * 31) % 173 < 6 ? 1 : 0; };
+  /* how a face feels. `talk` opens the mouth: only a little where somebody's sad */
+  var FEEL = { calm: { smile: 0.15 }, kind: { smile: 0.55 }, glad: { joy: 1, smile: 1, open: 0.3 }, laugh: { joy: 1, smile: 1, open: 0.75 }, small: { smile: -0.2, brow: 0.9 }, worry: { smile: -0.25, brow: 0.8 }, sad: { smile: -0.5, brow: 1, wet: 1 }, tired: { smile: -0.08, lid: 0.34, brow: 0.5 }, soft: { smile: 0.35, brow: 0.35 }, smile: { smile: 0.6, brow: 0.1 }, wide: { smile: 0, up: 1, brow: 0.3 }, cry: { joy: 1, smile: 0.4, brow: 1 }, sorry: { smile: -0.35, brow: 1 } };
+  function feel(m, tk, o) { var f = FEEL[m || 'calm'], q = Object.assign({ t: NOW() }, f); if (tk) q.open = Math.max(q.open || 0, chat(f.smile < 0.1 ? 0.16 : 0.42)); return Object.assign(q, o); }
+  /* MISS TALLY. (x, y): the middle of her, on the ground. o: back; mood; talk; look [-1..1, -1..1]; arm [x, y] = where her finger points (from her middle); nose = the handkerchief; hide = mittens over her eyes; sit 0..1; low = the clipboard sinks; full = all of them ticked; lamp = her lantern */
   function tallyDraw(g, x, y, o) {
-    o = o || {}; var t = NOW(), br = sin(t / 34) * 1.3, sit = (o.sit || 0) * 14, i, e, a, lx = (o.look || [0, 0])[0], ly = (o.look || [0, 0])[1];
-    var body = F.pic('tw_tally' + (o.back ? 1 : 0), 190, 168, function (g) {
-      V(g, BLUE[2], 95, 104, 88, 66); V(g, BLUE[0], 93, 101, 86, 65); V(g, BLUE[2], 95, 62, 58, 54); V(g, BLUE[0], 93, 60, 56, 52); V(g, BLUE[1], 74, 40, 30, 24); V(g, BLUE[0], 80, 48, 30, 24);
-      /* the vest: two halves, a zip, and the strips that shine when a light hits them */
-      for (var yy = 88; yy < 160; yy++) { var w = Math.sqrt(Math.max(0, 1 - Math.pow((yy - 101) / 65, 2))) * 84, k = Math.max(0, 12 - (yy - 88)); R(g, VEST[0], 93 - w + 3 + k, yy, w * 2 - 6 - k * 2, 1); R(g, VEST[1], 93 - w + 3 + k, yy, 7, 1); R(g, VEST[2], 93 + w - 14 - k, yy, 11, 1); }
-      for (yy of [112, 140]) { w = Math.sqrt(1 - Math.pow((yy - 101) / 65, 2)) * 84; R(g, VEST[3], 93 - w + 3, yy, w * 2 - 6, 6); R(g, '#fff6c8', 93 - w + 3, yy, w * 2 - 6, 2); }
-      if (o.back) { F.text(g, 'SMALL HANDS', 93, 126, '#5a2410', 15, false); F.text(g, 'ON BOARD', 93, 152, '#5a2410', 11, false); } else { R(g, VEST[2], 92, 90, 2, 72); R(g, '#ffe8c0', 90, 90, 1, 72); }
-      V(g, '#0f1530', 66, 164, 22, 5); V(g, '#0f1530', 122, 164, 22, 5); V(g, '#3a4a90', 66, 162, 21, 4); V(g, '#3a4a90', 122, 162, 21, 4); });
-    g.save(); g.translate(Math.round(x), Math.round(y)); if (o.face < 0) g.scale(-1, 1); g.drawImage(body, -94, Math.round(-166 + sit - br), 192, Math.round(170 - sit + br));
-    var hy = -110 + sit * 0.8 - br;
-    for (i = 0; i < 16; i++) { a = 0.5 + 0.5 * sin(t / 30 + i * 1.7); g.globalAlpha = 0.45 + 0.55 * a; R(g, '#a8bcff', (o.back ? hash(i, 21) % 88 - 44 : (i % 2 ? 1 : -1) * (18 + hash(i, 9) % 26)), hy + (o.back ? -28 : 6) + hash(i, 5) % 20, 2, 2); } g.globalAlpha = 1;
-    if (!o.back) {
-      var m = o.mood || 'kind', shut = m === 'cry' || m === 'glad' || t % 210 < 7;
-      for (e of [-19, 19]) { if (shut) { for (i = -8; i <= 8; i++) R(g, '#c8d4ff', e + i, hy + (m === 'glad' ? -3 + i * i / 12 : 3 - i * i / 14), 1, 2); } else { V(g, O, e, hy, 10, 11); V(g, '#ffffff', e, hy, 9, 10); V(g, '#3c2c6c', e + lx * 4, hy + 1 + ly * 3, 5, 6); D(g, O, e + lx * 4, hy + 2 + ly * 3, 3); R(g, '#ffffff', e + lx * 4 - 3, hy - 3 + ly * 3, 3, 3); R(g, BLUE[0], e - 11, hy - 12, 22, m === 'small' ? 6 : 3); }
-        L(g, BLUE[3], e - 8 * (e < 0 ? 1 : -1), hy - 16 + (m === 'small' || m === 'cry' ? 3 : 0), e + 7 * (e < 0 ? 1 : -1), hy - 17 - (m === 'small' || m === 'cry' ? 3 : 0), 2); V(g, '#6a5a9c', e * 1.5, hy + 13, 6, 3); }
-      if (m === 'cry' || m === 'small' && o.tear) for (e of [-19, 19]) { a = ((t + (e > 0 ? 25 : 0)) % 60) / 60; V(g, '#a8e0ff', e + 3, hy + 9 + a * 22, 2, 3); }
-      if (o.talk && t % 14 < 8) { V(g, '#141830', 0, hy + 20, 7, t % 28 < 14 ? 5 : 3); V(g, '#a04c6c', 0, hy + 22, 4, 2); } else if (m === 'small' || m === 'cry') { for (i = -6; i <= 6; i++) R(g, '#c8d4ff', i, hy + 19 + i * i / 16, 1, 2); } else for (i = -8; i <= 8; i++) R(g, '#c8d4ff', i, hy + 21 - i * i / 18, 1, 2);
-      /* the whistle on its string */
-      L(g, '#fff0c0', -20, -78 + sit, -2, -58 + sit, 1); L(g, '#fff0c0', 20, -78 + sit, 2, -58 + sit, 1); R(g, O, -5, -60 + sit, 12, 8); R(g, '#e8ecf8', -4, -59 + sit, 10, 6); D(g, '#e8ecf8', 0, -55 + sit, 4); D(g, '#5a6a9c', 0, -55 + sit, 1.5);
-      if (o.nose) { V(g, '#f4f0ff', 0, hy + 12, 17, 13); V(g, '#ffffff', -3, hy + 9, 12, 8); for (e of [-1, 1]) { V(g, BLUE[2], e * 20, hy + 18, 12, 10); V(g, BLUE[1], e * 20 - 1, hy + 17, 11, 9); } }
-      else { /* the clipboard under one arm */ var cx = 58, cy = -74 + sit + (o.low ? 26 : 0); g.save(); g.translate(cx, cy); g.rotate(o.low ? 0.5 : 0.18); R(g, O, -14, -20, 29, 38); R(g, '#a86c40', -13, -19, 27, 36); R(g, '#fff8e8', -10, -14, 21, 28); for (i = 0; i < 6; i++) { R(g, '#8898c8', -4, -11 + i * 4, 12, 1); R(g, i < 5 || o.full ? '#4cb070' : '#e8c8b0', -8, -12 + i * 4, 2, 2); } R(g, '#c8d0e0', -5, -22, 11, 5); g.restore(); V(g, BLUE[2], 62, -58 + sit + (o.low ? 26 : 0), 15, 12); V(g, BLUE[1], 60, -60 + sit + (o.low ? 26 : 0), 13, 10); }
-    }
-    if (o.arm) { var ax = o.arm[0] * (o.face < 0 ? -1 : 1), ay = o.arm[1]; for (var q of [[11, BLUE[2]], [9, BLUE[1]]]) for (i = 0; i <= 14; i++) D(g, q[1], -64 + (ax + 64) * i / 14, -66 + (ay + 66) * i / 14 + sin(i / 14 * 3.14) * 10, q[0]); D(g, BLUE[2], ax, ay, 12); D(g, BLUE[1], ax - 1, ay - 1, 10); L(g, BLUE[1], ax, ay, ax + (o.arm[2] || -12), ay + (o.arm[3] || 6), 6); }
-    g.restore();
+    o = o || {}; var l = o.look || [0, 0], m = o.mood || 'kind', q = feel(m, o.talk, { up: 1 - (o.sit || 0) * 0.16, a: l[0] * 0.5, lx: l[0] * 0.7, ly: l[1], back: o.back, nose: o.nose, hide: o.hide, full: o.full, tear: o.tear || m === 'cry' ? 0.02 + NOW() % 80 / 82 : 0 }); if (!(q.lid > 0)) q.lid = blink(2);
+    if (!o.back) { q.hL = o.arm ? [o.arm[0] / HILL, o.arm[1] / HILL] : o.low ? [-134, 0] : [-130, -8]; if (o.arm) q.point = Math.atan2(o.arm[3], o.arm[2]); q.hR = o.lamp ? [150, -84] : o.low ? [140, -34] : [122, -78]; if (o.lamp) q.lamp = o.lamp; else q.board = 2; }
+    who(g, x, y, HILL, function (p) { C.tally(p, q); });
   }
-
-  /* ONE OF THE CLASS: as high as Kinan's elbow, the same dark blue faces, a snowsuit, an orange vest with the name on it. i: which one (0 to 17).
-     o: face, hide 0..1 = mittens over the eyes, up 0..1 = a hand up, look [x, y], hop, shut, talk, rope */
-  var NAMES = ['MIP', 'ODO', 'TEA', 'BO', 'LIN', 'WAX', 'JUN', 'PIP', 'SAL', 'NIM', 'GUS', 'IVY', 'ROO', 'TOM', 'ELA', 'KIT', 'MOE', 'DOT'];
+  /* ONE OF THE CLASS. i: which one of the cast (1: beside Pim, 18: at the front). o: hide = mittens over the eyes, up 0..1 = a hand up, look [x, y], hop, talk, walk, glad */
   function smallDraw(g, x, y, i, o) {
-    o = o || {}; var t = NOW(), s = SUIT[i * 5 % 6], hat = F.HUES[(i * 3 + 1) % 8], bob = Math.floor((t + i * 17) / 28) % 2, tall = i % 4 === 1 ? 2 : i % 5 === 3 ? -1 : 0, up = o.up || 0, lx = (o.look || [0, 0])[0], ly = (o.look || [0, 0])[1], w = o.walk ? Math.floor(t / 7 + i) % 2 : -1;
-    g.save(); g.translate(Math.round(x), Math.round(y - (o.hop || 0))); if (o.face < 0) g.scale(-1, 1); var h = -12 - tall - (w < 0 ? bob : w);
-    R(g, O, -6, -3, 5, 3); R(g, O, 1, -3, 5, 3); R(g, '#40508c', -5, -3 - (w === 0 ? 1 : 0), 4, 2); R(g, '#40508c', 1, -3 - (w === 1 ? 1 : 0), 4, 2);
-    R(g, O, -7, h + 1, 14, -h - 3); R(g, s, -6, h + 1, 12, -h - 4); R(g, mix(s, '#ffffff', 0.3), -6, h + 1, 2, -h - 4);
-    R(g, VEST[0], -6, h + 3, 12, 6); R(g, VEST[1], -6, h + 3, 2, 6); R(g, VEST[3], -6, h + 5, 12, 2); R(g, '#fff6e4', 0, h + 3, 5, 2);
-    /* the head, and a woolly hat with a bobble */
-    D(g, O, 0, h - 4, 7); D(g, BLUE[0], 0, h - 4, 6); D(g, BLUE[1], -2, h - 5, 3); R(g, '#a8bcff', -4, h - 1, 1, 1); R(g, '#a8bcff', 3, h - 1, 1, 1);
-    R(g, O, -7, h - 11, 14, 6); R(g, hat, -6, h - 10, 12, 4); R(g, mix(hat, '#ffffff', 0.4), -6, h - 7, 12, 2); D(g, '#ffffff', 0, h - 12, 2);
-    if (o.shut || (t + i * 31) % 170 < 6 || o.glad) { R(g, '#c8d4ff', -4, h - 3 - (o.glad ? 1 : 0), 3, 1); R(g, '#c8d4ff', 1, h - 3 - (o.glad ? 1 : 0), 3, 1); } else { R(g, '#ffffff', -4, h - 5, 3, 3); R(g, '#ffffff', 1, h - 5, 3, 3); R(g, O, -3 + Math.round(lx), h - 4 + Math.round(ly), 1, 2); R(g, O, 2 + Math.round(lx), h - 4 + Math.round(ly), 1, 2); }
-    if (o.talk) R(g, '#0c1026', -1, h - 1, 3, t % 12 < 6 ? 2 : 1);
-    /* mittens */
-    var mi = mix(hat, '#ffffff', 0.15); if (o.hide > 0.5) { R(g, O, -7, h - 6, 14, 5); R(g, mi, -6, h - 6, 6, 4); R(g, mi, 1, h - 6, 5, 4); } else if (up > 0) { L(g, s, 6, h + 3, 8, h + 3 - up * 12, 3); D(g, mi, 8, h + 2 - up * 13, 2.4); R(g, mi, -8, h + 6, 3, 3); } else { R(g, mi, -8, h + 6, 3, 3); R(g, mi, 5, h + 6, 3, 3); }
-    g.restore();
+    o = o || {}; var l = o.look || [0, 0], q = feel(o.glad ? 'glad' : 'kind', o.talk, { i: i, pose: 'stand', a: l[0] * 0.75, lx: l[0] * 0.5, ly: l[1] * 0.8, hide: o.hide > 0.5 ? 1 : 0, lid: blink(i), w: o.walk ? NOW() * 0.17 + i * 1.3 : 0 }); if (o.up > 0) q.hR = [9.6, -16 - 11 * o.up];
+    who(g, x, y - (o.hop || 0), MAN, function (p) { C.small(p, q); });
   }
-
-  /* PIM: the smallest. Her toque is too big, and she has a flashlight on a string.
-     o: face, look, hands 'rope' | 'hold' (one hand out, to dx, dy) | 'rock' | 'shake' | 'touch', sad, glad, talk, lit 0..1 = the flashlight, step 0/1, hop, up */
+  /* PIM. o: face, look (from the way she faces), hands 'rope' | 'hold' (one hand out, to dx, dy) | 'rock' | 'shake' | 'touch', sad, glad, talk, lit = the flashlight, step 0/1/2, hop, up, tear, hide, nod, shiver */
   function pimDraw(g, x, y, o) {
-    o = o || {}; var t = NOW(), lx = (o.look || [0, 0])[0], ly = (o.look || [0, 0])[1], sh = o.shiver ? (t >> 2) % 2 : 0, h = -9 - (o.step ? 1 : 0) - (o.walk || o.step ? 0 : Math.floor(t / 30) % 2);
-    g.save(); g.translate(Math.round(x) + sh * 0.5, Math.round(y - (o.hop || 0))); if (o.face < 0) g.scale(-1, 1);
-    R(g, O, -5, -3, 4, 3); R(g, O, 1, -3, 4, 3); R(g, '#c04c60', -4, -3 - (o.step === 1 ? 1 : 0), 3, 2); R(g, '#c04c60', 1, -3 - (o.step === 2 ? 1 : 0), 3, 2);
-    R(g, O, -6, h + 1, 12, -h - 3); R(g, '#e8a0b8', -5, h + 1, 10, -h - 4); R(g, '#ffd0dc', -5, h + 1, 2, -h - 4); R(g, VEST[0], -5, h + 2, 10, 5); R(g, VEST[1], -5, h + 2, 2, 5); R(g, VEST[3], -5, h + 5, 10, 1); R(g, '#fff6e4', -1, h + 2, 5, 2);
-    D(g, O, 0, h - 4, 6.6); D(g, BLUE[0], 0, h - 4, 5.6); D(g, BLUE[1], -2, h - 4, 3); R(g, '#c0d0ff', -4, h - 1, 1, 1); R(g, '#c0d0ff', 3, h - 1, 1, 1); R(g, '#c0d0ff', -3, h, 1, 1);
-    if (o.glad || (t % 190) < 6) { R(g, '#d8e0ff', -4, h - 4, 3, 1); R(g, '#d8e0ff', 1, h - 4, 3, 1); } else { R(g, '#ffffff', -4, h - 5, 3, 4); R(g, '#ffffff', 1, h - 5, 3, 4); R(g, O, -3 + Math.round(lx), h - 4 + Math.round(ly), 1, 2); R(g, O, 2 + Math.round(lx), h - 4 + Math.round(ly), 1, 2); if (o.sad) { R(g, BLUE[0], -4, h - 5, 1, 1); R(g, BLUE[0], 3, h - 5, 1, 1); } }
-    if (o.tear) { var a = (t % 50) / 50; R(g, '#a8e0ff', 3, h - 1 + a * 6, 1, 2); }
-    R(g, '#0c1026', -1, h - 1 + (o.sad ? 0 : 0), o.talk ? 3 : 2, o.talk && t % 12 < 7 ? 2 : 1);
-    /* the toque, three sizes too big: it hangs down over one eye */
-    R(g, O, -8, h - 12, 16, 7); R(g, '#8c5cd8', -7, h - 11, 14, 5); R(g, '#b894f4', -7, h - 11, 14, 1); R(g, '#f4ecdc', -8, h - 7, 16, 2); R(g, O, 4, h - 16, 6, 5); R(g, '#8c5cd8', 4, h - 15, 5, 5); D(g, '#f4ecdc', 9, h - 15, 2.4);
-    /* the flashlight on its string */
-    var fx = 3, fy = h + 6; if (o.hands === 'shake') { fx = 7; fy = h + 1 + (o.still ? 0 : sin(t * 0.9) * 3); } L(g, '#e8d8a0', 0, h + 1, fx, fy, 1); R(g, O, fx - 1, fy - 1, 8, 5); R(g, '#e85a50', fx, fy, 4, 3); R(g, o.lit ? '#fffbe0' : '#8898b8', fx + 4, fy, 2, 3);
-    var M = '#f4c860'; if (o.hands === 'rope') { R(g, M, -7, h + 3, 4, 3); R(g, M, 4, h + 3, 4, 3); } else if (o.hands === 'hold') { L(g, '#e8a0b8', -4, h + 3, (o.dx || -9), (o.dy || h + 4), 2); D(g, M, o.dx || -9, o.dy || h + 4, 2); R(g, M, 4, h + 5, 3, 3); } else if (o.hands === 'rock') { rock(g, 0, h + 5, 0.6); R(g, M, -7, h + 4, 4, 4); R(g, M, 4, h + 4, 4, 4); } else if (o.hands === 'touch') { L(g, '#e8a0b8', 4, h + 3, 9, h + 1, 2); D(g, M, 9, h + 1, 2); R(g, M, -7, h + 5, 3, 3); } else if (o.hands === 'shake') { D(g, M, 5, fy + 2, 2); R(g, M, -7, h + 5, 3, 3); } else { R(g, M, -7, h + 5, 3, 3); R(g, M, 4, h + 5, 3, 3); }
-    g.restore();
+    o = o || {}; var l = o.look || [0, 0], X = o.face < 0 && o.hands !== 'hold' ? -Math.abs(l[0]) : l[0], q = feel(o.glad ? 'glad' : o.sad ? 'worry' : 'calm', o.talk, { i: 0, pose: 'stand', a: X * 0.75, lx: X * 0.6, ly: l[1] * 0.8, lid: blink(7), tear: o.tear ? 0.02 + NOW() % 60 / 62 : 0, torch: o.lit ? 2 : 1, hide: o.hide, nod: (o.nod || 0) * 0.07, w: o.step ? o.step === 1 ? 0.8 : 2.4 : 0 });
+    if (o.sad) q.wet = 1; if (o.hands === 'hold') q.hL = [(o.dx || -9) / MAN, (o.dy || -5) / MAN]; else if (o.hands === 'rock') q.rock = 1; else if (o.hands === 'touch') q.hL = [-18, -13]; else if (o.hands === 'shake') q.light = o.lit ? [13, -27, -0.95, 1] : [11, -17 + (o.still ? 0 : sin(NOW() * 0.9) * 5), -0.5, 0]; if (o.up) q.hL = [-9.4, -16 - 11 * o.up];
+    who(g, x + (o.shiver ? ((NOW() >> 2) % 2 - 0.5) * 0.5 : 0), y - (o.hop || 0), MAN, function (p) { C.small(p, q); });
   }
-
-  /* GLITCHY in the second jacket. It fits: it has always been his size. o: face, look, wave, out = one hand held out to [dx, dy], jump */
+  /* GLITCHY in the second jacket. It fits: it has always been his size. o: look, ly, mood, talk, wave, up, out = one hand held out to [dx, dy], walk, hop, zip 0..1 */
   function glitchyDraw(g, x, y, o) {
-    o = o || {}; var t = NOW(), b = o.walk ? Math.abs(sin(t / 5)) * 1.5 : 0; x = Math.round(x); y = Math.round(y - b - (o.hop || 0)); if (F.B.glitchy) F.B.glitchy(g, x, y, 1, { calm: !!o.calm, wave: o.wave, t: t, look: o.look || 0 });
-    R(g, '#8a1c2c', x - 8, y - 6, 16, 6); R(g, '#e0404c', x - 7, y - 6, 14, 5); R(g, '#ff7a78', x - 7, y - 6, 14, 1); R(g, '#ffd23c', x, y - 6, 1, 5); R(g, '#f4f0e4', x - 3, y - 7, 6, 1);
-    if (o.out) { L(g, '#8a1c2c', x + (o.out[0] < 0 ? -7 : 7), y - 5, x + o.out[0], y + o.out[1], 3); L(g, '#e0404c', x + (o.out[0] < 0 ? -7 : 7), y - 5, x + o.out[0], y + o.out[1], 2); D(g, '#9a50e8', x + o.out[0], y + o.out[1], 2); } if (o.up) { L(g, '#e0404c', x + 7, y - 5, x + 9, y - 18, 3); D(g, '#9a50e8', x + 9, y - 20, 2); }
+    o = o || {}; var l = o.look || 0, q = feel(o.mood || 'kind', o.talk, { a: l * 0.8, lx: l * 0.5, ly: o.ly || 0, coat: 1, zip: o.zip == null ? 1 : o.zip, stand: 1, ears: o.mood === 'sorry' || o.mood === 'small' ? 0.35 : 0.9, lid: blink(4), w: o.walk ? NOW() * 0.22 : 0 }); q.brow = 0;
+    if (o.out) q[o.out[0] < 0 ? 'hL' : 'hR'] = [o.out[0] / MAN, o.out[1] / MAN]; if (o.wave) q.hR = [18, -30 + sin(NOW() / 6) * 4]; if (o.up) q.hR = [15, -36];
+    who(g, x, y - (o.hop || 0), MAN, function (p) { C.glitchy(p, q); });
   }
+  /* KINAN, and the rest of the family. o: f (which way), mood, talk, pose, w, hop, and whatever else the pen knows */
+  function man(g, n, x, y, o) {
+    o = o || {}; var f = o.f || 1, tn = o.turn == null ? 0.7 : o.turn, q = feel(o.mood, o.talk, { a: f * tn, b: f * tn * 0.8, lx: f * 0.35, lid: blink(n.length * 9), pose: 'stand' }); if (n === 'kinan') q.lamp = 1; if (FEEL[o.mood] && FEEL[o.mood].lid) q.lid = Math.max(q.lid, FEEL[o.mood].lid); Object.assign(q, o.q || {});
+    who(g, x, y - (o.hop || 0), MAN, function (p) { C.human(p, n, q); });
+  }
+  function sameNow(g, x, y, o) { who(g, x, y, MAN * 1.06, function (p) { C.same(p, o); }); }
 
   /* a very ordinary rock */
   function rock(g, x, y, z) { V(g, O, x, y, 8 * z + 1, 6 * z + 1); V(g, '#8c8c98', x, y, 8 * z, 6 * z); V(g, '#b0b0ba', x - 2 * z, y - 2 * z, 4 * z, 2.4 * z); R(g, '#6c6c7c', x + 2 * z, y + 1 * z, 3 * z, 1 * z); }
@@ -149,10 +109,9 @@
     for (x = 8; x < WL - 8; x += 1) { var v = WL - x, top = v < 192 ? 36 : v < 252 ? 48 : v < 330 ? 30 : v < 400 ? 52 : v < 492 ? 40 : v < 550 ? 56 : 34; R(g, '#8cb0e6', x, top - 3 - sin(x * 0.2), 1, 5); R(g, '#ffffff', x, top - 4 - sin(x * 0.2), 1, 3); }
   }, true); }
   var WINS = [['mom', 30], ['dad', 74], ['shad', 118], ['chenoa', 273], ['annie', 309]];   /* who looks out where (px behind his nose); y 62 of the body */
-  /* the family smiles in every picture the game has of them. Where it's quiet they don't: the same picture with its mouth shut */
-  var QUIET = 0, MOUTH = { m: [6, 6, 4, 5, 7, 2], s: [5, 7, 4, 4, 0, 0], d: [6, 8, 4, 5, 0, 0], c: [6, 7, 4, 5, 7, 2], annie: [5, 6, 4, 4, 6, 2] };
-  function portrait(n, tk) { var im = F.B.sprite(n + 'Stand'), q = MOUTH[n]; if (!im || !QUIET || tk && NOW() % 16 < 8) return im; return F.pic('tw_shut' + n, im.width, im.height, function (g) { g.drawImage(im, 0, 0); g.drawImage(im, q[3], q[1], 1, 1, q[0], q[1], q[2], 1); if (q[5]) R(g, '#7a2038', q[4], q[1], q[5], 1); }); }
-  function familyHead(g, who, x, y, face, hop) { var im = portrait({ mom: 'm', dad: 'd', shad: 's', chenoa: 'c', annie: 'annie' }[who]); if (!im) return; g.save(); g.beginPath(); g.rect(x - 16, y - 40, 32, 40); g.clip(); F.flip(g, x, y - 29 + Math.round(sin(NOW() / 22 + who.length) * 0.8) - (hop || 0), face || 1, function (q) { q.drawImage(im, -Math.round(im.width * 0.75), 0, im.width * 1.5, im.height * 1.5); }); g.restore(); }
+  /* somebody in a window: [x, y, w, h]. Where it's quiet they don't smile */
+  var QUIET = 0;
+  function familyHead(g, n, r, hop) { who(g, r[0] + r[2] / 2, r[1] + r[3] * 0.52 - (hop || 0), 0.72, function (p) { p.push(); p.move(0, (hop || 0) / 0.72); var c = p.poly(null, [[-r[2] / 1.44, -r[3] * 0.722], [r[2] / 1.44, -r[3] * 0.722], [r[2] / 1.44, r[3] * 0.667], [-r[2] / 1.44, r[3] * 0.667]]); p.pop(); p.within(c, function () { var q = feel(QUIET ? 'soft' : 'glad', 0, { a: 0.45 + sin(NOW() / 90 + n.length) * 0.12, lx: 0.5, ly: QUIET ? 0.4 : 0.1, lid: blink(n.length * 7) }); if (!QUIET) { q.joy = sin(NOW() / 50 + n.length * 2) > 0.2 ? 1 : 0; q.open = 0.2; } C.bust(p, n, { b: 0.3, long: 10 }); C.head(p, n, q); }); }); }
   function armDraw(g, x0, y0, x1, y1, w, hold) { var mx = (x0 + x1) / 2 + 12, my = Math.min(y0, y1) - 16; [[x0, y0, mx, my], [mx, my, x1, y1]].forEach(function (q) { L(g, O, q[0], q[1], q[2], q[3], w + 2); L(g, '#c89a4a', q[0], q[1], q[2], q[3], w); L(g, '#f4cc80', q[0], q[1], q[2], q[3], 1); }); D(g, O, mx, my, w * 0.8 + 1); D(g, '#8b98ac', mx, my, w * 0.8); D(g, O, x1, y1, w * 0.8 + 1); D(g, '#c8d0dc', x1, y1, w * 0.8); if (hold) hold(g, x1, y1); }
   /* the smallest hand: three fingers. o: 0 shut, 1 open */
   function handDraw(g, x, y, o, z, up) { z = z || 1; x = Math.round(x); y = Math.round(y); var F3 = [], n = (4 + 7 * o) * z; for (var e of [-1, 0, 1]) { var a = (up ? -1.571 : 1.571) + e * (0.75 + 0.1 * o); F3.push([Math.round(x + cos(a) * n), Math.round(y + sin(a) * n)]); } F3.forEach(function (q) { L(g, O, x, y, q[0], q[1], 4); }); F3.forEach(function (q) { L(g, '#f0f4fa', x, y, q[0], q[1], 2); }); D(g, O, x, y, 3.6 * z); D(g, '#f4cc80', x, y, 2.6 * z); }
@@ -173,7 +132,7 @@
     g.save(); g.translate(x - 158, top + 16); g.scale(1, -1); g.drawImage(truckPic(), -52, -2); g.restore(); for (i of [-40, 34]) { R(g, O, x - 158 + i, top + 11, 9, 9); R(g, '#c8d0dc', x - 157 + i, top + 12, 7, 7); }
     g.drawImage(walterBody(), Math.round(x - WL), Math.round(top));
     /* the windows, and who looks out */
-    for (w of WINS) { X = Math.round(x - w[1]); var ww = w[1] > 200 ? 28 : 34, wy = Math.round(top + (w[1] > 200 ? 45 : 49)), wh = w[1] > 200 ? 30 : 28; R(g, '#ffd884', X - ww / 2, wy, ww, wh); R(g, '#fff4c4', X - ww / 2, wy, ww, 5); if (o.fam && o.fam[w[0]] !== 0) { g.save(); g.beginPath(); g.rect(X - ww / 2, wy, ww, wh); g.clip(); familyHead(g, w[0], X, wy + wh + 5, 1, (o.wave ? Math.abs(sin(t / 6 + w[1])) * 3 : 0)); g.restore(); } R(g, 'rgba(255,255,255,.25)', X - ww / 2 + 3, wy, 3, wh); }
+    for (w of WINS) { X = Math.round(x - w[1]); var ww = w[1] > 200 ? 28 : 34, wy = Math.round(top + (w[1] > 200 ? 45 : 49)), wh = w[1] > 200 ? 30 : 28; R(g, '#ffd884', X - ww / 2, wy, ww, wh); R(g, '#fff4c4', X - ww / 2, wy, ww, 5); if (o.fam && o.fam[w[0]] !== 0) familyHead(g, w[0], [X - ww / 2, wy, ww, wh], o.wave ? Math.abs(sin(t / 6 + w[1])) * 3 : 0); R(g, 'rgba(255,255,255,.25)', X - ww / 2 + 3, wy, 3, wh); }
     /* the washing: a line from the mast to a pole over his front, and right under the lamp hangs the last thing */
     var x1 = x + 22, y1 = top - 8; L(g, O, x - 8, top + 38, x1, y1, 4); L(g, '#c8d0dc', x - 8, top + 38, x1, y1, 2); var line = function (u) { return [mx + (x1 - mx) * u, my + 14 + (y1 - my - 14) * u + sin(u * 3.14) * 12]; }; for (i = 0; i < 40; i++) { var a = line(i / 40), b = line((i + 1) / 40); L(g, '#e8ecf8', a[0], a[1], b[0], b[1], 1); }
     for (i = 0; i < 12; i++) { a = line(0.05 + i * 0.075); g.save(); g.translate(a[0], a[1]); g.rotate(sin(t / 16 + i * 0.8) * 0.14 + (o.v ? 0.25 : 0)); if (i === 3) { R(g, O, -14, 0, 28, 24); R(g, '#f4ecf4', -13, 1, 26, 22); R(g, '#c8b8d8', -13, 14, 26, 2); } else g.drawImage(F.garment(i * 2 + 1), -9, 0, 18, 18); g.restore(); } a = line(0.955); if (o.vest !== 0) vestSmall(g, a[0], a[1], 1, sin(t / 18) * 0.12);
@@ -215,7 +174,7 @@
   }
   /* the post at the end of the road: its foot at (x, 0), the lamp to the left of it; owl: the pose of who sits on it */
   function postDraw(g, x, y, o) { o = o || {}; var j = o.jump || 0; y = y - j; R(g, O, x - 4, y - 128, 8, 128); R(g, '#3c4c80', x - 3, y - 128, 6, 128); R(g, '#8ca8e0', x - 3, y - 128, 2, 128); R(g, O, x - 9, y - 7, 18, 8); R(g, '#3c4c80', x - 8, y - 6, 16, 6); R(g, '#8ca8e0', x - 8, y - 6, 16, 1); for (var q of [40, 90]) { R(g, O, x - 5, y - q, 10, 5); R(g, '#a8c0f0', x - 4, y - q + 1, 8, 1); } R(g, O, x - 11, y - 131, 22, 5); R(g, '#ffd880', x - 10, y - 130, 20, 2); L(g, O, x - 2, y - 122, x - 20, y - 128, 5); L(g, '#8ca8e0', x - 2, y - 122, x - 20, y - 128, 2); P4(g, O, [[x - 38, y - 106], [x - 31, y - 122], [x - 17, y - 122], [x - 10, y - 106]]); P4(g, '#d89830', [[x - 36, y - 107], [x - 30, y - 121], [x - 18, y - 121], [x - 12, y - 107]]); P4(g, '#ffe08c', [[x - 36, y - 107], [x - 30, y - 121], [x - 26, y - 121], [x - 30, y - 107]]); D(g, '#fff6d0', x - 24, y - 105, 6); D(g, '#ffffff', x - 25, y - 106, 4);
-    var im = F.owlPic(o.owl || ((NOW() + x) % 200 < 7 ? 'shut' : 'sit'), 1); g.drawImage(im, x - 18, y - 155 + (o.owl ? 0 : Math.floor(NOW() / 40) % 2), 36, 28); }
+    who(g, x, y - 130, 0.5, function (p) { C.owl(p, { t: NOW() + x, a: o.oa == null ? 0 : o.oa, wide: o.owl === 'wide' ? 1 : 0, open: o.hoot && NOW() % 14 < 8 ? 1 : 0 }); }); }
   function lampLight(g, x, y) { glow(g, x - 24, y - 105, 66, 'rgba(255,226,140,.9)', 0.6); g.globalAlpha = 0.1; for (var i = 0; i < 3; i++) P4(g, '#fff0b0', [[x - 34, y - 102], [x - 14, y - 102], [x + 40 + i * 22, y + 6], [x - 88 - i * 22, y + 6]]); g.globalAlpha = 1; }
   /* snow, trodden hard; prints; and under it the ribs, down into the mist. From a to b */
   function ground(g, a, b, seed) {
@@ -225,8 +184,6 @@
     var q = g.createLinearGradient(0, 30, 0, 90); q.addColorStop(0, 'rgba(100,92,164,0)'); q.addColorStop(1, 'rgba(100,92,164,.9)'); g.fillStyle = q; g.fillRect(a, 30, b - a, 600);
   }
 
-  /* ---- Kinan, as the game draws him ---- */
-  function kid(g, x, y) { var P = B.P; g.save(); g.translate(Math.round(x) - (P.x + 5 - B.camX), Math.round(y) - (P.y + P.h)); B.kid(); g.restore(); }
   function shadow(g, x, w) { V(g, 'rgba(60,84,150,.4)', x, 2, w, 2); }
 
   /* ======== WHAT IS SAID ======== */
@@ -294,13 +251,13 @@
   var STEPS = [
     /* ---- 8. A road ---- */
     [null, 150, { cam: [96, -62, 1], cut: 1, do: function (S, k) { S.fade = 1 - ease(6, 80, k); if (k === 1) { S.hide = 1; S.pant = 1; S.ta.hide = 1; } S.ki.x = -2; if (k % 46 === 20) F.tone(230, 0.16, 'sine', 0.03, 170); } }],
-    [0, 60, { cam: [26, -21, 2.8], do: function (S, k) { if (k === 40) S.pant = 0; } }],
-    [1, 100, { cam: [74, -44, 1.6], slow: 0.03, do: function (S, k) { var n = Math.floor(k / 5); if (k % 5 === 0 && n < 18) { S.cl[n].hide = 0; note(72 + [0, 4, 7, 12, 16][n % 5], 0.16, 0.025, 'sine'); } if (k === 92) { S.pim.hide = 0; } if (k === 60) S.ta.hide = 0; turn(S, -1); } }],
+    [0, 60, { km: 'tired', gm: 'kind', cam: [24, -24, 2.9], do: function (S, k) { if (k === 40) S.pant = 0; } }],
+    [1, 100, { km: 'soft', cam: [74, -44, 1.6], slow: 0.03, do: function (S, k) { var n = Math.floor(k / 5); if (k % 5 === 0 && n < 18) { S.cl[n].hide = 0; note(72 + [0, 4, 7, 12, 16][n % 5], 0.16, 0.025, 'sine'); } if (k === 92) { S.pim.hide = 0; } if (k === 60) S.ta.hide = 0; turn(S, -1); } }],
     /* she looks back along the road. We see what she sees */
     [null, 210, { shot: 'vista', do: function (S, k) { if (k === 1) { S.vi = {}; gust(0.03); } if (k === 40) [60, 67, 72, 76].forEach(function (m, i) { note(m, 2.4, 0.035, 'sine', i * 0.24); }); } }],
     [null, 96, { cam: [120, -78, 1.5], cut: 1, do: function (S, k) { S.ta.nose = k < 80 ? 1 : 0; if (k === 34) { F.B.AudioSys.tone(180, 0.5, { type: 'sawtooth', vol: 0.09, slide: 120 }); F.B.AudioSys.tone(243, 0.5, { type: 'square', vol: 0.05, slide: 160 }); word(S, 150, -150, 'HOOONK', '#ffe27a', 50, 15); hopAll(S, 3); S.shake = 8; S.ljump = 20; } } }],
     [2, 50, { cam: [26, -13, 4], cut: 1, do: function (S, k) { S.pim.face = -1; S.pim.look = [-1, -1]; S.ki.f = 1; S.gl.face = -1; } }],
-    [3, 60, { cam: [6, -13, 5] }],
+    [3, 60, { km: 'smile', cam: [4, -24, 4.2] }],
     [null, 128, { shot: 'vista', do: function (S, k) { S.vi = { n: clamp(Math.floor((k - 14) / 3.4), 0, 26) }; if (k > 14 && k < 14 + 89 && Math.floor((k - 14) / 3.4) !== Math.floor((k - 15) / 3.4)) note(64 + Math.floor((k - 14) / 3.4) % 13 * 2, 0.12, 0.03, 'sine'); } }],
     [null, 54, { cam: [40, -11, 5], cut: 1, do: function (S, k) { S.pim.nod = k < 40 ? Math.abs(sin(k / 5)) * 2 : 0; if (k === 1) S.words = []; } }],
     [4, 50, { cam: [40, -14, 4], do: function (S, k) { S.pim.look = [-1, -1]; if (k === 1) S.pim.v = 2; } }],
@@ -308,21 +265,21 @@
     [null, 210, { cam: [-70, -84, 1], cut: 1, do: function (S, k) { var W = S.wa; W.on = 1; W.x = -640 + ease(0, 104, k) * 400 + ease(128, 176, k) * 112; W.v = k < 100 || k > 128 && k < 172 ? 1 : 0; turn(S, -1, -1); S.pim.back = ease(30, 90, k) * 8; S.ki.f = -1; S.gl.face = -1; S.owl = 'wide'; if (W.v && k % 9 === 0) clank(1.4); if (k === 104 || k === 176) { F.tone(700, 0.3, 'sawtooth', 0.03, 300); word(S, W.x, -130, k === 104 ? 'SKRRRK' : 'TSSSS', '#c8d0dc', 40, 11); } if (k === 118 || k === 186) { W.bell = 1; bong(0.13); word(S, W.x - 380, -190, 'BONG', '#ffe08a', 60, 16); hopAll(S, 2); } if (k === 180) W.sink = 0; W.lookX = 1; } }],
     [5, 60, { cam: [-74, -44, 1.7], do: function (S, k) { S.wa.sign = 'PAST SIX'; S.wa.neck = ease(0, 60, k) * 0.45; S.wa.look = [0.6, 0.8]; S.sm.face = -1; S.owl = null; if (k === 70) word(S, S.sm.x, -34, 'SAME!', '#8fe8ff', 50, 9); if (k === 71) S.sm.v = 2.6; S.pim.back = 8; } }],
     [6, 60, { cam: [-74, -92, 1.6], do: function (S, k) { S.wa.sign = '...LAMP ON'; S.wa.neck = 0.45 * (1 - ease(10, 50, k)); S.wa.look = [0.8, -0.8]; S.ki.f = -1; } }],
-    [7, 50, { cam: [-162, -86, 2.3], cut: 1, do: function (S, k) { S.wa.wave = 1; S.wa.sign = '61'; S.wa.look = [0.4, 0.2]; } }],
+    [7, 50, { km: 'laugh', gm: 'glad', cam: [-162, -86, 2.3], cut: 1, do: function (S, k) { S.wa.wave = 1; S.wa.sign = '61'; S.wa.look = [0.4, 0.2]; } }],
     [8, 60, { cam: [-196, -84, 2.3], do: function () { } }],
     [9, 60, { cam: [-262, -152, 1.8], do: function (S, k) { if (k === 50) { word(S, S.wa.x - 158, -176, 'COULD BE USEFUL', '#ffe27a', 90, 10); note(84, 0.2, 0.04); } } }],
     /* the washing. The last thing on the line hangs right under the lamp */
     [null, 116, { cam: [-250, -210, 1.5], slow: 0.03, do: function (S, k) { S.wa.wave = 0; if (k === 60) gust(0.03); } }],
     [null, 170, { shot: 'vest', do: function (S, k) { S.sk = k; if (k === 1) gust(0.03); if (k === 60) { note(76, 1.4, 0.05, 'sine'); note(72, 1.8, 0.04, 'sine', 0.4); } } }],
     [null, 120, { cam: [96, -12, 3], cut: 1, slow: 0.01, do: function (S, k) { S.drift = 1; S.glint = clamp((k - 20) / 70, 0, 1); turn(S, -1, -1); } }],
-    [null, 84, { cam: [8, -11, 5], cut: 1, do: function (S, k) { S.glint = 0; S.gl.x = 18; S.ki.f = k > 30 ? 1 : -1; S.gl.face = -1; S.gl.look = k > 40 ? -1 : 0; S.wa.wave = 0; } }],
-    [10, 60, { cam: [-58, -46, 1.8], do: function (S, k) { S.ki.f = -1; S.wa.look = [0.6, 0.5]; } }],
+    [null, 84, { km: 'wide', gm: 'small', cam: [8, -20, 4.2], cut: 1, do: function (S, k) { S.glint = 0; S.gl.x = 18; S.ki.f = k > 30 ? 1 : -1; S.gl.face = -1; S.gl.look = k > 40 ? -1 : 0; S.wa.wave = 0; } }],
+    [10, 60, { km: 'worry', cam: [-58, -46, 1.8], do: function (S, k) { S.ki.f = -1; S.wa.look = [0.6, 0.5]; } }],
     [11, 90, { cam: [-116, -92, 2.4], slow: 0.03, do: function (S, k) { S.wa.sign = '...'; S.wa.lid = 0.5; S.wa.look = [ease(20, 60, k) * 0.7, 0.4 - ease(20, 60, k) * 1.2]; } }],
     [null, 130, { cam: [10, -62, 1], cut: 1, do: function (S, k) { S.wa.look = [0.5, 0.4]; S.dim = ease(0, 60, k) * 0.5; S.focus = [48, -10, 90]; if (k === 20) gust(0.03); S.ta.mood = 'small'; turn(S, 1, 0); } }],
     [null, 110, { cam: [50, -11, 5], cut: 1, slow: 0.02, do: function (S, k) { S.pim.hands = 'rope'; S.pim.shiver = 1; S.pim.sad = 1; S.pim.look = [-1, k < 60 ? -1 : 1]; S.focus = [48, -10, 40]; } }],
     [12, 70, { cam: [38, -12, 5], do: function (S, k) { S.gl.x = 18 + ease(0, 30, k) * 10; S.gl.face = 1; S.gl.out = ease(24, 48, k); S.pim.shiver = k < 40; S.pim.look = [-1, 0]; } }],
     ['WALK', 0, { cam: [0, 0, 2.3] }],
-    [13, 70, { cam: [-2, -14, 4], do: function (S, k) { S.dim = 0.35 * (1 - ease(0, 60, k)); S.ki.f = 1; S.gl.face = -1; S.gl.out = 0; } }],
+    [13, 70, { km: 'soft', gm: 'kind', cam: [4, -20, 4], do: function (S, k) { S.dim = 0.35 * (1 - ease(0, 60, k)); S.ki.f = 1; S.gl.face = -1; S.gl.out = 0; } }],
     /* ---- 9. Number one ---- he brings his head down, till they are eye to eye */
     [null, 130, { cam: [-104, -40, 2], cut: 1, do: function (S, k) { var A = S.wa; A.sink = 0.6; A.low = k < 70 ? 1 : 0; A.neck = ease(0, 90, k); A.look = [-0.7, 0.4 + 0.3 * ease(0, 60, k)]; A.sign = ''; S.pim.x = -128 + ease(14, 60, k) * 6; S.pim.face = k < 14 ? -1 : 1; S.pim.look = [1, k < 60 ? -1 : 0]; S.pim.sad = 0; S.pim.hands = ''; A.lid = 0; if (k % 16 === 0 && k < 90) F.tone(230 - k, 0.1, 'triangle', 0.03, 200 - k); S.gl.out = 0; } }],
     [14, 50, { cam: [-108, -14, 4] }],
@@ -335,7 +292,8 @@
     [19, 90, { cam: [132, -92, 2.5], slow: 0.02, do: function (S, k) { S.ta.look = [-0.8, 0.8]; S.mom = 1; } }],
     [20, 90, { cam: [128, -90, 2.5], do: function (S, k) { S.ta.look = [0, 1]; S.ta.tear = 1; } }],
     [21, 90, { cam: [92, -64, 1.8], cut: 1, do: function (S, k) { S.ta.look = [-1, 1]; } }],
-    [22, 40, { cam: [-108, -18, 3.6], cut: 1, do: function (S, k) { S.dim = 0; S.ta.tear = 0; S.pim.sad = 0; if (k % 24 === 4 && k < 90) { S.pim.v = 1.8; } S.wa.look = [-0.7, 0.3]; S.wa.lid = 0; S.wa.sign = ''; } }],
+    ['ASK', 0, { km: 'soft', gm: 'kind', cam: [-2, -26, 3.4], cut: 1, at: [-2, -56], tag: 'NOD', after: 40, do: function (S, k) { S.dim = 0.2; S.focus = [0, -20, 90]; S.ki.f = -1; S.gl.face = -1; }, hit: function (S) { S.nod = 38; note(67, 0.3, 0.05); note(72, 0.5, 0.05, 'triangle', 0.18); } }],
+    [22, 40, { km: 'soft', cam: [-108, -18, 3.6], cut: 1, do: function (S, k) { S.dim = 0; S.ta.tear = 0; S.pim.sad = 0; if (k % 24 === 4 && k < 90) { S.pim.v = 1.8; } S.wa.look = [-0.7, 0.3]; S.wa.lid = 0; S.wa.sign = ''; } }],
     [23, 50, { cam: [-88, -26, 2.6], do: function (S, k) { S.wa.sign = 'NO NUMBER'; S.wa.look = [-0.6, 0.8]; } }],
     [24, 150, { cam: [-104, -26, 2.2], do: function (S, k) { if (k === 60 || k === 80) S.pim.v = 2; S.pim.up = k > 120 ? 1 : 0; S.wa.look = [-0.7, 0.3]; } }],
     [25, 60, { cam: [-86, -30, 2.4], do: function (S, k) { S.wa.sign = 'I SAW IT'; S.wa.lid = 0.35; if (k > 60) S.pim.up = 0; } }],
@@ -343,7 +301,8 @@
     [27, 130, { cam: [-206, -84, 1], cut: 1, do: function (S, k) { S.wa.arms = ease(0, 80, k); S.wa.sign = 'FULL'; S.wa.lid = 0; if (k % 14 === 2 && k < 72) { clank(1); note(67 + k / 7, 0.1, 0.03, 'square'); } S.pim.face = -1; S.pim.look = [1, -1]; } }],
     [28, 40, { cam: [-118, -14, 4], cut: 1, do: function (S, k) { S.wa.arms = 1 - ease(0, 40, k); S.pim.face = -1; S.pim.look = [1, 0]; } }],
     [null, 100, { cam: [-134, -13, 4], do: function (S, k) { S.wa.jar = 1; S.wa.jx = -34 + ease(0, 70, k) * 17; S.wa.jy = -20 - sin(ease(0, 70, k) * 3.14) * 8; S.wa.look = [-0.9, 0.7]; if (k === 70) note(79, 1, 0.04, 'sine'); } }],
-    [29, 90, { shot: 'jar', do: function (S, k) { S.sk = k; } }],
+    ['ASK', 0, { km: 'wide', cam: [-66, -30, 2.2], cut: 1, at: [-2, -58], tag: 'SHINE ON IT', after: 34, do: function (S) { S.ki.f = -1; S.dim = 0.3; S.focus = [-104, -20, 120]; }, hit: function (S) { S.klamp = 1; F.tone(900, 0.05, 'square', 0.04); note(76, 0.7, 0.05, 'sine', 0.06); } }],
+    [29, 90, { shot: 'jar', do: function (S, k) { S.sk = k; S.dim = 0; } }],
     [30, 70, { cam: [-132, -11, 5], cut: 1, do: function (S, k) { S.pim.look = [1, k < 40 ? 1 : 0]; S.pim.sad = 1; } }],
     [31, 80, { cam: [-108, -20, 3], do: function (S, k) { if (k === 40) { S.wa.jar = 2; F.tone(500, 0.08, 'square', 0.04, 900); word(S, S.wa.x - 17, -36, 'pop', '#ffffff', 30, 7); } } }],
     [32, 80, { cam: [-134, -10, 5.4], slow: 0.03, do: function (S, k) { S.pim.look = [1, 1]; } }],
@@ -351,30 +310,35 @@
     [null, 150, { cam: [-130, -11, 5], cut: 1, do: function (S, k) { if (k === 40) { S.pim.hands = 'rock'; S.wa.jar = 3; S.wa.hand = 0.2; note(72, 1.2, 0.05, 'sine'); note(79, 1.4, 0.04, 'sine', 0.2); } S.pim.sad = k < 60 ? 1 : 0; S.pim.glad = k > 70; if (k > 84) S.pim.tear = 1; } }],
     /* for the first time in all those years it's empty. He looks at it */
     [null, 130, { cam: [-116, -26, 2.8], do: function (S, k) { S.pim.glad = 0; S.pim.tear = 0; S.wa.hand = 0.5 - 0.5 * cos(k / 14); S.wa.look = [-1, 0.6]; S.wa.sign = '0'; S.pim.face = 1; S.pim.look = [1, 0]; S.wa.lid = 0; } }],
-    ['HAND', 0, { cam: [-112, -60, 2.2] }],
+    ['HAND', 0, { km: 'soft', cam: [-112, -60, 2.2] }],
     [null, 172, { cam: [-116, -11, 5], cut: 1, do: function (S, k) { S.pim.hands = 'shake'; S.pim.rock = 1; S.pim.face = 1; S.pim.still = k > 40 && k < 74 || k > 118; if (!S.pim.still && k % 5 === 0) F.B.AudioSys.noise(0.03, { vol: 0.05, freq: 3000 }); if (k === 56 || k === 134) word(S, S.pim.x + 14, -20, 'click', '#a8b4d8', 26, 7); S.pim.look = [k > 118 ? 0 : 1, k > 118 ? -1 : 1]; } }],
-    [null, 180, { cam: [-96, -76, 1.15], cut: 1, do: function (S, k) { S.pim.hands = 'shake'; S.pim.still = 1; if (k === 18) { S.pim.lit = 1; S.beam = 60; } if (k === 24) { S.ding = 1; bong(0.1); [84, 88, 91, 96].forEach(function (m, i) { note(m, 2.2, 0.07, 'sine', i * 0.04); }); word(S, S.wa.x + 60, -148, 'DING', '#fffbe0', 120, 24); S.ljump = 40; hopAll(S, 3); S.shake = 6; } S.wa.look = [-0.6, -0.8]; if (k > 24) S.pim.glad = 1; if (k === 78) S.pim.lit = 0; } }],
+    [null, 180, { cam: [-96, -76, 1.15], cut: 1, do: function (S, k) { S.pim.hands = 'shake'; S.pim.still = 1; if (k === 18) { S.pim.lit = 1; S.beam = 60; } if (k === 1) S.klamp = 0; if (k === 24) { S.ding = 1; bong(0.1); [84, 88, 91, 96].forEach(function (m, i) { note(m, 2.2, 0.07, 'sine', i * 0.04); }); word(S, S.wa.x + 60, -148, 'DING', '#fffbe0', 120, 24); S.ljump = 40; hopAll(S, 3); S.shake = 6; } S.wa.look = [-0.6, -0.8]; if (k > 24) S.pim.glad = 1; if (k === 78) S.pim.lit = 0; } }],
     /* ---- 10. And one is twenty ---- */
-    [34, 150, { cam: [104, -40, 1.9], cut: 1, slow: 0.03, count: 1, do: function (S, k) { S.ta.low = 0; S.ta.mood = 'kind'; S.wa.sign = 'HERE'; S.pim.glad = 0; S.pim.hands = 'rock'; S.pim.rock = 0; turn(S, -1, 0); S.gl.face = -1; var n = k < 56 ? 16 : k < 104 ? 17 : 18; S.cn = n; if (k === 6 || k === 56 || k === 104) note(67 + (n - 16) * 2, 0.3, 0.05); S.camx = n === 16 ? 104 : n === 17 ? 86 : -30; } }],
+    [34, 150, { km: 'smile', gm: 'kind', cam: [104, -40, 1.9], cut: 1, slow: 0.03, count: 1, do: function (S, k) { S.ta.low = 0; S.ta.mood = 'kind'; S.wa.sign = 'HERE'; S.pim.glad = 0; S.pim.hands = 'rock'; S.pim.rock = 0; turn(S, -1, 0); S.gl.face = -1; var n = k < 56 ? 16 : k < 104 ? 17 : 18; S.cn = n; if (k === 6 || k === 56 || k === 104) note(67 + (n - 16) * 2, 0.3, 0.05); S.camx = n === 16 ? 104 : n === 17 ? 86 : -30; } }],
     [null, 130, { cam: [-90, -84, 1.35], slow: 0.02, count: 1, do: function (S, k) { S.cn = 18 + ease(20, 100, k); S.ta.mood = k > 40 ? 'small' : 'kind'; if (k === 100) note(72, 1.6, 0.05, 'sine'); } }],
     [35, 120, { cam: [-20, -88, 1], slow: 0.03, count: 1, do: function (S, k) { S.cn = 19; S.ta.mood = 'glad'; S.ta.tear = 1; } }],
     [null, 170, { cam: [70, -70, 1], do: function (S, k) { S.cn = null; S.ta.sit = ease(10, 22, k); S.ta.mood = 'cry'; if (k === 22) { S.shake = 16; S.ljump = 70; hopAll(S, 4.6); F.tone(60, 0.7, 'sine', 0.26, 34); B.haptic(26); word(S, 150, -160, 'WHUMP', '#ffe27a', 60, 18); S.snow = 60; } if (k > 60) S.ta.nose = k < 130 ? 1 : 0; if (k === 86) { F.B.AudioSys.tone(180, 0.4, { type: 'sawtooth', vol: 0.06, slide: 130 }); word(S, 150, -150, 'honk', '#ffe27a', 40, 10); } for (var i = 0; i < 18; i++) S.cl[i].up = ease(40 + i * 3, 56 + i * 3, k); S.pim.up = 0; } }],
-    [36, 90, { cam: [92, -62, 1.8], cut: 1, do: function (S, k) { S.ta.nose = 0; S.ta.mood = 'small'; S.ta.look = [-0.8, 0.8]; S.mom = 1; for (var i = 0; i < 18; i++) S.cl[i].up = 0; S.gl.x = 18; } }],
+    [36, 90, { km: 'soft', mm: 'soft', cam: [92, -62, 1.8], cut: 1, do: function (S, k) { S.ta.nose = 0; S.ta.mood = 'small'; S.ta.look = [-0.8, 0.8]; S.mom = 1; for (var i = 0; i < 18; i++) S.cl[i].up = 0; S.gl.x = 18; } }],
     [37, 80, { cam: [122, -88, 2.4], do: function (S) { S.ta.look = [-0.9, 1]; } }],
-    [38, 100, { cam: [44, -17, 4], cut: 1 }],
-    [39, 90, { cam: [84, -58, 1.8], slow: 0.03, do: function (S, k) { if (k > 60) S.ta.mood = 'kind'; S.ta.look = [-0.7, 0.9]; } }],
-    [40, 160, { cam: [130, -62, 1.5], do: function (S, k) { S.ta.sit = 1 - ease(0, 30, k); S.ta.mood = 'kind'; S.ta.look = [0, 0.4]; turn(S, 1, -1); if (k === 130) { S.noise = 60; for (var i = 0; i < 12; i++) { word(S, 66 + i * 16, -26 - hash(i, 3) % 26, ['TOOT', 'CLANG', 'HEY!', 'BEEP', 'DING', 'YOO-HOO'][i % 6], F.HUES[i % 7], 44, 8 + i % 3); F.B.AudioSys.tone(300 + hash(i, 7) % 700, 0.16, { type: i % 2 ? 'square' : 'sawtooth', vol: 0.025, at: i * 0.05 }); } hopAll(S, 3); } } }],
-    [41, 100, { cam: [96, -50, 1.8], do: function (S, k) { S.ta.look = [-0.9, 0.9]; S.gl.face = k > 60 ? -1 : 1; } }],
-    [42, 60, { cam: [26, -14, 4.4], cut: 1, do: function (S, k) { S.gl.calm = 1; S.gl.face = 1; S.momf = -1; } }],
-    [43, 60, { cam: [14, -14, 4.4], do: function (S) { S.ki.f = 1; S.gl.calm = 0; } }],
-    [44, 70, { cam: [-20, -120, 2.4], do: function (S, k) { S.owlT = 1; } }],
+    [38, 100, { mm: 'soft', cam: [44, -27, 4], cut: 1 }],
+    /* nobody says it, but everybody here knows whose hand it was */
+    ['ASK', 0, { km: 'smile', cam: [20, -26, 3], cut: 1, at: [-2, -56], tag: 'HAND UP', after: 64, do: function (S) { S.gl.x = 18; S.gl.face = 1; S.ki.f = 1; if (S.hits) { S.kh = [15, -58]; S.gl.up = S.after > 12 ? 1 : 0; } }, hit: function (S) { note(72, 0.5, 0.05); note(79, 0.8, 0.04, 'triangle', 0.2); } }],
+    [39, 90, { mm: 'kind', cam: [84, -58, 1.8], slow: 0.03, do: function (S, k) { S.kh = null; S.gl.up = 0; if (k > 60) S.ta.mood = 'kind'; S.ta.look = [-0.7, 0.9]; } }],
+    [40, 150, { cam: [130, -62, 1.5], do: function (S, k) { S.ta.sit = 1 - ease(0, 30, k); S.ta.mood = 'kind'; S.ta.look = [0, 0.4]; turn(S, 1, -1); } }],
+    /* so they try it out, at once. Every press is a louder one */
+    ['ASK', 0, { km: 'laugh', gm: 'glad', cam: [96, -58, 1.35], cut: 1, at: [34, -62], tag: 'MAKE NOISE', need: 4, after: 60, do: function (S) { turn(S, 1, 0); if (S.hits > 3) { S.ta.hide = S.after < 40 ? 1 : 0; S.ta.mood = 'glad'; } }, hit: function (S, n) { S.noise = 50; S.kh = [18, -60]; S.khL = [-18, -58]; for (var i = 0; i < n * 5; i++) { word(S, 30 + (i * 37 + n * 23) % 190, -30 - hash(i, n) % 30, ['TOOT', 'CLANG', 'HEY!', 'BEEP', 'DING', 'YOO-HOO', 'SAME!'][(i + n) % 7], F.HUES[(i + n) % 7], 40, 7 + n + i % 3); if (i < 9) F.B.AudioSys.tone(300 + hash(i, n) % 700, 0.16, { type: i % 2 ? 'square' : 'sawtooth', vol: 0.02, at: i * 0.05 }); } hopAll(S, 1.8 + n * 0.5); if (n > 3) { bong(0.12); S.wa.look = [0.6, -0.4]; S.shake = 8; S.ljump = 26; } } }],
+    [41, 100, { km: 'soft', gm: 'small', cam: [96, -50, 1.8], do: function (S, k) { S.kh = S.khL = null; S.ta.hide = 0; S.ta.mood = 'kind'; S.ta.look = [-0.9, 0.9]; S.gl.face = k > 60 ? -1 : 1; } }],
+    [42, 60, { gm: 'sorry', mm: 'kind', cam: [28, -24, 3.6], cut: 1, do: function (S, k) { S.gl.ly = -0.7; S.gl.face = 1; S.momf = -1; } }],
+    [43, 60, { km: 'worry', cam: [12, -24, 4], do: function (S) { S.ki.f = 1; S.kly = -0.3; } }],
+    [44, 70, { km: 'smile', cam: [-36, -142, 3], cut: 1, do: function (S, k) { S.owlT = 1; S.kly = 0; S.gl.ly = 0; } }],
     /* the small vest won't go over one of his wheels. It fits somebody else */
     [null, 210, { cam: [-118, -24, 2.6], cut: 1, do: function (S, k) { S.owlT = 0; S.wa.vest = 0; S.wa.neck = 0.35; S.wa.look = [-0.4, 1]; S.pim.x = -106; S.pim.face = -1; S.pim.look = [1, 0]; S.pim.hands = 'rock'; S.pim.rock = 0; S.pim.glad = 0; S.wa.jar = 3; S.wa.hand = 0; S.wa.raise = 0; S.sm.x = -80; S.sm.face = -1; var u = ease(0, 40, k), v = ease(120, 160, k); S.vs = k < 162 ? [S.wa.x - 32 + v * (-80 - S.wa.x + 32), -34 + u * 16 + (k > 44 && k < 112 ? sin(k / 3) * 2.4 : 0) - sin(v * 3.14) * 26 + v * 5, k > 44 && k < 112 ? sin(k / 4) * 0.4 : 0] : null; S.wa.jx = S.vs ? S.vs[0] - S.wa.x : -20; S.wa.jy = S.vs ? S.vs[1] - 2 : -34; if (k > 44 && k < 112 && k % 16 === 0) { F.tone(300 + k * 2, 0.08, 'triangle', 0.04, 420 + k * 2); word(S, S.wa.x - 32, -44, 'nnngh', '#c8d0dc', 24, 7); } if (k === 162) { S.sm.vest = 1; S.sm.v = 1.6; note(72, 0.3, 0.05); note(76, 0.3, 0.05, 'triangle', 0.12); note(79, 0.5, 0.05, 'triangle', 0.24); word(S, -80, -36, 'pop', '#ffffff', 30, 8); } } }],
-    [45, 90, { cam: [-80, -12, 5], do: function (S, k) { S.sm.face = k < 60 ? 1 : -1; S.wa.jar = 0; } }],
-    [46, 60, { cam: [10, -12, 5], cut: 1, do: function (S, k) { S.gl.x = 18; S.gl.face = -1; S.ki.f = 1; S.gl.tug = Math.abs(sin(k / 6)) * (k < 50 ? 1 : 0); } }],
-    [47, 60, { cam: [8, -13, 4.4], do: function (S) { S.gl.tug = 0; } }],
-    [48, 60, { cam: [22, -17, 3.6] }],
-    [49, 172, { cam: [66, -68, 1.15], do: function (S, k) { S.ta.mood = 'kind'; S.ta.look = [-0.5, 0.6]; S.fade = ease(130, 168, k); } }],
+    [45, 90, { cam: [-80, -12, 5], do: function (S, k) { S.sm.ly = k < 90 ? 1 : 0; S.sm.lx = k < 45 ? -0.6 : 0.6; S.sm.face = k < 60 ? 1 : -1; S.wa.jar = 0; } }],
+    [46, 60, { km: 'soft', gm: 'kind', cam: [9, -22, 4.2], cut: 1, do: function (S, k) { S.gl.x = 18; S.gl.face = -1; S.ki.f = 1; S.gl.tug = Math.abs(sin(k / 6)) * (k < 50 ? 1 : 0); } }],
+    [47, 60, { km: 'smile', cam: [6, -24, 4.2], do: function (S) { S.gl.tug = 0; } }],
+    [48, 60, { km: 'laugh', cam: [26, -26, 3.2], cut: 1, do: function (S) { S.momf = -1; } }],
+    ['ASK', 0, { km: 'smile', cam: [10, -16, 4.6], at: [20, -34], tag: 'ZIP IT UP', after: 56, do: function (S) { S.kt = 0.9; S.kh = [S.gl.x > 13 ? (13 - S.ki.x) / MAN : 26, (S.hits ? -10 - ease(0, 24, S.after) * 4 : -9) / MAN]; S.khL = null; S.kly = 0.8; S.gl.ly = 0.5; S.gl.face = -1; S.zip = S.hits ? 0.55 + ease(0, 24, S.after) * 0.45 : 0.55; }, hit: function (S) { word(S, S.gl.x, -30, 'zzzp', '#dfe6f4', 34, 8); F.tone(300, 0.22, 'sawtooth', 0.03, 900); note(84, 0.3, 0.04, 'triangle', 0.24); } }],
+    [49, 172, { km: 'smile', gm: 'glad', cam: [66, -68, 1.15], do: function (S, k) { S.kh = null; S.kly = 0; S.kt = null; S.gl.ly = 0; S.ta.mood = 'kind'; S.ta.look = [-0.5, 0.6]; S.fade = ease(130, 168, k); } }],
     ['HOME', 0, { cam: [0, 0, 1] }]
   ];
   var SONG = [67, 64, 67, 64, 69, 67, 64, 0, 65, 62, 65, 62, 67, 65, 62, 0, 67, 64, 67, 64, 69, 67, 72, 0, 67, 64, 67, 64, 0, 0, 64, 62], SUNG = SONG.filter(function (m) { return m; }), WORDS = 'One and two and hold the rope, - mind the pud- dle, mind the slope, - left and right and heel and toe, - one and two, and... - - ...home we'.split(' '), SECOND = { 67: 64, 64: 60, 69: 65, 65: 62, 62: 59, 72: 67 };
@@ -397,6 +361,11 @@
     else if (gap > 13) { W.n++; W.st = 20; W.idle = Math.min(W.idle, 260); W.at -= 8.4; W.prints.push(p.x); note(SUNG[W.n - 1], 0.6, 0.07); note(SUNG[W.n - 1] + 12, 0.4, 0.02, 'sine'); F.B.AudioSys.noise(0.05, { vol: 0.03, freq: 900, filter: 'bandpass' }); }
     p.hands = 'hold'; p.dx = Math.max(-19, G.x - p.x + 8); p.dy = -5; p.face = 1; p.look = [W.halt ? 1 : -1, W.halt ? 0 : -1]; p.look[0] *= -1; p.fl = -1; G.out = -1; A.look = [0.5, W.n > 12 ? 0.8 : 0.4]; if (W.n > 17) A.look = [0, 1]; S.dim = 0.42; S.focus = [(G.x + p.x) / 2, -14, 74 + W.n * 2]; turn(S, -1, 0);
     S.cx = [(G.x + p.x) / 2 - 12, -19 - W.n * 0.9, 2.8 - W.n * 0.045]; if (W.n >= 20) return false; return false;
+  }
+  /* ---- PLAYED, very short: something small that Kinan does for them. hit(S, n): what a press does; it takes `need` of them, and nobody has to: after a while it happens by itself ---- */
+  function askTick(S, o, k) {
+    if (k === 0) { S.hits = 0; S.after = 0; S.waits = 0; S.press = 0; S.ask = 1; } var need = o.need || 1; if (k < 12) S.press = 0; S.waits++;
+    if (S.hits < need && (S.press || S.waits > (S.hits ? 90 : 330))) { S.hits++; S.waits = 0; o.hit(S, S.hits); } S.press = 0; if (S.hits >= need) { S.ask = 0; if (++S.after > (o.after || 46)) return true; } return false;
   }
   /* ---- PLAYED: one button. HAND UP. Very slowly, like in class ---- */
   function handTick(M, S) {
@@ -433,14 +402,14 @@
   function hopOne(H, id, v, wait) { H.hop[id] = { y: H.hop[id] ? H.hop[id].y : 0, v: v, w: wait || 0 }; }
   /* who walks where, counted from the middle of it all */
   function crew(H) {
-    if (H.crew) return H.crew; var a = [], i; a.push({ id: 'ta', x: 366, top: -160, says: ['One and two!', 'Hold the rope, sweetie.', 'Twenty. ...Twenty!'], col: '#c0d0ff' }); for (i = 0; i < 18; i++) a.push({ id: 'c' + i, i: i, x: 292 - Math.floor(i / 2) * 25 - (i % 2) * 4, y: i % 2 ? 7 : 0, says: [NAMES[i] + '!', ['Hi, Kinan!', 'Are you home soon?', 'My boots are wet.', 'Again! Hop again!', 'I can whistle.', 'La la la!'][i % 6]], col: '#d8e4ff' });
+    if (H.crew) return H.crew; var a = [], i; a.push({ id: 'ta', x: 366, top: -160, says: ['One and two!', 'Hold the rope, sweetie.', 'Twenty. ...Twenty!'], col: '#c0d0ff' }); for (i = 0; i < 18; i++) a.push({ id: 'c' + i, i: i, x: 292 - Math.floor(i / 2) * 25 - (i % 2) * 4, y: i % 2 ? 7 : 0, says: [NAMES[18 - i] + '!', ['Hi, Kinan!', 'Are you home soon?', 'My boots are wet.', 'Again! Hop again!', 'I can whistle.', 'La la la!'][i % 6]], col: '#d8e4ff' });
     a.push({ id: 'pim', x: 38, says: ['He STAYED.', 'Look how SLOW he goes!', 'I\'ve got a rock.'], col: '#e0c8ff' }, { id: 'sm', x: 62, says: ['SAME.', 'SAME!'], col: '#8fe8ff' }, { id: 'wa', x: 4, top: -132, says: ['I AM NOT IN A HURRY.', 'LEFT. AND RIGHT. AND 59 MORE.', 'IT DOES NOT FIT. IT DOES NOT MATTER.'], col: '#ffe08a' });
     [['mom', -44, ['I WAS in a band, you know.', 'Zipper. ...Good.']], ['dad', -78, ['My feet are SO cold! ...Best night ever.', 'Hey, little buddy!']], ['shad', -112, ['Good road, bud. Nice and level.']], ['chenoa', -142, ['Hold still, I\'m drawing you. ...Okay, WALK still.']], ['annie', -172, ['I\'ve got the timing. Left. Right.']]].forEach(function (q) { a.push({ id: q[0], x: q[1], fam: 1, says: q[2], col: '#fff0d0' }); }); a.push({ id: 'gl', x: -78, top: -56, says: ['High!', 'Home now!'], col: '#d8a8ff' }); return H.crew = a;
   }
 
   F.level('20-twenty', {
     init: function (M) {
-      B = F.B; var i, S = M.s = { st: 0, k: 0, t: 0, c: [96, -62, 1], v: [0, 0, 0], fade: 1, hide: 1, words: [], look: [-1, 0], cl: [], pim: { x: 44, face: -1, y: 0, v: 0, hide: 1, look: [-1, 0], hands: 'rope' }, gl: { x: 26, face: -1, y: 0, v: 0, look: 0 }, ki: { x: -2, f: 1, y: 0, v: 0 }, sm: { x: -22, face: 1, y: 0, v: 0 }, ta: { mood: 'kind', look: [-0.5, 0.5] }, wa: { on: 0, x: -640, roll: 0, look: [0, 0], sign: '61' }, ljump: 0, shake: 0, press: 0, dim: 0, focus: [0, 0, 80], momx: 0 };
+      B = F.B; var i, S = M.s = { st: 0, k: 0, t: 0, c: [96, -62, 1], v: [0, 0, 0], fade: 1, hide: 1, words: [], look: [-1, 0], cl: [], pim: { x: 44, face: -1, y: 0, v: 0, hide: 1, look: [-1, 0], hands: 'rope' }, gl: { x: 26, face: -1, y: 0, v: 0, look: 0 }, ki: { x: -2, f: 1, y: 0, v: 0 }, sm: { x: -22, face: 1, y: 0, v: 0 }, ta: { mood: 'kind', look: [-0.5, 0.5] }, wa: { on: 0, x: -640, roll: 0, look: [0, 0], sign: '61' }, km: 'tired', mm: 'soft', zip: 0.55, ljump: 0, shake: 0, press: 0, dim: 0, focus: [0, 0, 80], momx: 0 };
       for (i = 0; i < 18; i++) S.cl.push({ hide: 1, y: 0, v: 0, up: 0 }); M.noKick = 1;
     },
     start: function (M) { css(true, false); if (!F.tw20tap) { F.tw20tap = 1; window.addEventListener('pointerdown', function () { var m = F.cur(); if (m && m.run && m.s && m.s.isTwenty) m.s.press = m.s.press || 1; }, true); } M.s.isTwenty = 1; vista(); walterBody(); },
@@ -450,11 +419,11 @@
     hall: function () { return 0; }, cam: function () { return 0; },
     pre: function (M) {
       var S = M.s, P = B.P, I = B.input, s = STEPS[S.st], o, k, i, q, done; M.notes.length = 0; if (M.t % 20 === 1) F.music(false); for (i of B.pets()) { i.x = P.x; i.vx = 0; if (i.pb) { i.pb.cool = 9; i.pb.safe = null; } } S.t++;
-      for (q of S.cl.concat([S.pim, S.gl, S.ki, S.sm])) if (q.v || q.y) { q.y += q.v; q.v -= 0.34; if (q.y <= 0) { q.y = 0; q.v = 0; } } if (S.ljump > 0) S.ljump--; if (S.shake > 0) S.shake--; if (S.snow > 0) S.snow--; if (S.beam > 0) S.beam--; for (q of S.words) q.t++; S.words = S.words.filter(function (w) { return w.t < w.n; }); if (S.pim.nod == null) S.pim.nod = 0;
+      for (q of S.cl.concat([S.pim, S.gl, S.ki, S.sm])) if (q.v || q.y) { q.y += q.v; q.v -= 0.34; if (q.y <= 0) { q.y = 0; q.v = 0; } } if (S.ljump > 0) S.ljump--; if (S.shake > 0) S.shake--; if (S.snow > 0) S.snow--; if (S.noise > 0) S.noise--; if (S.nod > 0) S.nod--; if (S.beam > 0) S.beam--; for (q of S.words) q.t++; S.words = S.words.filter(function (w) { return w.t < w.n; }); if (S.pim.nod == null) S.pim.nod = 0;
       if (!s) { css(true, false); if (!S.over) { S.over = 1; S.fade = 1; if (B.filmOver) B.filmOver(); else if (B.L.goal) { B.L.goal.x = 0; B.L.goal.tx = 0; } } return; }
-      o = s[2]; k = S.k++; var play = typeof s[0] === 'string'; css(true, play && S.fade < 0.6);
+      o = s[2]; if (o.km) S.km = o.km; if (o.gm) S.gl.mood = o.gm; if (o.mm) S.mm = o.mm; k = S.k++; var play = typeof s[0] === 'string'; css(true, play && S.fade < 0.6);
       if (s[0] !== 'HOME') { if (I.jumpBuf > 0 && !S.press) S.press = 1; I.jumpBuf = 0; P.x = 60 * T; P.vx = 0; if (I.down) I.down = false; }
-      if (s[0] === 'WALK') { S.press = 0; done = walkTick(M, S); S.ki.f = -1; } else if (s[0] === 'HAND') done = handTick(M, S); else if (s[0] === 'HOME') done = homeTick(M, S);
+      if (s[0] === 'WALK') { S.press = 0; done = walkTick(M, S); S.ki.f = -1; } else if (s[0] === 'HAND') done = handTick(M, S); else if (s[0] === 'ASK') { S.cx = null; if (o.do) o.do(S, k); done = askTick(S, o, k); } else if (s[0] === 'HOME') done = homeTick(M, S);
       else {
         S.cx = null; if (k === 0 && s[0] != null) F.cue(s[0]); if (o.do) o.do(S, k); done = k >= s[1] && (s[0] == null || !B.line() || k > s[1] + 600);
         if (S.press && !done && k > 22) { var a = B.AudioSys, on = a.on; a.on = false; for (k++; k <= (s[0] == null ? s[1] : Math.max(s[1], 170)); k++) if (o.do) o.do(S, k); a.on = on; if (s[0] != null) B.hushAll(); done = true; } S.press = 0;
@@ -475,7 +444,7 @@
         /* where it's quiet it gets darker round them */
         if (S.dim > 0.01 && !home) { var f = S.focus, r = Math.max(30, f[2] * z), q = g.createRadialGradient(X(f[0]), Y(f[1]), r * 0.55, X(f[0]), Y(f[1]), r * 2.1); q.addColorStop(0, 'rgba(6,10,38,0)'); q.addColorStop(1, 'rgba(6,10,38,' + (S.dim * 1.5).toFixed(2) + ')'); g.fillStyle = q; g.fillRect(x0 - 2, y0 - 10, W + 4, H + 20); }
         for (var w of S.words) { var wx = clamp(X(w.x), x0 + w.w.length * w.z * 0.32 + 6, x0 + W - w.w.length * w.z * 0.32 - 6), wy = clamp(Y(w.y) - Math.min(14, w.t * 0.7), y0 + 30, y1 - 30); g.globalAlpha = Math.min(1, (w.n - w.t) / 14); F.text(g, w.w, wx, wy, w.c, Math.round(w.z * (w.t < 5 ? 0.6 + w.t * 0.08 : 1) * (z > 2.4 ? 1.35 : z > 1.4 ? 1.15 : 1))); g.globalAlpha = 1; }
-        if (S.ask && s[0] === 'WALK') F.keyTag(g, X(S.gl.x) - 34, Y(-34), 'WALK HER', '◀'); if (S.ask && s[0] === 'HAND') F.keyTag(g, X(S.wa.x - 17) - 70, Y(S.wa.jy) - 30, 'HAND UP'); if (s[0] === 'WALK' && S.walk && S.walk.halt > 10) { for (var i = 0; i < 3; i++) D(g, '#e0e8ff', X(S.pim.x) - 5 + i * 5, Y(-26) - (Math.floor(S.t / 9) % 3 === i ? 2 : 0), 1.5); if (S.walk.pull && S.walk.halt > 40) F.text(g, 'let her take her time', X(S.pim.x), Y(-34), '#d8e4ff', 10); }
+        if (S.ask && s[0] === 'WALK') F.keyTag(g, X(S.gl.x) - 34, Y(-34), 'WALK HER', '◀'); if (S.ask && s[0] === 'ASK' && S.k > 12) F.keyTag(g, X(s[2].at[0]), Y(s[2].at[1]), s[2].tag); if (S.ask && s[0] === 'HAND') F.keyTag(g, X(S.wa.x - 17) - 70, Y(S.wa.jy) - 30, 'HAND UP'); if (s[0] === 'WALK' && S.walk && S.walk.halt > 10) { for (var i = 0; i < 3; i++) D(g, '#e0e8ff', X(S.pim.x) - 5 + i * 5, Y(-26) - (Math.floor(S.t / 9) % 3 === i ? 2 : 0), 1.5); if (S.walk.pull && S.walk.halt > 40) F.text(g, 'let her take her time', X(S.pim.x), Y(-34), '#d8e4ff', 10); }
         if (home && S.home.t > 80 && S.home.t < 420) F.keyTag(g, X(B.P.x + 5), Y(-34), S.home.t < 250 ? 'HOP' : 'SAY HI', S.home.t < 250 ? 'JUMP ▼' : 'KICK');
       }
       /* it snows, softly; more, when a teacher sits down */
@@ -487,7 +456,7 @@
   });
 
   /* ---- the pictures ---- */
-  var HUSH = [10, 39].map(function (l) { return STEPS.findIndex(function (q) { return q[0] === l; }); });   /* from 'Whose is that?' to the coffee */
+  var HUSH = [10, 39, 35].map(function (l) { return STEPS.findIndex(function (q) { return q[0] === l; }); });   /* from 'Whose is that?' to the coffee */
   function talks(S, who) { if (!B.line || !B.line()) return false; var s = STEPS[Math.min(S.st, STEPS.length - 1)]; return typeof s[0] === 'number' && talk[s[0]][1] === who; }
   function backdrop(g, S, c, z, x0, y0, W, H, py) { var zz = 1 + (z - 1) * 0.16, yh = (0 - c[1]) * z; g.save(); g.translate(Math.round(W / 2), Math.round(py + yh)); g.scale(zz, zz); vistaDraw(g, -470 - c[0] * 0.3, -238 + (1 - 1 / zz) * 20, { jump: S.ljump, calm: 1 }); g.restore(); }
   function rope(g, pts) { for (var i = 0; i + 1 < pts.length; i++) { var a = pts[i], b = pts[i + 1], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2 + 2; L(g, '#a8783c', a[0], a[1] + 1, mx, my + 1, 1); L(g, '#a8783c', mx, my + 1, b[0], b[1] + 1, 1); L(g, '#f0cc80', a[0], a[1], mx, my, 1); L(g, '#f0cc80', mx, my, b[0], b[1], 1); } }
@@ -500,40 +469,38 @@
       if (A.on !== 1 || A.x < -330) { postDraw(g, -334, 0, { jump: jump }); lampLight(g, -334, 0); }
       /* Miss Tally, behind them all */
       shadow(g, 152, 92); q = null; if (S.cn != null) { var T = [[73, -16], [60, -12], [S.pim.x, -14], [A.x + (A.jx || 0), A.jy || -150]], n = clamp(S.cn - 16, 0, 3), k = Math.floor(n), f = n - k, t0 = T[k], t1 = T[Math.min(3, k + 1)]; p = [t0[0] + (t1[0] - t0[0]) * f - 152, t0[1] + (t1[1] - t0[1]) * f]; var dx = p[0] + 64, dy = p[1] + 66, d = Math.hypot(dx, dy) || 1, len = Math.min(d - 16, 66); q = [-64 + dx / d * len, -66 + dy / d * len, dx / d * 14, dy / d * 14]; m = [t0[0] + (t1[0] - t0[0]) * f, t0[1] + (t1[1] - t0[1]) * f]; }
-      tallyDraw(g, 152, 0, { mood: tp.mood, look: tp.look, nose: tp.nose, sit: tp.sit, low: tp.low, tear: tp.tear, full: S.cn >= 19, arm: q, talk: talks(S, 'MISS TALLY') });
-      if (tp.hide) for (i of [-19, 19]) { V(g, BLUE[2], 152 + i, -110, 16, 12); V(g, BLUE[1], 151 + i, -111, 14, 10); }
+      tallyDraw(g, 152, 0, { mood: tp.mood, look: tp.look, nose: tp.nose, hide: tp.hide, sit: tp.sit, low: tp.low, tear: tp.tear, full: S.cn >= 19 || S.st > HUSH[2], arm: q, talk: talks(S, 'MISS TALLY') });
       /* Walter */
       if (A.on) { A.fam = { mom: S.mom ? 0 : 1 }; A.talk = talks(S, 'WALTER'); if (A.v) A.roll += 3.2; V(g, 'rgba(60,84,150,.35)', A.x - 400, 3, 420, 4); walterDraw(g, A.x, 0, A); }
       postDraw(g, -34, 0, { jump: jump, owl: S.owl || (S.owlT ? (NOW() % 30 < 16 ? 'wide' : 'sit') : null) }); lampLight(g, -34, -jump);
       /* the class, two by two, on their rope */
-      var pts = [S.pim.x > 40 ? [S.pim.x + 5, -4] : [52, -4]]; for (i = 0; i < 18; i++) { p = PLACE(i); pts.push([p[0], p[1] - 4 - S.cl[i].y]); } rope(g, pts); for (var row = 0; row < 2; row++) for (i = row; i < 18; i += 2) { p = PLACE(i); q = S.cl[i]; shadow(g, p[0], 6); smallDraw(g, p[0], p[1], i, { hide: q.hide, up: q.up, hop: q.y, look: S.look, glad: line === 40 && S.k > 130, talk: line === 40 && S.k > 130 }); if (S.glint > 0) { var u = (S.glint * 1.4 - i * 0.04); if (u > 0 && u < 0.6) { R(g, '#ffffff', p[0] - 1, p[1] - 9, 5, 1); R(g, '#ffffff', p[0] + 1, p[1] - 11, 1, 5); } } }
+      var pts = [S.pim.x > 40 ? [S.pim.x + 5, -4] : [52, -4]]; for (i = 0; i < 18; i++) { p = PLACE(i); pts.push([p[0], p[1] - 4 - S.cl[i].y]); } rope(g, pts); for (var row = 0; row < 2; row++) for (i = row; i < 18; i += 2) shadow(g, PLACE(i)[0], 6); for (row = 0; row < 2; row++) for (i = row; i < 18; i += 2) { p = PLACE(i); q = S.cl[i]; smallDraw(g, p[0], p[1], i + 1, { hide: q.hide, up: q.up, hop: q.y, look: S.look, glad: S.noise > 0 || q.y > 1, talk: S.noise > 0 || S.saying }); if (S.glint > 0) { var u = (S.glint * 1.4 - i * 0.04); if (u > 0 && u < 0.6) { R(g, '#ffffff', p[0] - 1, p[1] - 9, 5, 1); R(g, '#ffffff', p[0] + 1, p[1] - 11, 1, 5); } } }
       if (m) for (i = 0; i < 24; i++) R(g, i % 2 ? '#ffe48c' : '#ffffff', m[0] + cos(i * 0.262 + S.t / 30) * 14, m[1] + 3 + sin(i * 0.262 + S.t / 30) * 14, 1, 1);
       if (S.walk) for (q of S.walk.prints) { R(g, '#7a9cdc', q - 2, 1, 2, 1); R(g, '#7a9cdc', q + 1, 2, 2, 1); glow(g, q, 1, 6, 'rgba(255,240,180,.9)', 0.5); }
-      if (S.mom) { shadow(g, 40, 8); person(g, 'mom', 40, 3, S.momf || 1, talks(S, 'MOM')); }
-      shadow(g, S.sm.x, 11); F.sameDraw(g, S.sm.x, 0, { sq: 0, face: S.sm.face, up: S.sm.y, g: S.sm.y ? 0 : 1, t: S.t }); if (S.sm.vest) sameVest(g, S.sm.x, -S.sm.y); shadow(g, S.ki.x, 7);
-    });
-    /* Kinan */
-    g.save(); g.translate(Math.round(W / 2 - c[0] * z), Math.round(py - c[1] * z)); g.scale(z, z); kid(g, S.ki.x, -S.ki.y + (S.pant ? Math.floor(S.t / 23) % 2 : 0)); g.restore();
-    layer(g, c, z, W, H, x0, y0, py, function (g) {
-      var i, q, p = S.pim, G = S.gl; if (S.pant && S.t % 46 < 26) { q = (S.t % 46) / 26; D(g, '#e4eeff', S.ki.x + 10 + q * 8, -8 - q * 4, 3 - q * 2); }
-      if (s[0] === 'WALK' || !S.walk || S.gl.x > 0) { } shadow(g, G.x, 8); glitchyDraw(g, G.x, 0, { face: G.face, look: G.face < 0 ? -1 : 1, hop: G.y, walk: G.walk, calm: G.calm, out: G.out ? s[0] === 'WALK' ? [Math.min(13, p.x - G.x - 6), -4] : [Math.max(4, G.out * 12), -5] : null }); if (G.tug) L(g, '#e0404c', G.x - 7, -5, S.ki.x + 7, -7 - G.tug * 2, 2);
-      shadow(g, p.x, 6); if (p.hands === 'hold') { p.dx = clamp(G.x + 13 - p.x, -14, -5); p.dy = -4; } pimDraw(g, p.x, 0, { face: p.hands === 'hold' ? 1 : p.face, look: p.hands === 'hold' ? [p.look[0], p.look[1]] : p.look, hands: p.hands, dx: p.dx, dy: p.dy, sad: p.sad, glad: p.glad, tear: p.tear, talk: talks(S, 'PIM'), lit: p.lit, still: p.still, shiver: p.shiver, step: p.step, hop: p.y - (p.nod || 0) }); if (p.hide) { R(g, '#f4c860', p.x - 5, -15, 5, 4); R(g, '#f4c860', p.x + 1, -15, 5, 4); } if (p.rock) rock(g, p.x - 11, -3, 0.6); if (p.up) { L(g, '#e8a0b8', p.x - 6, -7, p.x - 8, -20, 2); D(g, '#f4c860', p.x - 8, -22, 2); }
+      if (S.mom) { shadow(g, 40, 8); man(g, 'mom', 40, 3, { f: S.momf || 1, mood: S.mm, talk: talks(S, 'MOM') }); }
+      shadow(g, S.sm.x, 9); shadow(g, S.ki.x, 7); shadow(g, S.gl.x, 7); shadow(g, S.pim.x, 6); q = S.owlT ? 1 : 0;
+      sameNow(g, S.sm.x, 0, { f: S.sm.face, up: S.sm.y / MAN, vest: S.sm.vest, t: S.t, lx: S.sm.lx, ly: S.sm.ly, wide: S.sm.y > 0.5 });
+      /* Kinan, and the lamp on his head, once he shines it */
+      var K = S.ki, kq = { }; if (S.pant) { kq = { lean: 0.3 * K.f, hL: [-7 + 8 * K.f, -21], hR: [9 + 8 * K.f, -21], open: 0.25 + 0.2 * sin(S.t / 7), ny: sin(S.t / 7) * 0.8 }; } if (S.kh) kq.hR = S.kh; if (S.khL) kq.hL = S.khL; if (S.klamp) kq.lamp = 2; if (S.kly) kq.ly = S.kly; if (S.nod > 0) kq.ny = Math.abs(sin(S.nod / 6)) * 3, kq.ly = 0.6;
+      man(g, 'kinan', K.x, 0, { f: K.f, hop: K.y, mood: S.km, talk: talks(S, 'KINAN'), turn: S.kt, q: kq });
+      if (S.pant && S.t % 46 < 26) { q = (S.t % 46) / 26; D(g, '#e4eeff', K.x + (12 + q * 8) * K.f, -25 - q * 4, 3 - q * 2); }
+      p = S.pim; var G = S.gl; glitchyDraw(g, G.x, 0, { look: G.face < 0 ? -1 : 1, ly: G.ly, mood: G.mood, talk: talks(S, 'GLITCHY'), hop: G.y, walk: G.walk, zip: S.zip, up: G.up, out: G.out ? s[0] === 'WALK' ? [Math.min(13, p.x - G.x - 6), -6] : [Math.max(4, G.out * 12), -7] : G.tug ? [S.ki.x + 7 - G.x, -14 - G.tug * 2] : null });
+      if (p.hands === 'hold') { p.dx = clamp(G.x + 13 - p.x, -14, -5); p.dy = -6; } pimDraw(g, p.x, 0, { face: p.face, look: p.look, hands: p.hands, dx: p.dx, dy: p.dy, sad: p.sad, glad: p.glad, tear: p.tear, talk: talks(S, 'PIM'), lit: p.lit, still: p.still, shiver: p.shiver, step: p.step, hop: p.y, nod: p.nod, hide: p.hide, up: p.up }); if (p.rock) who(g, p.x - 10, -3, MAN, function (p) { C.rock(p, 0, 0, 0.78); });
       if (S.vs) vestSmall(g, S.vs[0], S.vs[1], 1, S.vs[2]);
     });
     /* one blink of a flashlight */
-    if (S.beam > 0) { var X = function (x) { return W / 2 + (x - c[0]) * z; }, Y = function (y) { return py + (y - c[1]) * z; }, hx = A.x + (A.jx || 0), hy = A.jy || -150, al = S.beam > 50 ? (60 - S.beam) / 10 : S.beam / 50, px = S.pim.x + 9; for (var i = 0; i < 4; i++) { g.globalAlpha = 0.2 * al; P4(g, '#fff6c0', [[X(px), Y(-12)], [X(px), Y(-8)], [X(hx + 12 + i * 7), Y(hy + 4)], [X(hx - 14 - i * 7), Y(hy - 6)]]); } g.globalAlpha = 1; glowNow(g, X(hx), Y(hy - 6), (60 * al + 6) * z, 'rgba(255,250,210,.95)', al); glowNow(g, X(px), Y(-10), 14 * z, 'rgba(255,250,210,.95)', al); }
+    if (S.beam > 0) { var X = function (x) { return W / 2 + (x - c[0]) * z; }, Y = function (y) { return py + (y - c[1]) * z; }, hx = A.x + (A.jx || 0), hy = A.jy || -150, al = S.beam > 50 ? (60 - S.beam) / 10 : S.beam / 50, px = S.pim.x + 9; for (var i = 0; i < 4; i++) { g.globalAlpha = 0.2 * al; P4(g, '#fff6c0', [[X(px), Y(-19)], [X(px), Y(-15)], [X(hx + 12 + i * 7), Y(hy + 4)], [X(hx - 14 - i * 7), Y(hy - 6)]]); } g.globalAlpha = 1; glowNow(g, X(hx), Y(hy - 6), (60 * al + 6) * z, 'rgba(255,250,210,.95)', al); glowNow(g, X(px), Y(-17), 14 * z, 'rgba(255,250,210,.95)', al); }
   }
-  function sameVest(g, x, y) { y = Math.round(y); x = Math.round(x); R(g, O, x - 12, y - 11, 24, 8); R(g, '#f8c8a0', x - 11, y - 10, 22, 6); R(g, '#f0a060', x - 11, y - 6, 22, 1); R(g, '#fff4d8', x - 11, y - 9, 22, 1); R(g, O, x, y - 10, 1, 6); R(g, '#f8c8a0', x - 11, y - 14, 3, 4); R(g, '#f8c8a0', x + 8, y - 14, 3, 4); }
-  function person(g, who, x, y, face, tk, walk, hop) { var n = { mom: 'm', dad: 'd', shad: 's', chenoa: 'c', annie: 'annie' }[who], im = walk && Math.floor(NOW() / 8) % 2 && B.sprite(n + 'Walk') || portrait(n, tk); if (!im) return; var b = Math.floor((NOW() + who.length * 9) / (walk ? 8 : 28)) % 2; F.flip(g, x, y - im.height + 1 + (walk ? -b : b) - (hop || 0) - (tk && NOW() % 14 < 7 ? 1 : 0), face, function (q) { q.beginPath(); q.rect(-30, -4, 60, im.height + 3 + (walk ? 1 : -b)); q.clip(); q.drawImage(im, -Math.round(im.width / 2), 0); }); }
-
+  /* somebody near us, z times as big, his foot at (x, y) */
+  function big(g, x, y, z, f) { g.save(); g.translate(x, y); g.scale(z, z); f(g); g.restore(); }
   /* she looks back along the whole road. We stand behind her */
   function vistaShot(g, S, x0, y0, W, H, py) {
     var v = S.vi || {}, z = H > 300 ? 1.15 : 1, k = S.k, x = W / 2 - 330 * z + (v.w != null ? 20 : v.n != null ? 30 : 60) - k * 0.06, y = py - 176 * z, side = v.n != null ? 1 : 0, i; g.save(); g.translate(Math.round(x), Math.round(y)); g.scale(z, z); vistaDraw(g, 0, 0, v); g.restore();
     /* the snow at our feet, and whoever is looking, big against it */
     for (i = 0; i < W + 4; i += 2) { var e = py + 78 + sin(i / 40) * 4 + sin(i / 13) * 1.4; R(g, '#6c8ccc', x0 + i, e, 2, H); R(g, '#c4d8f8', x0 + i, e, 2, 3); }
-    if (v.w != null) { for (i = 0; i < 6; i++) (function (i) { cel(g, x0 + W * (0.52 + i * 0.085), py + 106 - i % 2 * 4, 3, 40, 44, function (q) { smallDraw(q, 0, -Math.abs(sin(S.t / 9 + i)) * 1.5, i, { look: [-1, -1] }); }); }(i)); cel(g, x0 + W * 0.4, py + 106, 3, 50, 44, function (q) { pimDraw(q, 0, 0, { face: -1, look: [1, -1], hands: '' }); }); }
-    else if (side) { var a = v.n / 26, tx = -11 - 5 * sin(a * 3), ty = -21 + a * 6; cel(g, x0 + W * 0.8, py + 112, 5, 60, 50, function (q) { pimDraw(q, 0, 0, { face: -1, look: [1, -1], hands: '' }); L(q, '#e8a0b8', -4, -6, tx, ty, 2); D(q, '#f4c860', tx, ty, 2); L(q, '#f4c860', tx, ty, tx - 4, ty - 1, 1); }); }
-    else { cel(g, x0 + W * 0.74, py + 84, 1, 220, 190, function (q) { tallyDraw(q, 0, 0, { back: 1 }); }); g.save(); g.translate(x0 + W * 0.42, py + 88); g.scale(2, 2); kid(g, 0, 0); g.restore(); }
+    if (v.w != null) { for (i = 0; i < 6; i++) (function (i) { big(g, x0 + W * (0.5 + i * 0.092), py + 108 - i % 2 * 4, 3.4, function (q) { smallDraw(q, 0, -Math.abs(sin(S.t / 9 + i)) * 1.5, i + 1, { look: [-1.3, -1] }); }); }(i)); big(g, x0 + W * 0.38, py + 108, 3.6, function (q) { pimDraw(q, 0, 0, { face: -1, look: [1.3, -1], hands: '' }); }); }
+    else if (side) { var a = v.n / 26, tx = -11 - 5 * sin(a * 3), ty = -21 + a * 6; big(g, x0 + W * 0.8, py + 114, 5.4, function (q) { C.on(q, 0, 0, MAN, function (p) { C.small(p, { i: 0, pose: 'stand', a: -1.25, lx: -0.7, ly: -0.6, t: S.t, open: S.k % 7 < 3 ? 0.3 : 0.1, hL: [tx / MAN * 0.7, ty / MAN * 0.62], torch: 1 }); }); }); }
+    else { big(g, x0 + W * 0.74, py + 96, 1.04, function (q) { tallyDraw(q, 0, 0, { back: 1 }); }); big(g, x0 + W * 0.4, py + 90, 2, function (q) { C.on(q, 0, 0, MAN, function (p) { C.human(p, 'kinan', { a: 2.7, b: 2.9, pose: 'stand', lamp: 1, t: S.t }); }); }); }
   }
   /* the last thing on the line, right under the lamp: very small, and orange, and faded nearly to white */
   function vestShot(g, S, x0, y0, W, H, py) {
@@ -567,16 +534,15 @@
       q = h.door; if (q - 70 < b) { g.drawImage(housePic(), Math.round(q - 20), -118); glow(g, q + 24, -60, 60, 'rgba(255,214,120,.9)', 0.7); glow(g, q + 24, -8, 40, 'rgba(255,214,120,.9)', 0.4); }
       var C = crew(h), at = {}; C.forEach(function (v) { at[v.id] = v; });
       if (G - 860 < b && G + 60 > a) { V(g, 'rgba(60,84,150,.35)', G - 400, 3, 420, 4); walterDraw(g, G + at.wa.x, -hp('wa'), { roll: h.roll, look: [clamp((P.x - G) / 60, -1, 1), 0.6], sign: h.end ? 'HOME' : ['NO HURRY', 'LINE 20', 'TOGETHER'][Math.floor(h.t / 260) % 3], neck: 0.18 + sin(h.mt / 58) * 0.06, bell: h.bell > 0 ? 1 : 0.12, v: h.end ? 0 : 0.4, fam: { mom: 0, dad: 0, shad: 0, chenoa: 0, annie: 0 }, vest: 0, talk: 0 }); }
-      if (G + 480 > a) { shadow(g, G + at.ta.x, 92); tallyDraw(g, G + at.ta.x, -hp('ta') - Math.abs(sin(h.mt / 58 * 3.14)) * 2, { mood: h.beat === 28 || h.beat === 29 ? 'kind' : 'glad', look: [-0.8, 0.5], talk: SONG[h.beat] > 0, full: 1 }); lantern(g, G + at.ta.x + 74, -46 - hp('ta')); }
-      var pts = [[G + at.pim.x + 5, -1 - hp('pim')]]; for (i = 17; i >= 0; i--) { w = at['c' + i]; if (i % 2 === 0) pts.push([G + w.x, -4 - hp('c' + i)]); } rope(g, pts); for (var row = 0; row < 2; row++) for (i = row; i < 18; i += 2) { w = at['c' + i]; if (G + w.x < a - 10 || G + w.x > b + 10) continue; q = P.x - G - w.x; shadow(g, G + w.x, 6); smallDraw(g, G + w.x, w.y || 0, i, { walk: !h.end, hop: hp('c' + i), look: Math.abs(q) < 60 ? [q > 0 ? 1 : -1, -1] : [1, 0], talk: SONG[h.beat] > 0, glad: hp('c' + i) > 3 }); }
+      if (G + 480 > a) { shadow(g, G + at.ta.x, 92); tallyDraw(g, G + at.ta.x, -hp('ta') - Math.abs(sin(h.mt / 58 * 3.14)) * 2, { mood: h.beat === 28 || h.beat === 29 ? 'kind' : 'glad', look: [-0.8, 0.5], talk: SONG[h.beat] > 0, lamp: 1 }); glow(g, G + at.ta.x + 88, -36 - hp('ta'), 36, 'rgba(255,214,110,.9)', 0.8); }
+      var pts = [[G + at.pim.x + 5, -1 - hp('pim')]]; for (i = 17; i >= 0; i--) { w = at['c' + i]; if (i % 2 === 0) pts.push([G + w.x, -4 - hp('c' + i)]); } rope(g, pts); for (var row = 0; row < 2; row++) for (i = row; i < 18; i += 2) { w = at['c' + i]; if (G + w.x < a - 10 || G + w.x > b + 10) continue; q = P.x - G - w.x; shadow(g, G + w.x, 6); smallDraw(g, G + w.x, w.y || 0, 18 - i, { walk: !h.end, hop: hp('c' + i), look: Math.abs(q) < 60 ? [q > 0 ? 1 : -1, -1] : [1, 0], talk: SONG[h.beat] > 0, glad: hp('c' + i) > 3 }); }
       /* the family: they walk along beside his wheels, and somebody rides on Dad's shoulders */
-      C.forEach(function (v) { if (v.fam) { shadow(g, G + v.x, 8); person(g, v.id, G + v.x, 6, 1, SONG[h.beat] > 0, !h.end || v.run, hp(v.id)); } }); glitchyDraw(g, G + at.gl.x + 1, -14 - hp('dad') - hp('gl'), { calm: hp('gl') > 1, wave: 1, look: 1 });
-      shadow(g, G + at.sm.x, 11); F.sameDraw(g, G + at.sm.x, 4 - hp('sm'), { sq: 0, face: 1, up: 0, g: 1, t: h.t }); sameVest(g, G + at.sm.x, 4 - hp('sm'));
+      C.forEach(function (v) { if (v.fam) { shadow(g, G + v.x, 8); man(g, v.id, G + v.x, 6, { mood: hp(v.id) > 2 ? 'laugh' : 'glad', talk: SONG[h.beat] > 0, hop: hp(v.id), q: Object.assign(!h.end || v.run ? { pose: 'walk', w: h.t * 0.13 + v.x } : {}, v.id === 'dad' ? { hL: [-9, -64], hR: [9, -64] } : {}) }); } }); glitchyDraw(g, G + at.gl.x + 1, -40 - hp('dad') - hp('gl'), { mood: 'glad', wave: 1, look: 1 });
+      shadow(g, G + at.sm.x, 11); sameNow(g, G + at.sm.x, 4 - hp('sm'), { f: 1, vest: 1, t: h.t, w: h.t / 9 });
       shadow(g, G + at.pim.x, 6); pimDraw(g, G + at.pim.x, 4, { face: 1, look: [-1, -1], hands: 'rock', glad: hp('pim') > 2 || SONG[h.beat] > 0 && h.t % 200 > 90, talk: SONG[h.beat] > 0, step: h.end ? 0 : 1 + Math.floor(h.mt / 15) % 2, hop: hp('pim') }); shadow(g, P.x + 5, 7);
+      var up = P.y + P.h - FY + 5, vx = Math.abs(P.vx || 0), air = !P.onGround; man(g, 'kinan', P.x + 5, up, { f: P.face || 1, mood: S.ljump > 0 || air ? 'laugh' : 'soft', talk: 0, q: air ? { pose: 'walk', w: 1.2, hL: [-17, -58], hR: [17, -60] } : vx > 0.3 ? { pose: vx > 1.7 ? 'run' : 'walk', w: h.t * (vx > 1.7 ? 0.32 : 0.2) } : null });
     });
-    g.save(); g.translate(Math.round(W / 2 - c[0] * z), Math.round(py - c[1] * z)); g.scale(z, z); kid(g, P.x + 5, P.y + P.h - FY + 5); g.restore();
   }
-  function lantern(g, x, y) { L(g, '#c8d0dc', x, y - 14, x, y - 6, 1); R(g, O, x - 6, y - 7, 13, 16); R(g, '#c89030', x - 5, y - 6, 11, 2); R(g, '#ffe48c', x - 4, y - 4, 9, 9); R(g, '#ffffff', x - 1, y - 2, 3, 6); R(g, '#c89030', x - 5, y + 5, 11, 3); glow(g, x, y, 34, 'rgba(255,214,110,.9)', 0.8); }
   function moon2() { return F.pic('tw_moon', 74, 74, function (g) { globe(g, 36, 36, 34, ['#f4f8fa', '#d4e2ec', '#aac0d8', '#7c94be']); for (var i = 0; i < 9; i++) V(g, '#a0b6d2', 22 + (i * 17) % 32, 20 + (i * 13) % 34, 2 + i % 4, 1.6 + i % 3); }, true); }
   function housePic() { return F.pic('tw_house', 130, 124, function (g) { var x, y; R(g, '#5c84b8', 8, 44, 122, 76); R(g, '#84acd8', 8, 44, 4, 76); for (y = 52; y < 120; y += 8) R(g, '#4a6c9c', 8, y, 122, 1); P4(g, '#3c4c80', [[0, 46], [60, 4], [130, 8], [130, 46]]); for (x = 0; x < 130; x++) { y = x < 60 ? 46 - x * 0.7 : 4 + (x - 60) * 0.06; R(g, '#a8c8f0', x, y - 1, 1, 9); R(g, '#ffffff', x, y - 2, 1, 6); } R(g, '#fff4dc', 28, 62, 32, 58); R(g, '#d8504c', 31, 65, 26, 55); R(g, '#f08078', 31, 65, 26, 2); R(g, '#ffe48c', 36, 70, 16, 14); R(g, '#fff4dc', 43, 70, 2, 14); D(g, '#ffd860', 53, 96, 2); R(g, '#fff4dc', 72, 64, 40, 32); R(g, '#ffd880', 75, 67, 34, 26); R(g, '#fff0b8', 75, 67, 34, 7); R(g, '#fff4dc', 91, 67, 2, 26); R(g, '#ffffff', 70, 96, 44, 4); R(g, '#c8a040', 40, 54, 8, 8); R(g, '#fff6d0', 42, 57, 4, 5); R(g, '#8a5a34', 24, 117, 40, 4); for (x = 0; x < 3; x++) { R(g, ['#e8605a', '#4cb884', '#5a90e8'][x], 66 + x * 9, 112, 4, 7); R(g, ['#e8605a', '#4cb884', '#5a90e8'][x], 66 + x * 9, 117, 7, 3); } }); }
 
