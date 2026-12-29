@@ -22,11 +22,11 @@
   w(1420, [0, 1]); arc(1230, 0, 4); arc(1380, 2, 5);
   /* two are open: an empty one, and one with candles and a bus in it */
   w(1800, [1]); arc(1590, 2, 4); arc(1680, 0, 7); can.push([1846, 0, 12, 1]); ev.push([1380, 't', [0], -1]);
-  w(2110, [0, 2]); arc(2070, 1, 5);
+  arc(2070, 1, 5);   /* (nothing closed here: three in a row is enough) */
   ev.push([2360, 's', 1]); ev.push([2370, 'f']);
   /* 2: the wash */
   ev.push([2660, 'c', 8]);
-  [2760, 2900, 3150, 3184, 3640, 3760].forEach(function (b) { ev.push([b, 'b']); });
+  [2760, 2900, 3150, 3184, 3640, 3760].forEach(function (b) { ev.push([b, 'b', b === 3640 ? 1 : 0]); });
   w(3040, [1]); w(3500, [0, 2]); w(4110, [0, 1]); arc(2742, 1, 3, 40); arc(3460, 1, 5); arc(4080, 2, 5);
   ev.push([4180, 'f']);
   /* 3: the other way */
