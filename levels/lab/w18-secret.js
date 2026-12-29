@@ -6,8 +6,9 @@
      2  two of them are asleep, and they snore right through it: a big bounce goes over them
      3  back and forth between two of them, and a big bounce over the sleeper
      4  the last line has a gap in it, and one tree that doesn't hum. It holds him, for two beats
-     *  and round again, with everybody singing. A big bounce wakes the old ones at the back. In the gap he hums it himself
-     gold: the other way, over the trees that giggle. You can see it from the log
+     *  and round again, with everybody singing. At the back there are four old ones, asleep. A big bounce in the right place wakes them, and each one adds a voice.
+        In the gap he hums it himself. And on the way home the lanterns sing the last line under his feet
+     gold: the first of the old ones has it in its hair. Each one that wakes up throws it to the next, and the last one gives it to him
    ============================================================================ */
 (function () {
   var W = 240, h = [], c; for (c = 0; c < W; c++) h.push(null);
@@ -18,7 +19,7 @@
       id: 'moon', name: 'THE HUMMING WOODS', cols: W, heights: h, solid: [], s2checkpoints: [], candles: [], tiles: {}, goldenCandle: { col: 20, row: 2 },
       moon: {
         party: true, ring: false, same: { cues: 160, at: [-30, 7], len: 60 },
-        groove: { hum: { deck: [-20, 250], deck2: [960, 1500], x: 440, y: 200, R: 408, arch: 1232, hi: [5, 10, 14, 20, 27], wood: 'G E G E A G E | F D z F D G z F D | G E z A G C | G E G E - E D C | o o' } },
+        groove: { hum: { deck: [-20, 250], deck2: [960, 1640], x: 440, y: 200, R: 408, arch: 1340, hi: [5, 12, 20, 27], old: [5, 12, 20, 27], wood: 'G E G E A G E | F D z F D G z F D | G E z A G C | G E G E - E D C | o o' } },
         props: []
       },
       talk: [
@@ -34,7 +35,7 @@
         [196, 'A TREE', 'Follow the light. We don\'t mind waiting.', 1.8, 'now'],
         [208, 'A TREE', 'Come back when there\'s two of you.', 2, 'now']
       ],
-      goal: { col: 76, row: 8 }
+      goal: { col: 87, row: 8 }
     }]
   });
 })();
