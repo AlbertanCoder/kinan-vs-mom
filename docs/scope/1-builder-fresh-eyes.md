@@ -28,3 +28,8 @@ Walked with real taps in Chrome at 667x375, 375x667, 1366x768, 1024x768, and als
 
 **Tests.** Chrome: `builder*`, `nye-builder`, `party-menus`, `title-games`, `fill-party`, `brawl-menus`, 150 passed. Unit: 514 passed. Safari's engine: `party-menus`, `builder-home` passed on the final code; `builder-party`, `builder-screens`, `builder-worlds` passed just before two last style changes. No test was changed.
 **Firefox, two tests still red:** `builder-screens` "a practice level says all the time…" and "a practice level he wants to keep…". Nothing lies over the spot (the canvas is on top at both ends of the drag). Playwright's Firefox sends no pointer events for its mouse when `isMobile` and `hasTouch` are both on; an empty page shows the same. With only `isMobile` off, all 35 tests of the file pass in Firefox. They failed the same way before this section. The test's set-up needs that change for Firefox; left for section 3.
+
+## Closed (2026-12-29, second look)
+- The empty laptop third: under the three ways to begin, a big screen now shows four stages from the story to change at once. The brawl picture has no dark box around it any more.
+- Design 8 after that. Chrome: 150 passed.
+- Firefox's two red tests: only the set-up changed (`isMobile` off there); they failed on the live version too.
