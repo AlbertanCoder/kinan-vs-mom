@@ -2236,6 +2236,71 @@
   ]
  },
  {
+  "hash": "b0c43ddf",
+  "who": "MOM",
+  "text": "That is not a hook. That is a SATELLITE.",
+  "spoken": "That is not a hook. That is a satellite.",
+  "where": "space 16-7",
+  "world": 16,
+  "level": "16-7",
+  "title": "Earthrise Ridge",
+  "levels": [
+   "16-7"
+  ]
+ },
+ {
+  "hash": "d6992ad4",
+  "who": "MOM",
+  "text": "Feet up! FEET UP!",
+  "spoken": "Feet up! Feet up!",
+  "where": "space 16-7",
+  "world": 16,
+  "level": "16-7",
+  "title": "Earthrise Ridge",
+  "levels": [
+   "16-7"
+  ]
+ },
+ {
+  "hash": "1e6ae7fc",
+  "who": "KINAN",
+  "text": "This one beeps. ...Nope. Not him.",
+  "spoken": "This one beeps. ...Nope. Not him.",
+  "where": "space 16-7",
+  "world": 16,
+  "level": "16-7",
+  "title": "Earthrise Ridge",
+  "levels": [
+   "16-7"
+  ]
+ },
+ {
+  "hash": "a033088d",
+  "who": "MOM",
+  "text": "Kinan. That is a COMET.",
+  "spoken": "Kinan. That is a comet.",
+  "where": "space 16-7",
+  "world": 16,
+  "level": "16-7",
+  "title": "Earthrise Ridge",
+  "levels": [
+   "16-7"
+  ]
+ },
+ {
+  "hash": "c56c8635",
+  "who": "MOM",
+  "text": "HA! First! ...You can tell Dad THAT one.",
+  "spoken": "Ha! First! ...You can tell Dad that one.",
+  "where": "space 16-7",
+  "world": 16,
+  "level": "16-7",
+  "title": "Earthrise Ridge",
+  "levels": [
+   "16-7"
+  ]
+ },
+ {
   "hash": "7061b269",
   "who": "MAILMAN",
   "text": "One box for everybody! SLAM the brass, and look where the TUBE goes! Squeak!",
@@ -2474,6 +2539,71 @@
   "who": "MOM",
   "text": "Whoever that is, they've got good rhythm.",
   "spoken": "Whoever that is, they've got good rhythm.",
+  "where": "space 16-8",
+  "world": 16,
+  "level": "16-8",
+  "title": "Forty feet",
+  "levels": [
+   "16-8"
+  ]
+ },
+ {
+  "hash": "301f7c86",
+  "who": "SQUEAK",
+  "text": "You woke up the HOUSE! Squeak!",
+  "spoken": "You woke up the house! Squeak!",
+  "where": "space 16-8",
+  "world": 16,
+  "level": "16-8",
+  "title": "Forty feet",
+  "levels": [
+   "16-8"
+  ]
+ },
+ {
+  "hash": "f69fd18d",
+  "who": "SQUEAK",
+  "text": "It rolls the OTHER way! Walk BACK! Squeak!",
+  "spoken": "It rolls the other way! Walk back! Squeak!",
+  "where": "space 16-8",
+  "world": 16,
+  "level": "16-8",
+  "title": "Forty feet",
+  "levels": [
+   "16-8"
+  ]
+ },
+ {
+  "hash": "30252ac3",
+  "who": "SQUEAK",
+  "text": "Towers on ROPE! Planks any time! Squeak!",
+  "spoken": "Towers on rope! Planks any time! Squeak!",
+  "where": "space 16-8",
+  "world": 16,
+  "level": "16-8",
+  "title": "Forty feet",
+  "levels": [
+   "16-8"
+  ]
+ },
+ {
+  "hash": "cfb048ca",
+  "who": "KINAN",
+  "text": "We're catching UP! WAIT FOR ME!",
+  "spoken": "We're catching up! Wait for me!",
+  "where": "space 16-8",
+  "world": 16,
+  "level": "16-8",
+  "title": "Forty feet",
+  "levels": [
+   "16-8"
+  ]
+ },
+ {
+  "hash": "7077a99a",
+  "who": "SQUEAK",
+  "text": "No door! Get on it from ABOVE! Squeak!",
+  "spoken": "No door! Get on it from above! Squeak!",
   "where": "space 16-8",
   "world": 16,
   "level": "16-8",
@@ -3242,6 +3372,45 @@
   ]
  },
  {
+  "hash": "8b3fca47",
+  "who": "DAD",
+  "text": "I know this one!",
+  "spoken": "I know this one!",
+  "where": "space 17-1",
+  "world": 17,
+  "level": "17-1",
+  "title": "Same",
+  "levels": [
+   "17-1"
+  ]
+ },
+ {
+  "hash": "076693a9",
+  "who": "MOM",
+  "text": "EVERYBODY knows this one.",
+  "spoken": "Everybody knows this one.",
+  "where": "space 17-1",
+  "world": 17,
+  "level": "17-1",
+  "title": "Same",
+  "levels": [
+   "17-1"
+  ]
+ },
+ {
+  "hash": "53b1e955",
+  "who": "SHAD",
+  "text": "Just run, bud. It plays itself. Hop where there's a hole.",
+  "spoken": "Just run, bud. It plays itself. Hop where there's a hole.",
+  "where": "space 17-1",
+  "world": 17,
+  "level": "17-1",
+  "title": "Same",
+  "levels": [
+   "17-1"
+  ]
+ },
+ {
   "hash": "bbe12b51",
   "who": "MOM",
   "text": "Cover your mouth! You don't know whose lint that is!",
@@ -3333,10 +3502,10 @@
   ]
  },
  {
-  "hash": "7b6b0ca0",
+  "hash": "c1639f0a",
   "who": "KINAN",
-  "text": "I just walked backwards to go forwards. Mars is weird.",
-  "spoken": "I just walked backwards to go forwards. Mars is weird.",
+  "text": "I looked back to get ahead. Mars is weird.",
+  "spoken": "I looked back to get ahead. Mars is weird.",
   "where": "space 17-2",
   "world": 17,
   "level": "17-2",
@@ -3359,10 +3528,10 @@
   ]
  },
  {
-  "hash": "d1c74fee",
+  "hash": "818d33fb",
   "who": "ANNIE",
-  "text": "Two flowers! Look at the one, turn round, look at the other.",
-  "spoken": "Two flowers! Look at the one, turn round, look at the other.",
+  "text": "I never saw a hill with ears. Shine on it, then climb on up!",
+  "spoken": "I never saw a hill with ears. Shine on it, then climb on up!",
   "where": "space 17-2",
   "world": 17,
   "level": "17-2",
@@ -3463,6 +3632,59 @@
   ]
  },
  {
+  "hash": "dba68005",
+  "who": "KINAN",
+  "text": "...You were mostly lint.",
+  "spoken": "...You were mostly lint.",
+  "where": "space 17-2",
+  "world": 17,
+  "level": "17-2",
+  "title": "Now you see it",
+  "levels": [
+   "17-2"
+  ]
+ },
+ {
+  "hash": "8761f8f3",
+  "who": "ANNIE",
+  "text": "Don't look at them yet! Turn away till they're close. THEN look.",
+  "spoken": "Don't look at them yet! Turn away till they're close. Then look.",
+  "where": "space 17-2",
+  "world": 17,
+  "level": "17-2",
+  "title": "Now you see it",
+  "levels": [
+   "17-2"
+  ]
+ },
+ {
+  "hash": "54bd2816",
+  "who": "KINAN",
+  "text": "This hill is warm.",
+  "spoken": "This hill is warm.",
+  "where": "space 17-2",
+  "world": 17,
+  "level": "17-2",
+  "title": "Now you see it",
+  "levels": [
+   "17-2",
+   "20-fort"
+  ]
+ },
+ {
+  "hash": "532d0e4c",
+  "who": "SHAD",
+  "text": "A lamp on the floor? Jump! A lamp on a cord? Stay down!",
+  "spoken": "A lamp on the floor? Jump! A lamp on a cord? Stay down!",
+  "where": "space 17-2",
+  "world": 17,
+  "level": "17-2",
+  "title": "Now you see it",
+  "levels": [
+   "17-2"
+  ]
+ },
+ {
   "hash": "dd848dc3",
   "who": "ANNIE",
   "text": "Look straight at the flower from up here. Then hurry to the door!",
@@ -3502,10 +3724,10 @@
   ]
  },
  {
-  "hash": "cc1cbe8f",
+  "hash": "ac545614",
   "who": "SHAD",
-  "text": "The flower's behind you. Turn round, look at it, then go.",
-  "spoken": "The flower's behind you. Turn round, look at it, then go.",
+  "text": "He only comes when nobody looks. Look at him, and he holds still.",
+  "spoken": "He only comes when nobody looks. Look at him, and he holds still.",
   "where": "space 17-2",
   "world": 17,
   "level": "17-2",
@@ -4542,10 +4764,23 @@
   ]
  },
  {
-  "hash": "986b2fff",
-  "who": "KINAN",
-  "text": "Sorry. Is this too much?",
-  "spoken": "Sorry. Is this too much?",
+  "hash": "443df556",
+  "who": "TWISTER",
+  "text": "AND THIS TIME IT'S UP HERE!",
+  "spoken": "And this time it's up here!",
+  "where": "space 17-fort",
+  "world": 17,
+  "level": "17-fort",
+  "title": "The twister",
+  "levels": [
+   "17-fort"
+  ]
+ },
+ {
+  "hash": "0e2dbef3",
+  "who": "SHAD",
+  "text": "Everything falls down, bud. Only a chair with a sheet stays up!",
+  "spoken": "Everything falls down, bud. Only a chair with a sheet stays up!",
   "where": "space 17-fort",
   "world": 17,
   "level": "17-fort",
@@ -4698,23 +4933,10 @@
   ]
  },
  {
-  "hash": "f4e06066",
+  "hash": "bc7e3d18",
   "who": "ROVER 1",
-  "text": "THE BELL! THAT IS US. HURRY, HURRY, HURRY.",
-  "spoken": "The bell! That is us. Hurry, hurry, hurry.",
-  "where": "space 17-5",
-  "world": 17,
-  "level": "17-5",
-  "title": "The day shift",
-  "levels": [
-   "17-5"
-  ]
- },
- {
-  "hash": "a3d32056",
-  "who": "ROVER 2",
-  "text": "WE HAVE TIME FOR ONE MORE.",
-  "spoken": "We have time for one more.",
+  "text": "THE BELL! WE ARE DONE. NOTHING MOVES US NOW.",
+  "spoken": "The bell! We are done. Nothing moves us now.",
   "where": "space 17-5",
   "world": 17,
   "level": "17-5",
@@ -4789,10 +5011,10 @@
   ]
  },
  {
-  "hash": "00068154",
+  "hash": "f6c7b071",
   "who": "KINAN",
-  "text": "Mine goes back there. Same's goes over THERE.",
-  "spoken": "Mine goes back there. Same's goes over there.",
+  "text": "That's too far! That's WAY too...",
+  "spoken": "That's too far! That's way too...",
   "where": "space 17-5",
   "world": 17,
   "level": "17-5",
@@ -4819,6 +5041,45 @@
   "who": "KINAN",
   "text": "Kick it left, or kick it right?",
   "spoken": "Kick it left, or kick it right?",
+  "where": "space 17-5",
+  "world": 17,
+  "level": "17-5",
+  "title": "The day shift",
+  "levels": [
+   "17-5"
+  ]
+ },
+ {
+  "hash": "74357a73",
+  "who": "SHAD",
+  "text": "Kick on the yellow bit, bud! The blue one is his.",
+  "spoken": "Kick on the yellow bit, bud! The blue one is his.",
+  "where": "space 17-5",
+  "world": 17,
+  "level": "17-5",
+  "title": "The day shift",
+  "levels": [
+   "17-5"
+  ]
+ },
+ {
+  "hash": "ebaf41fc",
+  "who": "KINAN",
+  "text": "SAME?!",
+  "spoken": "Same?!",
+  "where": "space 17-5",
+  "world": 17,
+  "level": "17-5",
+  "title": "The day shift",
+  "levels": [
+   "17-5"
+  ]
+ },
+ {
+  "hash": "27888bf3",
+  "who": "SHAD",
+  "text": "Kick once at the edge. Then again, WITH Same!",
+  "spoken": "Kick once at the edge. Then again, with Same!",
   "where": "space 17-5",
   "world": 17,
   "level": "17-5",
@@ -5127,6 +5388,58 @@
   ]
  },
  {
+  "hash": "8a020169",
+  "who": "KINAN",
+  "text": "It thinks I'm WASHING!",
+  "spoken": "It thinks i'm washing!",
+  "where": "space 17-6",
+  "world": 17,
+  "level": "17-6",
+  "title": "Static",
+  "levels": [
+   "17-6"
+  ]
+ },
+ {
+  "hash": "6a0af06c",
+  "who": "SHAD",
+  "text": "Heavy hangs low, bud. Wool puts one on. JUMP shakes one off.",
+  "spoken": "Heavy hangs low, bud. Wool puts one on. Jump shakes one off.",
+  "where": "space 17-6",
+  "world": 17,
+  "level": "17-6",
+  "title": "Static",
+  "levels": [
+   "17-6"
+  ]
+ },
+ {
+  "hash": "140f7f64",
+  "who": "KINAN",
+  "text": "No! No more! Not the SPOONS!",
+  "spoken": "No! No more! Not the spoons!",
+  "where": "space 17-6",
+  "world": 17,
+  "level": "17-6",
+  "title": "Static",
+  "levels": [
+   "17-6"
+  ]
+ },
+ {
+  "hash": "9eb720f2",
+  "who": "KINAN",
+  "text": "I'm okay! It's all socks!",
+  "spoken": "I'm okay! It's all socks!",
+  "where": "space 17-6",
+  "world": 17,
+  "level": "17-6",
+  "title": "Static",
+  "levels": [
+   "17-6"
+  ]
+ },
+ {
   "hash": "469214db",
   "who": "DAD",
   "text": "Windy.",
@@ -5192,19 +5505,6 @@
   ]
  },
  {
-  "hash": "fe86f9d9",
-  "who": "SABUMNIM",
-  "text": "... Kinan. Go round and don't stop. Do it well. The rest is only echo.",
-  "spoken": "... Kinan. Go round and don't stop. Do it well. The rest is only echo.",
-  "where": "space 17-7",
-  "world": 17,
-  "level": "17-7",
-  "title": "Two of him",
-  "levels": [
-   "17-7"
-  ]
- },
- {
   "hash": "0422ba48",
   "who": "KINAN",
   "text": "Grandpa, what DO you call him? The boy?",
@@ -5257,10 +5557,114 @@
   ]
  },
  {
+  "hash": "32e97dbf",
+  "who": "DAD",
+  "text": "How many of him ARE there?",
+  "spoken": "How many of him are there?",
+  "where": "space 17-7",
+  "world": 17,
+  "level": "17-7",
+  "title": "Two of him",
+  "levels": [
+   "17-7"
+  ]
+ },
+ {
+  "hash": "463df216",
+  "who": "MOM",
+  "text": "And not ONE of them wiped his feet.",
+  "spoken": "And not one of them wiped his feet.",
+  "where": "space 17-7",
+  "world": 17,
+  "level": "17-7",
+  "title": "Two of him",
+  "levels": [
+   "17-7"
+  ]
+ },
+ {
+  "hash": "16e21e1a",
+  "who": "MOM",
+  "text": "Who forgot to clean the FILTER? Up, Kinan! UP!",
+  "spoken": "Who forgot to clean the filter? Up, Kinan! Up!",
+  "where": "space 17-7",
+  "world": 17,
+  "level": "17-7",
+  "title": "Two of him",
+  "levels": [
+   "17-7"
+  ]
+ },
+ {
   "hash": "871d4ef1",
   "who": "KINAN",
   "text": "Bye, you.",
   "spoken": "Bye, you.",
+  "where": "space 17-7",
+  "world": 17,
+  "level": "17-7",
+  "title": "Two of him",
+  "levels": [
+   "17-7"
+  ]
+ },
+ {
+  "hash": "74a45e41",
+  "who": "SABUMNIM",
+  "text": "... Kinan. Do it once. Do it well. The rest is only echo.",
+  "spoken": "... Kinan. Do it once. Do it well. The rest is only echo.",
+  "where": "space 17-7",
+  "world": 17,
+  "level": "17-7",
+  "title": "Two of him",
+  "levels": [
+   "17-7"
+  ]
+ },
+ {
+  "hash": "43259fa3",
+  "who": "DAD",
+  "text": "...I was GOING to do that.",
+  "spoken": "...I was going to do that.",
+  "where": "space 17-7",
+  "world": 17,
+  "level": "17-7",
+  "title": "Two of him",
+  "levels": [
+   "17-7"
+  ]
+ },
+ {
+  "hash": "558f56dd",
+  "who": "ANNIE",
+  "text": "Stand still right by the wall. They'll line up for you!",
+  "spoken": "Stand still right by the wall. They'll line up for you!",
+  "where": "space 17-7",
+  "world": 17,
+  "level": "17-7",
+  "title": "Two of him",
+  "levels": [
+   "17-7"
+  ]
+ },
+ {
+  "hash": "e1a6f008",
+  "who": "ANNIE",
+  "text": "Under the gap, bud! Wait for them there, and then climb.",
+  "spoken": "Under the gap, bud! Wait for them there, and then climb.",
+  "where": "space 17-7",
+  "world": 17,
+  "level": "17-7",
+  "title": "Two of him",
+  "levels": [
+   "17-7"
+  ]
+ },
+ {
+  "hash": "1247e604",
+  "who": "SABUMNIM",
+  "text": "... Kinan. Stand still.",
+  "spoken": "... Kinan. Stand still.",
   "where": "space 17-7",
   "world": 17,
   "level": "17-7",
@@ -5296,10 +5700,49 @@
   ]
  },
  {
-  "hash": "7875170c",
+  "hash": "9de94742",
+  "who": "SHAD",
+  "text": "Jump once under that hatch, bud. Then let THEM knock.",
+  "spoken": "Jump once under that hatch, bud. Then let them knock.",
+  "where": "space 17-7",
+  "world": 17,
+  "level": "17-7",
+  "title": "Two of him",
+  "levels": [
+   "17-7"
+  ]
+ },
+ {
+  "hash": "a2ce6d78",
+  "who": "DAD",
+  "text": "TIMBER!",
+  "spoken": "Timber!",
+  "where": "space 17-7",
+  "world": 17,
+  "level": "17-7",
+  "title": "Two of him",
+  "levels": [
+   "17-7"
+  ]
+ },
+ {
+  "hash": "45ad7a8b",
+  "who": "ANNIE",
+  "text": "Wait till they're all in line, bud. Then kick, and run!",
+  "spoken": "Wait till they're all in line, bud. Then kick, and run!",
+  "where": "space 17-7",
+  "world": 17,
+  "level": "17-7",
+  "title": "Two of him",
+  "levels": [
+   "17-7"
+  ]
+ },
+ {
+  "hash": "f7bca85c",
   "who": "MOM",
-  "text": "Ride up on Same! He goes three beats after you.",
-  "spoken": "Ride up on Same! He goes three beats after you.",
+  "text": "Climb up to the top one first. And THEN you kick, sweetheart.",
+  "spoken": "Climb up to the top one first. And then you kick, sweetheart.",
   "where": "space 17-7",
   "world": 17,
   "level": "17-7",
@@ -5309,36 +5752,10 @@
   ]
  },
  {
-  "hash": "1c08f89e",
-  "who": "ANNIE",
-  "text": "Round and round, bud. Let the two of them catch up!",
-  "spoken": "Round and round, bud. Let the two of them catch up!",
-  "where": "space 17-7",
-  "world": 17,
-  "level": "17-7",
-  "title": "Two of him",
-  "levels": [
-   "17-7"
-  ]
- },
- {
-  "hash": "1247e604",
-  "who": "SABUMNIM",
-  "text": "... Kinan. Stand still.",
-  "spoken": "... Kinan. Stand still.",
-  "where": "space 17-7",
-  "world": 17,
-  "level": "17-7",
-  "title": "Two of him",
-  "levels": [
-   "17-7"
-  ]
- },
- {
-  "hash": "530609af",
-  "who": "ANNIE",
-  "text": "Run in there and wait a bit. He'll be waiting for you up top!",
-  "spoken": "Run in there and wait a bit. He'll be waiting for you up top!",
+  "hash": "afa1df1b",
+  "who": "SHAD",
+  "text": "It's a swing, bud. Kick the way it's going.",
+  "spoken": "It's a swing, bud. Kick the way it's going.",
   "where": "space 17-7",
   "world": 17,
   "level": "17-7",
@@ -5374,10 +5791,10 @@
   ]
  },
  {
-  "hash": "d9ab4789",
-  "who": "DAD",
-  "text": "I found my glove! ...It's the left one. I HAVE the left one.",
-  "spoken": "I found my glove! ...It's the left one. I have the left one.",
+  "hash": "b72995c6",
+  "who": "KINAN",
+  "text": "Same! Hang where I hung!",
+  "spoken": "Same! Hang where I hung!",
   "where": "space 17-secret",
   "world": 17,
   "level": "17-secret",
@@ -5387,10 +5804,10 @@
   ]
  },
  {
-  "hash": "b72995c6",
-  "who": "KINAN",
-  "text": "Same! Hang where I hung!",
-  "spoken": "Same! Hang where I hung!",
+  "hash": "d9ab4789",
+  "who": "DAD",
+  "text": "I found my glove! ...It's the left one. I HAVE the left one.",
+  "spoken": "I found my glove! ...It's the left one. I have the left one.",
   "where": "space 17-secret",
   "world": 17,
   "level": "17-secret",
@@ -5452,10 +5869,10 @@
   ]
  },
  {
-  "hash": "8a1a2c57",
+  "hash": "61be9b7e",
   "who": "ANNIE",
-  "text": "He's heavier than you, bud! When he hangs on the far side, YOUR side goes up!",
-  "spoken": "He's heavier than you, bud! When he hangs on the far side, your side goes up!",
+  "text": "Hang left, then swing over to the right, and hold on. He's heavy!",
+  "spoken": "Hang left, then swing over to the right, and hold on. He's heavy!",
   "where": "space 17-secret",
   "world": 17,
   "level": "17-secret",
@@ -5465,10 +5882,10 @@
   ]
  },
  {
-  "hash": "da740474",
+  "hash": "5270ec80",
   "who": "ANNIE",
-  "text": "Wait a bit left of the rope. Then go right, and let him lift you!",
-  "spoken": "Wait a bit left of the rope. Then go right, and let him lift you!",
+  "text": "Same again, higher up! Left, over to the right, and hold on!",
+  "spoken": "Same again, higher up! Left, over to the right, and hold on!",
   "where": "space 17-secret",
   "world": 17,
   "level": "17-secret",
@@ -5478,10 +5895,10 @@
   ]
  },
  {
-  "hash": "df4dd435",
+  "hash": "e0e0ab5e",
   "who": "SHAD",
-  "text": "Watch the lamps. When it's yellow, the steam's about to come. Hop back one!",
-  "spoken": "Watch the lamps. When it's yellow, the steam's about to come. Hop back one!",
+  "text": "Your end goes up. Whichever end that is, bud.",
+  "spoken": "Your end goes up. Whichever end that is, bud.",
   "where": "space 17-secret",
   "world": 17,
   "level": "17-secret",
@@ -5491,10 +5908,88 @@
   ]
  },
  {
-  "hash": "1a0fef49",
-  "who": "ANNIE",
-  "text": "Now the way out's on the LEFT. So take him to the right, and come back!",
-  "spoken": "Now the way out's on the left. So take him to the right, and come back!",
+  "hash": "41ae6fb5",
+  "who": "SHAD",
+  "text": "Jump over the steam! You come down on your own hanger.",
+  "spoken": "Jump over the steam! You come down on your own hanger.",
+  "where": "space 17-secret",
+  "world": 17,
+  "level": "17-secret",
+  "title": "Unclaimed",
+  "levels": [
+   "17-secret"
+  ]
+ },
+ {
+  "hash": "524450f5",
+  "who": "DAD",
+  "text": "What does THIS one do?",
+  "spoken": "What does this one do?",
+  "where": "space 17-secret",
+  "world": 17,
+  "level": "17-secret",
+  "title": "Unclaimed",
+  "levels": [
+   "17-secret"
+  ]
+ },
+ {
+  "hash": "2edbc1ca",
+  "who": "MOM",
+  "text": "Don't you TOUCH that!",
+  "spoken": "Don't you touch that!",
+  "where": "space 17-secret",
+  "world": 17,
+  "level": "17-secret",
+  "title": "Unclaimed",
+  "levels": [
+   "17-secret"
+  ]
+ },
+ {
+  "hash": "a7284323",
+  "who": "MOM",
+  "text": "That IS my good tablecloth!",
+  "spoken": "That is my good tablecloth!",
+  "where": "space 17-secret",
+  "world": 17,
+  "level": "17-secret",
+  "title": "Unclaimed",
+  "levels": [
+   "17-secret"
+  ]
+ },
+ {
+  "hash": "3c823e17",
+  "who": "DAD",
+  "text": "THAT'S the right one!",
+  "spoken": "That's the right one!",
+  "where": "space 17-secret",
+  "world": 17,
+  "level": "17-secret",
+  "title": "Unclaimed",
+  "levels": [
+   "17-secret"
+  ]
+ },
+ {
+  "hash": "f387026f",
+  "who": "KINAN",
+  "text": "Same? Hold ON.",
+  "spoken": "Same? Hold on.",
+  "where": "space 17-secret",
+  "world": 17,
+  "level": "17-secret",
+  "title": "Unclaimed",
+  "levels": [
+   "17-secret"
+  ]
+ },
+ {
+  "hash": "97df3cc5",
+  "who": "SHAD",
+  "text": "That one's high, bud. When he lands: JUMP!",
+  "spoken": "That one's high, bud. When he lands: jump!",
   "where": "space 17-secret",
   "world": 17,
   "level": "17-secret",
@@ -5651,6 +6146,58 @@
   "who": "MOM",
   "text": "Run WITH it, baby! Follow the arrows!",
   "spoken": "Run with it, baby! Follow the arrows!",
+  "where": "space 17-8",
+  "world": 17,
+  "level": "17-8",
+  "title": "The spin cycle",
+  "levels": [
+   "17-8"
+  ]
+ },
+ {
+  "hash": "b4292cf9",
+  "who": "MOM",
+  "text": "Robin. The drum is leaving.",
+  "spoken": "Robin. The drum is leaving.",
+  "where": "space 17-8",
+  "world": 17,
+  "level": "17-8",
+  "title": "The spin cycle",
+  "levels": [
+   "17-8"
+  ]
+ },
+ {
+  "hash": "ab4973eb",
+  "who": "DAD",
+  "text": "It shrank in the wash.",
+  "spoken": "It shrank in the wash.",
+  "where": "space 17-8",
+  "world": 17,
+  "level": "17-8",
+  "title": "The spin cycle",
+  "levels": [
+   "17-8"
+  ]
+ },
+ {
+  "hash": "5c62837f",
+  "who": "KINAN",
+  "text": "I didn't jump! That was SAME!",
+  "spoken": "I didn't jump! That was same!",
+  "where": "space 17-8",
+  "world": 17,
+  "level": "17-8",
+  "title": "The spin cycle",
+  "levels": [
+   "17-8"
+  ]
+ },
+ {
+  "hash": "c1d5860b",
+  "who": "ANNIE",
+  "text": "You jump, it hops. Then Same jumps, and it hops again. Use both!",
+  "spoken": "You jump, it hops. Then Same jumps, and it hops again. Use both!",
   "where": "space 17-8",
   "world": 17,
   "level": "17-8",
@@ -5946,10 +6493,10 @@
   ]
  },
  {
-  "hash": "11bb7006",
+  "hash": "60c588cb",
   "who": "SHAD",
-  "text": "Two pushes from you, two from HIM! Kick it, and let Same finish!",
-  "spoken": "Two pushes from you, two from him! Kick it, and let Same finish!",
+  "text": "It wants two pushes! And you've only got one of you! ...Wait. No, you don't!",
+  "spoken": "It wants two pushes! And you've only got one of you! ...Wait. No, you don't!",
   "where": "space 17-castle",
   "world": 17,
   "level": "17-castle",
@@ -5998,19 +6545,6 @@
   ]
  },
  {
-  "hash": "fcf08526",
-  "who": "SHAD",
-  "text": "Halfway! Same again, bud!",
-  "spoken": "Halfway! Same again, bud!",
-  "where": "space 17-castle",
-  "world": 17,
-  "level": "17-castle",
-  "title": "Walter",
-  "levels": [
-   "17-castle"
-  ]
- },
- {
   "hash": "274cf564",
   "who": "DAD",
   "text": "It won't let you stand there! Run on the SPOT, kiddo!",
@@ -6024,10 +6558,10 @@
   ]
  },
  {
-  "hash": "9d55e4e4",
+  "hash": "56742a13",
   "who": "SHAD",
-  "text": "Up the washing, bud. Left, right, left!",
-  "spoken": "Up the washing, bud. Left, right, left!",
+  "text": "Let him scratch. Then hop on his tray, bud. He goes UP!",
+  "spoken": "Let him scratch. Then hop on his tray, bud. He goes up!",
   "where": "space 17-castle",
   "world": 17,
   "level": "17-castle",
@@ -12955,19 +13489,6 @@
   "title": "The antennas",
   "levels": [
    "20-4"
-  ]
- },
- {
-  "hash": "54bd2816",
-  "who": "KINAN",
-  "text": "This hill is warm.",
-  "spoken": "This hill is warm.",
-  "where": "space 20-fort",
-  "world": 20,
-  "level": "20-fort",
-  "title": "The Moth",
-  "levels": [
-   "20-fort"
   ]
  },
  {
