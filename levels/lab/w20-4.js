@@ -2,16 +2,18 @@
    WORLD 20, THE QUIET, LEVEL 4: THE ANTENNAS
    A high windy field of thin metal under a green aurora. Every antenna sings one note when he lands on it, and lights up what's round it.
      A  one after the other                stand still on one, and after four beats it bends
-     B  it leans the way he leans          an old TV: it has snow on the screen, until the antenna is held just right
-     C  the stamp                          it bends right down, and WHIPS him up
-     D  they bow                           two of the same note bow to one another; the last one needs the two of them, so he waits for Same
+     B  it leans the way he leans          an old TV: it has snow on the screen, until he leans AWAY from it and stays like that; then it throws him over
+     C  the stamp                          it bends right down, and WHIPS him up; the third one is leant first, and throws him that way
+     D  they bow                           two of the same note bow to one another; one gap needs the two of them on it, and then so does the last whip
      E  the ledge                          Chenoa's sketchbook, the yellow ring, and a TV that shows how it goes
-     F  FOURTEEN OF THEM                   the first two lines of the walking song. Fast enough, and it's a tune, and a staircase
-     G  the road                           black, along the whole sky, and somebody round on every post
+     F  FOURTEEN OF THEM                   the first two lines of the walking song. Fast enough, and it's a tune, and a staircase. A ring closes round the next one: who lands
+                                           as it shuts is in time, and the band plays louder
+     G  the road                           black, along the whole sky, and somebody round on every post. One TV left to thump, a spare moon to climb, and up there the
+                                           walkie-talkie works
    The golden candle: play the tune without a mistake.
    ============================================================================ */
 (function () {
-  var F = window.KV_DARK, T = 16, W = 372, CUES = 288, h = [], c, BEAT = 27;
+  var F = window.KV_DARK, T = 16, W = 396, CUES = 312, h = [], c, BEAT = 27;
   for (c = 0; c < W; c++) h.push(c < 17 ? 192 : null);
   var C = [], put = function () { for (var i = 0; i < arguments.length; i++) C.push(arguments[i]); };
   var talk = F.AT(CUES, [
@@ -27,12 +29,15 @@
     ['KINAN', '"Slowly, Kinan. Then fast." He\'d say it slower.', 2.1],
     ['KINAN', 'I know that one! Somebody was humming that!', 1.8],
     ['KINAN', 'So THAT\'S the road.', 1.4],
-    ['KINAN', 'Somebody should turn that ON.', 1.4],
+    ['KINAN', 'Of COURSE. It only works if I lean the WRONG way.', 2.0],
     ['KINAN', 'I don\'t want to SEND him something. I want to HEAR him.', 2.2],
     ['KINAN', 'It works up here! Glitchy! It\'s me! I\'m...', 1.8],
     ['KINAN', '"Hello?"', 0.8],
     ['KINAN', '...He\'s put wool on it.', 1.5],
-    ['KINAN', 'Okay. Then I\'ll say it when I\'m there. It\'s better with a face anyway.', 2.6]
+    ['KINAN', 'Okay. Then I\'ll say it when I\'m there. It\'s better with a face anyway.', 2.6],
+    ['KINAN', '"Aim first, bud. THEN let it rip." That\'s Shad. He means pucks.', 2.4],
+    ['KINAN', '"Wait for your partner, Kinan." I AM waiting, Sabumnim!', 2.2],
+    ['KINAN', 'Nearly! It needs somebody heavier. ...Same? HOP ON!', 2.0]
   ]);
   var R = F.R, oval = F.oval, disc = F.disc, poly = F.poly, line = F.line, O = F.O, mix = F.mix;
   var NOTE = { C: [60, '#ff9a5c'], D: [62, '#58c8ff'], E: [64, '#6cf0a0'], F: [65, '#ffdc4c'], G: [67, '#ff86cc'], A: [69, '#b898ff'], c: [72, '#ff9a5c'] };
@@ -76,7 +81,7 @@
     var x = (q.big ? 0 : Math.round(q.x - ox)) - 26, y = (q.big ? 0 : q.y) - 41, f = F.B.frame, i, S = M.s; R(g, '#101828', x, y, SW, SH); g.save(); g.beginPath(); g.rect(x, y, SW, SH); g.clip();
     if (q.q > 0.15) { if (q.p === 1) hockey(g, x, y, f); else if (q.p === 2) lesson(M, g, x, y, f); else owlTv(g, x, y, f); }
     var n = Math.round((1 - q.q) * 130); if (F.B.lite) n >>= 1; if (q.q < 0.6) { g.globalAlpha = 1 - q.q; R(g, '#5c7088', x, y, SW, SH); g.globalAlpha = 1; } for (i = 0; i < n; i++) { var v = F.hash(i * 7 + (f >> 1) * 31, i + q.k); R(g, v % 3 ? '#e8f4fc' : '#243044', x + (v >> 3) % SW, y + (v >> 9) % SH, 2, 1); }
-    if (q.flash > 0) { owlTv(g, x, y, f); } if (q.q < 0.9) { i = (f * 1.2 + q.k * 20) % 46 - 8; R(g, 'rgba(255,255,255,.28)', x, y + i, SW, 5); } R(g, 'rgba(255,255,255,.14)', x + 2, y + 2, 12, 1); R(g, 'rgba(255,255,255,.14)', x + 2, y + 2, 1, 8); g.restore();
+    if (q.flash > 0) { owlTv(g, x, y, f); } if (q.big && S.bk === 1) R(g, 'rgba(8,14,34,.72)', x, y, SW, SH); if (q.q < 0.9) { i = (f * 1.2 + q.k * 20) % 46 - 8; R(g, 'rgba(255,255,255,.28)', x, y + i, SW, 5); } R(g, 'rgba(255,255,255,.14)', x + 2, y + 2, 12, 1); R(g, 'rgba(255,255,255,.14)', x + 2, y + 2, 1, 8); g.restore();
     F.B.glowDisc(x + SW / 2, y + SH / 2, 36, q.on ? 'rgba(255,244,190,.8)' : 'rgba(170,210,255,.7)', 0.35 + (F.hash(f >> 2, q.k) % 10) / 100);
   }
   function scaled(g, q, ox, f) { g.save(); g.translate(Math.round(q.x - ox), q.y); g.scale(q.big, q.big); f(); g.restore(); }
@@ -98,7 +103,7 @@
     /* the aurora: drawn in strips, each a bit higher or lower than the next */
     if (!F.B.lite) { var sw0 = dark ? 24 : 12; for (k = 0; k < (dark ? 2 : 3); k++) { var p = rays(k), off = ox * (0.03 + k * 0.02) + f * [0.12, -0.08, 0.05][k] + k * 170; g.globalAlpha = (dark ? 0.3 : 0.85) * (k ? 0.75 : 1); for (x = 0; x < W2; x += sw0) { var sx = ((x + off) % 512 + 512) % 512, yy = cy - 92 + k * 26 - cy * 0.05 + Math.sin(x / 70 + f / 70 + k * 2) * 15 + Math.sin(x / 29 - f / 50 + k) * 5; if (sx > 512 - sw0) sx = 512 - sw0; g.drawImage(p, sx, 0, sw0, 190, x, Math.round(yy) - F.B.VT * 0.2, sw0, 190 + F.B.VT * 0.25); } } }
     /* what he has played stays up there */
-    if (!dark) S.pil.forEach(function (q) { x = q.x - ox; if (x < -60 || x > W2 + 60) return; var a = Math.min(1, q.t / 10) * (0.8 + 0.14 * Math.sin(f / 22 + q.x) + (S.show ? 0.2 : 0)); g.globalAlpha = a; g.drawImage(pillar(q.c), Math.round(x - 36), Math.round(q.y - 236 - (1 - Math.min(1, q.t / 14)) * -60), 72, 256); });
+    if (!dark) S.pil.forEach(function (q) { x = q.x - ox; if (x < -60 || x > W2 + 60) return; var a = Math.min(1, q.t / 10) * (0.8 + 0.14 * Math.sin(f / 22 + q.x) + (S.show ? 0.2 : 0)); if (q.big) { g.globalAlpha = Math.min(1, a * 0.8); g.drawImage(pillar(q.c), Math.round(x - 58), Math.round(q.y - 290 - (1 - Math.min(1, q.t / 14)) * -60), 116, 310); } g.globalAlpha = q.big ? 1 : a * 0.75; g.drawImage(pillar(q.c), Math.round(x - 36), Math.round(q.y - 236 - (1 - Math.min(1, q.t / 14)) * -60), 72, 256); });
     g.globalAlpha = 1; g.restore();
     road(M, g, dark, ox, cy);
     var hx = ox * 0.1; for (i = Math.floor(hx / 480); i * 480 - hx < W2; i++) g.drawImage(hills(dark), Math.round(i * 480 - hx), Math.round(cy + 66 - cy * 0.1)); y = Math.round(cy + 66 - cy * 0.1) + 418; if (y < y0 + h0) R(g, dark ? '#081128' : '#25626f', 0, y, W2, y0 + h0 - y);
@@ -136,17 +141,19 @@
   function tileCut(M, g, t, tx, ty, sx, sy, dark) { if (t !== 1) return false; g.save(); g.beginPath(); var d0 = F.B.tileAt(tx, Math.min(14, ty - 1)) !== 1; g.rect(sx - (d0 ? 4 : 0), sy - (d0 ? 5 : 0), T + (d0 ? 8 : 0), T + (d0 ? 5 : 12)); g.clip(); if (!d0) { g.beginPath(); g.rect(sx, sy, T, T); g.clip(); } tile(M, g, t, tx, ty, sx, sy, dark); g.restore(); return true; }
 
   /* ---- THE TUNE ---- */
-  var T0 = 170, TS = 5, TY = function (i) { return -16 - i * 0.36 - (NOTE[TUNE[i]][0] - 62) * 0.32; };
+  var T0 = 181, TS = 5, TY = function (i) { return -16 - i * 0.36 - (NOTE[TUNE[i]][0] - 62) * 0.32; };
   function play(M, a) {
-    var S = M.s, P = F.B.P, i = a.k, gap = S.t - (S.last || 0), slack = (i === 7 ? 5 : 2.5) * BEAT * (F.B.easy ? 1.5 : 1); if (i === 0) { S.tune = { n: 0, ok: 0, at: -1, bad: 0 }; S.an.forEach(function (o) { if (o.k != null) o.good = 0; }); S.pil = []; S.show = 0; }
-    var U = S.tune; if (!U) U = S.tune = { n: 0, ok: 0, at: i - 1, bad: 1 }; var ok = i === U.at + 1 && (i === 0 || gap < slack); if (i === U.at) { ok = 0; if (a.good) { a.good = 0; U.ok--; } } S.last = S.t;
+    var S = M.s, P = F.B.P, i = a.k, gap = S.t - (S.last || 0), want = i === 7 ? 31 : 28, inTime = i > 0 && Math.abs(gap - want) <= (F.B.easy ? 6 : 3), slack = (i === 7 ? 5 : 2.5) * BEAT * (F.B.easy ? 1.5 : 1); if (i === 0) { S.tune = { n: 0, ok: 0, at: -1, bad: 0, it: 0 }; S.tu.forEach(function (o) { o.star = 0; }); S.an.forEach(function (o) { if (o.k != null) o.good = 0; }); S.pil = []; S.show = 0; }
+    var U = S.tune; if (!U) U = S.tune = { n: 0, ok: 0, at: i - 1, bad: 1, it: 0 }; var ok = i === U.at + 1 && (i === 0 || gap < slack); if (i === U.at) { ok = 0; if (a.good) { a.good = 0; U.ok--; } } S.last = S.t;
     if (!ok) { U.bad++; wrong(M, a); F.say(tipX(a), a.y - 30, ['BWONK.', 'BLORP.', 'MEEP?', 'BOINK.'][U.bad % 4], '#c8d8dc', 46, 13); if (i > U.at) { for (var j = U.at + 1; j < i; j++) U.bad++; } U.at = Math.max(U.at, i); S.laugh = 34; a.good = 0; if (U.bad === 3 && !M.said[9]) F.soon(9); }
     else {
-      U.at = i; U.ok++; a.good = 1; ringIt(M, a, 1.1); S.pil.push({ x: a.x, y: a.y, c: a.c, t: 0 }); F.say(tipX(a), a.y - 40, WORDS[i], a.c, 40, 12);
+      U.at = i; U.ok++; a.good = 1; ringIt(M, a, 1.1); if (i === 0) inTime = true; a.star = inTime ? 1 : 0; S.pil.push({ x: a.x, y: a.y, c: a.c, t: 0, big: inTime ? 1 : 0 }); F.say(tipX(a), a.y - 40, WORDS[i], inTime ? '#ffffff' : a.c, 40, inTime ? 16 : 12);
+      /* landed as the ring shut: somebody up there joins in, a third higher, and claps */
+      if (inTime) { U.it++; if (i) { S.hit = { a: a, t: 0 }; F.B.haptic(8); F.tone(1900, 0.04, 'square', 0.035, 900); F.tone(98, 0.16, 'sine', 0.13, 60); F.tone(440 * Math.pow(2, (a.m0 + ({ 60: 4, 62: 3, 64: 3, 65: 4, 67: 4, 69: 3 }[a.m0] || 4) - 69) / 12), 0.7, 'triangle', 0.07); F.tone(440 * Math.pow(2, (a.m0 + 12 - 69) / 12), 0.5, 'sine', 0.04); if (!F.B.lite) for (var z = 0; z < 9; z++) F.B.part(tipX(a), a.y, { vx: Math.cos(z * 0.7) * 2.4, vy: Math.sin(z * 0.7) * 2.4 - 0.6, g: 0.03, life: 26, size: 2, color: z % 2 ? '#fffbe0' : a.c }); } }
       /* a small band joins in: the more notes in a row, the more of it */
       var bass = i < 7 ? [48, 55][i % 2] : [43, 50][i % 2], f = function (m) { return 440 * Math.pow(2, (m - 69) / 12); }; if (U.ok > 2) F.tone(f(bass), 0.3, 'triangle', 0.09); if (U.ok > 5) { F.tone(f(bass + (i < 7 ? 16 : 16)), 0.5, 'sine', 0.03); F.tone(7000, 0.03, 'square', 0.008); }
     }
-    if (i === 13 && !U.end) { U.end = 1; S.after = 1; U.res = U.ok; if (!U.bad && U.ok === 14) { S.show = 1; F.B.confetti(); } }
+    if (i === 13 && !U.end) { U.end = 1; S.after = 1; U.res = U.ok; if (!U.bad && U.ok === 14) { S.show = 1; F.B.confetti(); if (U.it > 9) { F.say(tipX(a), a.y - 62, U.it > 13 ? 'EVERY ONE IN TIME!' : U.it + ' IN TIME!', '#ffe27a', 110, 15); } } }
   }
 
   F.level('20-4', {
@@ -155,23 +162,25 @@
       tv(M, 6, 12, 0); tv(M, 10, 12, 0);
       /* A */
       add(M, 21, 11, 'G'); add(M, 26, 10, 'E'); add(M, 31, 9, 'G');
-      /* B: it leans at once, and the TV is where he wants to go */
-      S.a1 = add(M, 50, 5, 'A', { loose: 1, lim: 1.15 }); S.tv1 = tv(M, 59, 3, 1, { a: S.a1 });
-      /* C: whips */
-      S.w1 = add(M, 69.5, 2, 'C', { whip: 1 }); S.w2 = add(M, 84, -5, 'E', { whip: 1 }); S.w3 = add(M, 91, -11, 'G', { whip: 1 });
-      /* D: they bow */
-      S.bow = [add(M, 113, -17, 'D', { bow: 1, loose: 1, home: 1 }), add(M, 124.5, -17, 'D', { bow: 1, loose: 1, home: 1 }), add(M, 136, -17, 'D', { bow: 1, loose: 1, home: 1 }), add(M, 150.5, -17, 'D', { bow: 1, loose: 1, home: 1, lim: 0.8 })];
+      /* B: it leans at once. The TV is where he wants to go, and it only likes it when he leans away from it */
+      S.a1 = add(M, 50, 5, 'A', { loose: 1, lim: 1, home: 1 }); S.tv1 = tv(M, 61, 3, 1, { a: S.a1 });
+      /* C: whips. The third one is leant first */
+      S.w1 = add(M, 69.5, 2, 'C', { whip: 1 }); S.w2 = add(M, 84, -5, 'E', { whip: 1 }); S.w3 = add(M, 91, -11, 'G', { whip: 1, loose: 1, aim: 1, home: 1 });
+      /* D: they bow, down a big staircase; and the last one is a whip for two */
+      S.bow = [add(M, 121, -15, 'D', { bow: 1, loose: 1, home: 1 }), add(M, 132.5, -11, 'D', { bow: 1, loose: 1, home: 1 }), add(M, 144, -7, 'D', { bow: 1, loose: 1, home: 1 }), add(M, 159, -4, 'D', { bow: 1, firm: 1, two: 1, home: 1 })];
       /* E */
-      S.tv2 = tv(M, 162, -16, 2, { big: 1.75 }); S.tv2.l.y -= 14;
+      S.tv2 = tv(M, 173, -16, 2, { big: 1.75 }); S.tv2.l.y -= 14; S.yx = M.yel.x; M.yel.x = 1e9;   /* (the yellow ring waits until the sketchbook is shut) */
       /* F */
       S.tu = []; for (i = 0; i < 14; i++) { a = add(M, T0 + 5 + i * TS + (i > 6 ? 1 : 0), 0, TUNE[i], { k: i, home: 1 }); a.y = Math.round(TY(i) * T); a.f.y = a.y + 60; S.tu.push(a); }
-      S.tv3 = tv(M, 263, -22, 3); S.pal = { x: 271 * T, y: -22 * T };
+      S.tv3 = tv(M, 276, -22, 3); S.pal = { x: 281.6 * T, y: -22 * T };
+      /* he can stand on the last TV, and from there on the spare moon */
+      S.ptv = F.pad(M, S.tv3.x - 33, S.tv3.y - 47, 66); S.pmo = F.pad(M, S.pal.x - 20, S.pal.y - 88, 40, function (m) { m.y = S.pal.y - 88 + (S.sink || 0); });
     },
     start: function (M) { var g = F.B.gold(); if (g) g.y = 9999; },
     slam: function (M, x, y) {
       var S = M.s, hit = null; S.an.forEach(function (a) { if (Math.abs(x - tipX(a)) < HALF + 8 && Math.abs(y - tipY(a)) < 12) hit = a; }); if (!hit) return false;
       /* it bends right down, and then it lets go */
-      hit.go = 13; hit.t = 0; M.stamp = 1; ringIt(M, hit, 1.2, 0); F.tone(98, 0.5, 'sine', 0.14, 49); F.B.haptic(14); F.ring(M, x, y, { max: (F.B.easy ? 11 : 9) * T, c: hexc(hit.c) }); return true;
+      hit.go = 13; hit.t = 0; hit.pair = hit.two && S.t - (hit.smT || -99) < 34 ? 1 : 0; M.stamp = 1; ringIt(M, hit, 1.2, 0); F.tone(98, 0.5, 'sine', 0.14, 49); F.B.haptic(14); F.ring(M, x, y, { max: (F.B.easy ? 11 : 9) * T, c: hexc(hit.c) }); return true;
     },
     ring: function (M, q) { if (q.who === 'same') M.s.an.forEach(function (a) { if (Math.abs(q.x - tipX(a)) < HALF + 8 && Math.abs(q.y - tipY(a)) < 26) { ringIt(M, a, 0.6, 12); a.dip = 5; } }); },
     pre: function (M) {
@@ -182,98 +191,156 @@
         /* somebody lands on it */
         if (on && !a.on) { a.on = 1; a.dip = 6; if (S.lastA !== a || S.t - (S.offT || 0) > 14) { if (a.k != null) play(M, a); else ringIt(M, a); F.ring(M, P.x + 5, a.y, { max: (a.k != null ? 9 : 6.6) * T, v: 6, c: hexc(a.c) }); } S.lastA = a; if (a.bow) bows(M, a, P); } if (!on && a.on) { a.on = 0; S.offT = S.t; }
         /* Same lands on it, three beats later: he sings it as a round */
-        var sm = Q && Q.met && !Q.on && Math.abs(Q.x - tipX(a)) < HALF + 6 && Math.abs(Q.f - tipY(a)) < (a.sm ? 34 : 14) && Q.g; if (sm && !a.sm) { a.dip = 4; if (!(on && a.st < 100 && a.k != null)) ringIt(M, a, 0.45, 12); } a.sm = sm ? 1 : 0;
+        var sm = Q && Q.met && !Q.on && Math.abs(Q.x - tipX(a)) < HALF + 6 && Math.abs(Q.f - tipY(a)) < (a.sm ? 34 : 14) && Q.g; if (sm && !a.sm) { a.dip = 4; if (!(on && a.st < 100 && a.k != null)) ringIt(M, a, 0.45, 12); if (a.two && on) F.say(Q.x, a.y - 44, 'SAME.', '#8fe8ff', 44); } a.sm = sm ? 1 : 0; if (sm) a.smT = S.t; if (a.two && sm) a.dip = Math.max(a.dip, 7);
         if (on && !(a.slip > 0)) { var lo = tipX(a) - HALF - 1, hi = tipX(a) + HALF - 9; if (P.x < lo) { P.x = lo; P.vx = Math.max(0, P.vx); } if (P.x > hi) { P.x = hi; P.vx = Math.min(0, P.vx); } }   /* the knobs at its ends: he can't walk off, only jump */
         a.st = on ? (a.st || 0) + 1 : 0; side = F.clamp((P.x + 5 - tipX(a)) / 13, -1, 1); a.to = 0;
-        var wait = (a.loose ? 10 : 4 * BEAT) * (B.easy ? 1.4 : 1); if (on) { var d = Math.abs(side) > 0.3 ? side : a.loose ? 0 : side < 0 ? -1 : 1; if (a.st < wait) a.to = d * 0.12; else if (a.loose) a.to = d * (a.lim || 1); else { a.to = d * Math.min(1.7, 0.4 + (a.st - wait) / 60); if (!S.bent) { S.bent = 1; F.soon(1); } } if (a.bow && a.sm) a.to *= 1.75; }
+        var wait = (a.loose ? 10 : 4 * BEAT) * (B.easy ? 1.4 : 1); if (on) { var d = Math.abs(side) > 0.3 ? side : a.loose ? 0 : side < 0 ? -1 : 1; if (a.st < wait || a.firm) a.to = d * 0.12; else if (a === S.a1 && !S.tv1.on) a.to = d < 0 ? d : d * 0.2; else if (a.loose) a.to = d * (a.lim || 1); else { a.to = d * Math.min(1.7, 0.4 + (a.st - wait) / 60); if (!S.bent) { S.bent = 1; F.soon(1); } } if (a.bow && a.sm) a.to *= 1.75; }
+        if (a.aim) { if (on && !(a.go > 0) && !(a.st < 14 && a.kt > 0 && a.kt < 50)) { a.keep = a.b; a.kt = 50; } else if (on) { a.to = a.keep; a.b = a.keep; a.vb = 0; } else if (a.kt > 0 && P.vy > -11 && !P.onGround && Math.abs(P.x + 5 - tipX(a)) < 44) { a.kt--; a.to = a.keep; a.b = a.keep; a.vb = 0; } else a.kt = 0; }   /* it stays leant while he's in the air over it */
         if (a.greet > 0) { a.greet--; if (!on) a.to = a.gd * (a.gs || 1); }
         if (a.slip > 0) a.slip--; else if (on && !a.loose && Math.abs(a.b) > 1.45) { a.slip = 50; F.say(tipX(a), a.y - 10, 'whoops', '#d0f0f0', 40, 11); F.tone(500, 0.3, 'sine', 0.05, 160); }
         var stiff = on ? 0.014 : a.greet > 0 ? 0.02 : 0.05; a.vb += (a.to - a.b) * stiff; a.vb *= on || a.greet > 0 ? 0.84 : 0.9; if (S.laugh > 0 && a.k != null) a.vb += Math.sin(S.t * 0.9 + i) * 0.012; a.b += a.vb; a.dip *= 0.86;
-        if (a.go > 0) { a.go--; a.dip = 20 * Math.sin((13 - a.go) / 13 * 1.57); if (a.go === 0) { a.dip = -7; a.vb = 0.05; if (on || Math.abs(P.x + 5 - tipX(a)) < 24 && Math.abs(P.y + P.h - tipY(a)) < 30) { P.vy = B.easy ? -12.8 : -12.4; P.onGround = false; P.rideM = null; P.cuttable = false; P.springy = true; P.coyote = 0; P.stretch = 8; P.slam = null; S.whip = (S.whip || 0) + 1; F.say(P.x + 5, a.y - 26, 'WHIP!', '#ffffff', 40, 16); F.tone(300, 0.3, 'triangle', 0.12, 1500); B.shake(3); if (!B.lite) for (var z = 0; z < 8; z++) B.part(P.x + 5, a.y - z * 12, { vx: 0, vy: -3, g: 0.02, life: 18, size: 2, color: a.c }); } } }
+        if (a.go > 0) { a.go--; a.dip = 20 * Math.sin((13 - a.go) / 13 * 1.57); if (a.go === 0) { var lean = a.b; a.dip = -7; a.vb = 0.05; if (a.aim) a.vb = -lean * 0.2; if (on || Math.abs(P.x + 5 - tipX(a)) < 24 && Math.abs(P.y + P.h - tipY(a)) < 30) { P.vy = a.pair ? -15.8 : B.easy && !a.two ? -12.8 : -12.4; if (a.aim && Math.abs(lean) > 0.35) S.fl = { v: S.f3 > 2 ? (lean < 0 ? -4.7 : 4.7) : lean * 4.7, t: 0, n: 30 }; if (a.pair) { S.duo = 1; Q.hide = 1; F.say(P.x + 5, a.y - 50, 'BOTH OF THEM!', '#8fe8ff', 50, 13); } else if (a.two) S.near = (S.near || 0) + 1; P.onGround = false; P.rideM = null; P.cuttable = false; P.springy = true; P.coyote = 0; P.stretch = 8; P.slam = null; S.whip = (S.whip || 0) + 1; F.say(P.x + 5, a.y - 26, 'WHIP!', '#ffffff', 40, 16); F.tone(300, 0.3, 'triangle', 0.12, 1500); B.shake(3); if (!B.lite) for (var z = 0; z < 8; z++) B.part(P.x + 5, a.y - z * 12, { vx: 0, vy: -3, g: 0.02, life: 18, size: 2, color: a.c }); } } }
       }
+      /* thrown: as far across as the antenna was leaning */
+      if (S.fl) { var fl = S.fl, back = fl.v > 0 ? B.input.left : B.input.right; fl.t++; if (P.onGround && fl.t > 3 || P.dead || M.lift || fl.t > fl.n && !fl.all || fl.t > 6 && back && !fl.all || fl.t > 90) S.fl = null; else P.vx = fl.v; }
+      /* two on one antenna: they fly together, and he hangs on to the hood */
+      if (S.duo) { S.duo++; if (P.onGround && S.duo > 4 || M.lift || P.dead) { S.duo = 0; Q.hide = 0; Q.q = []; Q.x = P.x - 13; Q.f = P.y + P.h; Q.shx = 0; Q.g = 1; Q.sq = 8; if (X > 164) { S.up2 = 1; F.say(Q.x, Q.f - 34, 'SAAAAAME!', '#8fe8ff', 60, 14); } } }
+      if (S.near && !S.up2 && P.onGround && P.rideM && P.rideM.ant === S.bow[3]) F.soon(20);
+      /* the TV is on: the antenna lets go, and over he goes */
+      if (S.sw > 0) { a = S.a1; S.sw--; a.to = 0; a.b += 0.115; a.vb = 0; if (P.rideM === a.m) P.x = F.clamp(P.x, tipX(a) - HALF, tipX(a) + HALF - 9); if (S.sw === 0) { a.vb = 0.12; if (P.rideM === a.m || Math.abs(P.x + 5 - tipX(a)) < 30 && P.y + P.h > a.y - 40) { P.vy = -9.6; P.onGround = false; P.rideM = null; P.cuttable = false; P.springy = true; P.coyote = 0; P.stretch = 8; P.slam = null; S.fl = { v: 0, t: 0, n: 70, all: 1 }; S.fl.v = F.clamp((61 * T - P.x) / 38, 2.6, 4.8); F.say(P.x + 5, a.y - 26, 'TWANG!', '#ffffff', 46, 16); F.tone(240, 0.35, 'triangle', 0.13, 1300); B.shake(3); } } }
       /* the televisions */
-      S.tv.forEach(function (q) { if (q.sh > 0) q.sh--; if (q.flash > 0) q.flash--; if (q.on) { q.q = Math.min(1, q.q + 0.05); q.l.r = 46; return; } if (q.a) { var e = Math.abs(q.a.b - 0.92); q.q += (F.clamp(1.5 - e * 2.6, 0, 1) - q.q) * 0.12; if (q.q > 0.78 && ++q.h > 16) tune(M, q); else if (q.q <= 0.78) q.h = 0; if (q.a.on && S.t % 5 === 0) F.tone(300 + q.q * 900 + F.hash(S.t, 1) % 200 * (1 - q.q), 0.04, 'square', 0.008 * (1.3 - q.q)); } });
-      if (X > 7 && !S.sn) { S.sn = 1; F.soon(0); } if (S.tv1.on && X > 56 && !S.ho) { S.ho = 1; F.soon(2, 3, 4); }
+      S.tv.forEach(function (q) { if (q.sh > 0) q.sh--; if (q.flash > 0) q.flash--; if (q.on) { q.q = Math.min(1, q.q + 0.05); q.l.r = 46; return; } if (q.a) { var e = q.a.b + 1; q.q += (F.clamp(1.12 - e * 0.9, 0, 1) - q.q) * 0.12; q.h = q.q > 0.84 && q.a.on ? (q.h || 0) + 1 : Math.max(0, (q.h || 0) - 2); if (q.h && q.h % 9 === 0) F.tone(500 + q.h * 12, 0.05, 'triangle', 0.04); if (q.h > (B.easy || S.f1 > 2 ? 30 : 46)) { tune(M, q); S.sw = 14; } if (q.a.st === 270) F.soon(12); if (q.a.on && S.t % 5 === 0) F.tone(300 + q.q * 900 + F.hash(S.t, 1) % 200 * (1 - q.q), 0.04, 'square', 0.008 * (1.3 - q.q)); } });
+      if (X > 7 && !S.sn) { S.sn = 1; F.soon(0); } if (S.tv1.on && X > 59 && P.onGround && !S.ho) { S.ho = 1; F.soon(2, 3, 4); }
       if (S.greeted && !S.bw) { S.bw = 1; F.soon(5); } if (S.bow[2].on && S.bow[2].st > 36) F.soon(6);
       /* E: the sketchbook */
-      if (X > 159 && X < 168 && P.onGround && !S.bk) { S.bk = 1; S.bt = 0; F.soon(7, 8); } if (S.bk === 1) { S.bt++; if (M.said[8] && !B.line() && S.bt > 100) S.bk = 2; }
-      if (M.yel && M.yel.on && M.yel.t > 60 && !S.tv2.on) tune(M, S.tv2); if (S.tune && S.tune.at === 6 && !M.said[10]) F.soon(10);
+      if (X > 169 && X < 180 && P.onGround && !S.bk) { S.bk = 1; S.bt = 0; S.bp = 0; F.soon(7, 8); } if (S.bk === 1) { S.bt++; if (S.b2 || B_line().indexOf('last page') >= 0 || S.bt > 560) S.b2 = (S.b2 || 0) + 1; var pg = S.b2 ? 2 : S.bt > 84 ? 1 : 0; if (pg !== S.bp) { S.bp = pg; S.bf = 9; F.tone(2600, 0.07, 'sawtooth', 0.012, 900); } if (S.bf > 0) S.bf--; if (S.b2 > 100 && !B.line() || S.b2 > 260 || X > 184) S.bk = 2; }
+      if (S.bk === 2 && M.yel.x > 1e8) M.yel.x = S.yx;
+      if (M.yel && M.yel.on && M.yel.t > 60 && !S.tv2.on) tune(M, S.tv2); if (S.tune && S.tune.at === 6 && !M.said[10]) F.soon(10); if (S.hit && ++S.hit.t > 24) S.hit = null; if (S.tune && !S.tune.end && S.t - S.last === (S.tune.at === 6 ? 31 : 28)) F.tone(5200, 0.025, 'square', 0.012);
       if (S.t - (S.last || 0) > 170 && S.tune && !S.tune.end && S.tune.at >= 0) S.tune.bad = Math.max(1, S.tune.bad);
       /* the whole field answers */
       if (S.show && S.show < 400) { S.show++; if (S.show > 40 && S.show % 14 === 0) { i = (S.show - 42) / 14; if (i >= 0 && i < 14) { ringIt(M, S.tu[i], 0.8, 12); S.tu[i].vb += 0.09; } } if (S.show === 60 && (S.gold = B.gold())) S.gt = 0; }
-      if (S.gold && !S.gold.got) { S.gt++; var gu = Math.min(1, S.gt / 70); S.gold.x = 248 * T; S.gold.y = (-36 + 12 * gu) * T + Math.sin(S.gt / 14) * 2 * gu; }
+      if (S.gold && !S.gold.got) { S.gt++; var gu = Math.min(1, S.gt / 70); S.gold.x = 259 * T; S.gold.y = (-36 + 12 * gu) * T + Math.sin(S.gt / 14) * 2 * gu; }
       /* G: the road */
-      if (X > 257 && P.onGround && !S.g) { S.g = 1; S.gt2 = 0; F.ring(M, P.x, P.y, { max: 34 * T, v: 5, c: '160,255,210' }); }
-      if (S.g) { S.gt2++; if (S.gt2 > 30 && S.rd < 1) { S.rd = Math.min(1, S.rd + 0.0075); if (S.gt2 % 7 === 0) F.tone(210 + S.rd * 200, 0.12, 'sine', 0.05, 170 + S.rd * 200); } if (S.gt2 === 130) F.soon(11, 12);
-        if (S.g === 1 && M.said[12] && !B.line() && S.gt2 > 200) { S.g = 2; S.shh = 100; tune(M, S.tv3); F.tone(4600, 0.9, 'sawtooth', 0.012, 1500); S.g2 = 0; } if (S.shh > 0) S.shh--;
-        if (S.g === 2 && ++S.g2 === 100) { F.soon(13, 14); } if (S.g === 2 && M.said[14] && !B.line() && S.g2 > 110) { S.g = 3; S.g2 = 0; }
-        if (S.g === 3) { S.g2++; if (S.g2 === 20) { F.say(P.x + 40, P.y - 26, '...me! I\'m...', '#d4e4ff', 90, 11); F.tone(380, 0.3, 'square', 0.01, 330); } if (S.g2 === 100) F.soon(15); if (M.said[15] && !B.line() && S.g2 > 110) { S.g = 4; S.g2 = 0; } }
-        if (S.g === 4) { S.g2++; if (S.g2 === 16) { F.say(P.x + 34, P.y - 26, '...lo?', '#d4e4ff', 80, 11); F.tone(330, 0.25, 'square', 0.01, 300); } if (S.g2 === 90) F.soon(16, 17); if (S.g2 > 90 && S.truck == null && M.said[17]) S.truck = 0; } if (S.truck != null) S.truck++; }
-      if (S.g && !S.pic && S.truck > 30 && P.onGround && !B.line() && !B.L.cleared) { S.pic = 1; F.picture(M, 2.2); }
+      if (X > 267 && P.onGround && !S.g) { S.g = 1; S.gt2 = 0; F.ring(M, P.x, P.y, { max: 34 * T, v: 5, c: '160,255,210' }); }
+      if (S.g) {
+        S.gt2++; if (S.gt2 > 10 && S.rd < 1) { S.rd = Math.min(1, S.rd + 0.0085); if (S.gt2 % 7 === 0) F.tone(210 + S.rd * 200, 0.12, 'sine', 0.05, 170 + S.rd * 200); } if (S.gt2 === 60) F.soon(11, 13); if (S.shh > 0) S.shh--;
+        /* the walkie-talkie: the higher he is, the more of it there is */
+        var bars = P.rideM === S.pmo ? 3 : P.rideM === S.ptv ? 2 : P.onGround ? (P.y + P.h < S.pal.y - 78 ? 3 : 1) : S.bars || 1; if (bars !== S.bars) { if (bars > (S.bars || 0) && S.ph) for (i = 0; i < bars; i++) F.tone(660 + i * 220, 0.08, 'square', 0.02); S.bars = bars; } if (M.said[13]) S.ph = 1;
+        if (S.pmo && P.rideM === S.pmo) { if (!S.mnOn) { S.mnOn = 1; S.sink = 5; F.tone(98, 0.9, 'sine', 0.16, 82); F.tone(392, 0.8, 'triangle', 0.05); B.shake(2); if (!S.mn) { S.mn = 1; S.g = Math.max(S.g, 2); S.g2 = 0; S.pin = P.x; F.ring(M, S.pal.x, S.pal.y - 44, { max: 16 * T, v: 5, c: '255,246,214' }); F.say(S.pal.x, S.pal.y - 118, 'BONG.', '#fff6dc', 60, 14); } } } else S.mnOn = 0; S.sink = (S.sink || 0) * 0.86;
+        /* (jumped right over it? Then he talks where he lands) */
+        if (!S.mn && X > 283.5 && P.onGround) { S.mn = 1; S.g = Math.max(S.g, 2); S.g2 = 0; S.pin = P.x; }
+        /* he stands still up there as long as he talks; and any button is the button */
+        if (S.pin != null) { var pr = B.input.jump || B.input.left || B.input.right || B.input.down; if (pr && !S.pr && S.g2 > 24) S.tk = 1; S.pr = pr; if (P.onGround && !P.dead) { P.x = S.pin; P.vx = 0; B.input.jumpBuf = 0; } if (S.g === 4 && S.g2 > 66 && !B_line() && M.said[16] || S.g === 4 && S.g2 > 260) S.pin = null; }
+        /* 2: his thumb on the button. 3: it comes back. 4: once more. 5: said */
+        if (S.g === 2) { S.g2++; if (S.tk && S.ph || S.g2 > 300) { S.tk = 0; S.g = 2.5; S.g2 = 0; S.ph = 1; F.soon(14); F.tone(900, 0.05, 'square', 0.03, 500); } }
+        else if (S.g === 2.5) { if (over_(S, 'Glitchy! It', 420) && ++S.g3 > 10) { S.g = 3; S.g2 = 0; } }
+        else if (S.g === 3) { S.g2++; if (S.g2 === 8) { F.say(P.x + 40, P.y - 26, '...me! I\'m...', '#d4e4ff', 90, 11); F.tone(380, 0.3, 'square', 0.01, 330); S.tk = 0; } if (S.g2 > 50 && S.tk || S.g2 > 260) { S.tk = 0; S.g = 3.5; S.g2 = 0; F.soon(15); F.tone(900, 0.05, 'square', 0.03, 500); } }
+        else if (S.g === 3.5) { if (over_(S, 'Hello?', 300) && ++S.g3 > 8) { S.g = 4; S.g2 = 0; } }
+        else if (S.g === 4) { S.g2++; if (S.g2 === 8) { F.say(P.x + 34, P.y - 26, '...lo?', '#d4e4ff', 80, 11); F.tone(330, 0.25, 'square', 0.01, 300); } if (S.g2 === 62) F.soon(16); if (S.pin == null && S.g2 > 66) F.soon(17); if (S.g2 > 62 && S.truck == null && (S.tl = S.tl || B_line().indexOf('say it when') >= 0 || S.g2 > 700)) S.truck = 0; } if (S.truck != null) S.truck++;
+      }
+      /* the spare moon lies right across the way: over it, not through it */
+      { var mx = S.pal.x, my = S.pal.y - 43, dx = P.x + 5 - mx, fy = P.y + P.h; if (Math.abs(dx) < 52 && fy > my - 44 && P.rideM !== S.pmo) { var need = Math.sqrt(45 * 45 - Math.pow(Math.max(0, my - fy), 2)) + 4; if (Math.abs(dx) < need) { var sd = dx < 0 ? -1 : 1, by = Math.min(4, need - Math.abs(dx)); P.x += sd * by; if (P.vx * sd < 0) P.vx = 0; } } }
+      if (S.g >= 4 && !S.pic && S.pin == null && M.said[17] && X > 285 && P.onGround && !P.rideM && !B.L.cleared) { S.pic = 1; F.picture(M, 2.4); }
       /* once more? */
-      S.mo = S.tune && S.tune.end && S.tune.bad && X > 245 && X < 249.2 && P.onGround;
+      S.mo = S.tune && S.tune.end && (S.tune.bad || S.tune.it < 14 && M.idle > 40) && X > 256 && X < 260.6 && P.onGround;
       /* while he plays, nobody else does */
-      if (S.t % 20 === 1 && X > 160 && X < 257 && !(S.tune && S.tune.end && S.t - S.last > 260)) F.music(0);
+      if (S.t % 20 === 1 && X > 171 && X < 268 && !(S.tune && S.tune.end && S.t - S.last > 260)) F.music(0);
     },
-    kick: function (M) { var S = M.s, P = F.B.P, hit = null; S.tv.forEach(function (q) { if (!q.big && Math.abs(q.x - P.x - 5) < 44 && Math.abs(q.y - P.y - P.h) < 10) hit = q; });
+    kick: function (M) { var S = M.s, P = F.B.P, hit = null; if (S.g === 2 || S.g === 3) { S.tk = 1; return true; } S.tv.forEach(function (q) { if (!q.big && Math.abs(q.x - P.x - 5) < 44 && Math.abs(q.y - P.y - P.h) < 10) hit = q; });
       /* everybody knows how one mends a television */
-      if (hit && !S.mo) { hit.sh = 14; F.say(hit.x, hit.y - 56, 'THUNK.', '#ffe8c8', 36, 13); F.tone(120, 0.15, 'square', 0.08, 70); if (hit.p === 1 && !hit.on) tune(M, hit); else if (!hit.on) { hit.flash = 110; F.tone(2400, 0.4, 'sawtooth', 0.012, 1200); } return true; }
-      if (S.mo) { S.mo = 0; S.tune = null; S.pil = []; S.an.forEach(function (a) { a.good = 0; }); F.carry(M, 167 * T, -16 * T - 18, 0); M.lift.n = 90; M.lift.h = 60; F.say(F.B.P.x + 5, F.B.P.y - 20, 'AGAIN!', '#fffbe0', 40); return true; } return false; },
-    again: function (M) { M.s.an.forEach(function (a) { a.slip = 0; a.go = 0; }); },
+      if (hit && !S.mo) { hit.sh = 14; F.say(hit.x, hit.y - 56, 'THUNK.', '#ffe8c8', 36, 13); F.tone(120, 0.15, 'square', 0.08, 70); if (hit === S.tv3 && !hit.on) { tune(M, hit); S.shh = 100; F.tone(4600, 0.9, 'sawtooth', 0.012, 1500); } else if (hit.p === 1 && !hit.on) tune(M, hit); else if (!hit.on) { hit.flash = 110; F.tone(2400, 0.4, 'sawtooth', 0.012, 1200); } return true; }
+      if (S.mo) { S.mo = 0; S.tune = null; S.pil = []; S.an.forEach(function (a) { a.good = 0; }); F.carry(M, 178 * T, -16 * T - 18, 0); M.lift.n = 90; M.lift.h = 60; F.say(F.B.P.x + 5, F.B.P.y - 20, 'AGAIN!', '#fffbe0', 40); return true; } return false; },
+    /* whoever falls often gets a bit of help, and isn't told */
+    fell: function (M) { var S = M.s, c = M.safe.x / T; if (c < 58) S.f1 = (S.f1 || 0) + 1; else if (c > 86 && c < 102) S.f3 = (S.f3 || 0) + 1; },
+    again: function (M) { var S = M.s; S.an.forEach(function (a) { a.slip = 0; a.go = 0; }); S.fl = null; if (S.duo) { S.duo = 0; M.same.hide = 0; } },
+    photo: function (M, g, x0) { M.s.pil.forEach(function (q) { if (q.x > x0 - 60 && q.x < x0 + 320) for (var i = 0; i < 2; i++) g.drawImage(pillar(q.c), Math.round(q.x - x0 - 40), Math.round(q.y - 236), 80, 256); }); },
     sky: sky, tile: tileCut,
-    lead: function (M) { var P = F.B.P; return M.s.tune && !M.s.tune.end ? 50 : 0; },
+    /* what he looks at is in the picture, too: the TV, or the roof that he'll be thrown to */
+    hall: function (M) { var S = M.s, P = F.B.P, n = F.B.seen || [0, F.B.W], to = S.a1.on && !S.tv1.on ? S.tv1.x + 38 : S.w3.on ? 105 * T : 0; return to ? Math.round(Math.max(F.B.camX - 60, Math.min(P.x - 34 - n[0], Math.max(to - n[1], P.x - 180 - n[0])))) : null; },
     front: function (M, g, ox, dark) {
       var S = M.s, i, x, y; S.tv.forEach(function (q) { if (F.seen(q.x - 70, 140)) { if (q.big) scaled(g, q, ox, function () { tvBox(g, 0, 0, q.k, dark); }); else tvBox(g, Math.round(q.x - ox) + (q.sh > 0 ? Math.round(Math.sin(q.sh * 2) * 2) : 0), q.y, q.k, dark); if (q.a) { line(g, dark ? '#1c2c58' : '#28485c', q.x - 30 - ox, q.y - 10, q.x - 40 - ox, q.y + 40, 1); } } });
       for (i = 0; i < S.an.length; i++) if (F.seen(S.an[i].x - 100, 200)) antenna(g, S.an[i], ox, dark);
-      if (F.seen(S.pal.x - 60, 120)) moonArt(g, S.pal.x - ox, S.pal.y - 34, dark);
+      if (F.seen(S.pal.x - 60, 120)) moonArt(g, S.pal.x - ox, S.pal.y - 43, dark);
       /* the board at the start of the tune, and the counter at its end */
-      if (F.seen(251 * T, 80)) { x = 249.4 * T - ox; y = -22 * T; R(g, dark ? '#16244a' : '#33566a', x + 24, y - 34, 3, 34); R(g, dark ? '#0d1734' : O, x - 8, y - 56, 68, 26); R(g, dark ? '#14224a' : '#fff4dc', x - 7, y - 55, 66, 24); if (!dark) { var U = S.tune; F.text(g, U && U.end ? U.res + ' of 14' : '... of 14', x + 26, y - 47, '#7a3c5c', 11, false); for (i = 0; i < 14; i++) R(g, S.tu[i].good ? S.tu[i].c : '#c8b8a4', x - 3 + i * 4.2, y - 38, 3, 4); } }
+      if (F.seen(265 * T, 80) && !(S.rd > 0.5)) { x = 263.4 * T - ox; y = -22 * T + Math.round(Math.pow(Math.min(1, S.rd * 2), 2) * 62); g.save(); g.beginPath(); g.rect(x - 12, -22 * T - 80, 90, 80); g.clip(); R(g, dark ? '#16244a' : '#33566a', x + 24, y - 34, 3, 34); R(g, dark ? '#0d1734' : O, x - 8, y - 60, 68, 32); R(g, dark ? '#14224a' : '#fff4dc', x - 7, y - 59, 66, 30); if (!dark) { var U = S.tune; F.text(g, U && U.end ? U.res + ' of 14' : '... of 14', x + 26, y - 51, '#7a3c5c', 11, false); for (i = 0; i < 14; i++) { R(g, S.tu[i].good ? S.tu[i].c : '#c8b8a4', x - 3 + i * 4.2, y - 42, 3, 4); if (S.tu[i].good && S.tu[i].star) R(g, '#f0a020', x - 3 + i * 4.2, y - 45, 3, 2); } if (U && U.end) F.text(g, U.it + ' in time', x + 26, y - 33, '#c07818', 9, false); } g.restore(); }
     },
     mid: function (M, g, ox) {
       var S = M.s, f = F.B.frame, i; S.tv.forEach(function (q) { if (F.seen(q.x - 70, 140)) { if (q.big) scaled(g, q, ox, function () { screen(M, g, q, ox); }); else screen(M, g, q, ox); } });
       S.an.forEach(function (a) { if (!F.seen(a.x - 60, 120) || F.lit(a.x, a.y)) return; var x = Math.round(tipX(a) - ox), y = Math.round(tipY(a)); if ((f + a.i * 9) % 54 < 30) { F.B.glowDisc(x, y - 3, 13, 'rgba(255,90,80,.9)', 0.7); R(g, '#ff8a7a', x - 1, y - 4, 3, 3); } R(g, '#48609c', x - HALF, y, HALF * 2, 1); });
-      if (S.rd >= 1 && !F.B.lite) F.B.glowDisc(S.pal.x - ox, S.pal.y - 34, 60, 'rgba(255,250,220,.5)', 0.25);
+      if (S.rd >= 1 && !F.B.lite) F.B.glowDisc(S.pal.x - ox, S.pal.y - 43, 72, 'rgba(255,250,220,.5)', 0.25);
     },
     over: function (M, g, ox) {
       var S = M.s, P = F.B.P, x = Math.round(P.x + 5 - ox), i; S.snd.forEach(function (q) { var u = q.t / 60; g.globalAlpha = 1 - u; var X = q.x - ox + Math.sin(q.t / 9 + q.x) * 6, Y = q.y - u * 46; R(g, O, X - 4, Y - 1, 8, 6); oval(g, q.c, X, Y + 2, 3, 2); R(g, q.c, X + 2, Y - 8, 1, 10); R(g, q.c, X + 2, Y - 8, 4, 2); g.globalAlpha = 1; });
-      if (S.bk === 1 && S.bt > 10) book(g, x, Math.round(P.y) - 58, M.said[8] ? 1 : 0, Math.min(1, (S.bt - 10) / 12));
-      if (S.mo) F.keyTag(g, x, P.y - 28, 'AGAIN'); if (!S.tv1.on && P.onGround && P.x > 56 * T && P.x < 63 * T && M.idle > 40) F.keyTag(g, S.tv1.x - ox, S.tv1.y - 58, 'THE TV');
-      if (S.w1.on && S.w1.st > 50 && !S.whip) F.keyTag(g, x, P.y - 28, 'then ▼', 'JUMP');
-      if (S.g >= 2 && S.g < 5 && P.onGround && P.x > 255 * T && !(S.g === 4 && S.g2 > 90)) { R(g, O, x + 8, P.y - 6, 7, 11); R(g, '#e8b040', x + 9, P.y - 5, 5, 9); R(g, O, x + 10, P.y - 11, 1, 6); if ((F.B.frame >> 4) % 2) disc(g, '#ff6a5a', x + 11, P.y - 12, 1.5); }
+      if (S.bk === 1 && S.bt > 8) book(g, Math.round(S.tv2.x - ox), -16 * T - 34, S.bp, Math.min(1, (S.bt - 8) / 12), S.bf || 0);
+      /* the ring that shuts round the next one: land as it shuts */
+      var U = S.tune, nx = U && !U.end && S.tu[U.at + 1], u = nx ? (S.t - S.last) / (U.at === 6 ? 31 : 28) : 9; if (nx && u < 1.3 && F.seen(nx.x - 40, 80)) { var X3 = tipX(nx) - ox, Y3 = tipY(nx) + 3, rr = 19 + Math.max(0, 1 - u) * 34, hot = Math.abs(u - 1) < 0.13; g.globalAlpha = Math.min(1, u * 1.6, (1.3 - u) * 4); g.strokeStyle = O; g.lineWidth = 4; g.beginPath(); g.arc(X3, Y3, rr, 0, 6.2832); g.stroke(); g.strokeStyle = hot ? '#ffffff' : nx.c; g.lineWidth = hot ? 3 : 2; g.beginPath(); g.arc(X3, Y3, rr, 0, 6.2832); g.stroke(); g.globalAlpha = 1; }
+      if (S.hit) { var hh = S.hit, v = hh.t / 24; g.globalAlpha = 1 - v; g.strokeStyle = '#fffbe0'; g.lineWidth = 2; g.beginPath(); g.arc(tipX(hh.a) - ox, hh.a.y + 3, 20 + v * 30, 0, 6.2832); g.stroke(); g.globalAlpha = 1; }
+      /* where the whip would throw him */
+      if (S.w3.on && S.w3.st > 6 && !S.w3.go) { var bb = S.w3.b, q0 = Math.abs(bb) > 0.35 ? bb * 4.7 : 0, xx = P.x + 5, yy = P.y + 8, vy = -12.4; for (i = 1; i < 46; i++) { vy += vy < 0 ? 0.42 : 0.66; yy += vy; xx += i < 30 ? q0 : q0 * 0.6; if (i % 3 === 0) { disc(g, O, xx - ox, yy, 3.4); disc(g, Math.abs(q0) > 2.6 ? '#fff6a0' : '#8fb0d8', xx - ox, yy, 2.3); } if (yy > -17 * T - 4 && vy > 0 && xx > 103 * T) break; } }
+      if (S.duo) F.sameDraw(g, x - (P.face || 1) * 12, P.y + P.h + 3, M.same);
+      if (S.mo) F.keyTag(g, x, P.y - 28, 'AGAIN'); if (S.g && !S.tv3.on && !S.pic && P.onGround && !P.rideM && Math.abs(P.x - S.tv3.x) < 44) F.keyTag(g, S.tv3.x - ox, S.tv3.y - 60, 'THE TV');
+      if (S.w1.on && S.w1.st > 50 && !S.whip || S.bow[3].on && S.bow[3].sm && S.bow[3].st > 30) F.keyTag(g, x, P.y - 34, 'then ▼', 'JUMP');
+      if ((S.g === 2 && S.ph && S.g2 > 46 || S.g === 3 && S.g2 > 50) && P.onGround && !(S.g === 2 && B_line())) F.keyTag(g, x, P.y - 34, S.g === 2 ? 'TALK' : 'AGAIN');
+      if (S.ph && !S.pic && !(S.g === 4 && S.g2 > 62)) { var fc = P.face || 1, wx = x + fc * 10; R(g, O, wx - 4, P.y - 6, 8, 12); R(g, '#e8b040', wx - 3, P.y - 5, 6, 10); R(g, '#fff0b8', wx - 3, P.y - 5, 6, 2); R(g, O, wx + 1, P.y - 12, 1, 6); if (S.g === 2.5 || S.g === 3.5 ? (F.B.frame >> 2) % 2 : (F.B.frame >> 4) % 2) disc(g, '#ff6a5a', wx + 1.5, P.y - 13, 1.5); for (i = 0; i < 3; i++) { R(g, O, wx + 6 + i * 4, P.y - 5 - i * 3, 4, 6 + i * 3); R(g, i < S.bars ? '#7df0a0' : '#3a4468', wx + 7 + i * 4, P.y - 4 - i * 3, 2, 4 + i * 3); } }
       if (S.shh > 0) { var sc = F.B.seen || [0, F.B.W]; g.globalAlpha = Math.min(1, S.shh / 20, (100 - S.shh) / 10); for (i = 0; i < 12; i++) F.text(g, i < 5 ? 'S' : 'h', sc[0] + 26 + (sc[1] - sc[0] - 52) * i / 11, Math.round(F.B.camY) + 92 - i * 4 + Math.sin(S.t / 5 + i) * 3, '#d8c8f8', 20 - i); g.globalAlpha = 1; }
       if (!F.B.lite) for (i = 0; i < 7; i++) { var X2 = ((i * 83 + F.B.frame * (4 + i % 3)) % (F.B.W + 160)) - 80, Y2 = Math.round(F.B.camY) - F.B.VT + F.hash(i, Math.floor((i * 83 + F.B.frame * (4 + i % 3)) / (F.B.W + 160))) % (240 + F.B.VT); R(g, 'rgba(220,255,245,.22)', X2, Y2, 34, 1); }
     },
     look: function (M) { var S = M.s, P = F.B.P, a = P.rideM && P.rideM.ant; return { s: { an: S.an.map(function (q) { return [Math.round(tipX(q) / T * 10) / 10, Math.round(tipY(q) / T * 10) / 10]; }), on: a ? a.i : -1, b: a ? +a.b.toFixed(2) : 0, sm: a ? a.sm : 0, tv: S.tv.map(function (q) { return +q.q.toFixed(1); }).join(' '), tv1: S.tv1.on, whip: S.whip, tune: S.tune ? [S.tune.at, S.tune.ok, S.tune.bad] : 0, show: S.show, rd: S.rd, g: S.g, gold: S.gold ? [S.gold.x, S.gold.y] : 0 } }; }
   });
+  var B_line = function () { return (F.B.line && F.B.line()) || ''; };
+  /* has this line been said, to its end? (a line can start a little late; n: after so many frames nobody waits any more) */
+  function over_(S, w, n) { S.g2++; var on = B_line().indexOf(w) >= 0; if (S.ow !== w) { S.ow = w; S.oh = 0; S.g3 = 0; } if (on) S.oh = 1; return S.oh && !on || S.g2 > n; }
   function hexc(c) { return [1, 3, 5].map(function (i) { return parseInt(c.substr(i, 2), 16); }).join(','); }
   function tune(M, q) { q.on = 1; F.ring(M, q.x, q.y - 20, { max: 10 * T, v: 5, c: '255,244,190' }); F.say(q.x, q.y - 58, 'CLICK!', '#ffe27a', 46, 14); F.tone(660, 0.12, 'triangle', 0.08, 990); F.tone(1320, 0.4, 'sine', 0.05); }
   /* they bow to whoever has just rung: the one before and the one after */
   function bows(M, a, P) { var B = M.s.bow, i = B.indexOf(a); [i - 1, i + 1].forEach(function (k) { var o = B[k]; if (!o) return; o.greet = 12 * BEAT; o.gd = k < i ? 1 : -1; o.gs = k === 3 ? 1.15 : 1; M.s.greeted = 1; }); F.tone(300, 0.4, 'sine', 0.05, 220); }
-  /* Chenoa's sketchbook. The left page is full, and the right one is empty */
-  function book(g, x, y, last, u) { var w = Math.round(34 * u), i; R(g, O, x - w - 1, y - 1, w * 2 + 2, 38); R(g, '#8a5a3c', x - w, y, w * 2, 36); if (u < 1) return; R(g, '#fffaf0', x - 32, y + 2, 31, 31); R(g, '#fffaf0', x + 1, y + 2, 31, 31); R(g, '#d8d0c0', x - 1, y + 2, 2, 31);
-    if (!last) { for (i = 0; i < 3; i++) { disc(g, '#58b8b0', x - 26 + i * 10, y + 26, 3); disc(g, '#58b8b0', x - 29 + i * 10, y + 22, 1.6); disc(g, '#58b8b0', x - 23 + i * 10, y + 22, 1.6); R(g, O, x - 27 + i * 10, y + 25, 1, 1); R(g, O, x - 25 + i * 10, y + 25, 1, 1); } R(g, '#8890a0', x + 14, y + 2, 4, 14); R(g, '#e898a8', x + 13, y + 16, 1, 17); R(g, '#e898a8', x + 18, y + 16, 1, 17); R(g, '#e898a8', x - 18, y + 2, 1, 12); disc(g, '#7a4a34', x + 26, y + 9, 3); disc(g, '#f0c8a0', x + 26, y + 11, 2.4); for (i = 0; i < 6; i++) R(g, ['#ffd23c', '#ff86cc', '#58c8ff'][i % 3], x + 22 + i * 7 % 9, y + 5 + i * 5 % 7, 1, 1); }
-    else { R(g, '#e8e0d0', x - 28, y + 8, 22, 1); disc(g, '#c8b8a0', x - 17, y + 20, 5); disc(g, '#fffaf0', x - 17, y + 20, 4); F.text(g, 'PUT HIM', x + 17, y + 24, '#6c5a8c', 7, false); F.text(g, 'HERE.', x + 17, y + 30, '#6c5a8c', 7, false); } }
-  function moonArt(g, x, y, dark) { var c = F.pic('q4moon' + (dark ? 'n' : ''), 80, 80, function (q) { if (dark) { disc(q, '#2a3b70', 40, 40, 36); disc(q, '#0a1228', 41, 41, 35); return; } disc(q, '#a89cc4', 40, 40, 36); disc(q, '#e8dcc8', 38, 38, 33); disc(q, '#fff6dc', 34, 34, 26); [[26, 28, 6], [48, 22, 4], [44, 46, 8], [24, 50, 4], [58, 40, 4]].forEach(function (k) { disc(q, '#c8b8b4', k[0], k[1], k[2]); disc(q, '#e0d0bc', k[0] + 1, k[1] + 1, k[2] - 1); }); R(q, '#e8504a', 52, 8, 2, 14); poly(q, '#ff86cc', [[54, 8], [66, 12], [54, 16]]); }); g.drawImage(c, Math.round(x - 41), Math.round(y - 41)); }
+  /* Chenoa's sketchbook, three double pages: everybody; the Stilt, who wouldn't fit; and an empty one. y: its lower edge; f: a page is just turning */
+  function crayon(g, c, p, t) { for (var i = 0; i + 1 < p.length; i++) { line(g, c, p[i][0], p[i][1], p[i + 1][0], p[i + 1][1], t || 2); } }
+  function scrib(g, c, x, y, w, h) { for (var i = 0; i < h; i++) { var k = F.hash(i, x + y) % 3; R(g, c, x + k, y + i, w - k - F.hash(i, y) % 3, 1); if (i % 3 === 2) R(g, 'rgba(255,255,255,.35)', x + k + 1, y + i, w - 4, 1); } }
+  function face(g, x, y, r, skin, hair, o) { o = o || {}; disc(g, hair, x, y - 2, r + 1); disc(g, skin, x, y + 1, r - 1); R(g, '#3a2c44', x - 3, y - 1, 2, 2); R(g, '#3a2c44', x + 2, y - 1, 2, 2); crayon(g, '#c83c50', [[x - 3, y + 3], [x, y + 5], [x + 3, y + 3]], 1); if (o.long) { R(g, hair, x - r - 1, y, 3, r + 4); R(g, hair, x + r - 1, y, 3, r + 4); } if (o.beard) { oval(g, hair, x, y + r - 2, r - 2, 3); } }
+  function body(g, x, y, c, legs) { scrib(g, c, x - 6, y, 13, 13); crayon(g, '#3a2c44', [[x - 6, y + 2], [x - 11, y + 8]], 1); crayon(g, '#3a2c44', [[x + 6, y + 2], [x + 11, y + 7]], 1); crayon(g, legs, [[x - 3, y + 13], [x - 3, y + 20]], 2); crayon(g, legs, [[x + 3, y + 13], [x + 3, y + 20]], 2); }
+  function squeak(g, x, y, c, s) { disc(g, c, x, y, 6 * s); disc(g, c, x - 6 * s, y - 6 * s, 3 * s); disc(g, c, x + 6 * s, y - 6 * s, 3 * s); disc(g, '#ffd8e4', x - 6 * s, y - 6 * s, 1.4 * s); disc(g, '#ffd8e4', x + 6 * s, y - 6 * s, 1.4 * s); R(g, '#3a2c44', x - 3, y - 2, 2, 2); R(g, '#3a2c44', x + 2, y - 2, 2, 2); R(g, '#ffffff', x - 1, y + 2, 3, 3); }
+  function bookPic(n) { return F.pic('q4book' + n, 144, 82, function (g) {
+    R(g, '#6c4028', 1, 3, 142, 78); R(g, '#9c6440', 2, 3, 140, 76); R(g, '#e4dccc', 5, 4, 134, 73); R(g, '#fffaf0', 5, 3, 65, 72); R(g, '#fffaf0', 74, 3, 65, 72); for (var i = 0; i < 5; i++) R(g, 'rgba(120,96,80,' + (0.3 - i * 0.055) + ')', 70 - i, 3, 1, 72), R(g, 'rgba(120,96,80,' + (0.3 - i * 0.055) + ')', 73 + i, 3, 1, 72); for (i = 0; i < 9; i++) { R(g, '#8890a4', 69, 7 + i * 8, 6, 2); R(g, '#d8e0f0', 69, 7 + i * 8, 6, 1); }
+    if (n === 0) {
+      crayon(g, '#5cb85c', [[8, 68], [24, 66], [40, 69], [66, 67]], 2); crayon(g, '#5cb85c', [[78, 67], [100, 69], [120, 66], [136, 68]], 2);
+      /* Mom with glitter in her hair, Dad, and three Squeaks */
+      face(g, 22, 25, 9, '#f0c09a', '#6e4028', { long: 1 }); body(g, 22, 37, '#e8609c', '#4060a0'); for (i = 0; i < 16; i++) R(g, ['#ffc81c', '#ff6ac0', '#38b8f0'][i % 3], 12 + F.hash(i, 5) % 21, 11 + F.hash(i, 9) % 12, 2, 2);
+      face(g, 50, 23, 9, '#e8b48c', '#4a3428', { beard: 1 }); body(g, 50, 36, '#4c9c58', '#3a4468');
+      squeak(g, 88, 58, '#48b4ac', 1); squeak(g, 107, 54, '#48b4ac', 1.25); squeak(g, 127, 59, '#48b4ac', 0.9); 
+      /* and up there: somebody with a beard on a mountain of wheels */
+      for (i = 0; i < 6; i++) { disc(g, '#5c6078', 84 + i * 9, 35, 4); disc(g, '#c8ccd8', 84 + i * 9, 35, 2); } scrib(g, '#e87a3c', 82, 20, 50, 11); scrib(g, '#58a0d8', 96, 10, 16, 10); R(g, '#3a2c44', 101, 13, 2, 3); R(g, '#3a2c44', 106, 13, 2, 3); disc(g, '#ffd23c', 131, 11, 5);
+    } else if (n === 1) {
+      /* the Stilt goes over four pages: these two are only his legs */
+      crayon(g, '#d8707c', [[30, 3], [28, 40], [32, 75]], 3); crayon(g, '#d8707c', [[48, 3], [50, 36], [46, 75]], 3); crayon(g, '#d8707c', [[92, 3], [94, 30], [90, 63]], 3); crayon(g, '#d8707c', [[112, 3], [109, 34], [113, 63]], 3); disc(g, '#b84c60', 29, 40, 4); disc(g, '#b84c60', 50, 37, 4); disc(g, '#b84c60', 94, 31, 4); disc(g, '#b84c60', 110, 34, 4);
+      scrib(g, '#3a4468', 82, 62, 14, 6); scrib(g, '#3a4468', 108, 62, 14, 6); crayon(g, '#5cb85c', [[78, 69], [100, 70], [136, 68]], 2); squeak(g, 128, 60, '#48b4ac', 0.7); F.text(g, '3', 12, 69, '#8a7a9c', 9, false); F.text(g, '4', 133, 11, '#8a7a9c', 9, false); crayon(g, '#8a7a9c', [[58, 10], [58, 26]], 1); crayon(g, '#8a7a9c', [[55, 23], [58, 27], [61, 23]], 1);
+    } else {
+      crayon(g, '#5cb85c', [[8, 68], [24, 66], [40, 69], [66, 67]], 2); face(g, 38, 31, 9, '#f0c09a', '#4c2c1c'); body(g, 38, 43, '#e04450', '#46689e'); crayon(g, '#e04450', [[44, 46], [56, 42]], 3); disc(g, '#f0c09a', 58, 41, 2); 
+      /* dots where somebody goes */
+      for (i = 0; i < 26; i++) { var a = i / 26 * 6.2832; R(g, '#b49cd8', 106 + Math.cos(a) * 17, 29 + Math.sin(a) * 19, 2, 2); } F.text(g, 'PUT HIM', 106, 57, '#7c4cb8', 12, false); F.text(g, 'HERE.', 106, 68, '#7c4cb8', 12, false); crayon(g, '#5cb85c', [[78, 74], [100, 73], [136, 74]], 1);
+    } }); }
+  function book(g, x, y, n, u, f) { var c = bookPic(n), h = Math.round(c.height * (0.3 + 0.7 * u)), w = Math.round(c.width * (0.6 + 0.4 * u)); g.drawImage(c, x - (w >> 1), y - h, w, h); if (f > 0) { var k = f / 9, W = Math.round(66 * Math.cos((1 - k) * 3.14)); poly(g, '#f4ecdc', [[x, y - h + 3], [x + W, y - h - 2], [x + W, y - 9], [x, y - 6]]); } }
+  function moonArt(g, x, y, dark) { var c = F.pic('q4moon' + (dark ? 'n' : ''), 104, 104, function (q) { if (dark) { disc(q, '#2a3b70', 52, 52, 45); disc(q, '#0a1228', 53, 53, 44); return; } disc(q, '#8f84b4', 52, 52, 45); disc(q, '#c4b4c8', 51, 51, 43); disc(q, '#e8dcc8', 48, 48, 40); disc(q, '#fff6dc', 43, 43, 32); [[32, 34, 8], [60, 25, 5], [56, 58, 10], [28, 62, 5], [75, 48, 5], [48, 82, 5], [72, 74, 4]].forEach(function (k) { disc(q, '#b8a8b0', k[0], k[1], k[2]); disc(q, '#d8c8bc', k[0] + 1, k[1] + 1, k[2] - 1); }); }); g.drawImage(c, Math.round(x - 53), Math.round(y - 53)); if (!dark) { var X = Math.round(x + 26), Y = Math.round(y - 37), w = Math.sin(F.B.frame / 9); R(g, O, X - 1, Y - 25, 4, 26); R(g, '#c8d4ec', X, Y - 24, 2, 25); poly(g, '#ff86cc', [[X + 2, Y - 24], [X + 17, Y - 19 + w], [X + 2, Y - 13]]); } }
 
-  put([14, 10], [21, 9], [26, 8], [31, 7], [38, 6], [40, 6], [50, 3], [53, 3], [69, -1], [69, -3], [69, -5], [77, -6], [84, -8], [84, -10], [88, -13], [91, -14], [91, -16], [94, -19], [104, -19], [106, -19], [113, -19], [119, -20], [124, -19], [130, -20], [136, -19], [143, -21], [150, -19]);
+  put([14, 10], [21, 9], [26, 8], [31, 7], [38, 6], [40, 6], [46, 4], [54, 1], [57, -1], [60, -1], [69, -1], [69, -3], [69, -5], [77, -6], [84, -8], [84, -10], [88, -13], [91, -14], [95, -17], [99, -20], [103, -20], [109, -19], [112, -19], [121, -17], [127, -17], [132, -13], [138, -13], [144, -9], [152, -9], [159, -7], [159, -11], [160, -15], [162, -19], [166, -20]);
   for (c = 0; c < 14; c++) C.push([T0 + 5 + c * TS + (c > 6 ? 1 : 0), Math.round(TY(c)) - 3]);
-  put([254, -24], [256, -24], [277, -24], [279, -24]);
+  put([265, -24], [267, -24], [276, -27], [281, -30], [290, -24], [292, -24]);
   KinanLevels.register({
-    id: 'lab-w20-4', world: 0, name: 'THE ANTENNAS', theme: 500, up: 30, song: 'space',
+    id: 'lab-w20-4', world: 0, name: 'THE ANTENNAS', theme: 500, up: 37, song: 'space',
     spawn: { col: 3, row: 11 },
     areas: [{
       id: 'moon', name: 'THE ANTENNAS', cols: W, heights: h,
-      solid: [[35, 8, 46, 14], [57, 3, 65, 14], [73, -4, 79, 14], [95, -17, 108, 14], [156, -16, 171, 14], [245, -22, 284, 14]],
-      s2checkpoints: [[37, 7], [62, 2], [97, -18], [157, -17], [258, -23]],
-      candles: C, tiles: {}, goldenCandle: { col: 360, row: 5 },
+      solid: [[35, 8, 46, 14], [59, 3, 66, 14], [73, -4, 79, 14], [103, -17, 116, 14], [167, -16, 182, 14], [256, -22, 303, 14]],
+      s2checkpoints: [[37, 7], [64, 2], [105, -18], [168, -17], [269, -23]],
+      candles: C, tiles: {}, goldenCandle: { col: 384, row: 5 },
       moon: {
-        cues: CUES, len: 284, hue: 'teal', same: 13,
-        finds: [['dish', 15, 11], ['snowman', 43, 7], ['bump', 77, -5, { v: 3 }], ['vane', 99, -18], ['pots', 104, -18], ['lights', 160, -17, { cols: 6 }], ['boots', 170, -17], ['dish', 255, -23], ['bump', 282, -23, { v: 1 }]],
-        yellow: { col: 166, row: -17, from: 150, to: 257, text: 'Two antennas got married. The reception was GREAT.' },
-        hints: [[168, 246, 9]]
+        cues: CUES, len: 304, hue: 'teal', same: 13,
+        finds: [['dish', 15, 11], ['snowman', 43, 7], ['bump', 77, -5, { v: 3 }], ['vane', 107, -18], ['pots', 112, -18], ['boots', 181, -17], ['dish', 270, -23], ['snowman', 287, -23], ['bump', 300, -23, { v: 1 }]],
+        yellow: { col: 170, row: -17, from: 160, to: 310, text: 'Two antennas got married. The reception was GREAT.' },
+        hints: [[86, 100, 18], [118, 165, 19], [179, 257, 9]]
       },
       talk: talk,
-      goal: { col: 280, row: -23 }
+      goal: { col: 295, row: -23 }
     }]
   });
 })();
