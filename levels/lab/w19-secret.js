@@ -67,6 +67,7 @@
       var gd = B.gold(); if (gd && !gd.got) { if (S.k === 3 || S.k === 4) { gd.x = X0 - 56; gd.y = 192 - 41 * 3 - 110 + Math.sin(S.f / 20) * 3; } else gd.y = 9999; }
     },
     kick: function (M) { return !!M.s.show; },
+    stuck: function (M, t) { if (!t.on) F.back(M, t); },
     hall: function (M) { var S = M.s, B = F.B, P = B.P; return S.first && !S.after ? X0 - B.W / 2 + 10 : null; },
     back: function (M, g, ox) {
       var S = M.s, B = F.B, z = S.s / 52, x0 = X0 - ox, top = B.camY - B.VT - 8, i, x, y; g.save();

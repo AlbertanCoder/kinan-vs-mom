@@ -105,8 +105,9 @@
       b.x += (tx - b.x) * (t < 60 ? 0.08 : t > 1080 ? 0.2 : 0.14); b.y += (ty - b.y) * (t < 60 ? 0.08 : t > 1080 ? 0.2 : 0.14); }
     /* the last page: the big one waits at the end of the row, and one more behind it */
     if (t > 830) { b = S.big; if (!b.vis) { b.vis = 1; b.soft = 0; b.x = c[0] + 330; b.y = c[1] - 60; } var go = clamp((t - 1070) / 40, 0, 1); b.x += (c[0] + 196 * (1 - go) - b.x) * (t > 1070 ? 0.3 : 0.1); b.y += (c[1] + 2 - b.y) * (t > 1070 ? 0.3 : 0.1); if (t > 1500) { b.x = c[0]; b.y = c[1] + 14; } 
-      b = S.last; if (t < 1130) { if (!b.vis) { b.vis = 1; b.soft = 0; b.x = c[0] + 420; b.y = c[1] - 40; } b.x += (c[0] + 262 - b.x) * 0.1; b.y += (c[1] - 10 - b.y) * 0.1; if (b.st === 'shut' && t > 1058) { b.y += 3; } } else b.vis = 0;
+      b = S.last; if (t < 1130) { if (!b.vis) { b.vis = 1; b.soft = 0; b.x = c[0] + 420; b.y = c[1] - 40; } b.x += (c[0] + 256 - b.x) * 0.1; b.y += (c[1] - 10 - b.y) * 0.1; if (b.st === 'shut' && t > 1058) { b.y += 3; } } else b.vis = 0;
       var gd = B.gold(); if (gd && !gd.got) { if (t > 884 && t < 1058) { gd.x = S.last.x - 6; gd.y = S.last.y - 20; } else gd.y = 9999; } }
+    if (t > 846 && !S.lastSaid) { S.lastSaid = 1; F.say(c[0] + 90, c[1] - 74, 'LAST CHAPTER!', '#ffe27a', 80, 18); [523, 494, 440, 392].forEach(function (f, i) { tone(f, 0.25 + i * 0.1, 'triangle', 0.06); }); }
     /* whoever falls off is caught, three times */
     if (S.nt > 0) { b = S.net; S.nt++; var to = t > 890 ? S.big : S.fl.find(function (q) { return q.st === 'open' && Math.abs(q.x - c[0]) < 70; }) || S.fl[2], u = Math.min(1, S.nt / 46); b.vis = 1; b.soft = S.nt > 74 ? 1 : 0; if (S.nt < 74) { b.x = S.nx + (to.x - S.nx) * u; b.y = S.ny + (to.y - 26 - S.ny) * u + Math.sin(u * 3.14) * 16; } else b.y += 4; if (S.nt > 110) { S.nt = 0; b.vis = 0; b.soft = 1; } }
     else if (!P.dead && P.y > c[1] + 120 && P.vy > 0 && t > 70 && (S.nets < 3 || B.easy)) { S.nets++; S.nt = 1; S.nx = P.x + 5; S.ny = P.y + P.h + 9; S.net.x = S.nx; S.net.y = S.ny; S.net.vis = 1; S.net.soft = 0; F.say(P.x, P.y - 6, ['GOTCHA!', 'CAREFUL!', 'MY SPINE!'][S.nets % 3], '#ffe27a', 50); tone(260, 0.2, 'triangle', 0.1, 520); }
@@ -154,7 +155,7 @@
     answers: function () { return 3; },
     knock: function (M, n, s) { var S = M.s; if (!S.fly && !S.down) { S.quake = 60; F.soon(5); } return true; },
     kick: function (M) { var S = M.s; return !!(S.card && S.card.st === 'show') || S.down && S.card.st === 'shoe' || S.h.st === 'run'; },
-    again: function (M) { var S = M.s, P = F.B.P, H = S.h; if (P.x < 100 * T) { H.x = H.x0; H.st = 'wait'; } H.j = 0; H.vy = 0; H.back = 0; if (!S.down) { S.fly = 0; S.ft = 0; S.hold = 0; S.nets = 0; S.nt = 0; S.quake = 0; S.out = 0; S.fl.forEach(function (b, i) { b.vis = 0; b.soft = 1; b.rule = flockRule(i); }); S.big.vis = S.last.vis = S.net.vis = 0; if (M.same) M.same.stay = 0; } },
+    again: function (M) { var S = M.s, P = F.B.P, H = S.h; if (P.x < 100 * T) { H.x = H.x0; H.st = 'wait'; } H.j = 0; H.vy = 0; H.back = 0; if (!S.down) { S.fly = 0; S.ft = 0; S.hold = 0; S.nets = 0; S.nt = 0; S.quake = 0; S.out = 0; S.lastSaid = 0; S.fl.forEach(function (b, i) { b.vis = 0; b.soft = 1; b.rule = flockRule(i); }); S.big.vis = S.last.vis = S.net.vis = 0; if (M.same) M.same.stay = 0; } },
     pre: function (M) {
       var S = M.s, B = F.B, P = B.P, i; S.t++; if (S.flash > 0) S.flash--; var el = document.querySelector('.stage'), big = !!(S.quake > 0 || S.fly || S.card.st === 'show') && !B.L.cleared; if (el && S.big1 !== big) { S.big1 = big; el.classList.toggle('bosstalk', big); }
       if (!S.a && P.x > 9 * T) { S.a = 1; F.soon(0); }
@@ -167,7 +168,8 @@
       flying(M); cardTick(M);
       S.pages.forEach(function (q) { q.t++; q.vy = Math.min(0.9, q.vy + 0.03); q.vx = q.vx * 0.98 + Math.sin(q.t / 14 + q.a) * 0.05; q.x += q.vx; q.y += q.vy; q.a += q.va; }); S.pages = S.pages.filter(function (q) { return q.t < q.len; });
       /* good night: he only has to begin */
-      var Z = M.pipe; if (Z && S.down && Z.times.length && Z.times[Z.times.length - 1] === M.t && !S.gn && P.x > 205 * T) { S.gn = 1; }
+      var Z = M.pipe; if (Z && S.down && Z.times.length && Z.times[Z.times.length - 1] === M.t && !S.gn && P.x > 205 * T) S.early = 1;
+      if (S.early && !S.gn && M.said[10] && !B.line() && P.x > 203 * T) S.gn = 1;
       if (S.gn) { Z.ans = 0; Z.beats = null; S.gn++; var X = Z.spots[1].x; if (S.gn === 16 || S.gn === 30 || S.gn === 66) { F.clank(1); Z.shake = 12; F.say(X - 14, P.y - 14, 'BONK!', '#ffd27a', 30); } if (S.gn === 72 || S.gn === 84 || S.gn === 96 || S.gn === 126) { F.clank(0.8, 330); Z.shake = 10; F.say(X + 16 + (S.gn % 5) * 6, RY - 110, 'KNOCK', '#c79bff', 32, 12); }
         if (S.gn === 150) { F.soon(12); for (i = -36; i < ROOF; i++) for (var cc = 218; cc < 220; cc++) B.L.g[(i + (B.L.up | 0)) * B.L.w + cc] = 0; S.gate = 1; tone(392, 0.5, 'triangle', 0.1); tone(587, 0.7, 'triangle', 0.09); B.shake(3); } if (S.gate && S.gate < 40) S.gate++; }
       Z.dead = S.fly || S.down && (S.card.st !== 'done' || S.gn || !M.said[10]) ? 1 : 0;
@@ -193,13 +195,13 @@
     mid: function (M, g, ox) {
       var S = M.s, B = F.B, x, H = S.h; pages(g, S, ox, 0); S.books.forEach(function (b) { bookDraw(g, S, b, ox); });
       if (F.seen(H.x - 50, 100)) { var k = H.st === 'run' ? (H.j > 2 ? 0 : Math.floor(S.t / 4) % 4) : 1 + Math.floor(S.t / 30) % 2 * 2, im = horsePic(H.st === 'run' ? k : 1), y = H.y - H.j; g.save(); g.translate(Math.round(H.x - 4 - ox), Math.round(y)); g.rotate(H.j > 0 ? clamp(-H.vy * 0.05, -0.25, 0.25) : 0); g.drawImage(im, -41, -28); g.restore(); if (H.st === 'run' && B.P.rideM === H.pad && S.t - H.t0 < 200 && !H.did) F.keyTag(g, Math.round(H.x - ox), y - 56, 'HUP!', 'JUMP'); }
-      M.fam.forEach(function (f) { if (f.who === 'mom' && S.pink && F.seen(f.x - 20, 40)) { x = Math.round(f.x - ox); g.globalAlpha = 0.75; oval(g, '#ff5a92', x - 4, f.y - 12, 3, 2); oval(g, '#ff5a92', x + 5, f.y - 12, 3, 2); g.globalAlpha = 1; for (var hi = 0; hi < 3; hi++) { var ht = (S.t + hi * 26) % 78; F.text(g, '♥', x + Math.round(Math.sin(ht / 9 + hi) * 6), f.y - 30 - ht * 0.3, ht > 60 ? '#a85a80' : '#ff86aa', 8); } } });
+      M.fam.forEach(function (f) { if (f.who === 'mom' && f.x < 100 * T && S.pink && F.seen(f.x - 20, 40)) { x = Math.round(f.x - ox); g.globalAlpha = 0.75; oval(g, '#ff5a92', x - 4, f.y - 12, 3, 2); oval(g, '#ff5a92', x + 5, f.y - 12, 3, 2); g.globalAlpha = 1; for (var hi = 0; hi < 3; hi++) { var ht = (S.t + hi * 26) % 78; F.text(g, '♥', x + Math.round(Math.sin(ht / 9 + hi) * 6), f.y - 30 - ht * 0.3, ht > 60 ? '#a85a80' : '#ff86aa', 8); } } });
       if (S.card.st === 'shoe' && (S.fly || S.down)) { x = Math.round(B.P.x + 5 - ox + (B.P.face || 1) * 3); y = Math.round(B.P.y + B.P.h); R(g, O, x - 5, y - 4, 12, 5); R(g, '#f8ecc8', x - 4, y - 3, 10, 3); R(g, '#e8a0a0', x - 4, y - 2, 10, 1); }
     },
     over: function (M, g, ox) {
       var S = M.s, B = F.B, P = B.P; pages(g, S, ox, 1);
       /* the door in the bookcase on the roof */
-      if (F.seen(217 * T, 60) && B.camY < RY) { var x = 218 * T - ox, k = S.gate ? Math.min(1, S.gate / 40) : 0; g.save(); g.beginPath(); g.rect(x - 2, RY - 96, 36, 96); g.clip(); g.translate(0, -96 * k * k); R(g, O, x - 1, RY - 96, 34, 97); R(g, '#7a4a30', x, RY - 95, 32, 95); for (var i = 0; i < 4; i++) { R(g, '#1a0e14', x + 3, RY - 92 + i * 23, 26, 19); spines(g, x + 4, RY - 92 + i * 23, 25, 19, 70 + i, 0, '#000000'); } g.restore(); }
+      if (F.seen(217 * T, 60) && B.camY < RY && !(S.gate >= 40)) { var x = 218 * T - ox, k = S.gate ? Math.min(1, S.gate / 40) : 0; g.save(); g.beginPath(); g.rect(x - 2, RY - 96, 36, 96); g.clip(); g.translate(0, -96 * k * k); R(g, O, x - 1, RY - 96, 34, 97); R(g, '#7a4a30', x, RY - 95, 32, 95); for (var i = 0; i < 4; i++) { R(g, '#1a0e14', x + 3, RY - 92 + i * 23, 26, 19); spines(g, x + 4, RY - 92 + i * 23, 25, 19, 70 + i, 0, '#000000'); } g.restore(); }
       if (S.card.st === 'shoe' && S.down && P.onGround) F.keyTag(g, Math.round(P.x + 5 - ox), P.y - 26, 'LOOK');
       if (S.flash > 0) { g.fillStyle = 'rgba(255,250,230,' + S.flash / 13 + ')'; g.fillRect(0, B.camY - B.VT - 4, B.W, B.H + B.VT + 200); }
       cardDraw(M, g);
@@ -257,7 +259,7 @@
     spawn: { col: 4, row: 11 },
     areas: [{
       id: 'moon', name: 'THE LIBRARY OF LATE BOOKS', cols: W, heights: h,
-      solid: [[21, 5, 28, 11], [45, 5, 55, 14], [68, 1, 76, 14], [123, 2, 134, 14], [135, -18, 138, 14], [139, ROOF, 180, ROOF + 1], [END, ROOF, 232, ROOF + 24], [218, ROOF - 6, 219, ROOF - 1]],
+      solid: [[21, 5, 28, 11], [45, 5, 55, 14], [68, 1, 76, 14], [123, 2, 134, 14], [135, -18, 138, 14], [139, ROOF, 180, ROOF + 1], [END, ROOF, CUES + 79, ROOF + 24], [218, ROOF - 6, 219, ROOF - 1]],
       s2checkpoints: [[46, 4], [70, 0], [125, 1], [195, ROOF - 1]],
       candles: C, tiles: {}, goldenCandle: { col: 60, row: 14 },
       moon: {
