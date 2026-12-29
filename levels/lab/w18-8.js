@@ -25,7 +25,7 @@
       id: 'moon', name: 'LAST SONG', cols: W, heights: h, solid: [], s2checkpoints: [], candles: [], tiles: {}, goldenCandle: { col: 50, row: -14 },
       moon: {
         party: true, ring: false, same: { cues: 1010, at: [-30, 7], len: 60 },
-        last: { deck: [-20, 190, 128], roof: [2930, 3330, -620], chase: 18, roof2: [4640, 5100, -800], sign: [130, 14], dark: 12, top: 15, last: 11, help: 9, can: can,
+        last: { deck: [-20, 190, 128], roof: [2930, 3330, -620], chase: 18, roof2: [4640, 5100, -800], sign: [130, 14], dark: 12, top: 15, last: 11, help: 9, sing: [3, 8, 11], can: can,
           moons: [
             { at: [300, 92], r: 50, n: 8, hue: 0, word: 'HEE HEE! THAT TICKLES!' },
             { at: [500, 30], r: 44, n: 8, line: 13, hue: 1, bye: 'SAME TIME NEXT YEAR?' },
