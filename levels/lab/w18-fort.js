@@ -14,7 +14,7 @@
   for (i = 0; i < 40; i++) { 
     lumps.push([0.24 + i * 0.4, 18, 1]);                                     /* round 1: one ball of fluff between the bits */
     lumps.push([0.2 + i * 0.4, 18, 2], [0.255 + i * 0.4, 18, 2]);            /* round 2: two close together */
-    gaps.push([0.235 + i * 0.4, 44, 3]);                                     /* round 3: a piece is out of the record */
+    gaps.push([0.235 + i * 0.4, 54, 3]);                                     /* round 3: a piece is out of the record */
   }
   for (i = 0; i < 160; i++) can.push([0.06 + i * 0.1, i % 2 ? 46 : 12], [0.075 + i * 0.1, i % 2 ? 54 : 12]);
   KinanLevels.register({
