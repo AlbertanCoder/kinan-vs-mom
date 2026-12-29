@@ -1,0 +1,23 @@
+# What is left: World Builder redesign and the racing story's faults
+Only for whoever works on it; the game loads nothing from here. One line per section; each has a file of its own. Read this, your section, and "Where it stands".
+Branch `claude/charming-davinci-nsjmwy`. Never push to main or another branch.
+
+| # | Section | Status | Commit |
+|---|---|---|---|
+| 1 | [Fresh eyes on the Builder](1-builder-fresh-eyes.md) | next | |
+| 2 | [Fresh eyes on the racing faults](2-racing-fresh-eyes.md) | to do | |
+| 3 | [Safari's engine and Firefox, the changed parts](3-engines.md) | to do | |
+| 4 | [Join, one full test, report](4-join-and-report.md) | waits until New Year's is live | |
+| 5 | [Later, parked](5-later.md) | not now | |
+
+## Where it stands (2026-12-29)
+- Live: build 132, `14595549` (racing story, Inspector 8.5). Next onto main: New Year's (branch new-years-eve, build 133). Ours takes the next free number after that.
+- Work so far: `d9d6cf14`. Builder front door + the seven racing faults. Chrome: the Builder, title, Last Lap and Kart tests pass, unit 514/514. Not yet: Firefox, Safari's engine, the whole suite.
+- What was built and why: docs/BUILDER.md "The front door", docs/THE-LAST-LAP.md last part.
+
+## Rules for every section
+- Quality first. Own strict grade of 8 from pictures, then the Inspector (never told our grade; an outside session; reported to Shad, not messaged). Under 8: find the ONE biggest cause. After 4 real tries: park and show.
+- His saved levels all open and play. Nothing open today is taken away. Weak phones lose show, never game. Own art, no emoji on buttons, no copied characters. Before chapter 4 nobody says who the Dust Devil is. The repository is public: no private facts, no secrets.
+- Never skip or weaken a test to get green. Scripts write to a file; read only failures and the last lines.
+- Tools: `PLAYWRIGHT_BROWSERS_PATH=/root/pwb KVM_PORT=<own port> npx playwright test <specs> --project=desktop-chromium --trace off` in `app/`. Unit: `npx vitest run`, types: `npx tsc --noEmit`. No `playwright install`.
+- Finish: update the table, commit (with the attribution lines the session gives), push.
