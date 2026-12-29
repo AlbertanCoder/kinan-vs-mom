@@ -106,7 +106,7 @@
   /* the picture under the lowest row, on tall screens */
   function below(y, h) {
     const g = B.ctx, M = cur(), A = air(); if (M.run.below && M.run.below(M, y, h)) return true; const ox = Math.round(B.camX), a0 = Math.floor(ox / T), a1 = Math.floor((ox + B.W) / T);
-    const k = g.createLinearGradient(0, y - 40, 0, y + Math.max(120, h)); k.addColorStop(0, A.sky[3]); k.addColorStop(1, A.sky[1]); g.fillStyle = k; g.fillRect(0, y, B.W, h);
+    const k = g.createLinearGradient(0, y, 0, y + Math.max(120, h)); k.addColorStop(0, A.sky[3] + '00'); k.addColorStop(Math.min(0.9, 90 / Math.max(120, h)), A.sky[3]); k.addColorStop(1, A.sky[1]); g.fillStyle = k; g.fillRect(0, y, B.W, h);
     for (let c = a0; c <= a1; c++) if (full(clamp(c, 0, B.L.w - 1), B.ROWS - 1)) for (let r = 0; r * T < h; r++) { let d = r + 1; for (let q = 0; q < 8 && full(clamp(c, 0, B.L.w - 1), B.ROWS - 1 - q); q++) d++; tileDraw(c, B.ROWS + r, c * T - ox, y + r * T, d, !full(c - 1, B.ROWS - 1), !full(c + 1, B.ROWS - 1), false); }
     return true;
   }
