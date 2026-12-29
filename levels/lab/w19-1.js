@@ -102,7 +102,7 @@
   function roadTick(M) {
     var B = F.B, P = B.P, S = M.s, easy = B.easy;
     ROADS.forEach(function (rd) { rd.p.forEach(function (p) {
-      p.t++; if (p.sq > 0) p.sq--; if (p.car) { p.car.x = p.x0 + p.dx; p.car.y = p.y0 + p.dy; p.tg.off = p.st !== 'on'; p.used = 0; } var on = p.st === 'on' && P.rideM === p.m && P.onGround && !P.dead, b = BIG[p.k];
+      p.t++; if (p.sq > 0) p.sq--; if (p.car) { p.car.x = p.x0 + p.dx; p.car.y = p.y0 + p.dy; p.tg.off = p.st !== 'on'; p.used = 0; if (p.st === 'on' && !P.dead && P.y + 18 > p.y0 + 6 && P.y < p.y0 + 114 && P.x + 10 > p.x0 - 25 && P.x < p.x0 + 25) { P.x = P.x + 5 < p.x0 ? p.x0 - 35 : p.x0 + 25; P.vx = 0; } }   /* one can't walk through a wardrobe */ var on = p.st === 'on' && P.rideM === p.m && P.onGround && !P.dead, b = BIG[p.k];
       if (p.jk && p.sp < 600) { p.sp++; if (p.sp === 17) { F.tone(2100, 0.25, 'triangle', 0.07, 2000); F.say(p.x0, p.y0 - 12, 'tink.', '#c79bff', 60, 11); F.soon(14); } }
       if (p.st === 'fall') {
         var u = p.t / 17; p.dy = -260 * (1 - u * u);
