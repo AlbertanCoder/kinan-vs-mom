@@ -889,6 +889,7 @@ html.fill .stage.smashmode~.keys,html.fill .stage.kartmode~.keys{font-size:15px}
 .spbar{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:6px max(10px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px));background:#0e102c}
 .spbar .km-btn{flex:0 0 auto;min-width:56px;min-height:48px;padding:0 10px;border:3px solid var(--ink);border-radius:0;background:var(--blk);color:#fff;font:700 18px/1 'Pixelify Sans',monospace;box-shadow:inset 0 3px 0 rgba(255,255,255,.2),inset 0 -5px 0 rgba(0,0,0,.26);cursor:pointer}
 .spbar .km-btn:disabled{opacity:.45}.spbar .km-btn:active{transform:translateY(2px)}.spbar .km-btn:focus-visible{outline:4px solid #fff3b0;outline-offset:2px}.spbar #spPlay{background:#d92e43;min-width:88px;letter-spacing:.06em}.spbar #spHome{background:#2a7fd0;font-size:15px}
+html.spfilm header.hud,html.spfilm #keys{visibility:hidden!important}html.spfilm:not(.sppress) #pad{opacity:0!important;pointer-events:none}#spSkip{z-index:30}
 #spCap{flex:1 1 0;min-width:0;margin:0;text-align:center;color:#fff;font:600 14px/1.25 var(--read,sans-serif)}#spCap b{display:block;font:700 clamp(14px,2.2vw,19px)/1.15 'Pixelify Sans',monospace;color:#ffe27a}#spCap span{color:#c9c4ea}
 @media (orientation:portrait) and (max-width:640px){.spbar{flex-wrap:wrap;justify-content:center}#spCap{order:-1;flex:1 0 100%}}
 /* the world map the same way (map/engine.js fit() sets html.mapfill): the map is the whole screen, the bar and the buttons lie on it */
@@ -16136,7 +16137,7 @@ let moonOn = false;
 function moonCore() {
   if (moonOn || !window.KV_MOON) return; moonOn = true;
   window.KV_MOON.join({ gold: () => { let it = items.find((c) => c.moon); if (!it && L && L.s2 && !L.s2.goldGot) { it = { x: 0, y: 999, w: 12, h: 12, kind: 'gold', rise: 0, got: false, moon: true }; items.push(it); } return it; }, closing: () => Story.closing(), hushAll: () => s2Hush(), glitchy: (c, x, y, s, o) => drawGlitchyCreature(c, x, y, s, o), kid: () => drawPlayer(), freeze: (n) => { hitStop = n; },
-    T, ROWS, part, dust, pop, SFX, AudioSys, haptic, hurt, solid, tileAt, isSlope, glowDisc, addCandle, shake: shakeIt, slopeH: slopeColH, sprite: (n) => SP[n] || BELT_SP[n], pets: () => pets.cats.concat(pets.dogs), flash: (c) => flashScreen(c),
+    T, ROWS, part, dust, pop, SFX, AudioSys, haptic, hurt, solid, tileAt, isSlope, glowDisc, addCandle, shake: shakeIt, slopeH: slopeColH, sprite: (n) => SP[n] || BELT_SP[n], pets: () => pets.cats.concat(pets.dogs), flash: (c) => flashScreen(c), filmOver: () => spFilmOver(),
     get W() { return W; }, get H() { return H; }, get VT() { return VT; }, get L() { return L; }, get P() { return P; }, get ctx() { return ctx; }, get items() { return items; }, get candles() { return candles; }, get seen() { return nearV.set ? [nearV.x * W, (nearV.x + nearV.w) * W] : [0, W]; }, get frame() { return frame; }, get camX() { return camX; }, get camY() { return camY; }, get input() { return input; }, get lite() { return !!progress.lite; }, get easy() { return progress.tough === 'easy'; }, line: () => (Story.cur ? String((Story.line(Story.cur.id) || [])[1] || '') : ''), confetti: (own) => { if (own) { el.toast.hidden = true; toastHold = 0; } for (let k = 0; k < 5; k++) sparks(P.x + (k - 2) * 46, P.y - 30 - (k % 2) * 30, 12, ['#f6c445', '#fff', '#ff6fae', '#6fc8ff']); }
   });
 }
@@ -28811,7 +28812,7 @@ function draw() {
    level, the camera and the rules know nothing of it (a transform on the canvas, so it costs nothing either) */
 const NEAR = 1.36, nearV = { L: null, f: 0, k: 1, s: 0.36, y: 0, set: '' };
 const nearNow = () => !!(L && P && VT && !kart && !smash && !builder && !morph && !puzzle && !L.explorer && L.levelId && !isXmas(L.levelId) && !isNye(L.levelId) && document.documentElement.classList.contains('uprightplay'));
-const nearWide = () => { if (boss !== 'off' || padFight() || pzNow() || el.stage.classList.contains('bosstalk')) return true; const C = ocOf(); return !!(C && P.x + P.w > C.x0 - 40 && P.x < C.x1 + 40) || !!(L.s2 && L.s2.bosses.some((B) => B.kind === 'chase' && B.state === 'run')); };
+const nearWide = () => { if (boss !== 'off' || document.documentElement.classList.contains('spfilm') || padFight() || pzNow() || el.stage.classList.contains('bosstalk')) return true; const C = ocOf(); return !!(C && P.x + P.w > C.x0 - 40 && P.x < C.x1 + 40) || !!(L.s2 && L.s2.bosses.some((B) => B.kind === 'chase' && B.state === 'run')); };
 function nearPut(t) {
   if (nearV.set === t) return; nearV.set = t;
   for (const c of el.stage.querySelectorAll(':scope > canvas')) { c.style.transformOrigin = t ? '0 0' : ''; c.style.transform = t; }
@@ -29090,7 +29091,7 @@ if (window.ResizeObserver) new ResizeObserver(() => fitPicture()).observe($('#st
 })();
 let curScreen = '';   /* 'title' while the title screen shows (THE MENU's way back) */
 function showScreen(html) {
-  if (spOn) spLeave(); owLeave();   /* any other screen replaces the world map (worldMapScreen opens it again after this) */
+  if (spOn) spLeave(); spSkipSync(''); owLeave();   /* any other screen replaces the world map (worldMapScreen opens it again after this) */
   running = false; fxIdle();
   curScreen = '';
   if (builder) { builder = null; applyAutoRun(); }
@@ -40344,6 +40345,7 @@ function spLoad(src, n) {
 }
 const spEngines = {};
 function spaceEngine(v) {
+  if (spVer !== v && L && L.s2 && L.s2.moon) running = false;   /* (a level that still runs belongs to the piece before: it stands still from here on) */
   if (spEngines[v]) { window.KV_MOON = spEngines[v]; spVer = v; return Promise.resolve(); }
   return spLoad('space/moon-' + v + '.js').then(() => { spEngines[v] = window.KV_MOON; spVer = v; moonOn = false; moonCore(); });
 }
@@ -40391,12 +40393,15 @@ function spGo(d) {
 }
 function spGoPlay() { if (!spView || !spView.ready || spView.walking || !menuEl.hidden) return; const n = spView.n, i = spView.at; const w = SPACE[n - SP_FIRST], id = w.l[i][0]; if (spState(n, i) === 'locked') { spNote(spLater(id) ? 'THIS ONE IS STILL BEING BUILT' : 'LOCKED: BEAT THE YELLOW DOT FIRST', 1800); return; }
   SFX.click(); spacePlay(i === 10 && spScene(w) || (i === 0 && w.start && !spWon(w.start) && !spLater(w.start) ? w.start : id)); }
-/* SKIP, over the film before a world's first level (playLevel calls this for every level: it is there only for that film) */
+/* SKIP, over the film before a world's first level (playLevel and showScreen call this: it is there only for that film). html.spfilm: no hearts, no buttons but SKIP, the whole picture;
+   html.sppress: the film waits for one press, so the buttons are back */
 function spSkipSync(id) {
-  const k = spKey(id), film = isSpace(id) && spWorld(k).start === k; let b = $('#spSkip'); if (!film) { if (b) b.remove(); return; }
+  const k = spKey(id), film = isSpace(id) && spWorld(k).start === k; let b = $('#spSkip'); document.documentElement.classList.toggle('spfilm', film); document.documentElement.classList.remove('sppress'); if (!film) { if (b) b.remove(); return; }
   if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'spSkip'; b.className = 'cutskip'; b.textContent = 'SKIP ▶▶'; el.stage.appendChild(b); }
-  b.onclick = () => { b.remove(); if (!L || L.levelId !== id || L.returned) return; L.returned = true; got = 0; running = false; Story.stop(); Music.stop(); el.toast.hidden = true; spaceReturn(id); };
+  b.onclick = spFilmOver;
 }
+/* the film is over, or he has seen enough of it: on to the first level (no victory lap) */
+function spFilmOver() { const id = L && L.levelId; if (!isSpace(id) || spWorld(id).start !== spKey(id) || L.returned || el.stage.hidden) return; L.returned = true; got = 0; running = false; Story.stop(); Music.stop(); el.toast.hidden = true; spSkipSync(''); spaceReturn(id); }
 function spLeave() { if (!spOn) return; spOn = false; if (spView) spView.show(false); spView = null; el.screen.classList.remove('spmode', 'owmode'); document.documentElement.classList.remove('mapfill'); }
 function spaceScreen(o) {
   o = o || {}; if (!spaceOpen()) { worldMapScreen(); return; } spTok++; progress.space = progress.space || {}; const first = !progress.space.seen; progress.space.seen = 1; save(); Story.stop();
@@ -53777,7 +53782,7 @@ window.__k11 = window.__k11DevOnly() ? {
   },
   paint: (tx, ty, t) => { if (L) L.g[(ty + (L.up | 0)) * L.w + tx] = t || 0; return tileAt(tx, ty); },
   /* the overworld map (docs/OVERWORLD-MAP.md): open it, read it, walk it */
-  space: { play: (id) => spacePlay(id), screen: (o) => spaceScreen(o), view: () => spView, on: () => spOn, state: spState, open: spaceOpen, list: () => SPACE.flatMap((w) => (w.start ? [w.start] : []).concat(w.l.map((q) => q[0]), w.turn || [])).filter((k) => !spLater(k)), later: () => SP_LATER.slice(), worlds: () => SPACE.map((w) => ({ w: w.w, name: w.name, start: w.start || null, turn: (w.turn || []).slice(), l: w.l.map((q) => q[0]) })), count: SP_COUNT, engine: () => spVer },   /* Worlds 16 to 20 */
+  space: { play: (id) => spacePlay(id), screen: (o) => spaceScreen(o), view: () => spView, on: () => spOn, state: spState, open: spaceOpen, list: () => SPACE.flatMap((w) => (w.start ? [w.start] : []).concat(w.l.map((q) => q[0]), w.turn || [])).filter((k) => !spLater(k)), later: (a) => { if (a) SP_LATER.splice(0, SP_LATER.length, ...a); return SP_LATER.slice(); }, worlds: () => SPACE.map((w) => ({ w: w.w, name: w.name, start: w.start || null, turn: (w.turn || []).slice(), l: w.l.map((q) => q[0]) })), count: SP_COUNT, engine: () => spVer },   /* Worlds 16 to 20 */
   worldMap: (o) => { worldMapScreen(o); return true; },   /* o: what a LEVEL CLEAR passes (beatLevel's result: its ending, notice ...) */
   mapState: () => (window.KINAN && window.KINAN.state ? window.KINAN.state() : { mounted: false }),
   mapGo: (dir) => { if (window.KINAN) window.KINAN.go(dir); return window.KINAN ? window.KINAN.state() : null; },
