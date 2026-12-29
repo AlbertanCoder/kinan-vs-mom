@@ -12,8 +12,8 @@ const at = (page: Page) => page.evaluate(() => { const e = document.activeElemen
 
 test('the shop asks once more, and forgets the question: after four seconds and when he leaves the page', async ({ page }) => {
   await boot(page); await page.locator('#navShop').click(); const card = page.locator('.shopcard:not(.own):visible').first(), id = await card.getAttribute('data-item'), it = page.locator(`[data-item="${id}"]`);
-  await it.click(); await expect(it).toContainText('again: buy'); await page.locator('#navPets').click(); await page.locator('#navShop').click(); await expect(it).not.toContainText('again: buy'); await it.click(); expect((await save(page)).owned).toEqual([]);
-  await expect(it).toContainText('again: buy'); await page.waitForTimeout(4400); await expect(it).not.toContainText('again: buy'); await it.click(); expect((await save(page)).wallet).toBe(482);
+  await it.click(); await expect(it).toContainText('Buy?'); await page.locator('#navPets').click(); await page.locator('#navShop').click(); await expect(it).not.toContainText('Buy?'); await it.click(); expect((await save(page)).owned).toEqual([]);
+  await expect(it).toContainText('Buy?'); await page.waitForTimeout(4400); await expect(it).not.toContainText('Buy?'); await it.click(); expect((await save(page)).wallet).toBe(482);
   await it.click(); await expect(it).toHaveClass(/own/); expect((await save(page)).wallet).toBeLessThan(482);   /* two presses, one after the other: his */
 });
 

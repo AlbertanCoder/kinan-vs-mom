@@ -1756,19 +1756,19 @@ html .screen .shopcard small{border-radius:999px!important}
 /* the shop: one shelf at a time, on one page; the pictures (--pic) take the room there is. And the pets the same */
 html .shoptabs{margin:0 0 12px}html .shoppart[hidden]{display:none}
 html{--pic:clamp(44px,calc(50vh - 240px),190px);--pet:clamp(44px,calc(50vh - 265px),170px)}
-html .shoptabs~.shopgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}html .shoptabs~.shopgrid[data-n="4"]{grid-template-columns:repeat(4,minmax(0,1fr))}
-html .screen .shoptabs~.shopgrid .shopcard{padding:clamp(8px,2vh,18px) 8px clamp(8px,2vh,16px);gap:clamp(3px,1vh,8px);align-content:center;border-radius:20px}html .screen .shoptabs~.shopgrid .shopcard img{height:var(--pic);width:auto}html .screen .shoptabs~.shopgrid .shopcard b{font-size:19px}html .screen .shoptabs~.shopgrid .shopcard small{font-size:17px;padding:2px 14px 3px}html .shoptabs~.shopgrid .shopico{font-size:calc(var(--pic) * .66);line-height:var(--pic);height:var(--pic)}
-html .screen .shoptabs~.shopgrid .shopcard.save::after{left:12%;width:76%;bottom:5px;height:4px;border-radius:2px}
-html.menus .screen .shoptabs~.eyebrow{margin:0 0 10px}html .shoptabs~.hatrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}html .screen .shoptabs~.hatrow .hatbtn{min-height:104px;font-size:16px;border-radius:18px;margin:0}html .shoptabs~.hatrow .hatbtn span:first-child{font-size:38px!important}
+html .tabsaway~.shopgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}html .tabsaway~.shopgrid[data-n="4"]{grid-template-columns:repeat(4,minmax(0,1fr))}
+html .screen .tabsaway~.shopgrid .shopcard{padding:clamp(8px,2vh,18px) 8px clamp(8px,2vh,16px);gap:clamp(3px,1vh,8px);align-content:center;border-radius:20px}html .screen .tabsaway~.shopgrid .shopcard img{height:var(--pic);width:auto}html .screen .tabsaway~.shopgrid .shopcard b{font-size:19px}html .screen .tabsaway~.shopgrid .shopcard small{font-size:17px;padding:2px 14px 3px}html .tabsaway~.shopgrid .shopico{font-size:calc(var(--pic) * .66);line-height:var(--pic);height:var(--pic)}
+html .screen .tabsaway~.shopgrid .shopcard.save::after{left:12%;width:76%;bottom:5px;height:4px;border-radius:2px}
+html.menus .screen .tabsaway~.eyebrow{margin:0 0 10px}html .tabsaway~.hatrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}html .screen .tabsaway~.hatrow .hatbtn{min-height:104px;font-size:16px;border-radius:18px;margin:0}html .tabsaway~.hatrow .hatbtn span:first-child{font-size:38px!important}
 html .screen .petcard{border-radius:20px}
 @media (min-height:501px) and (min-width:900px) and (orientation:landscape){html .screen .petgrid{gap:14px}html .screen .petcard{padding:clamp(8px,2vh,20px) 14px clamp(8px,2vh,18px);gap:clamp(3px,1vh,8px)}html .screen .petcard img{width:auto;height:var(--pet)}html .screen .petcard b{font-size:24px}html .screen .petcard span{font-size:18px}html .screen .petcard em{font-size:16px}}
-@media (orientation:portrait){html{--pic:min(13vh,190px)}html .shoptabs~.shopgrid,html .shoptabs~.shopgrid[data-n="4"]{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
-@media (orientation:portrait) and (max-width:640px){html .shoptabs.howtabs{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}html .shoptabs .bktab{grid-column:span 2}html .shoptabs .bktab:nth-child(n+4){grid-column:span 3}html .screen .shoptabs~.shopgrid .shopcard{padding:8px 4px 10px;gap:4px}html .screen .shoptabs~.shopgrid .shopcard b{font-size:16px}html .screen .shoptabs~.shopgrid .shopcard small{font-size:15px}html .shoptabs~.hatrow{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}html .screen .shoptabs~.hatrow .hatbtn{min-height:76px;font-size:13.5px}html .shoptabs~.hatrow .hatbtn span:first-child{font-size:26px!important}}
-@media (orientation:portrait) and (max-height:820px){html{--pic:clamp(48px,calc(50vh - 218px),130px)}html .shoptabs{margin:0 0 8px}html .shoptabs .bktab{min-height:42px}html .shoptabs~.shopgrid,html .shoptabs~.shopgrid[data-n="4"]{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}html .screen .shoptabs~.shopgrid .shopcard{padding:7px 3px 8px;gap:2px;border-radius:16px;align-content:start}html .screen .shoptabs~.shopgrid .shopcard img{max-width:92%;object-fit:contain}html .screen .shoptabs~.shopgrid .shopcard b{font-size:13px}html .screen .shoptabs~.shopgrid .shopcard small{font-size:12.5px;padding:1px 9px 2px}}
+@media (orientation:portrait){html{--pic:min(13vh,190px)}html .tabsaway~.shopgrid,html .tabsaway~.shopgrid[data-n="4"]{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+@media (orientation:portrait) and (max-width:640px){html .shoptabs.howtabs{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}html .shoptabs .bktab{grid-column:span 2}html .shoptabs .bktab:nth-child(n+4){grid-column:span 3}html .screen .tabsaway~.shopgrid .shopcard{padding:8px 4px 10px;gap:4px}html .screen .tabsaway~.shopgrid .shopcard b{font-size:16px}html .screen .tabsaway~.shopgrid .shopcard small{font-size:15px}html .tabsaway~.hatrow{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}html .screen .tabsaway~.hatrow .hatbtn{min-height:76px;font-size:13.5px}html .tabsaway~.hatrow .hatbtn span:first-child{font-size:26px!important}}
+@media (orientation:portrait) and (max-height:820px){html{--pic:clamp(48px,calc(50vh - 218px),130px)}html .shoptabs{margin:0 0 8px}html .shoptabs .bktab{min-height:42px}html .tabsaway~.shopgrid,html .tabsaway~.shopgrid[data-n="4"]{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}html .screen .tabsaway~.shopgrid .shopcard{padding:7px 3px 8px;gap:2px;border-radius:16px;align-content:start}html .screen .tabsaway~.shopgrid .shopcard img{max-width:92%;object-fit:contain}html .screen .tabsaway~.shopgrid .shopcard b{font-size:13px}html .screen .tabsaway~.shopgrid .shopcard small{font-size:12.5px;padding:1px 9px 2px}}
 @media (orientation:portrait) and (max-height:640px){html .screen .petgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}html .screen .petcard{padding:7px 3px 8px;gap:2px;border-radius:16px}html .screen .petcard img{width:44px}html .screen .petcard b{font-size:14px}html .screen .petcard span{font-size:12px;line-height:1.2}html .screen .petcard em{font-size:11px}}
 @media (orientation:landscape) and (max-height:500px){html{--pic:clamp(44px,min(calc(100vh - 232px),13vw),128px);--pet:clamp(40px,min(24vh,calc(14vw - 36px)),92px)}
 html.navon.navtab .screen .scrhead:has(#petsBack,#petsBack),html.navon.navtab .screen .scrhead:has(#petsBack)+.tiny:empty{display:none}html.navon.navtab .screen.pages>.scrhead:has(#petsBack)~.scrfoot{top:auto;bottom:4px}
-html .shoptabs{margin:0 0 8px}html .shoptabs.howtabs{grid-template-columns:repeat(5,minmax(0,1fr))}html .shoptabs .bktab{min-height:42px;font-size:clamp(12.5px,1.9vw,16px)}html .shoptabs~.shopgrid{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}html .shoptabs~.shopgrid[data-n="5"]{grid-template-columns:repeat(5,minmax(0,1fr))}html .screen .shoptabs~.shopgrid .shopcard{padding:8px 3px 9px;gap:3px}html .screen .shoptabs~.shopgrid .shopcard img{max-width:94%;object-fit:contain}html .screen .shoptabs~.shopgrid .shopcard b{font-size:clamp(12.5px,1.75vw,15px)}html .screen .shoptabs~.shopgrid .shopcard small{font-size:clamp(12.5px,1.7vw,14px);padding:1px 10px 2px}html .shoptabs~.hatrow{grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}html .screen .shoptabs~.hatrow .hatbtn{min-height:62px;font-size:clamp(12px,1.6vw,13px)}html .shoptabs~.hatrow .hatbtn span:first-child{font-size:22px!important}
+html .shoptabs{margin:0 0 8px}html .shoptabs.howtabs{grid-template-columns:repeat(5,minmax(0,1fr))}html .shoptabs .bktab{min-height:42px;font-size:clamp(12.5px,1.9vw,16px)}html .tabsaway~.shopgrid{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}html .tabsaway~.shopgrid[data-n="5"]{grid-template-columns:repeat(5,minmax(0,1fr))}html .screen .tabsaway~.shopgrid .shopcard{padding:8px 3px 9px;gap:3px}html .screen .tabsaway~.shopgrid .shopcard img{max-width:94%;object-fit:contain}html .screen .tabsaway~.shopgrid .shopcard b{font-size:clamp(12.5px,1.75vw,15px)}html .screen .tabsaway~.shopgrid .shopcard small{font-size:clamp(12.5px,1.7vw,14px);padding:1px 10px 2px}html .tabsaway~.hatrow{grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}html .screen .tabsaway~.hatrow .hatbtn{min-height:62px;font-size:clamp(12px,1.6vw,13px)}html .tabsaway~.hatrow .hatbtn span:first-child{font-size:22px!important}
 html .scrc .petgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}html .screen .petcard{display:grid;grid-template-columns:var(--pet) minmax(0,1fr);gap:2px 10px;align-content:center;align-items:center;justify-items:start;text-align:left;padding:7px 10px;min-height:0}html .screen .petcard img{grid-row:1/span 4;width:var(--pet);max-width:none;height:auto}html .screen .petcard>:not(img){grid-column:2}html .screen .petcard b{font-size:clamp(14px,2.2vw,19px)}html .screen .petcard span{font-size:clamp(12px,1.75vw,15px);line-height:1.2}html .screen .petcard em{font-size:clamp(11px,1.5vw,13px)}}
 html .roombox{border:0;border-radius:18px}html .roombar{border:0;border-radius:18px;background:rgba(9,11,32,.55);box-shadow:none}html .rbw b{font:700 18px/1.15 var(--read)}
 html .menu .jworld{border-radius:16px;--c:rgba(9,11,32,.55)}
@@ -1831,8 +1831,8 @@ html.navaway .scrright .wallet{display:flex!important}html.navaway .roomgo{min-h
 html.navon .screen>.toast,html.navon .menutoast,html.navon .toast{top:auto!important;bottom:calc(22px + var(--sb))!important}@media (orientation:portrait) and (max-width:640px){html.navon:not(.navaway) .toast{bottom:calc(84px + var(--sb))!important}}
 /* emoji as drawings; the hats of his locker; the trails */
 .ep{display:inline-block;width:20px;height:20px;margin:-3px 1px -4px;font-size:0;font-style:normal;background:center/contain no-repeat;image-rendering:pixelated;vertical-align:middle}.btn>.ep:first-child,.mitem>.ep:first-child{margin-right:3px}small .ep,.tiny .ep,.pn .ep,.pickbtn .ep{width:16px;height:16px;margin:-2px 1px -3px}
-html .shopico .uipic{width:auto;height:calc(var(--pic) * .72);image-rendering:pixelated}html .shoptabs~.shopgrid .shopico{display:grid;place-items:center}
-html .screen .hatbtn img{height:clamp(96px,17vh,140px);width:auto;margin-top:-10px}html .screen .hatbtn small{display:block;font:600 13px/1.2 var(--read);color:#b9bfe8;margin-top:2px}html .screen .shoptabs~.hatrow .hatbtn span:first-child{font-size:inherit!important}html .screen .hatbtn:disabled{opacity:1;background:rgba(255,255,255,.05);color:#b9bfe8}html .screen .hatbtn:disabled img{opacity:.55}
+html .shopico .uipic{width:auto;height:calc(var(--pic) * .72);image-rendering:pixelated}html .tabsaway~.shopgrid .shopico{display:grid;place-items:center}
+html .screen .hatbtn img{height:clamp(96px,17vh,140px);width:auto;margin-top:-10px}html .screen .hatbtn small{display:block;font:600 13px/1.2 var(--read);color:#b9bfe8;margin-top:2px}html .screen .tabsaway~.hatrow .hatbtn span:first-child{font-size:inherit!important}html .screen .hatbtn:disabled{opacity:1;background:rgba(255,255,255,.05);color:#b9bfe8}html .screen .hatbtn:disabled img{opacity:.55}
 @media (max-height:500px),(max-width:640px){html .screen .hatbtn img{height:92px;margin-top:-14px}}
 /* a switch looks like a switch (a lit candle for "on" was guessed by nobody) */
 html .mtoggle.mtoggle::after{width:44px;height:26px;margin:0 0 0 auto;border-radius:999px;background:radial-gradient(circle at 13px 50%,#fff 0 9px,rgba(255,255,255,0) 9.7px),rgba(255,255,255,.2);image-rendering:auto}html .mtoggle.mtoggle[aria-pressed=true]::after{background:radial-gradient(circle at 31px 50%,#fff 0 9px,rgba(255,255,255,0) 9.7px),#2fb36b}
@@ -1853,7 +1853,7 @@ html .portraitgate .rotatego{width:100%;min-height:54px;margin:0;border:0;border
 .portraitphone i{display:block;width:64px;height:112px;border-radius:12px;background:#0d1030;box-shadow:inset 0 0 0 5px #f4f1e8;animation:turnphone 2.6s ease-in-out infinite}.portraitphone i::after{content:'';position:absolute;inset:16px 12px;border-radius:3px;background:linear-gradient(#6fc8ff 62%,#5fae4a 62%)}.portraitphone{position:relative;height:116px;display:grid;place-items:center}.portraitphone i{position:relative}@keyframes turnphone{0%,25%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}@media (prefers-reduced-motion:reduce){.portraitphone i{animation:none;transform:rotate(-90deg)}}
 html.navaway .scrright{display:flex;align-items:center;gap:8px}html.navaway .scrright .wallet{gap:6px}@media (max-width:640px){html.navaway .scrhead h1.title .t2{font-size:clamp(17px,5.4vw,24px);white-space:nowrap}}
 @media (max-width:420px){html.navaway .scrhead h1.title .t2{font-size:clamp(14px,4.4vw,19px)}}@media (orientation:portrait) and (max-width:599px){html .app:has(.stage:not([hidden]):not(.smashmode):not(.kartmode)) .hud #petStat{display:none}}
-@media (orientation:portrait) and (max-height:700px){html .screen .hatbtn img{height:64px;margin-top:-8px}html .screen .shoptabs~.hatrow .hatbtn{min-height:0;padding:6px 4px 8px;gap:0}}
+@media (orientation:portrait) and (max-height:700px){html .screen .hatbtn img{height:64px;margin-top:-8px}html .screen .tabsaway~.hatrow .hatbtn{min-height:0;padding:6px 4px 8px;gap:0}}
 .toast.menutoast{z-index:140}
 @media (min-width:641px) and (min-height:600px){html:not(.navon) .menubox:has(#menuMain:not([hidden])){height:auto}html:not(.navon) .menuwrap{height:min(max(620px,68vh),760px,100%);max-height:100%;justify-content:flex-start}html:not(.navon) .menubox{max-height:100%}html:not(.navon) .menubox:not(:has(#menuMain:not([hidden]))){height:100%}html:not(.navon) #menuMain{gap:14px}html:not(.navon) #menuMain .mbig{flex:none;height:clamp(230px,34vh,300px)}html:not(.navon) #menuMain>*{margin-top:0;margin-bottom:0}}
 html .menu .arow.check{display:flex;align-items:center;gap:12px;min-height:44px}html .menu .arow.check input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;order:2;width:44px;height:26px;margin:0 0 0 auto;border:0;border-radius:999px;cursor:pointer;background:radial-gradient(circle at 13px 50%,#fff 0 9px,rgba(255,255,255,0) 9.7px),rgba(255,255,255,.2);image-rendering:auto}html .menu .arow.check input[type=checkbox]:checked{background:radial-gradient(circle at 31px 50%,#fff 0 9px,rgba(255,255,255,0) 9.7px),#2fb36b}@media (max-width:900px){html .menu .arow.check input[type=checkbox]{width:36px;height:22px;background:radial-gradient(circle at 11px 50%,#fff 0 7.5px,rgba(255,255,255,0) 8.2px),rgba(255,255,255,.2)}html .menu .arow.check input[type=checkbox]:checked{background:radial-gradient(circle at 25px 50%,#fff 0 7.5px,rgba(255,255,255,0) 8.2px),#2fb36b}}
@@ -2081,7 +2081,7 @@ html:not(.navon) .menu #roomBtn{--c:#9a4c1a}html:not(.navon) .menu .mbig .mitem.
 :root:root .mtoggle.mtoggle[aria-pressed=true]::after,:root:root .menu .arow.check input[type=checkbox]:checked{background:linear-gradient(#fff,#fff) 36px 4px/24px 24px no-repeat,#35c06d}
 /* ---- the shop, the pets, the hats: cards ---- */
 :root:root .screen :is(.shopcard,.hatbtn,.petcard,.pickbtn){--f:var(--card)}
-:root:root .screen .shoptabs~.shopgrid{gap:calc(var(--p)*4.5)!important;padding:var(--p)}
+:root:root .screen .tabsaway~.shopgrid{gap:calc(var(--p)*4.5)!important;padding:var(--p)}
 :root:root .screen :is(.shopcard,.petcard,.hatbtn) b,:root:root .screen .hatbtn span{font-family:var(--display);font-weight:700}
 :root:root .screen .shopcard small{border-radius:0!important;background:none!important;color:#ffe08a;font:700 19px/1 var(--display)!important;padding:0!important}:root:root .screen .shopcard.save small{color:#fff;opacity:.78}:root:root .screen .shopcard.save::after{display:none}
 :root:root .screen :is(.petcard,.hatbtn):is(.locked,:disabled){--f:var(--deck);background:var(--deck)}
@@ -2122,9 +2122,9 @@ html:not(.navon) .menu #roomBtn{--c:#9a4c1a}html:not(.navon) .menu .mbig .mitem.
 :root:root .menu .setgrp>:is(.toughrow,.lookrow,.mitem,.arow){min-height:64px;padding-inline:14px;font-size:19px}
 :root:root :is(.mtitle,.scrhead h1.title .t2,.mhead>.mtitle){font-size:29px}}
 @media (orientation:landscape) and (max-height:500px){:root:root .screen.named .scrhead :is(#kPrev,#kNext,.whs){display:none}:root:root .screen .ptabs .btn.ptab{padding:0 10px 3px;font-size:16px}:root:root .screen .ptabs{gap:8px;margin:0}:root:root .screen .pickbtn>b{font-size:17px}
-:root:root .screen .shoptabs~.shopgrid[data-n="7"]{grid-template-columns:repeat(7,minmax(0,1fr));gap:10px!important}}
-@media (orientation:landscape) and (min-height:501px){:root:root .screen .shoptabs~.shopgrid[data-n="7"]{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media (orientation:portrait) and (max-width:640px){:root:root .shoptabs{justify-content:flex-start;gap:8px 10px}:root:root .screen .shoptabs~.shopgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px!important}}
+:root:root .screen .tabsaway~.shopgrid[data-n="7"]{grid-template-columns:repeat(7,minmax(0,1fr));gap:10px!important}}
+@media (orientation:landscape) and (min-height:501px){:root:root .screen .tabsaway~.shopgrid[data-n="7"]{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (orientation:portrait) and (max-width:640px){:root:root .shoptabs{justify-content:flex-start;gap:8px 10px}:root:root .screen .tabsaway~.shopgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px!important}}
 :root:root:not(.navon):has(.menu:not([hidden])) .hud .menubtn{visibility:hidden}
 @media (min-width:641px) and (min-height:501px){:root:root .screen.named>.scrfoot{width:100%;max-width:none}}
 /* ---- the fourth step (2026-12-28, Shad: "looks like AI made it quickly"): every page lies over a picture of its own place, out of focus (home/*-back.webp, tools/keyart), and one thing at a time stands on it, large ---- */
@@ -2202,10 +2202,10 @@ html:not(.navon) .menu #roomBtn{--c:#9a4c1a}html:not(.navon) .menu .mbig .mitem.
 /* the words that come and go on a menu page: a wooden sign of blocks, over the title and never over a price */
 :root:root.menus .toast.menutoast{top:max(12px,env(safe-area-inset-top));border:0;border-radius:0;background:var(--cream);color:var(--ink2);box-shadow:var(--edge4),inset 0 calc(var(--p)*-1.4) #dcb981;padding:9px 18px 13px;font:700 clamp(17px,2.4vw,21px)/1.2 var(--display)}:root:root.menus .toast.menutoast b{color:#a3470f}
 /* his own hats: as big as in the shop, and what is still locked can be seen */
-:root:root .screen .shoptabs~section .hatrow,:root:root .screen .shoptabs~.hatrow{grid-template-columns:repeat(5,minmax(0,1fr));gap:calc(var(--p)*4.5);max-width:1600px;margin-inline:0;padding:var(--p);width:100%;box-sizing:border-box}
+:root:root .screen .tabsaway~section .hatrow,:root:root .screen .tabsaway~.hatrow{grid-template-columns:repeat(5,minmax(0,1fr));gap:calc(var(--p)*4.5);max-width:1600px;margin-inline:0;padding:var(--p);width:100%;box-sizing:border-box}
 :root:root .screen .hatrow .hatbtn.hatbtn{min-height:clamp(140px,31vh,300px);padding:10px 6px 16px;gap:6px}:root:root .screen .hatrow .hatbtn.hatbtn img{height:clamp(76px,18vh,180px);margin-top:0;object-fit:contain}:root:root .screen .hatrow .hatbtn.hatbtn span{font-size:clamp(16px,2.6vh,22px)}:root:root .screen .hatrow .hatbtn.hatbtn small{font-size:clamp(14px,2vh,16px);color:#f0d9f6}
 :root:root .screen .hatrow .hatbtn:disabled{background:rgba(22,8,40,.62)}:root:root .screen .hatrow .hatbtn:disabled img{opacity:1;filter:brightness(0) invert(1) opacity(.3)}
-@media (orientation:portrait) and (max-width:640px){:root:root .screen .shoptabs~section .hatrow,:root:root .screen .shoptabs~.hatrow{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}}
+@media (orientation:portrait) and (max-width:640px){:root:root .screen .tabsaway~section .hatrow,:root:root .screen .tabsaway~.hatrow{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}}
 /* playing online: two big signs under the title */
 :root:root .screen:not(.homescr) .rooms{width:min(1000px,100%);margin-inline:0;gap:calc(var(--p)*5);padding:var(--p);box-sizing:border-box}:root:root .screen .roomcard.roomcard{border-radius:0;background:rgba(10,14,48,.5);padding:20px 16px 22px}:root:root .screen .roomcard>b{font:700 clamp(22px,3vh,30px)/1.1 var(--display)}:root:root .screen .roomcard .codein{border-radius:0}
 @media (min-height:501px){:root:root .screen .roomcard .uipic{width:84px;height:84px}:root:root .screen .roomcard .btn{min-height:60px;font-size:22px}}
@@ -2237,15 +2237,15 @@ html:not(.navon) .menu #roomBtn{--c:#9a4c1a}html:not(.navon) .menu .mbig .mitem.
 @media (orientation:landscape) and (max-height:380px){:root:root .menu #padHint{display:none}:root:root .menu .setgrp{--rowh:clamp(38px,calc((100svh - 178px)/4),50px)}:root:root .menu .settabs{margin-bottom:6px}:root:root .menu .setgrp .arow:has(#volNarr)>span{font-size:13px;line-height:1.05}}
 @media (orientation:portrait) and (max-width:379px){:root:root .menu .setgrp{--rowh:clamp(40px,calc((100svh - 214px)/8.4),60px)}}
 /* his hats: up to ten of them, on one page where there is room */
-:root:root .screen .shoptabs~section .eyebrow,:root:root .screen .shoptabs~.eyebrow{white-space:nowrap;font-size:clamp(14px,2.2vw,20px)}
+:root:root .screen .tabsaway~section .eyebrow,:root:root .screen .tabsaway~.eyebrow{white-space:nowrap;font-size:clamp(14px,2.2vw,20px)}
 @media (orientation:landscape){:root:root .screen .hatrow:has(>:nth-child(6)) .hatbtn.hatbtn{min-height:clamp(84px,calc((100svh - 290px)/2 - 10px),300px)}:root:root .screen .hatrow:has(>:nth-child(6)) .hatbtn.hatbtn img{height:clamp(40px,12vh,130px)}}
-@media (orientation:landscape) and (max-height:500px){:root:root .screen .hatrow:has(>:nth-child(6)){gap:10px 12px}:root:root .screen .hatrow:has(>:nth-child(6)) .hatbtn.hatbtn{min-height:calc((100svh - 156px)/2 - 9px);padding:4px 4px 9px;gap:1px}:root:root .screen .hatrow:has(>:nth-child(6)) .hatbtn.hatbtn span{font-size:15px;line-height:1}:root:root .screen .hatrow:has(>:nth-child(6)) .hatbtn.hatbtn small{font-size:13px;line-height:1.05}:root:root .screen .shoptabs~section .eyebrow{margin:0 0 5px}}
-@media (orientation:portrait) and (max-width:640px){:root:root .screen .hatrow .hatbtn.hatbtn{min-height:clamp(104px,calc((100svh - 316px)/2),150px);padding:6px 4px 12px;gap:3px}:root:root .screen .hatrow .hatbtn.hatbtn img{height:clamp(46px,10svh,84px)}:root:root .screen .shoptabs~section .eyebrow{margin:0 0 6px;font-size:min(16px,4.3vw)}}
+@media (orientation:landscape) and (max-height:500px){:root:root .screen .hatrow:has(>:nth-child(6)){gap:10px 12px}:root:root .screen .hatrow:has(>:nth-child(6)) .hatbtn.hatbtn{min-height:calc((100svh - 156px)/2 - 9px);padding:4px 4px 9px;gap:1px}:root:root .screen .hatrow:has(>:nth-child(6)) .hatbtn.hatbtn span{font-size:15px;line-height:1}:root:root .screen .hatrow:has(>:nth-child(6)) .hatbtn.hatbtn small{font-size:13px;line-height:1.05}:root:root .screen .tabsaway~section .eyebrow{margin:0 0 5px}}
+@media (orientation:portrait) and (max-width:640px){:root:root .screen .hatrow .hatbtn.hatbtn{min-height:clamp(104px,calc((100svh - 316px)/2),150px);padding:6px 4px 12px;gap:3px}:root:root .screen .hatrow .hatbtn.hatbtn img{height:clamp(46px,10svh,84px)}:root:root .screen .tabsaway~section .eyebrow{margin:0 0 6px;font-size:min(16px,4.3vw)}}
 @media (orientation:landscape) and (max-width:620px){:root:root .shoptabs{flex-wrap:nowrap;gap:2px}:root:root .screen:not(.owmode) .shoptabs .bktab.bktab{padding:0 9px 3px;font-size:15px}}
 @media (orientation:portrait) and (max-width:350px){:root:root .homescr .hacts .hbtn{min-width:0;padding-inline:14px;font-size:20px}:root:root .homescr .hacts .hplay.hplay{min-width:0;padding-inline:16px;font-size:24px}:root:root .homescr .hacts{width:calc(100vw - 36px)}}
-@media (orientation:portrait) and (max-width:640px){:root:root .screen .shoptabs~section .eyebrow,:root:root .screen .shoptabs~.eyebrow{font-size:min(15.5px,3.95vw);overflow:hidden}}
-@media (orientation:landscape) and (max-height:350px){:root:root .screen .hatrow:has(>:nth-child(6)) .hatbtn.hatbtn{min-height:0;padding:3px 2px 8px;gap:0}:root:root .screen .hatrow:has(>:nth-child(6)) .hatbtn.hatbtn img{height:32px}:root:root .screen .hatrow:has(>:nth-child(6)) .hatbtn.hatbtn small{font-size:12px;white-space:nowrap}:root:root .screen .hatrow:has(>:nth-child(6)) .hatbtn.hatbtn span{font-size:13.5px}:root:root .screen .shoptabs.shoptabs{margin-bottom:2px}:root:root .screen .shoptabs~section .eyebrow{font-size:13px;margin:0 0 2px}:root:root .screen .hatrow.hatrow:has(>:nth-child(6)){gap:6px 9px}}
-@media (orientation:portrait) and (max-width:379px){:root:root .screen .shoptabs~section .eyebrow,:root:root .screen .shoptabs~.eyebrow{font-size:3.45vw}:root:root .screen .hatrow.hatrow{grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:8px 6px}}
+@media (orientation:portrait) and (max-width:640px){:root:root .screen .tabsaway~section .eyebrow,:root:root .screen .tabsaway~.eyebrow{font-size:min(15.5px,3.95vw);overflow:hidden}}
+@media (orientation:landscape) and (max-height:350px){:root:root .screen .hatrow:has(>:nth-child(6)) .hatbtn.hatbtn{min-height:0;padding:3px 2px 8px;gap:0}:root:root .screen .hatrow:has(>:nth-child(6)) .hatbtn.hatbtn img{height:32px}:root:root .screen .hatrow:has(>:nth-child(6)) .hatbtn.hatbtn small{font-size:12px;white-space:nowrap}:root:root .screen .hatrow:has(>:nth-child(6)) .hatbtn.hatbtn span{font-size:13.5px}:root:root .screen .shoptabs.shoptabs{margin-bottom:2px}:root:root .screen .tabsaway~section .eyebrow{font-size:13px;margin:0 0 2px}:root:root .screen .hatrow.hatrow:has(>:nth-child(6)){gap:6px 9px}}
+@media (orientation:portrait) and (max-width:379px){:root:root .screen .tabsaway~section .eyebrow,:root:root .screen .tabsaway~.eyebrow{font-size:3.45vw}:root:root .screen .hatrow.hatrow{grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:8px 6px}}
 :root:root .screen .smrules.nocpu .opt:has([data-level]){display:none!important}
 :root:root :is(.menu,.screen) :is(.btn,.mitem).sure.sure{--f:#d5303f;background:#d5303f;color:#fff}
 /* the Moves page in the drawn kit: cards with edges, bars of squares, its tabs clear of the cross */
@@ -2263,7 +2263,7 @@ html:not(.navon) .menu #roomBtn{--c:#9a4c1a}html:not(.navon) .menu .mbig .mitem.
 @media (orientation:portrait) and (max-width:640px) and (min-height:760px){:root:root .screen .sheets .arenarow.pics:has(>:nth-child(13)){gap:9px 11px!important}:root:root .screen .sheets .arenarow.pics:has(>:nth-child(13)) .picbtn.picbtn{height:clamp(76px,calc((100svh - 318px - var(--sb))/6 - 9px),130px)}:root:root .screen .sheets .arenarow.pics:has(>:nth-child(13)) .pn{font-size:12.5px;line-height:1.05;padding:2px 5px 4px}}
 @media (max-width:560px){:root:root .menu #menuMoves .mvtabs{margin:0 52px 0 0;gap:2px}:root:root .menu #menuMoves .mvtabs .btn.btn{padding:0 7px 3px;font-size:16.5px}:root:root .menu #menuMoves .mvlist li{min-height:62px}}
 @media (min-width:700px) and (min-height:600px){:root:root .menu #menuMoves .mvstars.pstats{display:grid;grid-template-columns:repeat(4,auto minmax(50px,96px));justify-content:center;align-items:center;gap:0 9px;font-size:16px}:root:root .menu #menuMoves #movesBody{gap:clamp(12px,2.3vh,26px);justify-content:start}:root:root .menu #menuMoves .mvlist{gap:14px;grid-auto-rows:1fr}:root:root .menu #menuMoves .mvlist li{min-height:clamp(66px,9.6vh,132px);padding:8px 16px;gap:18px}:root:root .menu #menuMoves .mvlist b{font-size:22px;margin-bottom:4px}:root:root .menu #menuMoves .mvlist span{font-size:17px}:root:root .menu #menuMoves .mvpic{min-height:92px;font-size:19px}:root:root .menu #menuMoves #movesTry{min-height:58px;padding:4px 34px 11px;font-size:23px}}
-@media (orientation:landscape) and (max-height:500px) and (min-height:351px){:root:root .screen .hatrow:has(>:nth-child(6)) .hatbtn.hatbtn{min-height:calc((100svh - 184px)/2 - 9px);padding:3px 3px 8px;gap:0}:root:root .screen .hatrow:has(>:nth-child(6)) .hatbtn.hatbtn img{height:clamp(36px,11.5vh,54px)}:root:root .screen .shoptabs.shoptabs{margin-bottom:4px}:root:root .screen .shoptabs~section .eyebrow{font-size:16px;line-height:1.1;margin:0 0 3px}}
+@media (orientation:landscape) and (max-height:500px) and (min-height:351px){:root:root .screen .hatrow:has(>:nth-child(6)) .hatbtn.hatbtn{min-height:calc((100svh - 184px)/2 - 9px);padding:3px 3px 8px;gap:0}:root:root .screen .hatrow:has(>:nth-child(6)) .hatbtn.hatbtn img{height:clamp(36px,11.5vh,54px)}:root:root .screen .shoptabs.shoptabs{margin-bottom:4px}:root:root .screen .tabsaway~section .eyebrow{font-size:16px;line-height:1.1;margin:0 0 3px}}
 @media (min-width:700px) and (min-height:1000px){:root:root .menu #menuMoves .mvlist li{min-height:150px}:root:root .menu #menuMoves .mvlist b{font-size:26px}:root:root .menu #menuMoves .mvlist span{font-size:20px}:root:root .menu #menuMoves .mvpic{min-height:130px;font-size:23px}:root:root .menu #menuMoves .mvpic img{height:84px;max-height:none;width:auto}}
 /* the map: the title is drawn on the picture; on the right his candles, what he saves for, MENU */
 html.mapfill:not(.mapbare) .hud.hud:has(~.screen.owmode:not([hidden]):not(.spmode)){background:none!important;border:0!important;box-shadow:none!important;pointer-events:none}
@@ -2277,10 +2277,10 @@ html.mapfill .hud.hud:has(~.screen.owmode:not([hidden]):not(.spmode)) .stat.next
 @media (min-width:1000px) and (min-height:600px){html.mapfill .hud.hud:has(~.screen.owmode:not([hidden]):not(.spmode)) .hud-r{gap:16px}html.mapfill .hud.hud:has(~.screen.owmode:not([hidden]):not(.spmode)) #menuBtn{min-height:52px;padding:2px 20px 7px;font-size:21px}html.mapfill:not(.mapbare):not(.mapowncount) .hud.hud:has(~.screen.owmode:not([hidden]):not(.spmode)) #cnt.stat{min-height:50px;font-size:24px;padding-inline:16px}html.mapfill .hud.hud:has(~.screen.owmode:not([hidden]):not(.spmode)) .stat.nextup.nextup:not([hidden]){min-height:50px;font-size:20px;padding:8px 17px 12px}:root:root #owHost .km-btn.km-btn{font-size:20px}:root:root #owHost .km-btn.km-play{font-size:25px;min-width:142px}}
 /* ---- the fifth blind review (8.3), 2026-12-28 ---- */
 /* the shop held upright: a whole shelf on one page, so its tabs never leave */
-@media (orientation:portrait){:root:root .screen .shoptabs~.shopgrid.shopgrid{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:var(--shr);--shr:clamp(150px,calc((100svh - 330px - var(--sb,0px))/3 - 12px),300px)}:root:root .screen .shoptabs~.shopgrid.shopgrid[data-n="4"]{grid-template-columns:repeat(2,minmax(0,1fr))}:root:root .screen .shoptabs~.shopgrid .shopcard.shopcard{min-height:0;height:100%;align-content:center;grid-template-rows:minmax(0,1fr) auto auto}:root:root .screen .shoptabs~.shopgrid .shopcard.shopcard img,:root:root .screen .shoptabs~.shopgrid .shopcard .shopico{height:min(var(--pic),calc(var(--shr) - 74px));align-self:center;max-height:none}}
-@media (orientation:portrait) and (max-width:640px) and (max-height:760px){:root:root .screen .shoptabs~.shopgrid.shopgrid,:root:root .screen .shoptabs~.shopgrid.shopgrid[data-n="4"]{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px!important;--shr:clamp(112px,calc((100svh - 326px)/2 - 10px),190px)}:root:root .screen .shoptabs~.shopgrid .shopcard.shopcard{padding:5px 2px 9px}:root:root .screen .shoptabs~.shopgrid .shopcard b{font-size:14px;line-height:1.02}:root:root .screen .shoptabs~.shopgrid .shopcard small{font-size:15px!important}}
+@media (orientation:portrait){:root:root .screen .tabsaway~.shopgrid.shopgrid{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:var(--shr);--shr:clamp(150px,calc((100svh - 330px - var(--sb,0px))/3 - 12px),300px)}:root:root .screen .tabsaway~.shopgrid.shopgrid[data-n="4"]{grid-template-columns:repeat(2,minmax(0,1fr))}:root:root .screen .tabsaway~.shopgrid .shopcard.shopcard{min-height:0;height:100%;align-content:center;grid-template-rows:minmax(0,1fr) auto auto}:root:root .screen .tabsaway~.shopgrid .shopcard.shopcard img,:root:root .screen .tabsaway~.shopgrid .shopcard .shopico{height:min(var(--pic),calc(var(--shr) - 74px));align-self:center;max-height:none}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:760px){:root:root .screen .tabsaway~.shopgrid.shopgrid,:root:root .screen .tabsaway~.shopgrid.shopgrid[data-n="4"]{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px!important;--shr:clamp(112px,calc((100svh - 326px)/2 - 10px),190px)}:root:root .screen .tabsaway~.shopgrid .shopcard.shopcard{padding:5px 2px 9px}:root:root .screen .tabsaway~.shopgrid .shopcard b{font-size:14px;line-height:1.02}:root:root .screen .tabsaway~.shopgrid .shopcard small{font-size:15px!important}}
 /* figures of a row stand on one line, whatever their names */
-@media (orientation:landscape){:root:root .screen .shoptabs~.shopgrid .shopcard.shopcard{align-content:start;grid-template-rows:auto 1fr auto}:root:root .screen .shoptabs~.shopgrid .shopcard b{align-self:center}}
+@media (orientation:landscape){:root:root .screen .tabsaway~.shopgrid .shopcard.shopcard{align-content:start;grid-template-rows:auto 1fr auto}:root:root .screen .tabsaway~.shopgrid .shopcard b{align-self:center}}
 /* More: at the top of its panel, and the belt out of its way */
 /* the smallest phones: two in a row, so More of a game is whole */
 @media (orientation:portrait) and (max-height:700px){:root:root .hpop[data-kind=more]:has(>:nth-child(7)){display:grid;grid-template-columns:1fr 1fr;gap:12px 11px;padding:12px}:root:root .hpop[data-kind=more]:has(>:nth-child(7)) :is(h2,.hgold,.hx){grid-column:1/-1}:root:root .hpop[data-kind=more]:has(>:nth-child(7)) .hbtn{padding:0 7px 5px;font-size:15.5px;gap:7px;min-width:0;white-space:normal;line-height:1}}
@@ -2314,18 +2314,18 @@ html.sideways:root:root .stage.buildmode .btools:not(.teach) .brow:first-child,h
 @media (max-width:374px) and (orientation:portrait){:root:root .screen:has(.bfolders) .scrhead.scrhead h1.title{font-size:16px!important}}
 /* More: few keys, so big ones */
 @media (orientation:portrait) and (max-width:380px){:root:root .menu #menuMain .mgrid .mitem.mitem{gap:7px;padding-inline:9px}:root:root .menu #menuMain .mgrid .mitem.mitem b{font-size:17px}}
-@media (orientation:portrait) and (max-width:640px) and (min-height:761px){:root:root .screen .shoptabs~.shopgrid .shopcard.shopcard img,:root:root .screen .shoptabs~.shopgrid .shopcard .shopico{height:min(var(--pic),calc(var(--shr) - 88px))}:root:root .screen .shoptabs~.shopgrid .shopcard b{line-height:1.04}}
-@media (orientation:portrait) and (min-width:641px){:root:root .screen .shoptabs~.shopgrid .shopcard b{font-size:22px}:root:root .screen .shoptabs~.shopgrid .shopcard small{font-size:20px!important}:root:root .screen .shoptabs .btn,:root:root .screen .shoptabs .bktab b{font-size:20px}}
+@media (orientation:portrait) and (max-width:640px) and (min-height:761px){:root:root .screen .tabsaway~.shopgrid .shopcard.shopcard img,:root:root .screen .tabsaway~.shopgrid .shopcard .shopico{height:min(var(--pic),calc(var(--shr) - 88px))}:root:root .screen .tabsaway~.shopgrid .shopcard b{line-height:1.04}}
+@media (orientation:portrait) and (min-width:641px){:root:root .screen .tabsaway~.shopgrid .shopcard b{font-size:22px}:root:root .screen .tabsaway~.shopgrid .shopcard small{font-size:20px!important}:root:root .screen .shoptabs .btn,:root:root .screen .shoptabs .bktab b{font-size:20px}}
 @media (max-width:379px){:root:root .menu #menuMoves .mhead{gap:4px}:root:root .menu #menuMoves .mhead .mback{padding-inline:7px}:root:root .menu #menuMoves .mhead .mtitle{font-size:17px}:root:root .menu #menuMoves .mvtabs{margin:0 48px 0 auto;gap:0}:root:root .menu #menuMoves .mvtabs .btn.btn{padding:0 4px 3px;font-size:14px}}
 /* the words of a card that is worn fit the narrowest shelf */
-@media (orientation:landscape) and (max-width:700px){:root:root .screen .shoptabs~.shopgrid .shopcard b{font-size:14.5px}:root:root .screen .shoptabs~.shopgrid .shopcard small{font-size:14px!important;letter-spacing:0}:root:root .screen .shoptabs~.shopgrid .shopcard.shopcard{padding-inline:2px}}
+@media (orientation:landscape) and (max-width:700px){:root:root .screen .tabsaway~.shopgrid .shopcard b{font-size:14.5px}:root:root .screen .tabsaway~.shopgrid .shopcard small{font-size:14px!important;letter-spacing:0}:root:root .screen .tabsaway~.shopgrid .shopcard.shopcard{padding-inline:2px}}
 /* the stages have a line of words more over them than the tracks */
 @media (orientation:portrait) and (max-width:640px) and (min-height:760px){:root:root .screen .sheets .tiny~.arenarow.pics:has(>:nth-child(13)) .picbtn.picbtn{height:clamp(70px,calc((100svh - 332px - var(--sb))/6 - 9px),130px)}}
-@media (max-width:350px),(max-height:340px){:root:root .screen .shoptabs~.shopgrid .shopcard.shopcard b{font-size:13px;overflow-wrap:anywhere}:root:root .screen .shoptabs~.shopgrid .shopcard.shopcard small{font-size:12.5px!important;white-space:normal}:root:root .screen .shoptabs~.shopgrid .shopcard.shopcard{padding-inline:1px}}
+@media (max-width:350px),(max-height:340px){:root:root .screen .tabsaway~.shopgrid .shopcard.shopcard b{font-size:13px;overflow-wrap:anywhere}:root:root .screen .tabsaway~.shopgrid .shopcard.shopcard small{font-size:12.5px!important;white-space:normal}:root:root .screen .tabsaway~.shopgrid .shopcard.shopcard{padding-inline:1px}}
 @media (max-height:340px){:root:root .menu #menuMoves #movesTry{position:static;justify-self:center;margin:10px auto 4px}}
 @media (orientation:portrait) and (max-width:350px){:root:root .screen .hatrow.hatrow .hatbtn.hatbtn{min-height:0;height:calc((100svh - 372px)/2 - 5px);padding:2px 1px 6px;gap:0;align-content:center}:root:root .screen .hatrow.hatrow .hatbtn.hatbtn img{height:36px}:root:root .screen .hatrow.hatrow .hatbtn.hatbtn span{font-size:13.5px;line-height:1.02}:root:root .screen .hatrow.hatrow .hatbtn.hatbtn small{font-size:11.5px;line-height:1.02}
 :root:root .menu #menuMoves .mhead .mback{font-size:15px;padding-inline:5px}:root:root .menu #menuMoves .mvtabs .btn.btn{padding:0 3px 3px;font-size:13.5px}:root:root .menu #menuMoves .mvtabs{margin-right:52px}:root:root .menu #menuMoves .mvlist li{min-height:50px;padding-block:2px}:root:root .menu #menuMoves .mvlist{gap:4px}:root:root .menu #menuMoves .mvlist small,:root:root .menu #menuMoves .mvlist li span{line-height:1.12}:root:root .menu #menuMoves .mvstars.pstats{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:2px 6px;font-size:12px}}
-@media (orientation:portrait) and (max-width:379px){:root:root .screen .shoptabs~section .eyebrow.eyebrow,:root:root .screen .shoptabs~.eyebrow.eyebrow{white-space:normal;overflow:visible;font-size:12.5px;line-height:1.05;margin:0 0 2px}}
+@media (orientation:portrait) and (max-width:379px){:root:root .screen .tabsaway~section .eyebrow.eyebrow,:root:root .screen .tabsaway~.eyebrow.eyebrow{white-space:normal;overflow:visible;font-size:12.5px;line-height:1.05;margin:0 0 2px}}
 @media (orientation:landscape) and (min-height:501px){html.navon:root:root .menu #menuSettings .setgrid{max-width:min(1180px,100%)}}
 /* pick a fighter: the others stand as big as their card allows */
 @media (orientation:landscape) and (max-height:500px) and (min-height:351px){:root:root .screen .sheets .brawlpick .pickbtn:not(.on) img{height:clamp(56px,19vh,86px)!important;width:auto!important;max-width:100%;object-fit:contain}}
@@ -2439,7 +2439,7 @@ html.mapfill .hud.hud.hud:has(~.screen.owmode:not([hidden]):not(.spmode)) .hud-r
 @media (orientation:landscape) and (max-width:760px){:root:root .screen.screen .opt:has(>#kAssist){flex-wrap:nowrap}:root:root .screen.screen .opt:has(>#kAssist)>b{flex:1 1 40px;min-width:0}:root:root .screen.screen .opt :is(#kAssist,#kGas,#kTilt){white-space:nowrap;margin-inline:2px}}
 @media (orientation:portrait) and (max-width:640px) and (max-height:700px){:root:root .screen.screen .opt :is(#kAssist,#kGas,#kTilt){min-height:38px}:root:root .screen.screen .opt>:is(#itemsBtn,[data-mirror]){min-height:40px}:root:root .screen.screen #kRules .opt{padding-block:0 6px}}
 /* the prize hats on a phone held upright: the sentence on one line, on the smallest phones the five shelves in two rows, so every hat is on one page */
-@media (orientation:portrait) and (max-width:640px){:root:root .screen .shoptabs~section .eyebrow.eyebrow,:root:root .screen .shoptabs~.eyebrow.eyebrow{font:600 min(16px,4.2vw)/1.3 var(--read)!important;letter-spacing:0;white-space:nowrap;margin-block:2px 8px}}
+@media (orientation:portrait) and (max-width:640px){:root:root .screen .tabsaway~section .eyebrow.eyebrow,:root:root .screen .tabsaway~.eyebrow.eyebrow{font:600 min(16px,4.2vw)/1.3 var(--read)!important;letter-spacing:0;white-space:nowrap;margin-block:2px 8px}}
 @media (orientation:portrait) and (max-width:350px){:root:root .screen.screen .shoptabs.shoptabs{gap:0 2px}:root:root .screen.screen .shoptabs.shoptabs button{padding-inline:8px;font-size:15.5px}}
 /* the Builder on a phone held sideways: "Keep" with its number, so the arrows of a long list have their own room */
 @media (orientation:landscape) and (max-height:500px){:root:root .screen .kkbtn.kkbtn span{display:inline!important;font-size:0}:root:root .screen .kkbtn.kkbtn span::after{content:'Backup';font-size:16px}}
@@ -3147,7 +3147,135 @@ html.mapfill .hud.hud.hud:has(~.screen.owmode:not([hidden]):not(.spmode)) .stat.
 @media (max-width:640px) and (orientation:portrait){.screen.screen.screen:has(.roompk) .scrhead .hgo.hgo{min-width:0!important;width:auto;padding-inline:12px;flex:none}.screen.screen.screen:has(.roompk) .scrhead{gap:8px}:is(#pk_,.screen) .rooms .roomcard>.uipic{display:none}}
 /* an upright tablet: cards as high as their figures need, not as high as the page */
 @media (orientation:portrait) and (min-width:641px){:is(#pk_,.pk) .pickgrid.pickgrid{max-height:min(38vh,420px)}}
+/* ONE STRIP OF TABS (2026-12-29: there were four kinds of them, and one scrolled away): a dark bar under the name of the page; beside Back on a phone held sideways */
+:is(#pk_,.screen) .scrhead.scrhead.scrhead:has(>.tabline){grid-template-columns:auto minmax(0,1fr) auto;row-gap:10px}
+:is(#pk_,.screen) .scrhead>.tabline{grid-area:2/1/3/4;display:flex;min-width:0;padding:0 var(--p);margin:0;box-sizing:border-box}
+:is(#pk_,.screen,.menu) :is(.howtabs,.mvtabs,#bookTabs).howtabs.howtabs,:is(#pk_,.menu) :is(.mvtabs,#bookTabs){display:flex;flex-wrap:nowrap;width:fit-content;max-width:100%;box-sizing:border-box;gap:0;margin:0;padding:0;background:var(--ink);box-shadow:var(--edge4)}
+:is(#pk_,.menu) :is(.mvtabs,#bookTabs) .btn.btn:not(.on),:is(#pk_,.menu) #bookTabs .bktab.bktab:not(.on){color:#dcdcff!important;text-shadow:none}
+:is(#pk_,.screen) .howtabs .bktab.bktab.bktab.bktab,:is(#pk_,.menu) .mvtabs .btn.btn.btn,:is(#pk_,.menu) #bookTabs .bktab.bktab{min-height:44px;padding:0 clamp(8px,1.4vw,18px) 3px;font-size:var(--w2)!important}
+:is(#pk_,.screen) .howtabs .bktab.bktab.bktab b,:is(#pk_,.menu) #bookTabs .bktab b{font-size:inherit!important}
+@media (min-width:1600px) and (min-height:840px){:is(#pk_,.screen) .howtabs .bktab.bktab.bktab.bktab,:is(#pk_,.menu) .mvtabs .btn.btn.btn,:is(#pk_,.menu) #bookTabs .bktab.bktab{min-height:58px}}
+@media (max-width:499px) and (orientation:portrait){:is(#pk_,.screen) .howtabs .bktab.bktab.bktab.bktab{padding-inline:min(10px,2vw);min-width:44px}}
+@media (max-width:385px) and (orientation:portrait){:is(#pk_,.screen) .howtabs .bktab.bktab.bktab.bktab{font-size:var(--w3)!important;padding-inline:1.4vw}}
+@media (max-width:340px) and (orientation:portrait){:is(#pk_,.screen) .howtabs .bktab.bktab.bktab.bktab{padding-inline:3px;min-width:0;letter-spacing:-.02em}}
+@media (max-height:499px) and (orientation:landscape){
+:is(#pk_,.screen) .scrhead>.tabline{grid-area:1/2/2/3;padding:0;margin:0 0 0 2px}
+:is(#pk_,.screen) .scrhead.scrhead:has(>.tabline)>h1.title.title{display:none}
+:is(#pk_,.screen) .scrhead.scrhead:has(>.tabline)>.scrright{grid-area:1/3/2/4}
+:is(#pk_,.screen) .scrhead:has(>.tabline) .wallet span{display:none}
+html.navon.navtab.navtab :is(#pk_,.screen) .scrhead.scrhead:has(>.tabline){display:grid;grid-template-columns:minmax(0,1fr)}html.navon.navtab.navtab :is(#pk_,.screen) .scrhead.scrhead:has(>.tabline)>:not(.tabline){display:none}html.navon.navtab.navtab :is(#pk_,.screen) .scrhead>.tabline{grid-area:1/1/2/2;margin:0}}
+@media (max-height:499px) and (max-width:700px) and (orientation:landscape){:is(#pk_,.screen) .scrhead:has(>.tabline) .roomgo span{display:none}:is(#pk_,.screen) .scrhead:has(>.tabline) .howtabs .bktab.bktab.bktab.bktab{padding-inline:7px}:is(#pk_,.screen) .scrhead.scrhead:has(>.tabline){gap:6px}}
+@media (max-width:499px) and (orientation:portrait){:is(#pk_,.screen) .scrhead:has(>.tabline) .roomgo.roomgo span{display:none}}
+/* HELP: a picture, a name, one short line */
+:is(#pk_,.screen) .howto.howto.howto{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(var(--gp)*1.1);width:100%;max-width:1240px;margin:0;padding:4px;box-sizing:border-box;list-style:none}
+:is(#pk_,.screen) .howto.howto.howto li{display:flex;align-items:flex-start;gap:12px;margin:0;padding:clamp(8px,1.6vh,18px) clamp(10px,1.1vw,18px);background:var(--deck);box-shadow:var(--edge4);font:600 var(--w2)/1.3 var(--read)!important;color:#fff;text-align:left}
+:is(#pk_,.screen) .howto.howto.howto li>span{font:inherit!important;min-width:0}
+:is(#pk_,.screen) .howto.howto.howto li>span>b{display:block;font:700 var(--w2)/1.2 var(--display)!important;color:var(--gof);margin:0 0 2px}
+:is(#pk_,.screen) .howto.howto.howto li>.uipic{flex:none;width:calc(var(--w1)*1.35);height:calc(var(--w1)*1.35);object-fit:contain;margin:0}
+:is(#pk_,.screen) .howto .hwide{grid-column:1/-1}
+:is(#pk_,.screen) .hsp.hsp{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px 14px;margin:4px 0 0}
+:is(#pk_,.screen) .hsp.hsp>span{font:600 var(--w3)/1.25 var(--read)!important;color:#fff}:is(#pk_,.screen) .hsp.hsp>span i{display:block;font:700 var(--w3)/1.3 var(--display)!important;color:var(--gof);font-style:normal}
+:is(#pk_,.screen) .howto .autorun.autorun{font-size:var(--w3)!important;margin:6px 0 0}
+@media (max-width:900px) and (orientation:portrait){:is(#pk_,.screen) .howto.howto.howto{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px) and (orientation:portrait){:is(#pk_,.screen) .howto.howto.howto{grid-template-columns:minmax(0,1fr);gap:9px}:is(#pk_,.screen) .howto.howto.howto li{padding:7px 10px 9px}:is(#pk_,.screen) .hsp.hsp{grid-template-columns:minmax(0,1fr);gap:1px}:is(#pk_,.screen) .hsp.hsp>span i{display:inline}}
+@media (max-width:640px) and (max-height:700px) and (orientation:portrait),(max-height:499px) and (max-width:700px) and (orientation:landscape){:is(#pk_,.screen) .howto.howto.howto li{font-size:var(--w3)!important;gap:9px}}
+:is(#pk_,.screen) .howto.howto.howto:has(>li:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:640px) and (orientation:portrait){:is(#pk_,.screen) .howto.howto.howto:has(>li:nth-child(4):last-child){grid-template-columns:minmax(0,1fr)}}
+@media (max-height:499px) and (max-width:700px) and (orientation:landscape){:is(#pk_,.screen) .howto.howto.howto{gap:6px;padding:2px 4px}:is(#pk_,.screen) .howto.howto.howto li{gap:7px;padding:5px 7px 7px;line-height:1.24!important}:is(#pk_,.screen) .howto.howto.howto li>.uipic{width:20px;height:20px}:is(#pk_,.screen) .howto.howto.howto li>span>b{font-size:var(--w3)!important}}
+@media (max-height:499px) and (max-width:700px) and (orientation:landscape){.screen.screen.pages:has(>.scrhead>.tabline)>.scrfoot.scrfoot{position:static;margin:4px 0 0;justify-content:flex-end}:is(#pk_,.screen) .howto.howto.howto{row-gap:9px}.shopcard .ck{display:none}}
+/* the shop's cards: every name has the same room, so nothing jumps; the prizes are solid */
+:root:root .screen .hatrow.hatrow .hatbtn.hatbtn:disabled{background:var(--deck)}
+:is(#pk_,.screen) .tabsaway~.eyebrow.eyebrow.eyebrow,:is(#pk_,.screen) .tabsaway~section .eyebrow.eyebrow.eyebrow{font:600 var(--w3)/1.3 var(--read)!important;color:#fff;margin:0 0 8px 4px}
+:is(#pk_,.screen) .hatrow .hatbtn.hatbtn.hatbtn span{font:700 var(--w2)/1.1 var(--display)!important}
+:is(#pk_,.screen) .hatrow .hatbtn.hatbtn.hatbtn small{font:600 var(--w3)/1.2 var(--read)!important}
+:is(#pk_,.screen) .shopgrid .shopcard.shopcard.shopcard small{white-space:nowrap}
+/* Backup: two solid cards */
+:is(#pk_,.screen) .kkbox.kkbox.kkbox{background:var(--deck);box-shadow:var(--edge4);padding:clamp(10px,2vh,24px) clamp(12px,1.6vw,26px) clamp(14px,2.4vh,28px)}
+:is(#pk_,.screen) .kkbox :is(h2,h3).kk,:is(#pk_,.screen) .kkbox.kkbox.kkbox :is(h2,h3){font:700 var(--w2)/1.2 var(--display)!important;color:var(--gof);margin:0 0 4px}
+:is(#pk_,.screen) .kkbox.kkbox.kkbox p{font:600 var(--w2)/1.35 var(--read)!important;color:#fff;margin:0 0 4px}
+:is(#pk_,.screen) .kkbox.kkbox.kkbox p.tiny{font-size:var(--w3)!important}
+:is(#pk_,.screen) .kkbox.kkbox.kkbox .btnrow{gap:8px;margin:8px 0 0}:is(#pk_,.screen) .kkbox.kkbox.kkbox .btn.btn{font-size:var(--w2)!important;min-height:var(--b1);padding-inline:14px}
+@media (orientation:portrait) and (max-width:499px) and (max-height:760px){:root:root .screen.screen .tabsaway~.shopgrid.shopgrid,:root:root .screen.screen .tabsaway~.shopgrid.shopgrid[data-n="4"]{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px!important;--shr:clamp(100px,calc((100svh - 236px)/3 - 9px),190px)}:root:root .screen.screen .tabsaway~.shopgrid .shopcard.shopcard :is(img,.shopico){height:min(var(--pic),calc(var(--shr) - 62px))}}
+:is(#pk_,.screen) .shopgrid .shopcard.ask.ask.ask{--f:var(--gof);background-color:var(--gof);background-image:none;color:var(--ink2)}:is(#pk_,.screen) .shopgrid .shopcard.ask.ask.ask :is(b,small){color:var(--ink2)!important}
+@media (max-width:600px) and (max-height:499px) and (orientation:landscape){:is(#pk_,.screen) .shopgrid .shopcard.shopcard.shopcard :is(b,small){font-size:var(--w3)!important;letter-spacing:0;overflow-wrap:normal}}
+@media (max-width:600px) and (max-height:499px) and (orientation:landscape){:is(#pk_,.screen) .howto.howto.howto li{padding:4px 6px 5px;line-height:1.2!important}:is(#pk_,.screen) .howto.howto.howto li>.uipic{display:none}:is(#pk_,.screen) .hatrow.hatrow .hatbtn.hatbtn.hatbtn{min-height:0;height:calc(100svh - 150px);padding:4px 2px 9px}:is(#pk_,.screen) .hatrow.hatrow .hatbtn.hatbtn.hatbtn img{height:calc(100svh - 250px)}:is(#pk_,.screen) .hatrow .hatbtn.hatbtn.hatbtn span{font-size:var(--w3)!important}:is(#pk_,.screen) .petcard.petcard{gap:2px 6px;padding:5px 6px 9px}}
+@media (max-width:340px) and (orientation:portrait){:is(#pk_,.screen) .kkbox.kkbox.kkbox p{font-size:var(--w3)!important}:is(#pk_,.screen) .kkbox.kkbox.kkbox .btn.btn{font-size:var(--w3)!important;padding-inline:8px}:is(#pk_,.screen) .kkbox.kkbox.kkbox .btnrow{flex-wrap:nowrap}}
+/* MOVES, the CHRISTMAS BOOK: the same strip of tabs in the same place, solid cards, the three sizes */
+:is(#pk_,.menu) #menuMoves#menuMoves .mhead,:is(#pk_,.menu) #menuBook .mhead{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px clamp(8px,1.2vw,18px)}
+:is(#pk_,.menu) #menuMoves#menuMoves .mvtabs.mvtabs{grid-area:2/1/3/4;justify-self:start;margin:0 0 0 4px;padding:0}
+:is(#pk_,.menu) #menuMoves#menuMoves .mhead .mtitle{display:block!important;text-align:left}
+:is(#pk_,.menu) #menuMoves#menuMoves .mvwho{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--gp);width:100%;max-width:1000px;margin:0;padding:4px;box-sizing:border-box}
+:is(#pk_,.menu) #menuMoves#menuMoves .mvwho .mvpic.mvpic{min-width:0;min-height:var(--b1);padding:4px 6px 8px;gap:8px;font-size:var(--w2)!important}
+:is(#pk_,.menu) #menuMoves#menuMoves .mvwho .mvpic b{font:700 var(--w2)/1.1 var(--display)!important}
+:is(#pk_,.menu) #menuMoves#menuMoves .mvstars{display:none!important}
+:is(#pk_,.menu) #menuMoves#menuMoves .mvlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gp);width:100%;max-width:1000px;margin:var(--gp) 0 0;padding:4px;box-sizing:border-box;list-style:none}
+:is(#pk_,.menu) #menuMoves#menuMoves .mvlist li{display:flex;align-items:center;gap:12px;margin:0;padding:clamp(5px,1.3vh,14px) 12px;background:var(--deck);box-shadow:var(--edge4);border:0;min-height:0;text-align:left}
+:is(#pk_,.menu) #menuMoves#menuMoves .mvlist li>div{min-width:0}
+:is(#pk_,.menu) #menuMoves#menuMoves .mvlist li b{display:block;font:700 var(--w2)/1.15 var(--display)!important;color:var(--gof)}
+:is(#pk_,.menu) #menuMoves#menuMoves .mvlist li span,:is(#pk_,.menu) #menuMoves#menuMoves .mvlist li span i{font:600 var(--w3)/1.25 var(--read)!important;color:#fff;font-style:normal;opacity:1}
+:is(#pk_,.menu) #menuMoves#menuMoves[id] #movesBody:not([data-mt=at]) [data-ml=at],:is(#pk_,.menu) #menuMoves#menuMoves[id] #movesBody[data-mt=at] [data-ml=sp]{display:none!important}
+@media (max-width:640px) and (orientation:portrait){:is(#pk_,.menu) #menuMoves#menuMoves .mvlist{grid-template-columns:minmax(0,1fr)}:is(#pk_,.menu) #menuMoves#menuMoves .mvwho{gap:5px}:is(#pk_,.menu) #menuMoves#menuMoves .mvwho .mvpic.mvpic{flex-direction:column;gap:2px;padding:4px 2px 7px}:is(#pk_,.menu) #menuMoves#menuMoves .mvwho .mvpic b{font-size:var(--w3)!important}}
+@media (max-height:499px) and (orientation:landscape){:is(#pk_,.menu) :is(#menuMoves#menuMoves,#menuBook#menuBook) .mhead .mtitle.mtitle{display:none!important}:is(#pk_,.menu) #menuMoves#menuMoves .mvtabs.mvtabs,:is(#pk_,.menu) #menuBook#menuBook .mhead #bookTabs{grid-area:1/2/2/3}}
+:is(#pk_,.menu) #menuBook#menuBook #bookTabs{grid-area:2/1/3/4;justify-self:start;margin:0 0 0 4px}
+:is(#pk_,.menu) #menuMoves#menuMoves #movesTry#movesTry{position:static;grid-area:1/3/2/4;margin:0;min-height:46px;padding:2px 18px 8px;font-size:var(--w2)!important}
+html:not(.navon) :is(#pk_,.menu) #menuMoves#menuMoves .mhead{padding-right:58px}
+:is(#pk_,.menu) #menuBook#menuBook .bksay{display:block;min-height:0;width:100%;max-width:1000px;box-sizing:border-box;margin:var(--gp) 4px;padding:8px 14px;border:0;background:var(--deck);box-shadow:var(--edge4);font:600 var(--w3)/1.3 var(--read);text-align:left}
+:is(#pk_,.menu) #menuBook#menuBook .bksay b{color:var(--gof);font:700 var(--w2)/1.2 var(--display);margin-right:8px}
+:is(#pk_,.menu) #menuBook#menuBook .bkgrid{width:100%;max-width:1008px;padding:4px;box-sizing:border-box;gap:calc(var(--p)*2 + 4px)}
+:is(#pk_,.menu) #menuBook#menuBook .bk.bk{min-width:0;margin:0;opacity:1;background:var(--deck);box-shadow:var(--edge4);color:#cbb7dd;font:700 var(--w2)/1 var(--display);padding:4px 6px}
+:is(#pk_,.menu) #menuBook#menuBook .bk.bk.got{background:var(--gof);color:var(--ink2)}
+:is(#pk_,.menu) #menuBook#menuBook .bk.bk.now{background:var(--cream);color:var(--ink2)}
+:is(#pk_,.menu) #menuBook#menuBook .bk.bk b{font:700 var(--w3)/1.1 var(--display);color:inherit}
+:is(#pk_,.menu) #menuBook#menuBook .bk.bk small{font:600 var(--w3)/1.15 var(--read);color:inherit;opacity:1}
+@media (max-height:499px) and (orientation:landscape){:is(#pk_,.menu) #menuBook#menuBook .bksay{margin-block:6px;padding:4px 12px}}
+@media (max-width:340px) and (orientation:portrait){:is(#pk_,.menu) #menuMoves#menuMoves .mvlist{gap:5px;margin-top:5px}:is(#pk_,.menu) #menuMoves#menuMoves .mvlist li{padding:2px 8px;gap:8px}:is(#pk_,.menu) #menuMoves#menuMoves .mvlist li b{font-size:var(--w3)!important}:is(#pk_,.menu) #menuMoves#menuMoves .mvlist li span{line-height:1.12!important}:is(#pk_,.menu) #menuMoves#menuMoves .mhead{row-gap:6px}:is(#pk_,.screen) .scrhead:has(>.tabline):has(.roomgo)>h1.title{visibility:hidden}}
+@media (max-width:600px) and (max-height:499px) and (orientation:landscape){:is(#pk_,.menu) #menuMoves#menuMoves .mvlist{gap:6px;margin-top:4px}:is(#pk_,.menu) #menuMoves#menuMoves .mvlist li{padding:1px 8px 3px;gap:8px}:is(#pk_,.menu) #menuMoves#menuMoves .mvlist li b{font-size:var(--w3)!important}:is(#pk_,.menu) #menuMoves#menuMoves .mvlist li span{line-height:1.12!important}:is(#pk_,.menu) #menuMoves#menuMoves .mvwho .mvpic.mvpic{min-height:40px;font-size:var(--w3)!important}:is(#pk_,.screen) .scrhead:has(>.tabline):has(.roomgo) .howtabs .bktab.bktab.bktab.bktab{font-size:var(--w3)!important;padding-inline:6px}}
 /* ==== HOME CSS END ==== */
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
 .hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
 @media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
 @media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
@@ -3834,9 +3962,8 @@ html.mapfill .hud.hud.hud:has(~.screen.owmode:not([hidden]):not(.spmode)) .stat.
     <!-- JUMP TO A LEVEL (2026-11-10, Shad): pick a world, then a level; Kinan lands on that stop of the map -->
     <!-- FAMILY BRAWL: what each fighter can do (2026-12-25), from the pick page and from a fight's pause -->
     <div class="mpage" id="menuMoves" hidden>
-      <div class="mhead"><button class="btn mback" id="movesBack" type="button">◀ Back</button><h2 class="mtitle">Moves</h2><div class="mvtabs" id="mvTabs" role="tablist"><button class="btn" type="button" role="tab" data-mt="sp">Specials</button><button class="btn" type="button" role="tab" data-mt="at">Attacks</button></div></div>
+      <div class="mhead"><button class="btn mback" id="movesBack" type="button">◀ Back</button><h2 class="mtitle">Moves</h2><div class="mvtabs" id="mvTabs" role="tablist"><button class="btn" type="button" role="tab" data-mt="sp">Specials</button><button class="btn" type="button" role="tab" data-mt="at">Attacks</button></div><button class="btn go hgo" id="movesTry" type="button">Practice</button></div>
       <div id="movesBody"></div>
-      <button class="btn go" id="movesTry" type="button">Try them in Practice</button>
     </div>
     <div class="mpage" id="menuJump" hidden>
       <div class="mhead"><button class="btn mback" id="jumpBack" type="button">◀ Back</button><h2 class="mtitle" id="jumpTitle">Jump to a world</h2></div>
@@ -3844,8 +3971,7 @@ html.mapfill .hud.hud.hud:has(~.screen.owmode:not([hidden]):not(.spmode)) .stat.
     </div>
     <!-- MY CHRISTMAS BOOK (2026-12-23): Dad's forty jokes, the gold puzzle pieces, the golden candy canes -->
     <div class="mpage" id="menuBook" hidden>
-      <div class="mhead"><button class="btn mback" id="bookBack" type="button">◀ Back</button><h2 class="mtitle">Christmas book</h2></div>
-      <div class="bktabs" id="bookTabs" role="tablist" aria-label="Christmas book"></div>
+      <div class="mhead"><button class="btn mback" id="bookBack" type="button">◀ Back</button><h2 class="mtitle">Christmas book</h2><div class="bktabs" id="bookTabs" role="tablist" aria-label="Christmas book"></div></div>
       <p class="bksay" id="bookSay" aria-live="polite"></p>
       <div class="bkgrid" id="bookBody"></div>
     </div>
@@ -14443,21 +14569,22 @@ $('#jumpBtnP').addEventListener('click', () => { SFX.click(); jumpWorld = 0; men
 /* MY CHRISTMAS BOOK: three pages. A joke he has heard can be tapped to hear it again */
 let bookTab = 'jokes';
 const bookGold = () => XMAS_LEVELS.map(([id]) => id).filter((id) => goldenHas(id));
-const bookAt = (id) => { const n = Number(id.slice(5)); return n > 24 ? ['Christmas ' + (n - 24), 'climb'] : ['Christmas ' + (((n - 1) / 6 | 0) + 1), 'level ' + ((n - 1) % 6 + 1)]; };
+const bookAt = (id) => { const n = Number(id.slice(5)); return n > 24 ? 'Climb ' + (n - 24) : 'Level ' + (((n - 1) / 6 | 0) + 1) + '-' + ((n - 1) % 6 + 1); };
 const BOOK_ROOMS = { song: 3, scale: 4, socks: 6, puck: 8, train: 9, bake: 10, stars: 11, lights: 13, elves: 14, beam: 15, jugs: 16, ferry: 17, clocks: 20, crane: 21, art: 22, case: 24 };
+const BOOK_TABS = [['jokes', 'Jokes'], ['pieces', 'Puzzles'], ['canes', 'Golden canes']];
 function bookDraw() {
   const J = progress.jokes || {}, G = bookGold(), rooms = Object.keys(BOOK_ROOMS), say = $('#bookSay'), body = $('#bookBody');
-  $('#bookTabs').innerHTML = [['jokes', "Dad's jokes", xjN(), xjKeys.length], ['pieces', 'Puzzle pieces', pzPieces(), rooms.length], ['canes', 'Golden canes', G.length, xmasShown().length]].map(([k, n, a, b]) =>
-    '<button class="mitem bktab' + (bookTab === k ? ' on' : '') + '" type="button" role="tab" aria-selected="' + (bookTab === k) + '" data-tab="' + k + '"><b>' + n + '</b><span>' + a + ' of ' + b + '</span></button>').join('');
-  body.className = 'bkgrid bk-' + bookTab;
+  $('#bookTabs').innerHTML = BOOK_TABS.map(([k, n]) =>
+    '<button class="mitem bktab' + (bookTab === k ? ' on' : '') + '" type="button" role="tab" aria-selected="' + (bookTab === k) + '" data-tab="' + k + '"><b>' + n + '</b></button>').join('');
+  body.className = 'bkgrid bk-' + bookTab; const tell = (a, b, t) => { say.innerHTML = '<b>' + a + ' of ' + b + '</b> ' + t; };
   if (bookTab === 'jokes') {
-    say.textContent = xjN() ? 'Tap a joke to hear it again. Stand still beside Dad in any Christmas level for a new one.' : 'Empty! Stand still beside Dad in any Christmas level, and wait. He can not help himself.';
+    tell(xjN(), xjKeys.length, xjN() ? 'Tap one to hear it again. Stand still beside Dad for a new one.' : 'Stand still beside Dad in any Christmas level, and wait.');
     body.innerHTML = xjKeys.map((k, i) => '<button class="mitem bk' + (J[k] ? ' got' : '') + '" type="button" data-j="' + k + '"' + (J[k] ? '' : ' disabled') + ' aria-label="Joke ' + (i + 1) + (J[k] ? '' : ', not heard yet') + '">' + (J[k] ? i + 1 : '?') + '</button>').join('');
   } else if (bookTab === 'pieces') {
-    say.textContent = pzPieces() === rooms.length ? 'Every single puzzle, all by yourself. Detective Kinan, that is AMAZING.' : 'Solve a puzzle room without the arrow showing you where, and its gold piece is yours. You can always go back.';
-    body.innerHTML = rooms.map((k) => { const id = 'xmas-' + BOOK_ROOMS[k], got = pzHas(k), seen = got || !!(progress.xmas || {})[id]; return '<div class="mitem bk' + (got ? ' got' : '') + '"><b>' + (seen ? escAttr(PZ_NAMES[k]) : '? ? ?') + '</b><small>' + bookAt(id).join(' · ') + '</small></div>'; }).join('');
+    tell(pzPieces(), rooms.length, pzPieces() === rooms.length ? 'Every single puzzle, all by yourself. Detective Kinan, that is AMAZING.' : 'Solve a puzzle room without the arrow, and its gold piece is yours.');
+    body.innerHTML = rooms.map((k) => { const id = 'xmas-' + BOOK_ROOMS[k], got = pzHas(k), seen = got || !!(progress.xmas || {})[id]; return '<div class="mitem bk' + (got ? ' got' : '') + '"><b>' + (seen ? escAttr(PZ_NAMES[k]) : '? ? ?') + '</b><small>' + bookAt(id) + '</small></div>'; }).join('');
   } else {
-    say.textContent = G.length === xmasShown().length ? 'All of them! There is not one golden candy cane left in the whole of Christmas.' : 'One golden candy cane is hidden in every level. Look where nobody would look.';
+    tell(G.length, xmasShown().length, G.length === xmasShown().length ? 'All of them! Not one golden candy cane is left in the whole of Christmas.' : 'One golden candy cane is hidden in every level.');
     body.innerHTML = [1, 2, 3, 4].map((w) => [1, 2, 3, 4, 5, 6, 7].map((q) => { const id = 'xmas-' + (q === 7 ? 24 + w : (w - 1) * 6 + q), got = goldenHas(id); return '<div class="mitem bk' + (got ? ' got' : '') + '"><b>' + (q === 7 ? 'Climb' : w + '-' + q) + '</b><small>' + (got ? 'found' : 'hidden') + '</small></div>'; }).join('')).join('') + (julyOpen() ? '<div class="mitem bk july' + (goldenHas('xmas-29') ? ' got' : '') + '"><b>July?!</b><small>' + (goldenHas('xmas-29') ? 'found' : 'hidden') + '</small></div>' : '');
   }
 }
@@ -31252,8 +31379,10 @@ const PAGE_WRAP = '#lobby,.titlewrap,.pgpart,.pgnew,.pickrow,.pickside';   /* a 
 function pinActions(root) {   /* the screen's last row of buttons stays at the bottom of the window, on every page */
   const c = root.querySelector('.scrc'), foot = root.querySelector('.scrfoot');
   if (!c || !foot) return;
-  const head = c.querySelector(':scope > .scrhead');   /* a screen with a sign on top: Back is up there, the same place as in the menu */
-  if (head) { root.insertBefore(head, root.firstChild); return; }   /* (a phone sideways has the page buttons up there too: .pages) */
+  const head = c.querySelector(':scope > .scrhead'), tabs = c.querySelector(':scope > .howtabs');   /* a screen with a sign on top: Back is up there, the same place as in the menu */
+  if (head) root.insertBefore(head, root.firstChild);
+  if (head && tabs) { const line = document.createElement('div'), was = document.createElement('i'); line.className = 'tabline'; was.className = 'tabsaway'; was.hidden = true; c.replaceChild(was, tabs); line.appendChild(tabs); head.insertBefore(line, head.querySelector('.scrright')); }   /* (2026-12-29: they were gone on page 2) */
+  if (head) return;   /* (a phone sideways has the page buttons up there too: .pages) */
   const rows = Array.from(c.children).filter((e) => e.classList.contains('btnrow') && e.querySelector('button') && !e.querySelector('input'));
   if (rows.length) foot.appendChild(rows[rows.length - 1]);
 }
@@ -31323,29 +31452,33 @@ function pagerLayout(P) {
   if (H > 40 && !fits && total > H + 1 && !/\b(mapmode|owmode)\b/.test(P.view.parentNode.className)) {
     const base = c.getBoundingClientRect().top, cands = [];
     const add = (ch) => {
+      if (!ch.getClientRects().length) return;
       if (ch.matches(PAGE_WRAP)) { for (const g of ch.children) add(g); return; }
       if (ch.matches(PAGE_SPLIT)) { for (const g of ch.children) cands.push({ t: g.getBoundingClientRect().top - base, e: g }); }
       else cands.push({ t: ch.getBoundingClientRect().top - base, e: ch });
     };
     for (const ch of c.children) add(ch);
     cands.sort((a, b) => a.t - b.t); const cut = [];
-    const isHead = (e) => e.matches('.eyebrow,.phead'), foot = (q) => q.b || (q.b = q.e.getBoundingClientRect().bottom - base);
+    const top0 = cands.length ? Math.max(0, cands[0].t) : 0, isHead = (e) => e.matches('.eyebrow,.phead,h2,h3'), foot = (q) => q.b || (q.b = q.e.getBoundingClientRect().bottom - base);
     while (starts.length < 60) {
-      const s = starts[starts.length - 1];
+      const s = starts[starts.length - 1], s0 = starts.length > 1 ? s : Math.min(top0, H / 3);   /* (the air above the first thing is no page: a help page on a small phone began with an empty one) */
       const br = news.map((e) => ({ t: e.getBoundingClientRect().top - base, e: e })).find((q) => q.t > s + 4 && q.t <= s + H + (c.classList.contains('sheets') ? 40 : 0) && !(q.e.matches('.keep') && q.e.getBoundingClientRect().bottom - base <= s + H + 1)); if (br) { starts.push(Math.floor(br.t)); P.heads.push([starts.length - 1, br.e]); continue; } if (s + H >= total - 1) break;   /* where to race or fight: always a page of its own, with a name of its own (.keep: only when it does not fit on this one) */
       let next = -1, ni = -1;
-      cands.forEach((q, j) => { if (q.t > s + 4 && q.t <= s + H) { next = q.t; ni = j; } });
+      cands.forEach((q, j) => { if (q.t > s0 + 4 && q.t <= s + H) { next = q.t; ni = j; } });
       if (ni >= 0 && ni + 1 < cands.length && cands.every((q, j) => j > ni || q.e._cut || foot(q) <= s + H - 3)) { ni++; next = cands[ni].t; }   /* the last thing fits whole and the next one begins just under the window: nothing has to go over */
       /* things side by side are one row, and the row begins where its highest thing begins (2026-12-25: "My stages" stood a little lower than the button
          beside it, so the page began at the words and the top of the button was left on the page before) */
-      for (let j = ni - 1; j >= 0; j--) if (cands[j].t > s + 4 && !cands[j].e._cut && !isHead(cands[j].e) && foot(cands[j]) > next + 2) { ni = j; next = cands[j].t; }
+      for (let j = ni - 1; j >= 0; j--) if (cands[j].t > s0 + 4 && !cands[j].e._cut && !isHead(cands[j].e) && foot(cands[j]) > next + 2) { ni = j; next = cands[j].t; }
       while (ni > 0 && cands[ni - 1].t > next - 2 && !isHead(cands[ni - 1].e)) ni--;   /* the first card of that row */
-      while (ni > 0 && isHead(cands[ni - 1].e) && cands[ni - 1].t > s + 4) { ni--; next = cands[ni].t; }   /* a heading goes with its list */
+      while (ni > 0 && isHead(cands[ni - 1].e) && cands[ni - 1].t > s0 + 4) { ni--; next = cands[ni].t; }   /* a heading goes with its list */
       if (next > 0 && next < s + H * 0.55) {   /* more than half of the page would stay empty (2026-12-23): the thing that does not fit whole begins on it, and is parted between its own rows */
         const e = (cands.find((q) => q.t >= next - 1) || {}).e, rows = e && !e._cut && !e.matches(PAGE_LEAF) ? Array.from(e.children).map((g) => ({ t: g.getBoundingClientRect().top - base, e: g })).filter((q) => q.t > next + 4) : [];
-        if (rows.length) { e._cut = 1; cut.push(e); cands.push.apply(cands, rows); cands.sort((a, b) => a.t - b.t); continue; }
+        if (rows.some((q) => !isHead(q.e) && foot(q) <= s + H)) { e._cut = 1; cut.push(e); cands.push.apply(cands, rows); cands.sort((a, b) => a.t - b.t); continue; }
       }
-      if (next < 0) next = s + H;   /* one thing taller than the whole window: shown in parts */
+      if (next < 0) {   /* one thing taller than the whole window: shown in parts, and the cut goes between two lines of it, not through a word or a button */
+        next = s + H; const rows = Array.from(c.querySelectorAll('button,p,h1,h2,h3,li,label,input,img,canvas')).map((e) => e.getBoundingClientRect()).filter((r) => r.height > 0 && r.height < H * 0.8).map((r) => [r.top - base, r.bottom - base]);
+        const y = rows.map((r) => r[0]).filter((t) => t > s + H * 0.35 && t <= s + H && !rows.some((r) => r[0] < t - 1 && r[1] > t + 1)); if (y.length) next = Math.max(...y);
+      }
       starts.push(Math.floor(next));
     }
     for (const e of cut) delete e._cut;
@@ -46791,7 +46924,7 @@ const SHOP = [
   { id: 'outfit:dino', cat: 'outfit', name: 'Dino green', price: 80, map: { r: 'E', m: 'G' } },
   { id: 'outfit:hockey', cat: 'outfit', name: 'Hockey jersey', price: 100, map: { r: 'w', m: 'R', y: 'R', w: 'b' } },
   { id: 'outfit:ninja', cat: 'outfit', name: 'Ninja black', price: 120, map: { r: 'J', m: 'k', y: 'R', w: 'R' }, pant: 'J' },
-  { id: 'outfit:gold', cat: 'outfit', name: 'Golden birthday suit', price: 150, map: { r: 'y', m: 't', y: 'w', w: 'R' }, pant: 't' },
+  { id: 'outfit:gold', cat: 'outfit', name: 'Golden suit', price: 150, map: { r: 'y', m: 't', y: 'w', w: 'R' }, pant: 't' },
   { id: 'outfit:space', cat: 'outfit', name: 'Space suit', price: 200, map: { r: 'Q', m: 'a', y: 'b', w: 'b' }, pant: 'Q' },
   { id: 'hat:hardhat', cat: 'hat', name: 'Hard hat', price: 40 },
   { id: 'hat:cap', cat: 'hat', name: 'Ball cap', price: 50 },
@@ -46874,13 +47007,13 @@ function hatPic(id, open) {
 let shopConfirm = null, shopMsg = '', shopConfirmT = 0;
 /* "Tap again: buy" is a question, not a trap (blind review, 2026-12-28: it still stood there after he had left and come back): four seconds, then the price is back */
 const shopAsk = (id) => { shopConfirm = id; clearTimeout(shopConfirmT); shopConfirmT = setTimeout(() => { if (shopConfirm !== id) return; shopConfirm = null; const c = $('.shopcard[data-item="' + id + '"] small', el.screen); if (c) c.innerHTML = SHOP_BY_ID[id].price + ' <i class="candle-ico"></i>'; }, 4000); };
-const shopWord = () => (touchFirst() ? 'Tap' : 'Press') + ' again: buy for ';
+const shopWord = () => 'Buy? ';   /* (the card turns gold: a question that fits on the smallest card) */
 function shopScreen(from) {
   Music.play('title');
   const cats = [['outfit', "Kinan's outfits"], ['hat', 'Hats'], ['trail', 'Sparkle trails (when he runs and jumps)'], ['costume', 'Family Brawl costumes']];
   const card = (it) => {
     const own = ownsItem(it.id), on = own && isEquipped(it);
-    const label = on ? 'Wearing ✓' : (own ? 'Wear it' : (shopConfirm === it.id ? shopWord() + it.price + ' <i class="candle-ico"></i>' : it.price + ' <i class="candle-ico"></i>'));
+    const label = on ? 'Wearing<i class="ck"> ✓</i>' : (own ? 'Wear it' : (shopConfirm === it.id ? shopWord() + it.price + ' <i class="candle-ico"></i>' : it.price + ' <i class="candle-ico"></i>'));
     return '<button type="button" class="shopcard' + (on ? ' on' : '') + (own ? ' own' : '') + '" data-item="' + it.id + '">' + shopPreview(it) + '<b>' + it.name + '</b><small>' + label + '</small></button>';
   };
   showScreen(caneShop(
@@ -47500,41 +47633,45 @@ function scrHead(id, title, right, back) {
   return '<div class="scrhead"><button class="btn mback" id="' + id + '" type="button">◀ ' + (back || 'Back') + '</button><h1 class="title"><span class="t2">' + title + '</span></h1><div class="scrright">' + (right || '') + '</div></div>';
 }
 const gamePic = (c, fig) => '<img alt="" src="' + c.toDataURL() + '" style="--w:' + c.width + ';--h:' + c.height + '" class="' + (fig ? 'fig' : 'ride') + '">';   /* a figure: whole screen pixels to one of the game's (--z) */
+const howCard = ([pic, name, words, cls]) => '<li' + (cls ? ' class="' + cls + '"' : '') + '>' + (pic[0] === '<' ? pic : uiImg(pic)) + '<span><b>' + name + '</b> ' + words + '</span></li>';
+const howList = (cards) => '<ul class="howto">' + cards.map(howCard).join('') + '</ul>';
 function gameHow(back, name, cards, go) {
-  showScreen(scrHead(back, name + ' <small>How to play</small>') + '<ul class="howto">' + cards.map(([pic, words, cls]) => '<li' + (cls ? ' class="' + cls + '"' : '') + '>' + uiImg(pic) + '<span>' + words + '</span></li>').join('') + '</ul>');
+  showScreen(scrHead(back, name + ' <small>How to play</small>') + howList(cards));
   el.screen.querySelector('.scrc').classList.add('fillscr');
   $('#' + back).addEventListener('click', () => { SFX.click(); go(); });
 }
 const HOW_TABS = [['moves', 'Moves'], ['treasure', 'Treasure'], ['family', 'Family'], ['games', 'Games'], ['story', 'Story']];
 function howToScreen(back, tab) {   /* back: where Back goes (the title by default, or the world map). 2026-12-23: five short pages, it was one wall of text (ten screens on a phone) */
   Music.play('title'); tab = tab || 'moves';
-  const li = (pic, words) => '<li>' + pic + '<span>' + words + '</span></li>', P1 = {
-    moves: () => '<ul class="howto">' +
-      li(uiImg('shoe'), '<b>Hold ' + (touchFirst() ? '▶' : '→') + ' to run.</b> Kinan speeds up by himself: big gaps (4 and 5 tiles wide) need a run-up. ' + (touchFirst() ? '' : '<span class="keysonly">Hold SHIFT or X to walk. With Auto-run off, hold SHIFT to run. </span>') + '<button class="mitem mtoggle autorun" id="howAutoRun" type="button">Auto-run: ON</button>') +
-      li(uiImg('spring'), '<b>Tap jump</b> for a hop. <b>Hold</b> it for a big jump.') +
-      li(uiImg('star'), '<b>Jump on monsters</b> to bonk them. Bonk another one before you land: combo!') +
-      li(uiImg('belt'), '<b>KICK</b>' + (touchFirst() ? '' : ' (X)') + ' breaks wooden boards and makes small monsters dizzy. Never kick a boss: calm them down.') +
-      li(uiImg('gift'), 'Hit <b>gift blocks</b> from below: candles, powers and hearts are inside.') +
-      li(uiImg('flag'), '<b>No game over, ever.</b> Out of hearts? You are back at the last checkpoint flag. Stuck? <b>Glitchy</b> shows you the way.') + '</ul>',
-    treasure: () => '<ul class="howto">' +
-      li(uiImg('candle'), 'Every <b>25 candles</b> is an extra heart. Spend them in the <b>Shop</b>, too.') +
-      li(uiImg('spark'), 'Every numbered level hides <b>3 secrets</b> and one <b>golden candle</b>. Look for a tiny glint.') +
-      li('<img class="uipic" alt="" width="36" src="' + PET_SPRITES.cat1.toDataURL() + '">', '<b>4 cats and 2 dogs</b> wait in glowing crates in Worlds 1 to 5. Their powers work all by themselves.') +
-      li(uiImg('crown'), 'Every world ends with a <b>castle boss</b>. They get smarter every time. Jump when you see the gold <b>▼</b>.') +
-      li(uiImg('map'), 'Walk along the <b>world map</b> and press <b>PLAY</b>. The game saves itself after every level.') +
-      li(uiImg('hat'), '<b>Shad</b> drops in with a Construction Slam, and leaves you a <b>hard hat</b> that blocks one hit.') + '</ul>',
-    family: () => '<ul class="howto">' + [['k', 'Kinan', 'The birthday boy. Builder, puzzle-solver, very good at jumping on things.'], ['m', 'Mom', 'Home all day, sees EVERYTHING. The first boss. Bakes, too.'], ['c', 'Chenoa', "Big sister. 6'3&quot;, runs a restaurant, and the dinner rush does not scare her."],
-      ['d', 'Dad', 'Works on the hydro vac truck in the oilfield. Shows up with burgers. Never runs out of jokes.'], ['s', 'Shad', 'Big brother, carpenter apprentice. Builds the stages, and he made this game.']].map(([k, n, w]) => li('<img class="uipic" alt="" width="36" src="' + SP[k + 'Stand'].toDataURL() + '">', '<b>' + n + '.</b> ' + w)).join('') +
-      li('<img class="uipic" alt="" width="36" src="' + PET_SPRITES.dog1.toDataURL() + '">', '<b>And the troublemakers.</b> Plotting socks, a rude robot vacuum, toast that fights back, and a whole army of broccoli.') + '</ul>',
-    games: () => '<ul class="howto">' +
-      li(uiImg('glove'), '<b>Family Brawl:</b> knock everybody else off the stage. 👊 (Z) hits, ✨ (X) is a special move, 🛡 (C) blocks.') +
-      li(uiImg('kart'), '<b>Family Kart:</b> race the family. Hold <b>HOP</b> in a corner to drift, and let go when it sparks: boost! <b>ITEM</b> uses what a gift box gave you.') +
-      li(uiImg('brick'), '<b>World Builder:</b> make your own levels, up to 3 screens tall, and play them. It keeps 50.') +
-      li(uiImg('menu'), 'They all wait on the first screen, side by side (<b>Games</b>). Beat more levels to open more stages and tracks.') + '</ul>' +
-      '<p class="tiny">Phone or tablet: turn it sideways, the big buttons are in the corners. Keyboard: ← → move · SPACE jump · X kick · Esc or P opens the menu. A gamepad works too (B runs).</p>',
-    story: () => "<p class='lede'>It's Kinan's <b>11th birthday</b> in <b>Saskatoon</b>. In his bedroom sits a present from big bro <b>Shad</b>, and the card says: &quot;Don't open this until I get there!&quot;</p>" +
-      "<p class='lede'>Kinan peeks. A scared little glitch named <b>Glitchy</b> bursts out of the box and out of the window, and everything he touches goes wild: walking socks, toy-brick monsters, candles everywhere.</p>" +
-      "<p class='lede'>Chase him across Canada, world by world, with your family and your pets. First stop: home. <b>Mom</b> is the boss there, and she sees EVERYTHING.</p>" };
+  const own = (c) => '<img class="uipic" alt="" width="36" src="' + c.toDataURL() + '">', t = touchFirst(), P1 = {
+    moves: () => howList([
+      ['shoe', 'Hold ' + (t ? '▶' : '→') + ' to run.', 'Kinan speeds up by himself. Big gaps need a run-up. ' + (t ? '' : '<span class="keysonly">Hold SHIFT or X to walk.</span> ') + '<button class="mitem mtoggle autorun" id="howAutoRun" type="button">Auto-run: ON</button>'],
+      ['spring', 'Tap to jump.', 'Hold it for a big jump.'],
+      ['star', 'Jump on monsters.', 'Bonk another one before you land: combo!'],
+      ['belt', 'KICK' + (t ? '' : ' (X)'), 'Breaks wooden boards, makes small monsters dizzy. Never kick a boss.'],
+      ['gift', 'Gift blocks', 'Hit them from below: candles, powers and hearts.'],
+      ['flag', 'No game over, ever.', 'You go on from the last checkpoint flag. Stuck? Glitchy helps.']]),
+    treasure: () => howList([
+      ['candle', '25 candles', 'That is an extra heart. The Shop takes candles, too.'],
+      ['spark', 'Secrets', '3 of them and a golden candle in every numbered level. Look for a glint.'],
+      [own(PET_SPRITES.cat1), '4 cats and 2 dogs', 'In glowing crates in Worlds 1 to 5. Their powers work all by themselves.'],
+      ['crown', 'A castle boss', 'At the end of every world, smarter every time. Jump at the gold ▼.'],
+      ['map', 'The world map', 'Walk to a stop and press PLAY. It saves itself after every level.'],
+      ['hat', 'A hard hat', 'Shad drops in and leaves you one. It blocks a hit.']]),
+    family: () => howList([['k', 'Kinan', 'The birthday boy. Very good at jumping on things.'], ['m', 'Mom', 'The first boss. Sees EVERYTHING. Bakes, too.'], ['c', 'Chenoa', "Big sister, 6'3&quot;. Runs a restaurant."],
+      ['d', 'Dad', 'Works in the oilfield. Brings burgers, never runs out of jokes.'], ['s', 'Shad', 'Big brother, carpenter apprentice. He made this game.']].map(([k, n, w]) => [own(SP[k + 'Stand']), n, w]).concat([[own(PET_SPRITES.dog1), 'The troublemakers', 'Plotting socks, a rude robot vacuum and an army of broccoli.']])),
+    games: () => howList([
+      ['kart', 'Family Kart', 'Race the family. Drift for a boost, open gift boxes for items.'],
+      ['glove', 'Family Brawl', 'Knock everybody else off the stage.'],
+      ['brick', 'World Builder', 'Make your own levels and play them. It keeps 50.'],
+      ['gift', 'More to open', 'Beat levels: they open new stages and tracks.'],
+      ['menu', 'Phone or tablet', 'Hold it sideways. The buttons are in the corners.'],
+      ['how', 'Keyboard', '← → move, SPACE jumps, X kicks, Esc opens the menu. A gamepad works too.']]),
+    story: () => howList([
+      ['gift', 'Kinan is 11!', "It is his birthday in Saskatoon. Big bro Shad left a present: &quot;Don't open this until I get there!&quot;"],
+      ['spark', 'Glitchy', 'Kinan peeks. A scared little glitch gets out, and everything he touches goes wild.'],
+      ['map', 'The chase', 'Follow him across Canada, world by world, with your family and your pets.'],
+      ['crown', 'First stop: home', 'Mom is the boss there, and she sees EVERYTHING.']]) };
   showScreen(scrHead('backBtn', 'How to play <small>The story and the moves</small>') +
     '<div class="bktabs howtabs" role="tablist" aria-label="How to play">' + HOW_TABS.map(([k, n]) => '<button class="mitem bktab' + (k === tab ? ' on' : '') + '" type="button" role="tab" aria-selected="' + (k === tab) + '" data-how="' + k + '"><b>' + n + '</b></button>').join('') + '</div>' + P1[tab]());
   $('#backBtn').addEventListener('click', () => { SFX.click(); (back || titleScreen)(); });
@@ -47609,24 +47746,24 @@ function backpackScreen(from) {
     const unlocked = h.shop ? true : stars >= h.need;
     const on = progress.hat === h.id;
     return '<button class="hatbtn' + (on ? ' on' : '') + (unlocked ? ' own' : '') + '" type="button" data-hat="' + h.id + '"' + (unlocked ? '' : ' disabled') + ' title="' + (unlocked ? h.name : 'Beat ' + h.need + ' levels to unlock') + '">' +
-      hatPic(h.id, unlocked) + '<span>' + h.name + '<small>' + (on ? 'Wearing ✓' : unlocked ? 'Wear it' : 'Beat ' + h.need + ' levels') + '</small></span></button>';
+      hatPic(h.id, unlocked) + '<span>' + h.name + '<small>' + (on ? 'Wearing<i class="ck"> ✓</i>' : unlocked ? 'Wear it' : 'Beat ' + h.need + ' levels') + '</small></span></button>';
   }).join('');
   const card = (it) => {
     const own = ownsItem(it.id), on = own && isEquipped(it);
-    const label = on ? 'Wearing ✓' : (own ? 'Wear it' : (shopConfirm === it.id ? shopWord() + it.price + ' <i class="candle-ico"></i>' : it.price + ' <i class="candle-ico"></i>'));
+    const label = on ? 'Wearing<i class="ck"> ✓</i>' : (own ? 'Wear it' : (shopConfirm === it.id ? shopWord() + it.price + ' <i class="candle-ico"></i>' : it.price + ' <i class="candle-ico"></i>'));
     const f = own ? 0 : Math.min(1, (progress.wallet || 0) / it.price);   /* a price in gold: he can pay it. Else a thin line that fills up */
-    return '<button type="button" class="shopcard' + (on ? ' on' : '') + (own ? ' own' : f >= 1 ? ' can' : ' save') + '" data-item="' + it.id + '"' + (own || f >= 1 ? '' : ' style="--f:' + Math.round(f * 100) + '%"') + '>' + shopPreview(it) + '<b>' + it.name + '</b><small>' + label + '</small></button>';
+    return '<button type="button" class="shopcard' + (on ? ' on' : '') + (own ? ' own' : f >= 1 ? ' can' : ' save') + (!own && shopConfirm === it.id ? ' ask' : '') + '" data-item="' + it.id + '"' + (own || f >= 1 ? '' : ' style="--f:' + Math.round(f * 100) + '%"') + '>' + shopPreview(it) + '<b>' + it.name + '</b><small>' + label + '</small></button>';
   };
   const cats = [['outfit', 'Outfits'], ['hat', 'Hats'], ['mine', 'Prizes'], ['trail', 'Sparkles'], shopPets ? ['pets', 'Pets'] : ['costume', 'Brawl']]; if (!cats.some((c) => c[0] === shopCat)) shopCat = 'outfit';
   const part = (id, html) => id === shopCat ? html : '<section class="shoppart" data-cat="' + id + '" hidden>' + html + '</section>';   /* (2026-12-28: one shelf at a time, with big pictures, like the tabs of How to play; it was two or three pages of small cards) */
-  const cards = (c) => { const l = SHOP.filter((it) => it.cat === c[0]); return part(c[0], '<div class="shopgrid" data-n="' + (l.length + (c[0] === 'outfit' ? 1 : 0)) + '">' + (c[0] === 'outfit' ? '<button type="button" class="shopcard own' + (!progress.outfit || progress.outfit === 'classic' ? ' on' : '') + '" data-plain="1">' + imgOf(kinanSprites('').kStand, 3) + '<b>Birthday red</b><small>' + (!progress.outfit || progress.outfit === 'classic' ? 'Wearing ✓' : 'Wear it') + '</small></button>' : '') + l.map(card).join('') + '</div>' ); };   /* shop:first */
+  const cards = (c) => { const l = SHOP.filter((it) => it.cat === c[0]); return part(c[0], '<div class="shopgrid" data-n="' + (l.length + (c[0] === 'outfit' ? 1 : 0)) + '">' + (c[0] === 'outfit' ? '<button type="button" class="shopcard own' + (!progress.outfit || progress.outfit === 'classic' ? ' on' : '') + '" data-plain="1">' + imgOf(kinanSprites('').kStand, 3) + '<b>Birthday red</b><small>' + (!progress.outfit || progress.outfit === 'classic' ? 'Wearing<i class="ck"> ✓</i>' : 'Wear it') + '</small></button>' : '') + l.map(card).join('') + '</div>' ); };   /* shop:first */
   const sx = shopX(), showCanes = sx ? caneWords : (h) => h;
   showScreen(showCanes(   /* the things to buy come first; what he has already (the hat locker, a friend to bring) after them */
     scrHead('petsBack', 'Party Shop' + earnHintHTML(sx), (navAway ? '<button class="btn roomgo" id="roomSign" type="button">' + uiImg('bed') + '<span>Room</span></button>' : '') + '<p class="wallet"><i class="candle-ico"></i><b id="walletN">' + (progress.wallet || 0) + '</b><span> candles</span></p>') +
     '<p class="tiny" id="shopMsg">' + shopMsg + '</p>' + (navAway ? '' : roomSignHTML()) +
     '<div class="bktabs howtabs shoptabs" role="tablist" aria-label="Party Shop">' + cats.map(([k, n]) => '<button class="mitem bktab' + (k === shopCat ? ' on' : '') + '" type="button" role="tab" aria-selected="' + (k === shopCat) + '" data-shop="' + k + '"><b>' + n + '</b></button>').join('') + '</div>' +
     cats.filter((c) => c[0] !== 'mine').map(cards).join('') +
-    part('mine', '<p class="eyebrow">Beat levels to unlock hats · ' + stars + ' so far</p><div class="hatrow">' + hats + '</div>' +
+    part('mine', '<div class="hatrow">' + hats + '</div>' +
     (progress.friendsUnlocked.length ? '<p class="eyebrow">Friend Assist · choose at most one</p><div class="btnrow friendrow">' + friendLoadoutHTML() + '</div>' : ''))   /* (only a save from the old stages has them: "Unlock in World 2" never came true) */
   ));
   curScreen = 'shop';
@@ -50957,14 +51094,14 @@ function smashSkip() {
   }
   if (S.winner >= 0) SFX.win(); smashResults();
 }
-const BRAWL_HOW = [
-  ['glove', '<b>Attack</b> any time. Tap for quick hits, tap again for a combo, hold for a big charged hit. With ▲ or ▼ it hits up or low.'],
-  ['spark', '<b>Special</b>: three moves. On its own or with ◀ ▶, with ▲ (it lifts you back to the stage) and with ▼. Each needs a short wait.'],
-  ['star', 'Hitting fills your <b>Super</b> meter. When it shines, ✨ does your Super move.'],
-  ['shield', '<b>Shield</b>: hold to block; with ◀ or ▶ you roll away. Jumping on heads still bonks!'],
-  ['star', '<b>Missed the edge?</b> You grab it and pull yourself up, once each time you fall. On a shelf hold towards it. Hold <b>▼</b> in the air to drop fast. <b>▼ twice</b> on a shelf: you drop through it.'],
-  ['gift', '<b>Birthday items</b> fall from the sky: 🍰 Sugar Rush, 🎉 3 big popper shots, ❤ heals, ⛑️ blocks a hit, 🎈 floaty jumps, ⭐ a full Super, 🍭 harder hits.'],
-  ['globe', '<b>Online:</b> one player makes a room and gets a 4-letter code; everyone else types it in. <b>Two players</b> here: on one keyboard, or with two gamepads.']];
+const BRAWL_HOW = [   /* [picture, name, what it does]: one short line each (2026-12-29: they were paragraphs, and a phone needed four pages for them) */
+  ['glove', 'Attack', 'Tap for quick hits, hold for a big one. ▲ and ▼ aim it.'],
+  ['spark', 'Special', 'Three moves: alone, with ▼, with ▲ (it lifts you back up).'],
+  ['star', 'Super', 'Hits fill the meter. When it shines, use your Special.'],
+  ['shield', 'Shield', 'Hold it to block. With ◀ or ▶ you roll away.'],
+  ['shoe', 'On the edge', 'You grab it by yourself, once each fall. ▼ twice on a shelf: you drop.'],
+  ['gift', 'Birthday items', '🍰 speed, 🎉 shots, ❤ heart, ⛑️ helmet, 🎈 floating, ⭐ Super, 🍭 harder hits.'],
+  ['globe', 'With others', 'Online: one makes a room, the rest type its code. Here: two on one keyboard, or two gamepads.']];
 const twoCan = () => keyboardLikely() || padList().length > 1;   /* two people on this device: a keyboard, or a gamepad for each */
 function smashMenu() {
   partyFrom = ''; paperWarm();
@@ -53425,17 +53562,17 @@ function bindTrackRow(root, onPick) {
 }
 const KART_HOW = () => (touchFirst() ? KART_HOW_TOUCH : KART_HOW_KEYS.concat(KART_HOW_TOUCH.slice(3)));
 const KART_HOW_KEYS = [
-  ['wheel', 'Hold <b>↑</b> to go and <b>↓</b> to slow down (keep holding it to back up). Steer with <b>←</b> and <b>→</b>. <b>W A S D</b> works too.'],
-  ['shoe', 'Tap <b>SPACE</b> (or <b>Z</b>) to hop. Hold it while you turn to <b>drift</b>, and let go after the sparks: boost! Blue, orange, <b>pink</b>: the longer, the bigger.'],
-  ['star', '<b>X</b> uses your item, <b>C</b> is your special. <b>Tricks:</b> press ↑ when the last candle is lit for a <b>quick start</b>. Stay close behind somebody for a <b>slingshot</b>. In the air over a ramp, tap SPACE.']];
+  ['wheel', 'Drive', 'With the arrow keys: ↑ goes, ↓ slows down and backs up. W A S D works too.'],
+  ['shoe', 'Hop and drift', 'SPACE (or Z) hops. Hold it in a corner, let go when it sparks: boost!'],
+  ['star', 'Go faster', '↑ on the last candle, SPACE over a ramp, or stay close behind somebody. X uses your item, C your special.']];
 const KART_HOW_TOUCH = [
-  ['wheel', 'Your ride goes <b>by itself</b>: you steer with ◀ ▶. <b>BRAKE</b> slows it down (keep holding it to back up). Want your own GAS button, or to steer by tilting? Both are on the page <b>Rules</b>, before the race.'],
-  ['shoe', 'Tap <b>HOP</b> to hop. Hold it while you turn to <b>drift</b>, and let go after the sparks: boost! Blue, orange, <b>pink</b>: the longer, the bigger.'],
-  ['star', '<b>Tricks:</b> press HOP when the last candle is lit for a <b>quick start</b>. Stay close behind somebody for a <b>slingshot</b>. In the air over a ramp, tap HOP.'],
-  ['candle', 'Candles fill your <b>★ SPECIAL</b>. Everybody has a different one:<span class="hsp">' + KART_ORDER.map((w) => '<span><b>' + KART_SPECIALS[w].icon + ' ' + KART_DRIVERS[w].name + '</b> ' + KART_SPECIALS[w].does + '</span>').join('') + '</span>', 'hwide'],
-  ['gift', '<b>ITEM</b> uses what a gift box gave you: 🍰 a speed boost, 🎂 three of them, 🍌 banana peel, 🎈 water balloon, 🧁 sticky frosting, 🎉 chases the one ahead, ⭐ birthday star, 🕯️ three candles.'],
-  ['road', 'Stuck, or facing the wrong way? Open the menu and tap <b>Back on track</b>, or press <b>R</b>.'],
-  ['globe', '<b>Online:</b> one player makes a room and gets a 4-letter code; everyone else types it in.']];
+  ['wheel', 'Drive', 'Steer with ◀ ▶. BRAKE backs up, too. Want a GAS button? See Rules.'],
+  ['shoe', 'Hop and drift', 'HOP in a corner and hold it. Let go when it sparks: boost!'],
+  ['star', 'Go faster', 'HOP on the last candle, HOP over a ramp, or stay close behind somebody.'],
+  ['gift', 'Items', '🍰 🎂 speed, 🍌 🧁 traps, 🎈 🎉 throws, 🕯️ candles, ⭐ nothing stops you.'],
+  ['road', 'Stuck?', 'Open the menu and tap Back on track, or press R.'],
+  ['globe', 'Online', 'One player makes a room. The others type its code.'],
+  ['candle', 'Your special', 'Candles fill it. Everybody has a different one:<span class="hsp">' + KART_ORDER.map((w) => '<span><i>' + KART_SPECIALS[w].icon + ' ' + KART_DRIVERS[w].name + '</i> ' + KART_SPECIALS[w].does + '</span>').join('') + '</span>', 'hwide']];
 function kartMenu() {
   partyFrom = ''; paperWarm();
   if (kart) endKart();

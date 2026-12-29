@@ -692,7 +692,7 @@ test('the how-to says it plainly: hold the arrow to run (SHIFT too, on a keyboar
   if (info.project.name.startsWith('touch')) { /* a touch player reads about the button on the screen, not about a key that isn't there */
     await expect(page.locator('#screen')).toContainText('Hold ▶ to run');
     await expect(page.locator('#screen')).not.toContainText('SHIFT');
-  } else await expect(page.locator('#screen')).toContainText('hold SHIFT to run');
-  await expect(page.locator('#screen')).toContainText('4 and 5 tiles wide');
+  } else await expect(page.locator('#screen')).toContainText('SHIFT or X to walk');
+  await expect(page.locator('#screen')).toContainText('Big gaps need a run-up');
   expect(errors).toEqual([]);
 });

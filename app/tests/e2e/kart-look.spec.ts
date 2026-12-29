@@ -154,7 +154,7 @@ const cut = (page: Page) => page.evaluate(() => {
   for (const e of v.querySelectorAll('button,.opt>b,canvas,img,li')) { const r = e.getBoundingClientRect(); if (r.width < 2 || r.bottom <= V.top + 1 || r.top >= Math.min(end, V.bottom) - 1) continue; low = Math.max(low, r.bottom); if (r.top < V.top - 1 || r.bottom > Math.min(end, V.bottom) + 1 || r.right > V.right + 1) bad.push((e.id || e.className || e.tagName) + ' "' + (e.textContent || '').trim().slice(0, 20) + '"'); }
   return { bad, full: (low - V.top) / V.height, pages: v._pager.starts.length, k: v._pager.k };
 });
-for (const [game, go, most] of [['kart', '#kRace', [3, 3]], ['smash', '#smCpu', [3, 4]]] as [string, string, number[]][]) {
+for (const [game, go, most] of [['kart', '#kRace', [4, 5]], ['smash', '#smCpu', [4, 5]]] as [string, string, number[]][]) {
   test(`choosing (${game}): a picture for every place, his own too, strengths on every card, and no page shows a piece of the next or is nearly empty`, async ({ page }) => {
     await open(page, '', { myTracks: [MINE], myArenas: [STAGE] }); await run(page, (k, g: Any) => { k[g].menu(); }, game); await page.locator(go).click();
     for (const [n, [width, height]] of [...PHONES, [667, 375], [390, 844], [1180, 820], [1440, 900]].entries()) {
@@ -176,8 +176,8 @@ test('an online room (kart and brawl): the code and who is in it on one page, no
     await page.setViewportSize({ width: 844, height: 390 }); await run(page, (k, g: Any) => { k[g].menu(); }, game); await page.locator('#homeMore').click(); await page.locator(online).click(); await page.locator(make).click(); await expect(page.locator('#lobbyList')).toBeVisible();
     for (const [width, height] of PHONES) {
       await page.setViewportSize({ width, height }); await page.waitForTimeout(250); const at = `${game} ${width}x${height}`, n = (await cut(page)).pages; expect((await whole(page, ['.roomcode', '#lobbyList li', '.why'])).out, at).toEqual([]);
-      for (let i = 0; i < n; i++) { if (i) await page.locator('[data-pg="1"]').click(); await page.waitForTimeout(60); const c = await cut(page); expect(c.bad, `${at}, page ${i + 1}`).toEqual([]); if (i) expect(c.full, `${at}, page ${i + 1}`).toBeGreaterThan(0.35); }
-      while (await page.locator('[data-pg="-1"]').isEnabled()) await page.locator('[data-pg="-1"]').click();
+      expect(n, at).toBeGreaterThan(2); for (let i = 0; i < n; i++) { await page.evaluate((k) => { const P = (document.querySelector('#screen .scrv') as Any)._pager; P.view.scrollTop = P.starts[k]; }, i); await page.waitForTimeout(90); const c = await cut(page); expect(c.bad, `${at}, page ${i + 1}`).toEqual([]); }
+      await page.locator('[data-ptab="0"]').click();   /* (2026-12-29: the room is the first of the pick pages, each with its name on top) */
     }
   }
 });

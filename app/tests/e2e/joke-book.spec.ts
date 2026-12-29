@@ -39,7 +39,7 @@ test('standing still beside Dad gets a joke, running past does not, and the save
 test('the Christmas book: three pages, the joke read again by a tap, nothing to scroll, Back goes back', async ({ page }) => {
   await open(page, { jokes: { xj01: 1, xj05: 1, junk: 1 } });
   await page.locator('#xmasBtn').click(); await page.locator('#homeMore').click(); await page.locator('#homeBook').click();   /* 2026-12-28: under More of the special */
-  await expect(page.locator('#bookTabs')).toContainText('2 of 40');
+  await expect(page.locator('#bookSay')).toContainText('2 of 40');
   await expect(page.locator('#bookBody .bk')).toHaveCount(40);
   await expect(page.locator('#bookBody .bk.got')).toHaveCount(2);
   await page.locator('[data-j="xj05"]').click();

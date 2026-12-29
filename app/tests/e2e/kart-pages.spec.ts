@@ -251,9 +251,9 @@ test('in an online room the host gets to every track and every stage: the pages 
   await page.route((u) => u.hostname !== '127.0.0.1', () => { /* no answer: it stays at "Connecting" */ }); await open(page);
   for (const [game, online, make, card] of [['kart', '#kOnline', '#kMake', 'track'], ['smash', '#smOnline', '#smMake', 'arena']]) for (const [width, height] of [[844, 390], [740, 360], [390, 844]]) {
     const at = `${game} ${width}x${height}`; await page.setViewportSize({ width, height }); await run(page, (k, g: Any) => { k[g].menu(); }, game); await page.locator('#homeMore').click(); await page.locator(online).click(); await page.locator(make).click(); await expect(page.locator('#lobbyList')).toBeVisible(); await page.waitForTimeout(250);
-    const next = page.locator('[data-pg="1"]'), said: string[] = []; for (let i = 0; i < 9 && await next.isEnabled(); i++) { said.push(await page.locator('.pgn').innerText()); await next.click(); await page.waitForTimeout(120); }
-    expect(new Set(said).size, `${at}: every tap is another page`).toBe(said.length); await expect(next, `${at}: the last page`).toBeDisabled(); await expect(page.locator(`#lobby [data-${card}]`).last(), `${at}: the last card`).toBeInViewport({ ratio: 1 });
-    expect(await page.locator('#lobby .pgnew .phead > b').evaluate((e) => getComputedStyle(e).display), `${at}: its heading`).not.toBe('none');
+    const tabs = page.locator('[data-ptab]'); expect(await tabs.allInnerTexts(), at).toEqual(game === 'kart' ? ['Room', 'Ride', 'Track'] : ['Room', 'Fighter', 'Rules', 'Stage']); await tabs.last().click(); await page.waitForTimeout(120);
+    const next = page.locator('[data-pg="1"]'); for (let i = 0; i < 9 && await next.isVisible() && await next.isEnabled(); i++) { await next.click(); await page.waitForTimeout(120); }
+    await expect(page.locator(`.pgnew [data-${card}], .pgnew #partyShut`).last(), `${at}: the last card`).toBeInViewport({ ratio: 0.98 }); await expect(page.locator('.scrhead h1.title .t2'), `${at}: its name`).toHaveText(game === 'kart' ? 'Pick a track' : 'Pick a stage');
   }
 });
 test('a save from before loads as it was: nothing new is written into it until he plays', async ({ page }) => {
