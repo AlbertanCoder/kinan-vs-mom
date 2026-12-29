@@ -37,7 +37,7 @@
         [11, 'SQUEAK', 'That\'s IT! That\'s the feet! Squeak!', 1.8],
         [21, 'SQUEAK', 'ROPE means HOP! Jump WITH it! Squeak!', 2.4],
         [106, 'SQUEAK', 'Hot cheese! Don\'t stand still up there! Squeak!', 2.2],
-        [537, 'KINAN', 'GLITCHY! ARE YOU UP THERE? HEY!', 1.9, 'now'], [541, 'KINAN', '...It\'s got SMALL feet.', 1.7, 'now'], [545, 'SQUEAK', 'FORTY of them! Squeak!', 1.5, 'now'],
+        [537, 'KINAN', 'GLITCHY! ARE YOU UP THERE? HEY!', 1.9, 'now'], [541, 'KINAN', '...It takes SMALL steps.', 1.7, 'now'], [545, 'SQUEAK', 'FORTY of them! Squeak!', 1.5, 'now'],
         [549, 'KINAN', 'One of them\'s always late.', 1.1, 'now'], [553, 'DAD', 'That\'d be me.', 1.3, 'now'],
         [569, 'KINAN', 'That\'s not a cheese. That\'s a HOUSE.', 1.8, 'now'], [573, 'SQUEAK', 'Shh! It\'s ASLEEP! Squeak!', 1.5, 'now'], [577, 'MOM', 'Whoever that is, they\'ve got good rhythm.', 2, 'now'],
         [581, 'SQUEAK', 'You woke up the HOUSE! Squeak!', 1.6, 'now'], [585, 'SQUEAK', 'It rolls the OTHER way! Walk BACK! Squeak!', 2, 'now'],
