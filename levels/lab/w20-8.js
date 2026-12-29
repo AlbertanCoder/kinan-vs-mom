@@ -142,7 +142,7 @@
       if (!P.onGround || P.y < B().camY + 40) to = Math.min(to, P.y - 58); if (P.y + P.h > B().camY + 200) to = Math.max(to, P.y + P.h - 190); return to;
     },
     hall(M) { const S = M.s, W0 = B().W, x = B().P.x + 5; if (S.turn === 1 && S.tt > 20) return x - W0 * 0.36; if (S.st === 8 && x > 266 * T) return LX - (B().seen || [0, W0])[1] + 66; return null; },
-    back(M, g, ox, dark) { rope(M, g, ox, dark); ground(M, g, ox, dark); },
+    back(M, g, ox, dark) { if (dark) lamps(M, M.s); rope(M, g, ox, dark); ground(M, g, ox, dark); },
     front(M, g, ox, dark) { things(M, g, ox, dark); },
     mid(M, g, ox) { always(M, g, ox); },
     over(M, g, ox) { top(M, g, ox); },
@@ -378,11 +378,14 @@
     for (let i = 0; i < 20; i++) { const x = 267 * T + i * 13.6, y = ry(x), X = x - ox, br = Math.sin((S.t + i * 47) / 32) * 0.7; F.line(g, dark ? '#4a4030' : '#c8a060', X, y - 3 + (i % 2), X + 13.6, ry(x + 13.6) - 3 + ((i + 1) % 2), 1); if (i === 19) break; F.oval(g, O, X, y - 3, 6, 5 + br); F.oval(g, dark ? '#1c2958' : '#4a64c0', X, y - 3, 5, 4 + br); R(g, dark ? '#4a3420' : '#f58a2e', X - 1, y - 6 - br, 5, 5); F.disc(g, dark ? '#24346a' : '#5f7ee0', X - 4, y - 6, 2.4); R(g, dark ? '#3a4a86' : ['#e8605a', '#58c0c4', '#f0b040', '#b078e0', '#4cb884'][i % 5], X - 7, y - 10, 6, 3); }
     const x = LX - ox, y = ry(LX); for (let i = 0; i < 11; i++) { const X = x - 13 + (i * 7) % 27, Y = y - 3 - (i % 3) * 5 * (1 - Math.abs(X - x) / 22); F.disc(g, O, X, Y, 4.6); F.disc(g, dark ? F.mix(F.HUES[i % 8], '#101840', 0.72) : F.HUES[i % 8], X, Y, 3.6); }
   }
+  /* small lights that show a bit of the colour: whatever's soft, and the windows */
+  function lamps(M, S) {
+    M.lamps = []; const lamp = (x, y, r, a) => { if (F.seen(x - r, r * 2)) M.lamps.push({ x: x, y: y, r: r, a: a }); }; for (const o of S.bags) lamp(o.x + 20, o.y + 2, 34, 0.55); for (const o of S.scarf) lamp(o.x + 25, o.y + 2, 32, 0.45); for (const o of S.box) lamp((o.x0 + o.x1) / 2, o.y + 26, 36, 0.8); lamp(43 * T, topAt(S, 43 * T) + 6, 36, 0.5); lamp(106 * T, topAt(S, 106 * T), 34, 0.4); if (S.turn === 0) lamp(179 * T, topAt(S, 179 * T) - 70, 40, 0.5); if (!S.gold) lamp(S.boot.x + 7, topAt(S, S.boot.x) - 6, 18, 0.5);
+  }
   /* what's always seen: the small light at the end of the rope, freckles, footprints */
   function always(M, g, ox) {
     const S = M.s, b = B(), P = b.P;
     for (const x of S.prints) if (F.seen(x, 8) && x < (S.turned ? 141 : 400) * T) R(g, F.lit(x, topAt(S, x)) ? '#7f9fd8' : '#2a3868', x - 2 - ox, topAt(S, x), 4, 1);
-    M.lamps = []; const lamp = (x, y, r, a) => { if (F.seen(x - r, r * 2)) M.lamps.push({ x: x, y: y, r: r, a: a }); }; for (const o of S.bags) lamp(o.x + 20, o.y + 2, 34, 0.55); for (const o of S.scarf) lamp(o.x + 25, o.y + 2, 32, 0.45); for (const o of S.box) lamp((o.x0 + o.x1) / 2, o.y + 24, 24, 0.5); lamp(43 * T, topAt(S, 43 * T) + 6, 36, 0.5); lamp(106 * T, topAt(S, 106 * T), 34, 0.4); if (S.turn === 0) lamp(179 * T, topAt(S, 179 * T) - 70, 40, 0.5); if (!S.gold) lamp(S.boot.x + 7, topAt(S, S.boot.x) - 6, 18, 0.5);
     for (const o of S.bags) if (F.seen(o.x, 46) && !S.hush) { const u = (S.t + o.col * 50) % 150; if (u < 90) F.text(g, u % 60 < 30 ? 'z' : 'Z', o.x + 4 - ox + u / 9, o.y - 8 - u / 4, 'rgba(220,235,255,' + (1 - u / 90).toFixed(2) + ')', 8 + (u >> 4), false); }
     if (S.turned) for (const [i, f] of FRECK.entries()) { const x = FX + f[0], y = f[1] + topAt(S, Math.round(x)) - t0[Math.round(x)]; if (F.seen(x, 4)) { b.glowDisc(Math.round(x - ox), Math.round(y), 9 + f[2] * 2, 'rgba(160,215,255,.9)', 0.42 + 0.2 * Math.sin(S.t / 40 + i)); F.disc(g, '#e4f6ff', x - ox, y, f[2] - 0.6); } }
     if (S.st >= 7.5 && (S.t >> 4) % 4 < 2) { const x = LX - ox, y = LY; b.glowDisc(Math.round(x), y, 40, 'rgba(255,214,90,.9)', 0.9); b.glowDisc(Math.round(x), y, 13, 'rgba(255,246,190,1)', 1); R(g, '#fff6be', x - 2, y - 2, 4, 4); }
