@@ -83,10 +83,12 @@
     ['DAD', 'Then it\'s a very good mine.', 1.8],
     ['DAD', 'Big ones are slow, small ones are fast. Same as hockey.', 2.6],
     ['KINAN', 'Dad, you\'re clinking.', 1.4],
-    ['DAD', 'No, I\'m not.', 1.2],
+    ['DAD', 'No, I\'m not.', 2.4],
     ['DAD', 'Two big ones won\'t fit. Look how Same does it!', 2.2],
     ['KINAN', 'It all just needed ONE wheel?', 1.6]
   ]);
+
+  talk[11][4] = 'hold';
 
   /* ---- HOW THEY TURN ---- */
   var touch = function (a, b) { var d = Math.hypot(a.x - b.x, a.y - b.y); return Math.abs(d - a.R - b.R) < 7; };
@@ -247,7 +249,8 @@
     if (!S.a && c0 > 5.5) { S.a = 1; F.soon(0, 1); }
     if (!S.b && c0 > 94 && g) { S.b = 1; F.soon(2, 3, 4, 5, 6, 7, 8); }
     if (c0 > 142) M.cq = M.cq.filter(function (k) { return k > 12 || k === 10 || k === 11; });
-    if (!S.e && c0 > 224 && g) { S.e = 1; F.soon(10, 11); }
+    if (!S.e && c0 > 224 && g) { S.e = 1; F.cue(10); }
+    if (F.B.L.cleared && !S.bye) { S.bye = 1; F.cue(11); }   /* (a line that holds: the level waits for it) */
     /* he's been thrown at the wall three times */
     if (c0 > 50 && c0 < 61 && S.air && S.air.fast && !S.cnt) { S.cnt = 1; } if (S.cnt && g && !S.ride) { S.cnt = 0; if (c0 < 61) { S.missC = (S.missC || 0) + 1; if (S.missC === 2) F.soon(9); } }
     /* the whole clockwork wakes up, and the picture goes along with it once */
@@ -257,7 +260,7 @@
     S.pick.forEach(function (q) { q.t++; if (q.t === 22) { S.cn = Math.min(47, S.cn + 3); d.vy = 0.8; F.tone(1700 + S.cn * 14, 0.05, 'square', 0.02); F.tone(2300, 0.08, 'triangle', 0.02); F.say(d.x, d.y - 32, String(S.cn), '#cfe4ff', 24, 10); } }); S.pick = S.pick.filter(function (q) { return q.t < 22; });
     /* and at the end the jacket has had enough */
     d = M.fam[2]; if (S.e && !S.spill && S.t % 40 === 0) { F.tone(1900, 0.06, 'square', 0.02); F.tone(2400, 0.08, 'triangle', 0.03); F.say(d.x, d.y - 32, 'clink', '#cfe4ff', 24, 10); }
-    if (S.e && M.said[11] && !S.spill && ++S.sw > 36) { S.spill = []; for (var i = 0; i < 47; i++) { var h = F.hash(i, 91); S.spill.push({ x: d.x + h % 9 - 4, y: d.y - 12, vx: ((h >> 4) % 100 - 50) / 18, vy: -2 - ((h >> 8) % 60) / 14, w: Math.floor(i / 3) }); } F.B.shake(2); d.vy = 2; }
+    if (S.e && !S.spill && /No, I/.test(F.B.line()) && ++S.sw > 36) { S.spill = []; for (var i = 0; i < 47; i++) { var h = F.hash(i, 91); S.spill.push({ x: d.x + h % 9 - 4, y: d.y - 12, vx: ((h >> 4) % 100 - 50) / 18, vy: -2 - ((h >> 8) % 60) / 14, w: Math.floor(i / 3) }); } F.B.shake(2); d.vy = 2; }
     if (S.spill) S.spill.forEach(function (q, i) { if (q.w > 0) { q.w--; return; } if (q.end) return; q.vy += 0.3; q.x += q.vx; q.y += q.vy; if (q.y > d.y - 5) { q.y = d.y - 5; if (Math.abs(q.vy) > 1.2 && i % 2) F.tone(1500 + i * 30, 0.05, 'square', 0.015); q.vy *= -0.45; q.vx *= 0.7; if (Math.abs(q.vy) < 0.5) q.end = 1; } });
     /* the clockwork ticks, and plays while it runs */
     if (S.lit > 3 && c0 > 138 && c0 < 228 && !F.B.L.cleared) { var k = S.t % 224; if (S.t % 14 === 0) { F.tone(S.t % 28 ? 1300 : 980, 0.03, 'square', 0.012); var N = [523, 0, 659, 784, 0, 659, 880, 784, 698, 0, 587, 698, 784, 0, 392, 0][k / 14]; if (N) F.tone(N * 2, 0.35, 'sine', 0.022); } }

@@ -41,6 +41,8 @@
     ['FINDERS KEEPER', 'He couldn\'t talk. But he beeped that name. Two beeps. The same two, every night.', 4.6]
   ]);
 
+  talk[14][4] = 'hold';
+
   /* ---- KEYS ---- */
   var GOLD = [['#7a4c1a', '#c8892c', '#f2c050', '#fff0a8'], ['#5a3a3a', '#a8785a', '#d8ae84', '#ffe8c8'], ['#5a5a6a', '#9a9cae', '#ccd0dc', '#ffffff'], ['#6a3a1a', '#a85c28', '#dc8c48', '#ffcc90']];
   /* one key, lying at an angle: a ring, a shaft and a bit */
@@ -117,7 +119,10 @@
       /* a word of help */
       if (x > L2 * T && x < A2 * T + 8 && P.y > -260) { if (++S.wait === 900) F.soon(4); if (S.wait === 2000) more(M, x, P.y); } if (x > LH * T && x < A3 * T + 8) { S.wait2 = (S.wait2 || 0) + 1; if (S.wait2 === 1000) F.soon(4); if (S.wait2 === 2000) more(M, LH * T + 16, P.y); }
       if (S.bend > 2 && !S.key && x > S4 * T - 40 && ++S.idle === 300) F.soon(3);
-      if (!S.end && x > (TOP + 1) * T && P.onGround) { S.end = 1; F.soon(13, 14); } if (S.end && M.said[14] && ++S.end > 1) { if (S.end === 160 || S.end === 184) { F.tone(S.end === 160 ? 880 : 1175, 0.16, 'square', 0.04); F.tone(S.end === 160 ? 440 : 587, 0.3, 'sine', 0.05); } }
+      if (!S.end && x > (TOP + 1) * T && P.onGround) { S.end = 1; F.cue(13); }
+      if (S.end && x > (TOP + 8) * T && !S.ting) { S.ting = 1; F.tone(2093, 0.9, 'sine', 0.05); F.tone(3136, 0.7, 'sine', 0.025); } S.door = Math.min(1, (S.door || 0) + (S.ting ? 0.02 : 0));
+      if (B.L.cleared && !S.last) { S.last = 1; F.cue(14); }   /* (a line that holds: the level waits at the door till it's said) */
+      if (S.end && /He couldn/.test(B.line())) { S.end++; if (S.end === 120 || S.end === 144) { F.tone(S.end === 120 ? 880 : 1175, 0.16, 'square', 0.04); F.tone(S.end === 120 ? 440 : 587, 0.3, 'sine', 0.05); } }
       var g = S.goldOff ? null : B.gold(); if (g && !g.got) { if (S.gold) { S.gy = Math.max(-34, (S.gy || 0) - 1.4); g.x = KX - 6; g.y = KY + S.gy; } else g.y = 900; } else if (g) S.goldOff = 1;
     },
     slam: function (M, x, y) { var S = M.s; if (S.key > 1 && !S.gold && Math.abs(x - KX) < 22 && Math.abs(y - KY) < 30) { S.gold = 1; F.B.SFX.thud && F.B.SFX.thud(); F.B.shake(3); F.B.dust(KX, KY, 12, '#ffe08a'); F.say(KX, KY - 44, 'CLICK!', '#ffe27a', 40); F.tone(660, 0.4, 'triangle', 0.08, 1320); } },
@@ -216,7 +221,7 @@
   }
   /* the one door */
   function topDoor(M, g, ox) {
-    var X = Math.round((TOP + 18) * T + 8 - ox), Y = prof[TOP].b, B = F.B, S = M.s, i; if (X < -120 || X > B.W + 120) return; if (S.end && !S.ting) { S.ting = 1; F.tone(2093, 0.9, 'sine', 0.05); F.tone(3136, 0.7, 'sine', 0.025); } S.door = Math.min(1, (S.door || 0) + (S.end ? 0.02 : 0)); var o = S.door;
+    var X = Math.round((TOP + 18) * T + 8 - ox), Y = prof[TOP].b, B = F.B, S = M.s, i; if (X < -120 || X > B.W + 120) return; S.door = S.door || 0; var o = S.door;
     B.glowDisc(X, Y - 50, 70 + o * 50, 'rgba(255,248,200,.85)', 0.35 + o * 0.5); if (o > 0.05) { g.save(); g.globalAlpha = 0.22 * o; g.fillStyle = '#fffbe0'; for (i = 0; i < 7; i++) { var a = PI + i * PI / 6 + Math.sin(B.frame / 90 + i) * 0.05; g.beginPath(); g.moveTo(X, Y - 46); g.lineTo(X + Math.cos(a) * 240, Y - 46 + Math.sin(a) * 240); g.lineTo(X + Math.cos(a + 0.16) * 240, Y - 46 + Math.sin(a + 0.16) * 240); g.closePath(); g.fill(); } g.restore(); }
     R(g, O, X - 29, Y - 97, 58, 97); R(g, '#8a5630', X - 28, Y - 96, 56, 96); R(g, '#d6a058', X - 28, Y - 96, 56, 3); R(g, '#fffbe0', X - 22, Y - 90, 44, 90); R(g, '#ffeeb0', X - 22, Y - 90, 44, 14); var w = Math.round(44 * (1 - o * 0.78)); R(g, O, X - 22, Y - 90, w + 1, 90); R(g, '#3f8a7a', X - 22, Y - 90, w, 90); R(g, '#7cc8b0', X - 22, Y - 90, 2, 90); for (i = 0; i < 2; i++) { R(g, '#2c6a60', X - 22 + w * 0.16, Y - 82 + i * 42, w * 0.68, 32); R(g, '#56a492', X - 22 + w * 0.22, Y - 78 + i * 42, w * 0.56, 24); } disc(g, '#f2c050', X - 22 + w * 0.88, Y - 44, Math.max(1, 3 - o));
   }
