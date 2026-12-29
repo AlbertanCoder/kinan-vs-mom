@@ -181,6 +181,7 @@
   }
   /* the backdrop, in colour or in the dark, on g, whose (0, 0) is the level's left top corner of the picture */
   function backdrop(M, g, dark, ox, y0, h) {
+    if (M.run.scene && M.run.scene(M, g, dark, ox, y0, h)) return;   /* a level with a sky of its own, all of it */
     const A = air(), W = B.W, cy = y0 + B.VT, up = cy * 0.12, wake = M.wake;
     if (dark) { const k = g.createLinearGradient(0, y0, 0, y0 + h); k.addColorStop(0, '#010208'); k.addColorStop(0.7, '#050818'); k.addColorStop(1, '#0a0f26'); g.fillStyle = k; } else { const k = g.createLinearGradient(0, cy - 60, 0, cy + 230); A.sky.forEach((c, i) => k.addColorStop([0, 0.25, 0.52, 0.8, 1][i], c)); g.fillStyle = k; } g.fillRect(0, y0, W, h);
     const sx = Math.round((ox * 0.02) % 512), sy = Math.round(cy - 130 - up); if (wake > 0) for (let i = 0; i < 2; i++) { const a = wake * (i ? clamp(M.glow * 1.5, 0, 1) : 1) * (dark ? 0.95 : 0.8); if (a > 0.02) { g.globalAlpha = a; for (let x = -sx; x < W; x += 512) g.drawImage(starPic(i), x, sy); if (B.VT) for (let x = -sx - 200; x < W; x += 512) g.drawImage(starPic(i), x, sy - 300); } }
