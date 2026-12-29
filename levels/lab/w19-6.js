@@ -97,7 +97,7 @@
       /* a one-timer: straight back where it came from */
       q = S.foes.find(function (f) { return !f.mine && Math.abs(f.x - P.x - 5 - d * 14) < 26 && Math.abs(f.y - P.y - 9) < 18; }); if (q) { q.mine = 1; q.vx = Math.abs(q.vx) * 1.7 * d; if (Math.abs(q.vx) < 7) q.vx = 7 * d; q.vy = q.y > FL - 20 ? 0 : q.vy * 0.4; P.inv = Math.max(P.inv, 10); G.freeze(4); F.say(q.x, q.y - 22, 'ONE-TIMER!', '#ffe27a', 40, 16); F.tone(700, 0.1, 'square', 0.07, 200); F.tone(180, 0.12, 'triangle', 0.12, 90); G.haptic(20); spray(M, q.x, q.y, d, 8); return true; }
       if (Z && S.last.n >= 2 && Math.abs(Z.spots[0].x - (P.x + 5 + d * 12)) < 17 && P.y < Z.spots[0].y + 12) { if (S.tn > 1 && S.tn < 4 || S.tn > 5) return true; return false; }
-      if (M.held.length) { var t = M.held.shift(), s = shotOf(); shoot(M, t, s); M.stats.kicks++; S.shots.push({ at: M.t + 81, q: s }); return true; }
+      if (M.held.length) { var t = M.held.shift(), s = shotOf(); shoot(M, t, s); M.stats.kicks++; if (!S.calm) S.shots.push({ at: M.t + 81, q: s }); return true; }
       for (i = 0; i < M.things.length; i++) { q = M.things[i]; if (!q.by && q.st === 'sit') { gone(M, q); return true; } } return true;
     },
     answers: function () { return 1; },
@@ -112,7 +112,7 @@
       /* pucks on their way */
       for (i = 0; i < M.things.length; i++) {
         t = M.things[i]; if (t.st === 'back' && t.by) t.st = 'gone'; if (t.st !== 'go') continue; e = glide(M, t);
-        if (!e) { if (t.by && Math.abs(t.vy) < 1 && !P.dead && P.onGround && t.t > 0 && Math.abs(t.x - P.x - 5) < 9 && P.y + P.h > t.y - 3 && P.y < t.y) { t.st = 'gone'; F.say(P.x + 5, P.y - 18, 'BONK!', '#8fe8ff', 36, 14); P.vy = -3.4; P.onGround = false; F.tone(240, 0.12, 'triangle', 0.08, 120); S.inway = (S.inway || 0) + 1; if (S.inway === 1 || S.inway === 4) F.soon(14); } continue; }
+        if (!e) { if (t.by && P.x > X(71) && Math.abs(t.vy) < 1 && !P.dead && P.onGround && t.t > 0 && Math.abs(t.x - P.x - 5) < 9 && P.y + P.h > t.y - 3 && P.y < t.y) { t.st = 'gone'; F.say(P.x + 5, P.y - 18, 'BONK!', '#8fe8ff', 36, 14); P.vy = -3.4; P.onGround = false; F.tone(240, 0.12, 'triangle', 0.08, 120); S.inway = (S.inway || 0) + 1; if (S.inway === 1 || S.inway === 4) F.soon(14); } continue; }
         if (e === 'lost') { if (!t.by && P.x > X(45) && P.x < X(92)) { if (++S.miss === 2) F.soon(5); } gone(M, t); }
         else if (e.net) { goal(M, e.net, t); if (t.st === 'go') gone(M, t); }
         else if (e.dad) dadHit(M, t);
@@ -133,7 +133,7 @@
       if (S.calm) M.fam.forEach(function (f) { if (G.L.cleared) { f.vy = 0; f.hop = 0; } });
     },
     cam: function (M) { return window.innerWidth > window.innerHeight * 1.9 ? -34 : -12; },
-    hall: function (M) { var G = B(), S = M.s, X = S.X, w = G.seen[1], x = G.P.x + 5 - w * (S.tn > 1 ? 0.5 : w < 340 ? 0.17 : 0.36); if (G.P.x > X(142) && G.P.x < X(151) && !S.gates[5].open) x = Math.min(G.P.x - 40, X(167) - w); return Math.max(0, x); },
+    hall: function (M) { var G = B(), S = M.s, X = S.X, w = G.seen[1], x = G.P.x + 5 - w * (S.tn > 1 ? 0.5 : w < 340 ? 0.17 : 0.36); if (G.P.x > X(142) && G.P.x < X(151) && !S.gates[5].open) x = Math.min(G.P.x - 24, X(167) - w); return Math.max(0, x); },
     look: function (M) { var S = M.s; return { found: S.found, nets: S.nets.map(function (n) { return n.on; }).join(), gates: S.gates.map(function (g) { return g.open; }).join(), dad: S.dad.st, mach: S.mach.n, foes: S.foes.filter(function (f) { return !f.mine; }).map(function (f) { return [Math.round(f.x), Math.round(f.y), Math.round(f.vx)]; }), tn: S.tn, last: S.last.n, gold: S.gold | 0, hold: S.hold | 0 }; },
     tile: tile, below: below, back: back, mid: mid, over: over
   });
@@ -180,7 +180,7 @@
   }
   function turnKnock(M, n, s) {
     var S = M.s, Z = M.pipe;
-    if (S.tn === 1) { S.tn = 2; S.t0 = 0; F.say(s.x + 8, 96, 'THUMP.', '#c79bff', 60, 15); return; }
+    if (S.tn === 1) { S.tn = 2; S.t0 = 0; M.pipe.dead = 1; F.say(s.x + 8, 96, 'THUMP.', '#c79bff', 60, 15); return; }
     if (S.tn === 4) { S.kn++; S.idle = 0; if (S.soft) { M.words = M.words.filter(function (w) { return !/BO/.test(w.w); }); } }
   }
   function turn(M) {
@@ -196,17 +196,17 @@
       S.dim = Math.min(1, S.dim + (S.t0 > 60 ? 0.008 : 0));
     } else if (S.tn === 3) {                                                                                          /* one can hear that there are words */
       if (S.t0 % 9 === 0 && S.t0 < 74) { Z.shake = 5; F.tone(130 + (S.t0 * 7) % 60, 0.12, 'triangle', 0.035, 110); S.mur = 1; }
-      if (S.t0 > 84) { S.mur = 0; S.ring = null; S.hold = 0; S.tn = 4; S.t0 = 0; S.kn = 0; S.idle = 0; Z.dead = 1; }
+      if (S.t0 > 66) { S.mur = 0; S.ring = null; S.hold = 0; S.tn = 4; S.t0 = 0; S.kn = 0; S.idle = 0; Z.dead = 1; }
     } else if (S.tn === 4) {
       S.idle++; if (S.idle > 400) { S.idle = 200; S.kn++; Z.shake = 10; Z.wave.push({ x: Z.spots[0].x, t: 0, d: 0 }); F.clank(0.8); F.say(P.x + 5, P.y - 16, 'BONK.', '#ffd27a', 34); }
-      if (S.kn >= 1 && !S.l1 && S.idle > 70) { S.l1 = 1; F.soon(7, 8, 9); }
+      if (S.kn >= 1 && !S.l1 && S.idle > 44) { S.l1 = 1; F.soon(7, 8, 9); }
       if (S.l1 && !S.l2 && !B().line() && !M.cq.length && S.idle > 20) { S.l2 = 1; S.kn2 = S.kn; S.t2 = 0; }
       if (S.l2) { S.t2++; if (!S.soft && (S.kn >= S.kn2 + 2 || S.t2 > 260)) { S.soft = 1; S.t3 = 0; } }
       if (S.soft) { S.t3++; if (S.t3 === 1) { F.tone(90, 0.3, 'sine', 0.08, 60); } if (S.t3 === 76) { S.mit = { x: Z.spots[0].x + 4, y: Z.spots[0].y + 2, vy: 0, t: 0 }; Z.off = 1; } }
-      if (S.mit) { S.mit.t++; if (S.mit.y < FL - 9) { S.mit.vy = Math.min(1.5, S.mit.vy + 0.05); S.mit.y += S.mit.vy; S.mit.x += Math.sin(S.mit.t / 12) * 0.5 + 0.2; } else if (!S.mit.down) { S.mit.down = S.mit.t; F.tone(140, 0.12, 'sine', 0.05, 90); } if (S.mit.down && S.mit.t > S.mit.down + 60 && !S.l3) { S.l3 = 1; F.soon(10, 11, 12); } if (S.l3 && !B().line() && !M.cq.length && S.mit.t > S.mit.down + 100) { S.tn = 5; S.t0 = 0; } }
+      if (S.mit) { S.mit.t++; if (S.mit.y < FL - 9) { S.mit.vy = Math.min(1.5, S.mit.vy + 0.05); S.mit.y += S.mit.vy; S.mit.x += Math.sin(S.mit.t / 12) * 0.5 + 0.2; } else if (!S.mit.down) { S.mit.down = S.mit.t; F.tone(140, 0.12, 'sine', 0.05, 90); } if (S.mit.down && S.mit.t > S.mit.down + 36 && !S.l3) { S.l3 = 1; F.soon(10, 11, 12); } if (S.l3 && !B().line() && !M.cq.length && S.mit.t > S.mit.down + 60) { S.tn = 5; S.t0 = 0; } }
     } else if (S.tn === 5) {                                                                                          /* Dad has one left */
-      var D = S.dad, f = S.dadw || (S.dadw = { who: 'dad', x: Math.max(S.X(172), P.x - 190), y: FL, face: 1, hop: 0, vy: 0 }); if (!f.in) { f.in = 1; M.fam.push(f); }
-      var to = P.x + 5 - (P.x > f.x ? 22 : -22); f.face = P.x + 5 > f.x ? 1 : -1; if (Math.abs(to - f.x) > 3 && !f.there) { f.x += F.clamp(to - f.x, -1.3, 1.3); f.hop = Math.abs(Math.sin(S.t0 / 6)) * 2; f.vy = 0; } else if (!f.there) { f.there = S.t0; f.hop = 0; f.vy = 0; }
+      var D = S.dad, f = S.dadw || (S.dadw = { who: 'dad', x: Math.max(S.X(172), P.x - 170), y: FL, face: 1, hop: 0, vy: 0 }); if (!f.in) { f.in = 1; M.fam.push(f); }
+      var to = P.x + 5 - (P.x > f.x ? 22 : -22); f.face = P.x + 5 > f.x ? 1 : -1; if (Math.abs(to - f.x) > 3 && !f.there) { f.x += F.clamp(to - f.x, -1.9, 1.9); f.hop = Math.abs(Math.sin(S.t0 / 6)) * 2; f.vy = 0; } else if (!f.there) { f.there = S.t0; f.hop = 0; f.vy = 0; }
       if (f.there && S.t0 === f.there + 30) { F.soon(13); S.give = { t: 0, x0: f.x + f.face * 8, y0: FL - 18 }; }
       if (S.give && !S.given && ++S.give.t > 40) { S.given = 1; var t = { k: 'puck', c: 0, own: true, x: P.x, y: P.y - 8, by: 0, w: 12, h: 6, a: 0, sq: 0, dads: 1, pad: { off: true } }; M.things.push(t); F.take(M, t); S.tn = 6; S.t0 = 0; S.shots = []; }
     } else if (S.tn === 6) { if (S.end) { S.tn = 7; S.t0 = 0; open(M, S.g7, 1); } }
