@@ -5,7 +5,7 @@
      B  chimneys, eight apart              nobody sees them: one stamp shows the next one
      C  the sleeping street                everything that stands there answers
      D  eleven apart                       further than his ring: two stamps, one of them halfway
-     E  up between two houses              the next step is over his head
+     E  up between two houses              the next step is over his head. And at D his ring shows two ways: low, over the gutter and the chimney, or high, up from the middle of the roof, from plank to plank, and that one goes by the golden candle
      F  the edge                           nothing. And three beats later Same stamps, and a heap of snow comes down on him: there's an awning behind him
      G  the yellow ring, and the awnings   two of them are in it. Then it's dark again: stamp ON one, and it shows the next, and throws him up there
      H  the dish                           the last dark thing: it sends his stamp back over the whole street, and he flies along and looks
@@ -17,9 +17,9 @@
   var C = [], put = function () { for (var i = 0; i < arguments.length; i++) C.push(arguments[i]); }, arc = function (c0, r0, c1, r1, up, n) { for (var i = 0; i <= n; i++) { var u = i / n; C.push([Math.round(c0 + (c1 - c0) * u), Math.round(r0 + (r1 - r0) * u - Math.sin(u * 3.14) * up)]); } };
   put([18, 10], [20, 10], [22, 10]); arc(26, 9, 28, 9, 1, 2); put([56, 9], [58, 9], [67, 6], [69, 6]);
   arc(73, 5, 77, 7, 1, 2); put([89, 2], [90, 2], [101, -1], [102, -1], [98, -4], [102, -7]);
-  put([122, -20], [124, -20]); arc(127, -19, 131, -16, 1, 3); arc(133, -16, 142, -13, 3, 4); put([176, 0], [178, 0], [182, 0]);
+  put([122, -20], [124, -20]); put([132, -22], [133, -22], [134, -22]); arc(127, -19, 131, -16, 1, 3); arc(133, -16, 142, -13, 3, 4); put([176, 0], [178, 0], [182, 0]);
   /* these are seen only when their place has been painted */
-  var SHY = [[36, 7], [37, 7], [44, 8], [45, 8], [84, 5], [95, 1], [114, -17], [115, -17], [149, -18], [151, -18], [160, -14], [162, -14], [169, -8], [170, -8], [192, -3], [196, -5]]; SHY.forEach(function (q) { C.push(q); });
+  var SHY = [[36, 7], [37, 7], [44, 8], [45, 8], [84, 5], [95, 1], [114, -17], [115, -17], [149, -18], [151, -18], [160, -14], [162, -14], [169, -8], [170, -8], [67, 3], [71, 0], [72, 0], [78, -2], [79, -2], [85, -3]]; SHY.forEach(function (q) { C.push(q); });
   var talk = F.AT(CUES, [
     ['KINAN', 'Sorry.', 0.9],
     ['KINAN', 'Okay. Annie would say: turn it off and on again.', 2.2],
@@ -48,7 +48,7 @@
   /* the owl who is hiding something: a bit of light comes out from under its wing */
   var thief = function (M, x, y) { var o = F.thing(M, 'owl', x, y, { mute: 1, v: 0, pose: 'back' }); o.on = function () { M.s.go.push({ o: o, t: 0 }); }; M.s.thief.push(o); };
   F.level('20-1', {
-    init: function (M) { M.s = { go: [], thief: [], st: 0, t: 0, caught: 0, heap: 1, lumps: [], shy: [] }; thief(M, 7.2 * T, 12 * T); thief(M, 71 * T, 8 * T); thief(M, 118 * T, -7 * T); thief(M, 196.5 * T, -3 * T);
+    init: function (M) { M.s = { go: [], thief: [], st: 0, t: 0, caught: 0, heap: 1, lumps: [], shy: [] }; thief(M, 7.2 * T, 12 * T); thief(M, 71 * T, 8 * T); thief(M, 118 * T, -7 * T); thief(M, 201 * T, 2 * T);
       M.s.dish = F.thing(M, 'bigdish', 187 * T, 2 * T, {}); M.ears.push({ x: 184 * T, y: -1 * T, hear: function () { M.s.gong = 1; } }); },
     start: function (M) { var S = M.s, g = F.B.gold(); if (g) { S.g = g; g.x = 91 * T + 2; g.y = 9999; } aw(0); SHY.forEach(function (q) { F.B.candles.forEach(function (c) { if (Math.floor((c.x + 4) / T) === q[0] && Math.floor((c.y + 4) / T) === q[1]) { S.shy.push({ c: c, y: c.y }); c.y = 9999; } }); }); },
     pre: function (M) {
@@ -123,17 +123,17 @@
       candles: C, tiles: {}, goldenCandle: { col: 262, row: 5 },
       moon: {
         cues: CUES, len: 204, hue: 'blue', asleep: true, same: 3,
-        chimneys: [[13, 6, 14, 11], [29, 11, 31], [36, 9, 38], [44, 10, 46], [83, 8, 85], [94, 4, 96], [195, -3, 197, 1]],
+        chimneys: [[13, 6, 14, 11], [29, 11, 31], [36, 9, 38], [44, 10, 46], [83, 8, 85], [94, 4, 96]],
         secret: [[36, 9, 38, 40], [44, 10, 46, 40], [83, 8, 85, 40]],
-        facades: [[75, 6, 81], [89, -5, 93], [87, 2, 92], [97, -7, 104], [106, -12, 111], [112, -20, 123], [128, -15, 138], [139, -12, 147], [148, -18, 154], [157, -13, 165], [166, -7, 173]],
-        hidden: [[77, 9, 79, 'gutter'], [88, 5, 90, 'gutter'], [100, 1, 103, 'gutter'], [97, -2, 99, 'plank'], [90, -3, 92, 'plank'], [101, -5, 103, 'gutter'], [108, -10, 112, 'awning'], [113, -15, 116, 'gutter'], [121, -18, 126, 'gutter'], [148, -16, 153, 'awning'], [158, -12, 164, 'awning'], [167, -6, 172, 'awning'], [190, -1, 193, 'gutter']],
+        facades: [[64, 3, 69], [70, 0, 75], [76, -2, 82], [83, -3, 88], [75, 6, 81], [89, -5, 93], [87, 2, 92], [97, -7, 104], [106, -12, 111], [112, -20, 123], [128, -15, 138], [139, -12, 147], [148, -18, 154], [157, -13, 165], [166, -7, 173]],
+        hidden: [[66, 5, 68, 'plank'], [70, 2, 73, 'plank'], [77, 0, 80, 'plank'], [84, -1, 86, 'plank'], [77, 9, 79, 'gutter'], [88, 5, 90, 'gutter'], [100, 1, 103, 'gutter'], [97, -2, 99, 'plank'], [90, -3, 92, 'plank'], [101, -5, 103, 'gutter'], [108, -10, 112, 'awning'], [113, -15, 116, 'gutter'], [121, -18, 126, 'gutter'], [148, -16, 153, 'awning'], [158, -12, 164, 'awning'], [167, -6, 172, 'awning']],
         shelves: [[129, -14, 137, 'awning'], [140, -11, 146, 'awning']],
-        finds: [['lid', 3, 11], ['pots', 21, 11], ['snowman', 23, 11], ['bump', 57, 10, { v: 4, on: function (M, o) { F.say(o.x, o.y - 30, 'Five more minutes...', '#ffd0e0', 100); } }], ['skylight', 60, 10], ['antenna', 63, 7], ['owl', 67, 7], ['owl', 69, 7, { v: 1 }], ['birdhouse', 55, 10], ['wash', 113, -8, { cols: 8, v: 3, front: 1 }], ['vane', 120, -8], ['antenna', 107, -8], ['owl', 132, -15, { v: 1 }], ['owl', 163, -13, { v: 2 }], ['skylight', 178, 1], ['snowman', 181, 1], ['boots', 201, 1]],
+        finds: [['lid', 3, 11], ['pots', 21, 11], ['snowman', 23, 11], ['bump', 57, 10, { v: 4, on: function (M, o) { F.say(o.x, o.y - 30, 'Five more minutes...', '#ffd0e0', 100); } }], ['skylight', 60, 10], ['antenna', 63, 7], ['owl', 67, 7], ['owl', 69, 7, { v: 1 }], ['birdhouse', 55, 10], ['wash', 113, -8, { cols: 8, v: 3, front: 1 }], ['vane', 120, -8], ['antenna', 107, -8], ['owl', 132, -15, { v: 1 }], ['owl', 163, -13, { v: 2 }], ['skylight', 178, 1], ['snowman', 181, 1], ['boots', 194, 1]],
         yellow: { col: 122, row: -19, from: 99, to: 150, text: 'I found one sock. It says the other one\'s still looking.' },
         hints: [[25, 52, 5], [72, 105, 5], [126, 175, 5]]
       },
       talk: talk,
-      goal: { col: 202, row: 1 }
+      goal: { col: 197, row: 1 }
     }]
   });
 })();
