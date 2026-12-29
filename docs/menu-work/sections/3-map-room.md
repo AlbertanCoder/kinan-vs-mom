@@ -8,3 +8,5 @@ Open points
 5. The Original's page: worlds as one strip of numbers (done); its list of stages at 390x844 is cut at the bottom edge.
 
 Files: `src/rest.css`, `index.html`. Tests: legacy-mapnav, overworld-map, room, smash.
+
+Result (Dec 29): 1 every thing in the room has a tap area of 44 px round it; 2 and 3 all pages have the same two edges on 1920x1080 (tests: menu-frame); 4 drawn letters; 5 looked at in section 4. Also: tiles of tracks and stages fill the page, bigger results and Original's page on 1920x1080, few levels or worlds share the page, "Menu" is a whole button on tablets and computers.

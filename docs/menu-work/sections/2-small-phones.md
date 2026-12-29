@@ -11,3 +11,5 @@ Open points
 
 Files: `src/rest.css`, `index.html`.
 Check: `everyall.cjs` at pSus, every page. Tests: menu-sizes, menu-deeper, menu-inside.
+
+Result (Dec 29): all five done. Also: levels fill the page, the results fit on one page without the sums and the names of the rides, pets two side by side with the picture beside the name, hats with whole names, "Chenoa" whole on the fighter card.

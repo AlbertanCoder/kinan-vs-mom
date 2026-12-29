@@ -3795,7 +3795,269 @@ html:not(.navon) :is(#pk_,.menu) #menuJump{padding-bottom:16px}
 }
 @media (min-width:641px) and (min-height:501px){#screen#screen#screen .howto #howAutoRun{position:absolute;top:14px;right:20px;margin:0}}
 @media (max-width:345px){#screen#screen#screen .shopgrid .shopcard.locked>small{letter-spacing:-.4px;overflow:hidden;max-width:100%}#screen#screen#screen .shopgrid .shopcard.locked{overflow:hidden;padding-inline:2px}}
+/* --- small phones (section 2 of docs/menu-work, 2026-12-29) --- */
+/* the results: the words keep their size; what goes first is the picture and the sums */
+.overwrap .wrapnote .fps{font-style:normal}
+@media (max-width:499px) and (orientation:portrait){#screen#screen .overwrap .wrapnote .fps{display:none}}
+@media (max-width:499px) and (max-height:720px) and (orientation:portrait){
+  #screen#screen#screen .overwrap .overpic,#screen#screen#screen .overwrap .wrapnote small{display:none}
+  #screen#screen#screen .overwrap.overwrap{gap:6px}
+  #screen#screen#screen .overwrap .overlist.overlist li{min-height:0;padding-block:6px}
+}
+@media (orientation:landscape) and (max-height:350px){#screen#screen#screen .overwrap .wrapnote :is(small,.fps){display:none}#screen#screen#screen .overwrap .overpic{min-height:0}}
+/* the move list: six rows on one page */
+@media (max-width:499px) and (max-height:720px) and (orientation:portrait){:root:root .menu #menuMoves .mvlist.mvlist.mvlist{gap:5px!important;margin-top:8px}:root:root .menu #menuMoves .mvlist.mvlist.mvlist>li{padding-block:3px 5px!important;min-height:0!important}}
+@media (orientation:landscape) and (max-height:350px){:root:root .menu #menuMoves .mvlist.mvlist.mvlist{gap:4px 8px!important;margin-top:4px!important}:root:root .menu #menuMoves .mvlist.mvlist.mvlist>li{padding-block:1px 3px!important;min-height:0!important}:root:root .menu #menuMoves .mvlist.mvlist.mvlist>li>div{line-height:1.12}}
+/* the pause menu on the lowest phones: inside its frame */
+@media (orientation:landscape) and (max-height:350px){
+  :root:root .menu .menubox #menuMain .mgrid.mbig{padding-bottom:0}
+  :root:root .menu .menubox #menuMain .mgrid.mbig>.mitem.mitem{min-height:0;height:62px!important}
+  html:not(.navon) :root .menu{padding:0}
+  :root:root:not(.navon) .menu #menuSettings .settabs.settabs{margin-bottom:0}
+  :root:root:not(.navon) .menu #menuSettings .setgrid.setgrid{margin-top:4px;max-height:none;overflow:visible}
+  :root:root:not(.navon) .menu #menuSettings .setgrp>.mitem.mitem{min-height:36px!important;height:36px;margin:0!important;padding-block:0!important}
+  :root:root:not(.navon) .menu #menuSettings .setgrp>:is(.toughrow,.lookrow){padding-block:2px!important;margin:0!important}
+  :root:root .menu #menuMove #moveIn textarea#moveInput{height:52px!important;min-height:0}
+  :root:root .menu #menuMove .btnrow.btnrow{flex-wrap:nowrap;gap:8px;margin-top:6px}:root:root .menu #menuMove .btnrow .btn.btn{min-width:0;padding-inline:8px;font-size:var(--w3)!important;white-space:nowrap}
+}
+/* the settings in a game, upright: the drawing beside its words, not above them */
+@media (max-width:499px) and (orientation:portrait){:root:root:not(.navon) .menu #menuSettings .setgrp>:is(.toughrow,.lookrow)>.toughq.toughq{flex:1 0 calc(100% - 64px);width:auto;min-width:0}:root:root:not(.navon) .menu #menuSettings .setgrp>:is(.toughrow,.lookrow){row-gap:8px;padding-block:6px 10px}}
+/* pets, upright: two and two, with room for their words */
+@media (orientation:portrait) and (max-width:499px) and (min-height:600px){#screen#screen#screen .petgrid.petgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}}
+/* seven outfits upright: three and four, no holes */
+@media (orientation:portrait){:root:root .screen.screen.screen .tabsaway~.shopgrid.shopgrid.shopgrid[data-n="7"][data-n="7"]{grid-template-columns:repeat(12,minmax(0,1fr))}:root:root .screen.screen.screen .shopgrid.shopgrid[data-n="7"]>.shopcard{grid-column:span 4}:root:root .screen.screen.screen .shopgrid.shopgrid[data-n="7"]>.shopcard:nth-child(n+4){grid-column:span 3}}
+/* the narrowest phones: with a room open the tab says where he is; the title made way for the button */
+@media (orientation:portrait) and (max-width:345px){#screen#screen#screen.named:has(.roompk)>.scrhead>h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #screen#screen#screen .roompk .rooms{gap:6px}#screen#screen#screen .roompk .roomcard{padding:8px 14px 10px!important;gap:5px!important;margin:0}#screen#screen#screen .roompk .roomcard.rcode>p{font-size:var(--w3);line-height:1.15;margin:0}#screen#screen#screen .roompk .roomcode{margin:2px 0}}
+@media (orientation:portrait) and (max-width:345px){:root:root .menu #menuMoves .mvlist.mvlist.mvlist{gap:3px!important;margin-top:4px}:root:root .menu #menuMoves .mvlist.mvlist.mvlist>li{padding-block:1px 3px!important}#screen#screen#screen .roompk .roomcard .why{font-size:var(--w3);line-height:1.15;margin:0}#screen#screen#screen .roompk .roomcard.rcode>p{display:none}}
+@media (orientation:landscape) and (max-height:350px){:root:root .menu #menuMoves .mvwho{margin-bottom:0}:root:root .menu #menuMoves .mvwho .mvpic.mvpic{min-height:0;height:40px}}
+@media (orientation:landscape) and (max-height:499px){:root:root .menu #menuMove .btnrow.btnrow{flex-wrap:nowrap}:root:root .menu #menuMove .btnrow .btn.btn>.ep,:root:root .menu #menuMove .btnrow .btn.btn>.uipic{display:none}}
+@media (orientation:landscape) and (max-height:350px){:root:root .menu #menuMove .movecode:not(textarea){max-height:52px;overflow:hidden}:root:root .menu #menuMove .movetip{line-height:1.2;margin-block:2px}}
+:root:root .menu #menuMove .btnrow .btn.btn{overflow:visible}
+@media (orientation:landscape) and (max-height:499px){:root:root .menu #menuMove .btnrow .btn.btn.pi::before{display:none!important}}
+/* in a level: the name of the stage waits below what is being said, not on top of it */
+body:has(#dialog:not([hidden])) #toast.toast:not([hidden]){top:36%;bottom:auto}
+@media (max-width:345px){#stageLbl{visibility:hidden}}
+@media (orientation:landscape) and (max-height:350px){:root:root .menu #menuMove textarea#moveCode{height:44px!important;min-height:0;overflow:hidden}:root:root .menu #menuMove .btnrow .btn.btn{margin-block:0 6px}}
+:root:root .menu #menuMoves .mvkey.mvkey kbd{font-family:var(--display)!important;font-size:var(--w3)!important;letter-spacing:0}
+:root:root .menu #menuBelt .bst{font-style:normal}@media (max-width:499px){:root:root .menu #menuBelt .bst{display:none}}
+/* --- the big screens (section 3, 2026-12-29): the same two edges on every page, and what there is fills them --- */
+@media (min-width:1600px) and (min-height:840px){
+  #screen#screen#screen .scrc.sheets.sheets{max-width:none;width:100%}
+  #screen#screen#screen .pickrow :is(.pickgrid,.pickside),#screen#screen#screen .pickrow>.pickgrid.pickgrid,#screen#screen#screen .pickrow,#screen#screen#screen .pgpart{max-width:none}
+  #screen#screen#screen .scrc:has(>.overwrap)>.overwrap{zoom:1.3}
+  #screen#screen#screen .arenarow.pics.pics{max-width:none}
+  #screen#screen#screen .scrc:has(>.mapscr){max-width:1600px}
+  #screen#screen#screen .scrc>.mapscr{zoom:1.32;max-width:none}
+}
+@media (min-width:641px) and (min-height:501px) and (orientation:landscape){
+  #screen#screen#screen .arenarow.pics.pics{--most:430px}
+  :root:root .menu #menuJump #jumpBody:has(.jban){align-items:stretch!important}
+  :root:root .menu #menuJump #jumpBody:has(.jban)>.jban{height:auto;max-height:none;aspect-ratio:auto;align-self:stretch}
+}
+@media (min-width:641px) and (min-height:501px){:root:root .menu #menuBook#menuBook#menuBook :is(.bkgrid,.bksay){max-width:none;width:100%}}
+/* --- few cards share the page: levels of a world, the four Christmas worlds, the pets --- */
+@media (orientation:landscape) and (max-height:499px){
+  :root:root .menu #menuJump #jumpBody:has(.jban):has(.jlevels.few){align-items:stretch!important;align-content:stretch!important}
+  :root:root .menu #menuJump #jumpBody .jlevels.few.few.few{align-content:stretch!important;grid-auto-rows:minmax(48px,1fr)!important;gap:8px!important}
+}
+@media (orientation:landscape) and (min-height:351px) and (max-height:499px){#screen#screen#screen .petgrid.petgrid>.petcard{min-height:calc((100vh - 104px)/2)}}
+@media (orientation:portrait) and (min-width:641px){
+  :root:root.navon .menu #menuJump #jumpBody:has(.jlevels.few){flex:1 1 auto;display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) minmax(0,1fr)!important;gap:18px;align-content:stretch!important}
+  :root:root.navon .menu #menuJump #jumpBody:has(.jlevels.few)>.jban{height:auto;max-height:none;aspect-ratio:auto;margin:4px}
+  :root:root.navon .menu #menuJump #jumpBody .jlevels.few.few.few{grid-auto-rows:minmax(118px,1fr)!important;align-content:stretch!important}
+  #screen#screen#screen .petgrid.petgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  #screen#screen#screen .petgrid.petgrid>.petcard{min-height:calc((100vh - 200px)/3)}
+}
+@media (orientation:portrait){:root:root .menu #menuJump #jumpBody .jworlds:has(>:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+:root:root .menu:not(.nav) #menuJump .mhead:has(.mclose,.sheetx) .mtitle{padding-right:52px}
+/* --- found by the new page tests --- */
+@media (max-width:345px) and (orientation:portrait){#screen#screen#screen .pickgrid .pickbtn>b{letter-spacing:-.4px}}
+@media (min-width:641px) and (orientation:portrait){#screen#screen#screen .arenarow.pics.pics{--most:360px}}
+@media (min-width:1500px) and (min-height:840px) and (orientation:landscape){:root:root:root #screen#screen .petgrid.petgrid{max-width:none}}
+@media (min-width:1600px) and (min-height:840px){#screen#screen#screen .scrc.fillscr:has(>.petgrid){max-width:none;width:100%}}
+@media (max-width:345px){#screen#screen#screen .shopgrid .shopcard.locked>small{white-space:normal;letter-spacing:0;line-height:1.05;overflow:visible}}
+/* the two smallest phones: place, name and time; the ride is seen in the race */
+@media (max-width:345px) and (orientation:portrait),(max-height:345px) and (orientation:landscape){#screen#screen#screen .overwrap:has(#kLaps) .overlist.overlist li>span{display:none}}
+@media (max-width:345px) and (orientation:portrait){
+  /* (the long name takes a wide card, the short one a narrow card) */
+  :root:root:root .screen.screen.screen .shopgrid.shopgrid[data-n="10"]>.shopcard:nth-child(4){grid-column:span 3;order:1}
+  :root:root:root .screen.screen.screen .shopgrid.shopgrid[data-n="10"]>.shopcard:nth-child(7){grid-column:span 4}
+  :root:root:root .screen.screen.screen .shopgrid.shopgrid[data-n="10"]>.shopcard:nth-child(n+8){order:2}
+  #screen#screen#screen .petgrid.petgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  #screen#screen#screen .petgrid.petgrid>.petcard.petcard{padding:6px!important;min-height:0;grid-template-columns:34px minmax(0,1fr)!important;justify-items:start;text-align:left;column-gap:6px}
+  #screen#screen#screen .petgrid.petgrid>.petcard.petcard>*{grid-column:1/-1}
+  #screen#screen#screen .petgrid.petgrid>.petcard.petcard>:first-child{grid-column:1;grid-row:1;width:34px!important;height:28px!important;object-fit:contain}
+  #screen#screen#screen .petgrid.petgrid>.petcard.petcard>:nth-child(2){grid-column:2;grid-row:1}
+}
+/* "Menu" in a level, a match and a race is a whole button on tablets and computers, not a strip */
+@media (min-height:501px){:root:root .app .hud.hud .menubtn.menubtn{height:40px;min-height:40px;padding:0 14px 4px;font-size:var(--w3)}}
 /* ==== HOME CSS END ==== */
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
 .hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
 @media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
 @media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
@@ -15325,7 +15587,7 @@ function menuRefresh() {
   $('#nyeMenuBtn').hidden = !nyeOpen(); $('#spaceMenuBtn').hidden = !spaceOpen(); $('#spaceMenuBtn').dataset.sub = spaceSub();
   $('#xmasMenuBtn').dataset.sub = xmasOpen() ? 'Four snowy mysteries' : 'Still wrapped. No peeking!';
   const br = beltRank();   /* taekwondo: the belt he has earned (block "BELTS") */
-  $('#menuBelt').innerHTML = beltIconSvg(br) + '<span>' + escAttr(beltLabel(br)) + '</span>';
+  $('#menuBelt').innerHTML = beltIconSvg(br) + '<span>' + escAttr(beltLabel(br)).replace(/ · .*/, '<i class="bst">$&</i>') + '</span>';
   menuEl.classList.toggle('building', !!builder); if (builder) mb.textContent = 'My levels'; $('#howBtn').textContent = builder ? 'Show me how' : 'How to play'; menuEl.classList.toggle('touring', !!(builder && builder.tour)); if (builder && builder.tour) $('#howBtn').hidden = true;   /* (building: the guide of the first level, on this level; not while a guide or a lesson runs) */
   uiDress(g);
 }
@@ -49659,7 +49921,7 @@ const SMASH_CHARS = {
     special: 'Party Popper', pow: 'POP', sp: { side: 'Party Popper', up: 'Balloon Lift', down: 'Brick Trap' }, superName: 'Birthday Blast',
     moves: {
       jab2: { start: 3, active: 3, end: 8, fx: 2, y: 4, w: 16, h: 8, dmg: 3, kx: 0.9, ky: -0.5, txt: 'JAB', next: 'jab3' }, jab3: { start: 5, active: 4, end: 19, fx: 0, y: 2, w: 15, h: 11, dmg: 6, kx: 3.6, ky: -3.0, txt: 'POW!' },   /* (as everybody's, but he stands there longer after it: his punch alone won every fight) */
-      dash: { start: 3, active: 12, end: 10, fx: -2, y: 8, w: 15, h: 8, dmg: 8, kx: 1.6, ky: -4.2, push: 3.7, pose: 'slide', sw: 'line', txt: 'SLIDE', say: 'He slides in low and they fly up.' },
+      dash: { start: 3, active: 12, end: 10, fx: -2, y: 8, w: 15, h: 8, dmg: 8, kx: 1.6, ky: -4.2, push: 3.7, pose: 'slide', sw: 'line', txt: 'SLIDE', say: 'A low slide: up they fly.' },
       dair: { start: 5, active: 16, end: 6, y: 11, w: 15, h: 10, dmg: 7, kx: 1.4, ky: -2.4, bounce: true, pose: 'pogo', txt: 'POGO', say: 'He bounces off their heads.' }
     } },
   shad: { name: 'Shad', w: 10, h: 16, sprite: 's', color: '#ff8a3d', spd: 0.97, jump: 1.0, power: 1.07, weight: 0.98, reach: 1.0, quick: 0,
@@ -52150,11 +52412,11 @@ function smashResults() {
   const head = S.winTeam ? TEAM_NAMES[S.winTeam] + ' team wins!' : (win ? escAttr(win.name) + ' wins!' : 'Draw!');
   showScreen(
     partyOver('Family Brawl · fight over', head, '<canvas id="smStage" width="480" height="224" aria-hidden="true"></canvas>', rows(mine),
-      mine ? '<p class="wrapnote" id="smEarned"><b><i class="candle-ico"></i>+' + earned + ' candles</b> for the Party Shop<small>5 for playing' + (kos ? ' + ' + 3 * kos + ' for ' + kos + ' knockout' + (kos === 1 ? '' : 's') : '') +
+      mine ? '<p class="wrapnote" id="smEarned"><b><i class="candle-ico"></i>+' + earned + ' candles</b><i class="fps"> for the Party Shop</i><small>5 for playing' + (kos ? ' + ' + 3 * kos + ' for ' + kos + ' knockout' + (kos === 1 ? '' : 's') : '') +
         ' + ' + bonus + ' for ' + (place === 0 ? 'winning' : ['', '2nd', '3rd', '4th', '5th'][place] + ' place') + '</small></p>' : '') +
     '<div class="btnrow">' +
     (!online || online.role === 'host' ? '<button class="btn go" id="smAgain" type="button">Rematch</button>' : '<p class="tiny">Waiting for the host to start the next fight…</p>') +
-    (online ? '<button class="btn" id="smLobby" type="button">Back to the room</button>' : '<button class="btn" id="smPick" type="button">Change fighters</button>') + (own ? '<button class="btn" id="smBuild" type="button">🔨 Change the stage</button>' : '') +
+    (online ? '<button class="btn" id="smLobby" type="button">Back to the room</button>' : '<button class="btn" id="smPick" type="button">Change fighters</button>') + (own ? '<button class="btn" id="smBuild" type="button">🔨 Edit stage</button>' : '') +
     '<button class="btn ghost" id="smLeave" type="button">Leave</button></div>'
   );
   overStage(S);
@@ -52574,7 +52836,7 @@ function smashLobbyScreen(code, role) {
 /* why the host can't start yet ('' = ready): still connecting, or not enough players */
 function startWhy(k, race) {
   if (NET.status !== 'open') return 'Connecting to the room…';
-  if (k < 2) return race ? 'A race needs 2 players: wait for someone to join, or turn on computer drivers.' : 'A fight needs 2 fighters: wait for someone to join, or add a computer player.';
+  if (k < 2) return race ? 'A race needs two. Wait for someone, or turn on computer drivers.' : 'A fight needs two. Wait for someone, or add a computer player.';
   return '';
 }
 /* ============================================================
@@ -54573,9 +54835,9 @@ function cupPodium() {
   const me = C.players[0].who, p = C.place, step = (i) => { const w = C.order[i]; return '<li class="p' + (i + 1) + (w === me ? ' me' : '') + '">' + gamePic(fighterImage({ who: w, look: w === 'kinan' ? progress.outfit : null, vx: 0, onGround: true, anim: 0 }), 1) + '<b style="color:' + KART_DRIVERS[w].color + '">' + KART_DRIVERS[w].name + '</b><i>' + (i + 1) + '<small>' + ptsSay(C.pts[w]) + '</small></i></li>'; };
   showScreen(
     '<div class="overwrap podwrap"><p class="eyebrow">The Family Cup</p><h1 class="title"><span class="t1">' + (p === 0 ? 'You won the cup!' : PLACES[p] + ' place') + '</span></h1><div class="overpic">' + (p < 3 ? uiImg('cup' + (p + 1)).replace('alt=""', 'alt="the ' + CUP_KIND[p] + ' cup"') : imgOf(kartCard(me), 1)) + '</div>' +
-    '<p class="wrapnote" id="cupEarned"><b><i class="candle-ico"></i>+' + C.win + ' candles</b> for the Party Shop<small>' + (p < 3 ? 'The ' + CUP_KIND[p] + ' cup is yours to keep.' : 'The first three get a cup. Next time!') + '</small></p>' + (C.order.some((w, i) => cupTie(i)) ? '<p class="tiny" id="cupTie">' + C.order.map((w, i) => (cupTie(i) ? 'The same points: ' + KART_DRIVERS[w].name + ' was better in the last race than ' + KART_DRIVERS[C.order[i + 1]].name + '.' : '')).filter(Boolean).join('<br>') + '</p>' : '') + cupShelf() +
+    '<p class="wrapnote" id="cupEarned"><b><i class="candle-ico"></i>+' + C.win + ' candles</b><i class="fps"> for the Party Shop</i><small>' + (p < 3 ? 'The ' + CUP_KIND[p] + ' cup is yours to keep.' : 'The first three get a cup. Next time!') + '</small></p>' + (C.order.some((w, i) => cupTie(i)) ? '<p class="tiny" id="cupTie">' + C.order.map((w, i) => (cupTie(i) ? 'The same points: ' + KART_DRIVERS[w].name + ' was better in the last race than ' + KART_DRIVERS[C.order[i + 1]].name + '.' : '')).filter(Boolean).join('<br>') + '</p>' : '') + cupShelf() +
     '<ol class="podium">' + [3, 1, 0, 2, 4].map(step).join('') + '</ol></div>' +
-    '<div class="btnrow"><button class="btn go" id="cupAgain" type="button">Another cup</button><button class="btn" id="kPick" type="button">Change ride or track</button><button class="btn ghost" id="kLeave" type="button">Leave</button></div>');
+    '<div class="btnrow"><button class="btn go" id="cupAgain" type="button">Another cup</button><button class="btn" id="kPick" type="button">Change ride</button><button class="btn ghost" id="kLeave" type="button">Leave</button></div>');
   if (p < 3) { confetti(); SFX.win(); }
   $('#cupAgain').addEventListener('click', () => { AudioSys.init(); SFX.click(); cupStart(me); });
   $('#kPick').addEventListener('click', () => { SFX.click(); kartPickScreen(); });
@@ -54604,7 +54866,7 @@ function kartResults(given) {
   endKart(); refreshMenuCounters();   /* (the candles at the top of the page: they stood still until the next menu) */
   Music.play('title');
   const medal = ['1st', '2nd', '3rd', '4th', '5th'], head = alone ? (K.newBest ? 'New best!' : kTime(me.finishT)) : place === 1 ? 'You won!' : (['', '1st', '2nd', '3rd', '4th', '5th'][place] + ' place');
-  const mine = laps + '<p class="wrapnote" id="kEarned"><b><i class="candle-ico"></i>+' + earned + ' candles</b> for the Party Shop<small>' + me.got + ' picked up + ' + bonus + ' for ' + (alone ? (K.newBest ? 'a new best' : 'driving') : place === 1 ? 'winning' : 'finishing ' + ['', '1st', '2nd', '3rd', '4th', '5th'][place]) + '</small></p>';
+  const mine = laps + '<p class="wrapnote" id="kEarned"><b><i class="candle-ico"></i>+' + earned + ' candles</b><i class="fps"> for the Party Shop</i><small>' + me.got + ' picked up + ' + bonus + ' for ' + (alone ? (K.newBest ? 'a new best' : 'driving') : place === 1 ? 'winning' : 'finishing ' + ['', '1st', '2nd', '3rd', '4th', '5th'][place]) + '</small></p>';
   if (K.cup && kartCup) { kartCup.page = { track: escAttr(trName), head: head, mine: mine }; cupTable(); if (place === 1) confetti(); return; }
   showScreen(
     partyOver('Family Kart · ' + escAttr(trName), head, imgOf(kartCard(who), 1),
@@ -54613,7 +54875,7 @@ function kartResults(given) {
     (!online || online.role === 'host' ? '<button class="btn go" id="kAgain" type="button">' + (alone ? 'Once more' : 'Race again') + '</button>' : '<p class="tiny">Waiting for the host to start the next race…</p>') +
     (softer ? '<button class="btn go" id="kSofter" type="button">Try ' + (softer === 'easy' ? 'Easy' : 'Normal') + '?</button>' : '') +
     (!online && !own && !rally && trackUnlocked(ti + 1) ? '<button class="btn" id="kNext" type="button">' + (shut ? '🔓 ' + escAttr(KART_TRACKS[ti + 1].name) : 'Next track') + '</button>' : '') +
-    (online ? '<button class="btn" id="kLobby" type="button">Back to the room</button>' : '<button class="btn" id="kPick" type="button">Change ride or track</button>') + (own ? '<button class="btn" id="kBuild" type="button">🔨 Change the track</button>' : '') +
+    (online ? '<button class="btn" id="kLobby" type="button">Back to the room</button>' : '<button class="btn" id="kPick" type="button">Change ride</button>') + (own ? '<button class="btn" id="kBuild" type="button">🔨 Edit track</button>' : '') +
     '<button class="btn ghost" id="kLeave" type="button">Leave</button></div>'
   );
   if (alone ? K.newBest : place === 1) confetti();

@@ -3,15 +3,17 @@
 How to use this file: read this index, open ONE section, finish it, write down its result here, close it, open the next one.
 This folder stays on the work branch. It never goes into the published game (take out `docs/menu-work` and `docs/menu-pictures` before publishing).
 
-Goal: every page of the menus looks like one finished game somebody would pay for; easy to find, not crowded, nothing cut, nothing half empty, on phones, tablets and computers. A fresh blind reviewer has to give the whole menu 8.5 or more, then the outside Inspector the same, on the exact version that goes online.
+Goal: every page of the menus looks like one finished game somebody would pay for; easy to find, not crowded, nothing cut, nothing half empty, on phones, tablets and computers. A fresh blind reviewer grades the whole menu; the aim is 8.5.
+Pass mark (changed Dec 29): two more real polishes, then online with 8 or more from the outside Inspector on the exact commit; polishing goes on after that.
+Usage: at 90% of the week start nothing new, commit, push, write down where things are; stopped by 95%.
 
 | # | Section | Status | Commit |
 |---|---------|--------|--------|
 | 0 | One page frame: shop, help, films, settings, levels, race and fight pages, the Original's page | done | first commit with this file |
-| 1 | [World Builder: building screen, pieces, new level, lists](sections/1-builder.md) | open | |
-| 2 | [Small phones: 568x320, 320x568, 360x640, 667x375](sections/2-small-phones.md) | open | |
-| 3 | [World map, room, moves, editor and practice buttons](sections/3-map-room.md) | open | |
-| 4 | [Whole check at ten sizes, and tests that keep it so](sections/4-check.md) | open | |
+| 1 | [World Builder: list of faults for its owner](sections/1-builder.md) | handed over: another branch redesigns the Builder, its `builder/` wins at the join | set aside in a commit of its own, taken back out |
+| 2 | [Small phones: 568x320, 320x568, 360x640, 667x375](sections/2-small-phones.md) | done |  this one |
+| 3 | [World map, room, moves, editor and practice buttons](sections/3-map-room.md) | done |  this one |
+| 4 | [Whole check at ten sizes, and tests that keep it so](sections/4-check.md) | tests written, last look open |  |
 | 5 | [Fresh blind review](sections/5-review.md) | open | |
 | 6 | [Join with the live game, full tests, report the commit](sections/6-join.md) | waits for the release before it | |
 | 7 | [Map list of Dec 26: small spots on the maps](sections/7-maps.md) | fixed on a local branch, waits | |

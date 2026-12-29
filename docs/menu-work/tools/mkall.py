@@ -55,8 +55,8 @@ xmas-pause !__k11.playLevel("xmas-1") #menuBtn
 xmas-pause-how !__k11.playLevel("xmas-1") #menuBtn #howBtn
 old-map #cardOld .hplay
 old-mapmenu #cardOld .hplay #menuBtn
-old-stage !__k11.startStage(0)
-old-pause !__k11.startStage(0) #menuBtn
+old-stage #cardOld .hplay #wmPlay
+old-pause #cardOld .hplay #wmPlay #menuBtn
 fight-moves !__k11.smash.start({arena:0,players:[{who:"kinan"},{who:"mom",cpu:1}]}) #menuBtn #howBtn
 race-how !__k11.kart.start({track:0,players:[{who:"kinan"}]}) #menuBtn #howBtn
 bedtime-no #cardOld'''
