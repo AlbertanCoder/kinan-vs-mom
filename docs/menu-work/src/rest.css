@@ -51,8 +51,8 @@
   html:not(.navon) :root .menu{padding:0}
   :root:root:not(.navon) .menu #menuSettings .settabs.settabs{margin-bottom:0}
   :root:root:not(.navon) .menu #menuSettings .setgrid.setgrid{margin-top:4px;max-height:none;overflow:visible}
-  :root:root:not(.navon) .menu #menuSettings .setgrp>.mitem.mitem{min-height:36px!important;height:36px;margin:0!important;padding-block:0!important}
-  :root:root:not(.navon) .menu #menuSettings .setgrp>:is(.toughrow,.lookrow){padding-block:2px!important;margin:0!important}
+  :root:root:not(.navon) .menu #menuSettings .setgrp>.mitem.mitem{min-height:40px!important;height:40px;margin:0!important;padding-block:0!important}
+  :root:root:not(.navon) .menu #menuSettings .setgrp>:is(.toughrow,.lookrow){padding-block:0!important;margin:0!important}
   :root:root .menu #menuMove #moveIn textarea#moveInput{height:52px!important;min-height:0}
   :root:root .menu #menuMove .btnrow.btnrow{flex-wrap:nowrap;gap:8px;margin-top:6px}:root:root .menu #menuMove .btnrow .btn.btn{min-width:0;padding-inline:8px;font-size:var(--w3)!important;white-space:nowrap}
 }
@@ -139,3 +139,68 @@ body:has(#dialog:not([hidden])) #toast.toast:not([hidden]){top:36%;bottom:auto}
   #screen#screen#screen:has(.overwrap)>.scrfoot>.btnrow>.btn{width:100%;margin:0}
   #screen#screen#screen:has(.overwrap)>.scrfoot>.btnrow>.btn:first-child:nth-last-child(3){grid-column:1/-1}
 }
+/* --- tall upright phones (390x844 and up): what a page shows fills it, like on tablets and computers --- */
+@media (orientation:portrait) and (max-width:640px) and (min-height:701px){
+  /* rides and fighters: three over two, down to what they can do */
+  #screen#screen#screen .pickrow.pickrow{height:100%}
+  #screen#screen#screen .pickrow>.pickgrid.pickgrid{flex:1 1 auto;max-height:none!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;grid-auto-rows:minmax(96px,1fr)!important}
+  #screen#screen#screen .pickrow>.pickgrid.pickgrid>.pickbtn{grid-column:span 2;height:auto!important}
+  #screen#screen#screen .pickrow>.pickgrid.pickgrid>.pickbtn:nth-last-child(-n+2){grid-column:span 3}
+  #screen#screen#screen .ridepick .pickgrid.pickgrid>.pickbtn>img{max-height:none!important;flex:1 1 0;min-height:0;object-fit:contain}
+  /* rules */
+  :root:root:root .screen.screen.screen .sheets :is(#pk_,.pk).pkr :is(.kopts,#smRules).kopts,:root:root:root .screen.screen.screen .sheets :is(#pk_,.pk).pkr #smRules.smrules{min-height:calc(var(--ph,540px) - 40px);align-content:stretch!important;justify-content:space-evenly}
+  :root:root:root .screen.screen.screen .sheets :is(#pk_,.pk).pkr :is(.kopts,#smRules)>.opt.opt>:is(.btn,.arenabtn):not(#kAssist):not(#kGas):not(#kTilt):not([data-mirror]):not(#itemsBtn){min-height:58px!important}
+  /* help, moves, online */
+  #screen#screen#screen .scrc.scrc:is(:has(>.howto),:has(>.rooms)):not(.sheets){display:flex;flex-direction:column;align-items:stretch;min-height:100%;box-sizing:border-box}
+  #screen#screen#screen .howto.howto.howto{flex:1 1 auto;grid-auto-rows:auto;align-content:stretch}
+  #screen#screen#screen .howto.howto.howto>li{align-items:center}
+  #screen#screen#screen .rooms.rooms.rooms{flex:1 1 auto;grid-auto-rows:minmax(min-content,1fr);gap:12px}
+  #screen#screen#screen .rooms .roomcard.roomcard{justify-content:center;gap:16px}
+  #screen#screen#screen .rooms .roomcard.roomcard>.uipic{display:block;width:64px;height:64px}
+  #screen#screen#screen .rooms .roomcard.roomcard>b{font-size:var(--w1)}
+  :root:root.navon .menu #menuMoves#menuMoves #movesBody{display:flex;flex-direction:column;min-height:calc(100svh - 230px)}
+  :root:root.navon .menu #menuMoves#menuMoves #movesBody>.mvlist.mvlist{flex:1 1 auto;grid-auto-rows:minmax(min-content,1fr)}
+  :root:root.navon .menu #menuMoves#menuMoves #movesBody>.mvlist.mvlist>li{align-items:center}
+  /* few levels of a world */
+  :root:root.navon .menu #menuJump #jumpBody:has(.jlevels.few){min-height:calc(100svh - 160px);display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1.15fr) minmax(0,1fr)!important;gap:18px;align-content:stretch!important}
+  :root:root.navon .menu #menuJump #jumpBody:has(.jlevels.few)>.jban{height:auto;max-height:none;aspect-ratio:auto;margin:4px}
+  :root:root.navon .menu #menuJump #jumpBody .jlevels.few.few.few{grid-auto-rows:minmax(92px,1fr)!important;align-content:stretch!important}
+}
+@media (orientation:portrait) and (max-width:640px) and (min-height:701px){
+  #screen#screen#screen#screen .pgnew.pkr.pkr:has(>:is(.kopts,.smrules)){align-content:stretch;align-items:stretch}
+  #screen#screen#screen#screen .pkr>:is(.kopts,.smrules){min-height:0!important;height:auto;align-self:stretch;align-content:stretch!important}
+  #screen#screen#screen#screen .pkr>:is(.kopts,.smrules)>.opt{align-content:center}
+  #screen#screen#screen#screen .pkr>:is(.kopts,.smrules)>.opt>b{font-size:var(--w2)!important}
+}
+/* the Original's page upright: its stages are a strip of numbers like the worlds over it; the chosen one's name stands on the card */
+@media (orientation:portrait) and (max-width:640px) and (min-height:701px){
+  :root:root .screen.screen.screen .mapscr .lvchips.lvchips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;counter-reset:st;overflow:visible;max-height:none}
+  :root:root .screen.screen.screen .mapscr .lvchips .lvchip.lvchip{counter-increment:st;display:flex;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:48px;padding:0 0 4px}
+  :root:root .screen.screen.screen .mapscr .lvchips .lvchip .cname{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  :root:root .screen.screen.screen .mapscr .lvchips .lvchip .cnum{font:700 var(--w2)/1 var(--display);width:auto;margin:0;text-align:center}
+  :root:root .screen.screen.screen .mapscr .lvchips .lvchip.done .cnum{display:inline-flex;align-items:center;gap:3px;flex-direction:row-reverse;font-size:var(--w3)}
+  :root:root .screen.screen.screen .mapscr .lvchips .lvchip.done .cnum::before{content:counter(st);font-size:var(--w2)}
+}
+.jban:has(>.jbig){background:#171040}.jban:has(>.jbig)>.jpic{visibility:hidden}
+/* the lowest phones: all sound rows on one page; the names of locked tracks clear of the edge */
+@media (orientation:landscape) and (max-height:350px){
+  :root:root:root.navon .menu #menuSettings .setgrp[data-grp="sound"]>:is(.mitem,.arow).pi.pi{min-height:40px!important;height:40px;margin:0!important;padding-block:0!important;box-sizing:border-box}
+  :root:root:root.navon .menu #menuSettings .setgrp[data-grp="sound"]>.arow.pi.pi:has(>input[type=range]){min-height:36px!important;height:36px}
+  :root:root:root.navon .menu #menuSettings .setgrp[data-grp="sound"]>.arow.pi.pi>input[type=range]{height:30px;margin:0}
+}
+@media (orientation:portrait) and (max-width:345px){
+  #screen#screen#screen#screen .trk.shutview .arenarow.pics>.arenabtn.picbtn:disabled:has(>canvas){grid-template-columns:28% minmax(0,1fr)}
+  #screen#screen#screen#screen .trk.shutview .arenarow.pics>.arenabtn.picbtn:disabled>.pn.pn{padding-left:4px!important}
+}
+@media (orientation:portrait) and (max-width:640px) and (min-height:600px) and (max-height:700px){
+  #screen#screen#screen .scrc.scrc:has(>.rooms):not(.sheets){display:flex;flex-direction:column;align-items:stretch;min-height:100%;box-sizing:border-box}
+  #screen#screen#screen .scrc:not(.sheets)>.rooms.rooms.rooms{flex:1 1 auto;grid-auto-rows:minmax(min-content,1fr);gap:12px}
+  #screen#screen#screen .scrc:not(.sheets)>.rooms .roomcard.roomcard{justify-content:center}
+}
+/* pets: three rows down to the bar on tall phones; on the smallest ones the lock stands beside its words */
+@media (orientation:portrait) and (max-width:640px) and (min-height:701px){
+  #screen#screen#screen .petgrid.petgrid{min-height:calc(100svh - 196px);grid-auto-rows:1fr}
+  #screen#screen#screen .petgrid.petgrid>.petcard.petcard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+  #screen#screen#screen .petgrid.petgrid>.petcard>:is(img,canvas):first-child{width:112px;height:88px;object-fit:contain}
+}
+@media (orientation:portrait) and (max-width:345px){#screen#screen#screen .petgrid.petgrid>.petcard.petcard>em{display:flex;align-items:flex-start;gap:4px;text-align:left}}

@@ -65,3 +65,21 @@ What was done about each, as a rule for every page and not one by one:
 - Locked stages and tracks show their own picture in the dark. Back turns the page round first.
 - `app/tests/e2e/menu-deeper.spec.ts` checks 19 of the deeper pages on five screen sizes.
 - The how-to films use the same cream card, the same sheet at the end and a drawn hand. Two of them (a race track, a brawl stage) still pressed buttons from before the editor had pages: fixed.
+
+## The review after that: 8.3
+
+1f19c8f was looked at blind on 29 December: whole 8.3, finding a game 8.8, beauty 8.2, reading 8.2, matching 8.2, small screens 8.3. Good again, but the same spot as in four reviews before. Two causes, both in how it was checked and not in single pages:
+
+1. **My checks used a new save.** Somebody who opens the game for the first time sees short lists. Somebody who has played for a week sees all fifteen worlds, eleven levels in one of them, results with five places, own tracks and stages. Those pages were never looked at, and that is where words were cut and rows fell off the page.
+2. **No common frame on big screens.** On a tablet or a computer every page had its own width. One ended in the middle of the screen, the next went to the edge, and the lower half was often empty.
+
+What was done, as a rule for every page:
+
+- One page frame: the same left and right edge on every page, and what a page shows fills it. Few cards become big cards, many become small ones; nothing hangs in a corner.
+- Results after a race and a fight stand on one page on every phone. What goes first when it is tight are the sums and the names of the rides, never the size of the words.
+- The checks use three saves now: a new one, one with everything seen, and one with own levels, tracks and stages.
+- `app/tests/e2e/menu-frame.spec.ts` measures the edges, the lowest point and cut words of 15 pages on four big and six small screens, the full lists of worlds and levels, and the results of a real race and a real fight.
+- Tall upright phones got the same rule after the big screens: rides, fighters, rules, levels, moves, help and rooms use the page down to the bar. The Original's page shows its stages as a strip of numbers there, like its worlds.
+- The lowest phones (568x320) show all sound settings on one page; before, the last one stood under the edge and nothing said so.
+- The picture of a world no longer flashes up as a few big blocks while it loads.
+- The World Builder is redesigned on a branch of its own; the faults found here are listed in `docs/menu-work/sections/1-builder.md`.

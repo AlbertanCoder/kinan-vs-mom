@@ -50,7 +50,8 @@ for (const [w, h] of [[1366, 768], [1180, 820], [820, 1180], [1920, 1080]]) test
 
 for (const [w, h] of [[844, 390], [667, 375], [568, 320], [390, 844], [360, 640], [320, 568]]) test(`phones: no word is cut on any page (${w}x${h})`, async ({ page }) => {
   test.setTimeout(120_000); await boot(page, w, h, NEW);
-  for (const [name, steps] of PAGES) { await open(page, steps); const r = await look(page); expect(r.cut, name).toEqual([]); expect(r.left, name).toBeGreaterThanOrEqual(0); expect(r.right, name).toBeGreaterThanOrEqual(0); }
+  for (const [name, steps] of PAGES) { await open(page, steps); const r = await look(page); expect(r.cut, name).toEqual([]); expect(r.left, name).toBeGreaterThanOrEqual(0); expect(r.right, name).toBeGreaterThanOrEqual(0);
+    if (h === 844) expect(r.low, `${name} fills the tall phone down to`).toBeGreaterThan(0.74); }
 });
 
 for (const [w, h] of [[844, 390], [568, 320], [390, 844], [320, 568], [820, 1180], [1366, 768]]) test(`somebody who has seen every world: the list of worlds and of the last one (${w}x${h})`, async ({ page }) => {

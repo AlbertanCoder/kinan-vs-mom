@@ -13,7 +13,7 @@ Usage: at 90% of the week start nothing new, commit, push, write down where thin
 | 1 | [World Builder: list of faults for its owner](sections/1-builder.md) | handed over: another branch redesigns the Builder, its `builder/` wins at the join | set aside in a commit of its own, taken back out |
 | 2 | [Small phones: 568x320, 320x568, 360x640, 667x375](sections/2-small-phones.md) | done |  this one |
 | 3 | [World map, room, moves, editor and practice buttons](sections/3-map-room.md) | done |  this one |
-| 4 | [Whole check at ten sizes, and tests that keep it so](sections/4-check.md) | tests written, last look open |  |
+| 4 | [Whole check at ten sizes, and tests that keep it so](sections/4-check.md) | done | this one |
 | 5 | [Fresh blind review](sections/5-review.md) | open | |
 | 6 | [Join with the live game, full tests, report the commit](sections/6-join.md) | waits for the release before it | |
 | 7 | [Map list of Dec 26: small spots on the maps](sections/7-maps.md) | fixed on a local branch, waits | |

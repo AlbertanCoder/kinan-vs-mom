@@ -71,11 +71,11 @@ test.describe('Map navigation — world cards, stage chips and the stage card', 
     await expect(page.locator('.lvchip[data-stop="4"]')).toHaveClass(/on/);
     await expect(page.locator('#wmInfo')).toContainText("Annie's Galactic Kitchen");
     await expect(page.locator('#wmInfo')).toContainText('Stage 5 of 5');
-    await expect(page.locator('#wmPlay')).toContainText('STAGE 5');
+    await expect(page.locator('#wmPlay')).toHaveText(/^\W*Play$/);   // the card over it says which stage
     await expect(page.locator('#wmPlay')).toBeEnabled();
     await page.keyboard.press('ArrowLeft');
     await expect(page.locator('#wmInfo')).toContainText('2D Trench Run');
-    await expect(page.locator('#wmPlay')).toContainText('STAGE 4');
+    await expect(page.locator('#wmInfo')).toContainText('Stage 4 of 5');
     expect(errors).toEqual([]);
   });
 
