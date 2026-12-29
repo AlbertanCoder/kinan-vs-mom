@@ -33,9 +33,9 @@ test('the first lesson of the Builder: tapping counts as well as dragging, and w
 test('a locked track and a locked stage say what opens them', async ({ page }) => {
   await boot(page); await page.evaluate(() => (window as any).__k11.kart.menu()); await page.evaluate(() => (document.querySelector('#kRace') as HTMLElement).click()); await page.waitForTimeout(500); await page.locator('[data-ptab="2"]').click(); await page.waitForTimeout(300);
   const tapLocked = async () => { const r = await page.evaluate(() => { const b = [...document.querySelectorAll('.arenabtn:disabled')].find((q) => { const c = q.getBoundingClientRect(); return c.width > 0 && c.right <= innerWidth && c.left >= 0; })!.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }); await page.mouse.click(r[0], r[1]); };
-  await tapLocked(); await expect(page.locator('.toast.menutoast')).toContainText('opens when you finish');
+  await page.locator('#partyShut').click(); await expect(page.locator('.toast.menutoast')).toHaveCount(0); await tapLocked(); await expect(page.locator('.toast.menutoast')).toContainText('opens when you finish');
   await page.evaluate(() => { (window as any).__k11.goHome(); (window as any).__k11.smash.menu(); (document.querySelector('#smCpu') as HTMLElement).click(); }); await page.waitForTimeout(400); await page.locator('[data-ptab="2"]').click(); await page.waitForTimeout(300);
-  await tapLocked(); await expect(page.locator('.toast.menutoast')).toContainText('levels of Kinan vs. Mom');
+  await page.locator('#partyShut').click(); await tapLocked(); await expect(page.locator('.toast.menutoast')).toContainText('levels of Kinan vs. Mom');
 });
 
 test('help opened from Settings keeps Settings lit; from the front page it is Games', async ({ page }) => {

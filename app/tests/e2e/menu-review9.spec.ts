@@ -28,7 +28,7 @@ test('the words of the fight and race pages stand on a solid board, and so do th
     await boot(page, w, h); const solid = (q: string) => page.evaluate((s) => [...document.querySelectorAll(s)].filter((e) => e.getBoundingClientRect().width > 1).map((e) => { const c = getComputedStyle(e).backgroundColor.match(/[\d.]+/g)!.map(Number); return c.length < 4 || c[3] > 0.95; }), q);
     await page.evaluate(() => (window as any).__k11.smash.menu()); await page.locator('#smCpu').click(); await page.waitForTimeout(300);
     const r = await solid('.btn.place,.pickinfo'); expect(r.length).toBeGreaterThan(3); expect(r).not.toContain(false);
-    await page.locator('.ptabs button', { hasText: 'Stage' }).click(); const p = await solid('.phead'); expect(p.length).toBeGreaterThan(0); expect(p).not.toContain(false);
+    await page.locator('.ptabs button', { hasText: 'Stage' }).click(); await page.locator('#partyShut').click(); const p = await solid('.phead'); expect(p.length).toBeGreaterThan(0); expect(p).not.toContain(false);
   }
 });
 

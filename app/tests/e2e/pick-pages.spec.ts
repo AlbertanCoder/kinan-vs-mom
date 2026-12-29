@@ -11,10 +11,11 @@ test.beforeEach(async ({ page }) => { errors = []; page.on('pageerror', (e) => e
 test.afterEach(() => { expect(errors).toEqual([]); });
 const go = async (page: Any, w: number, h: number) => { await page.setViewportSize({ width: w, height: h }); await page.goto(BASE); await page.waitForFunction(() => (window as Any).__k11 && (window as Any).KinanLevels?.ready); };
 
-for (const [w, h] of [[1366, 768], [1024, 768], [768, 1024]]) test(`Family Kart: all sixteen tracks stand on one page (${w}x${h})`, async ({ page }) => {
+for (const [w, h] of [[1366, 768], [1024, 768], [768, 1024]]) test(`Family Kart: the open tracks stand on one page, the locked ones behind one card, on one page too (${w}x${h})`, async ({ page }) => {
   await go(page, w, h); await page.locator('#titleKart').click(); await page.locator('#kRace').click(); await page.locator('.ptab', { hasText: 'Track' }).click(); await expect(page.locator('.picbtn[data-track]').first()).toBeVisible(); await page.waitForTimeout(500);
-  const r = await page.evaluate(() => { const B = [...document.querySelectorAll('.picbtn[data-track]')].map((b) => b.getBoundingClientRect()); return { n: B.length, inside: B.filter((q) => q.width > 40 && q.top >= 0 && q.bottom <= innerHeight + 1 && q.right <= innerWidth + 1).length, pager: [...document.querySelectorAll('button')].filter((b) => /Page/.test(b.parentElement!.textContent || '') && b.getBoundingClientRect().width > 0 && getComputedStyle(b.parentElement!).visibility !== 'hidden').length }; });
-  expect(r.n).toBeGreaterThanOrEqual(16); expect(r.inside).toBe(r.n);
+  const see = () => page.evaluate(() => { const B = [...document.querySelectorAll('.picbtn[data-track]')].map((b) => b.getBoundingClientRect()).filter((q) => q.width > 1); return { n: B.length, inside: B.filter((q) => q.width > 40 && q.top >= 0 && q.bottom <= innerHeight + 1 && q.right <= innerWidth + 1).length, pager: [...document.querySelectorAll('button')].filter((b) => /Page/.test(b.parentElement!.textContent || '') && b.getBoundingClientRect().width > 0 && getComputedStyle(b.parentElement!).visibility !== 'hidden').length }; });
+  const a = await see(); expect(a.n).toBeGreaterThanOrEqual(6); expect(a.inside).toBe(a.n); await page.locator('#partyShut').click(); await expect(page.locator('#partyShut')).toHaveText(/Open tracks/); const b = await see(); expect(b.inside).toBe(b.n); expect(a.n + b.n, 'every track is in one of the two').toBeGreaterThanOrEqual(16);
+  await page.locator('#partyShut').click(); expect((await see()).n).toBe(a.n);
 });
 
 for (const [w, h] of [[844, 390], [390, 844], [1366, 768]]) test(`the arrows beside the track and the stage change it without leaving the page (${w}x${h})`, async ({ page }) => {
