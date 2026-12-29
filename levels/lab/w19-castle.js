@@ -50,7 +50,7 @@
 
   F.level('19-castle', {
     init: function (M) {
-      M.s = { m: 'walk', t: 0, si: -1, st: 0, g: 1, miss: 0, coin: 3, falls: 0, c: { x: 620, y: PARK, open: 0.3, st: 'aim', t: 0, sw: 0, lamp: 0, tx: 0, look: 0, eye: 0, hold: null }, hang: [], caps: [], got: {}, still: null, tilt: 0, belt: 0, flash: 0, dadx: 55.6 * T, dadhop: 0, joy: 0, gift: null };
+      M.s = { m: 'walk', t: 0, si: -1, st: 0, g: 1, miss: 0, coin: 3, falls: 0, c: { x: 716, y: 40, open: 0.3, st: 'aim', t: 0, sw: 0, lamp: 0, tx: 0, look: 0, eye: 0, hold: null }, hang: [], caps: [], got: {}, still: null, tilt: 0, belt: 0, flash: 0, dadx: 55.6 * T, dadhop: 0, joy: 0, gift: null };
       M.drift = 0; M.keep.forEach(function (k) { k.face = -1; }); M.same.hide = false;
       M.targets.push({ x: NECK - 8, y: -22, w: 16, h: 200, kinds: ['bear'], hit: function (t, e) { var d = t.x0 <= NECK ? -1 : 1; if (t.vx * d > 0) return 'pass'; return { x: NECK + d * 21, y: e.y, d: -d }; } });
       M.s.dent = { x: CW - 5, y: 106, w: 5, h: 86, kinds: ['cushion'], off: true, hit: function (t) { M.s.cush = t; t.keep = 1; t.slide = 1; return { x: DENT, y: 186 }; } }; M.targets.push(M.s.dent);
@@ -104,7 +104,7 @@
   }
   function goIn(M) {
     var S = M.s, B = F.B, P = B.P; S.m = 'in'; S.st = 0; S.still = null; P.x = 37 * T; P.y = -50; P.vx = 0; P.vy = 0; P.onGround = false; F.tone(300, 0.5, 'sine', 0.1, 900); B.SFX.slamSpin && B.SFX.slamSpin(); B.flash && B.flash('#ffffff');
-    M.fam.forEach(function (f) { if (f.who === 'dad') { f.x = S.dadx; f.sob = 0; f.face = -1; f.tx = null; } else if (f.who === 'mom') { f.x = 57.4 * T; f.face = -1; f.tx = null; } else { f.off = 1; f.tx = null; } }); M.keep[0].x = 63.2 * T; M.same.stay = 1; M.same.x = 59.3 * T; M.same.f = FL; M.same.q = []; M.same.face = -1; M.same.g = 1; M.same.shx = 0;
+    M.fam.forEach(function (f) { if (f.who === 'dad') { f.x = S.dadx; f.sob = 0; f.face = -1; f.tx = null; } else if (f.who === 'mom') { f.x = 57.4 * T; f.face = -1; f.tx = null; } else { f.off = 1; f.tx = null; } }); M.keep[0].x = 63.2 * T; M.same.stay = 1; M.same.x = 59.3 * T; M.same.f = FL; M.same.q = []; M.same.face = -1; M.same.g = 1; M.same.shx = 0; S.c.x = 620; S.c.y = 6;
   }
 
   /* ---- WHAT HANGS IN THE WAY ---- */
@@ -124,7 +124,7 @@
       if (c.t >= n * BEAT) { c.st = 'lock'; c.t = 0; c.x0 = c.x; c.y0 = c.y; c.tx = clamp(px - 48, XL + 62, CW - 60); S.fresh = 0; S.joy = 0; F.tone(1568, 0.3, 'square', 0.06, 1568); F.say(S.dadx - 8, FL - 44, ['NOW!', 'GOTCHA!', 'HA!'][S.miss % 3], '#8fe8ff', 34, 13); S.dadhop = 12; }
     } else if (c.st === 'lock') { u = Math.min(1, c.t / 18); c.x = c.x0 + (c.tx - c.x0) * u * u * (3 - 2 * u); c.y += (low - 62 - c.y) * 0.18; c.open = Math.min(1, c.open + 0.06); if (c.t >= 20) { c.st = 'down'; c.t = 0; c.y0 = c.y; F.tone(500, 0.6, 'sawtooth', 0.03, 160); } }
     else if (c.st === 'down') { var D = [40, 36, 32][S.g - 1] + (easy ? 10 : 0); u = Math.min(1, c.t / D); c.y = c.y0 + (low - c.y0) * u * u; c.open = 1; if (c.t > D - 12) catchHim(M); if (c.st === 'down' && c.t >= D) { c.st = 'shut'; c.t = 0; B.shake(1.6); F.tone(180, 0.12, 'square', 0.07, 90); } }
-    else if (c.st === 'shut') { c.open = Math.max(0, 1 - c.t / 9); if (c.t < (easy ? 18 : 13)) catchHim(M); if (c.st === 'shut' && c.t > 24) { c.st = 'up'; c.t = 0; missed(M); } }
+    else if (c.st === 'shut') { c.open = Math.max(0, 1 - c.t / 15); if (c.t < (easy ? 23 : 18)) catchHim(M); if (c.st === 'shut' && c.t > 26) { c.st = 'up'; c.t = 0; missed(M); } }
     else if (c.st === 'up') { c.y += (PARK - c.y) * 0.07; if (c.hold) { c.hold.x = c.x; c.hold.y = c.y + 26; } if (c.t > 46) { if (c.hold) { if (c.hold.k) { c.hold.x0 = c.x; F.back(M, c.hold); } c.hold = null; } c.st = 'aim'; c.t = 0; c.lamp = 0; } }
     else if (c.st === 'carry') {
       if (c.t < 26) c.y += (-32 - c.y) * 0.14; else c.x += [1.5, 1.8, 2][S.g - 1] * (easy ? 0.8 : 1); c.open = 0.12 + (3 - S.fing) * 0.16; c.va = (c.va || 0) * 0.985 - c.sw * 0.006 + (B.input.left ? -0.0016 : 0) + (B.input.right ? 0.0016 : 0); c.sw = clamp(c.sw + c.va, -0.6, 0.6); hold(P, c); if (c.t % BEAT === 0) plink(M, c.t / BEAT);
@@ -266,7 +266,7 @@
     if (S.m !== 'walk' && S.m !== 'talk' && S.m !== 'go') { var qx = 54.15 * T - ox; R(g, O, qx - 1, FL - 17, 16, 18); R(g, '#c8344c', qx, FL - 16, 14, 16); R(g, '#ffd84a', qx, FL - 16, 14, 3); F.line(g, O, qx + 6, FL - 17, qx + 6 + S.joy * 4, FL - 25, 2); F.disc(g, '#ff4a6a', qx + 7 + S.joy * 4, FL - 26, 3); for (i = 0; i < 3; i++) F.disc(g, i < S.coin ? '#ffe27a' : '#5a1830', qx + 3 + i * 4, FL - 7, 1.6); var dd = M.fam.find(function (f) { return f.who === 'dad'; }); if (S.dadhop > 0 && !S.win) dd.hop = Math.abs(Math.sin(S.dadhop / 5)) * 5; else if (S.m === 'play') dd.hop = 0; }
   }
   function mid(M, g, ox) {
-    var S = M.s, B = F.B; if (S.m === 'play' || S.m === 'film' || S.m === 'in') {
+    var S = M.s, B = F.B; if (F.seen(X0, 384)) {
       var c = S.c, x = Math.round(c.x - ox), lock = c.st === 'lock' || c.st === 'down' || c.st === 'shut';
       /* its shadow says where it'll grab */
       if (S.m === 'play' && c.st !== 'over' && c.st !== 'drop' && c.st !== 'carry') { var sx = lock ? Math.round(c.tx - ox) : x, w = lock ? 20 : 15; F.oval(g, 'rgba(8,10,30,.55)', sx, FL + 3, w, 3); if (lock) { var pu = (S.t >> 2) % 2; g.save(); var lg = g.createLinearGradient(0, lowY(S), 0, FL); lg.addColorStop(0, 'rgba(255,90,110,.5)'); lg.addColorStop(1, 'rgba(255,90,110,.06)'); g.fillStyle = lg; g.fillRect(sx - 17, lowY(S) + 6, 34, FL - lowY(S) - 6); R(g, pu ? '#ffffff' : '#ff5a6e', sx - 18, lowY(S) + 4, 2, 32); R(g, pu ? '#ffffff' : '#ff5a6e', sx + 16, lowY(S) + 4, 2, 32); for (var k = 0; k < 4; k++) { R(g, pu ? '#ffffff' : '#ff5a6e', sx + [-18, 10, -18, 10][k], lowY(S) + [4, 4, 34, 34][k], 8, 2); } g.restore(); F.line(g, '#ff5a6e', sx - 20, FL + 3, sx + 20, FL + 3, 2); } }
@@ -276,7 +276,7 @@
     }
     if (S.m === 'go' || S.m === 'talk') { var hx2 = X0 - ox + 8; R(g, O, hx2 - 1, FL - 35, 24, 35); R(g, '#ffd84a', hx2, FL - 34, 22, 34); R(g, '#241c48', hx2 + 3, FL - 30, 16, 30); F.text(g, 'IN', hx2 + 11, FL - 16, '#8fe8ff', 12); if (S.m === 'go') F.keyTag(g, X0 - ox - 6, FL - 58, 'IN', '▶'); }
     /* Dad, with his back to them, telling the microphone a joke */
-    var dd = M.fam.find(function (f) { return f.who === 'dad'; }); if (S.m === 'talk' && dd) { dd.face = -1; if (dd.sob) dd.hop = (S.t >> 3) % 2; R(g, O, dd.x - ox - 12, FL - 13, 4, 6); R(g, '#c4c8d4', dd.x - ox - 11, FL - 12, 2, 3); if (dd.sob && S.t % 70 === 1) F.say(dd.x - 4, FL - 26, ['...knock, knock...', 'who\'s... there...'][(S.t / 70 | 0) % 2], '#c8d4e8', 60, 10); }
+    var dd = M.fam.find(function (f) { return f.who === 'dad'; }); if (S.m === 'talk' && dd) { dd.face = -1; if (dd.sob) dd.hop = (S.t >> 3) % 2; R(g, O, dd.x - ox - 12, FL - 13, 4, 6); R(g, '#c4c8d4', dd.x - ox - 11, FL - 12, 2, 3); if (dd.sob && !S.still && S.si < 12 && S.t % 70 === 1) F.say(dd.x - 4, FL - 26, ['...knock, knock...', 'who\'s... there...'][(S.t / 70 | 0) % 2], '#c8d4e8', 60, 10); }
   }
   /* what he's got with him */
   function gear(M, g, ox) { var S = M.s, P = F.B.P, x = Math.round(P.x + 5 - ox), y = Math.round(P.y + P.h), d = P.face || 1; if (P.dead || S.still) return; if (S.got.jacket) { R(g, '#7a4cc0', x - 6, y - 7, 12, 2); R(g, '#b48cf0', x - 6, y - 7, 12, 1); R(g, '#7a4cc0', x - d * 5 - 1, y - 6, 3, 4); } if (S.got.lamp) { R(g, '#3a3a50', x - 6, y - 16, 12, 1); R(g, '#cfd6e6', x + d * 4 - 1, y - 17, 3, 3); } if (S.got.book) { R(g, O, x - d * 7 - 2, y - 11, 4, 6); R(g, '#f4ecdc', x - d * 7 - 1, y - 10, 2, 4); } }
@@ -330,7 +330,7 @@
       moon: {
         cues: CUES, len: 70, hue: 'pink', far: [0, 0], cap: 4, max: 5, leave: 40,
         piles: [[35, 11, 'bear', 2, 0], [46, 11, 'bear', 2, 3]],
-        fam: [['dad', 9, 11], ['annie', 10.6, 11], ['chenoa', 11.8, 11], ['shad', 13, 11], ['mom', 14.2, 11]],
+        fam: [['dad', 10.4, 11], ['annie', 11.7, 11], ['chenoa', 12.7, 11], ['shad', 13.7, 11], ['mom', 14.7, 11]],
         keeper: [[23, 11]], signs: [], props: [['teddy', 1, 11, 0, 'big']], hints: []
       },
       talk: F.AT(CUES, L),
