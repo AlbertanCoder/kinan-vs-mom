@@ -171,7 +171,7 @@
   const tone = (f, len, type, vol, slide) => B.AudioSys.tone(f, len, { type: type || 'triangle', vol: vol || 0.08, slide: slide || f });
   function say(x, y, w, c, t, z) { const M = cur(); if (M.words.length > 8) M.words.shift(); M.words.push({ x: x, y: y, w: w, c: c || '#fffbe0', t: 0, len: t || 60, z: z || 14 }); }
   /* cue(k): talk row k of this level now; again: also if it was said before. soon(k): it waits until nobody else is talking */
-  function cue(k, again) { const M = cur(), t = B.L.talk && B.L.talk.find((q) => q.cue === k || Math.round(q.x / T) === M.cues + 4 * k); if (!t || M.said[k] && !again) return false; M.said[k] = 1; t.cue = k; t.x = B.P.x - 1; t.done = false; return true; }
+  function cue(k, again) { const M = cur(), t = B.L.talk && B.L.talk.find((q) => q.cue === k || Math.round(q.x / T) === M.cues + 4 * k); if (!t || M.said[k] && !again) return false; M.said[k] = 1; t.cue = k; t.x = B.P.x - 40; t.done = false; return true; }
   function soon() { const M = cur(); for (const k of arguments) if (!M.said[k] && !M.cq.includes(k)) M.cq.push(k); }
   /* what a kind of thing is: { w, h: how big; draw(g, thing, x, y): round its middle; stick: false (it never sticks); land(thing): after it stuck; spring: how much higher he jumps off it } */
   function kind(n, o) { KINDS[n] = Object.assign({ w: 26, h: 10 }, o); }
