@@ -376,7 +376,7 @@
     if (M.burst > 0 && !M.rings.some((q) => q.first)) M.burst -= 0.002;
     if (M.loud > 0) { M.loud = Math.max(0, M.loud - 0.005); if (M.loud < 0.3) M.woke = 0; }
     const g = M.len ? clamp(M.nc / (M.len * 0.9), 0, 1) : 0; M.glow += clamp(g - M.glow, -0.004, 0.004);
-    if (B.L.cleared) { if (P.onGround && !B.input.left && !B.input.right && B.frame % 42 === 0) { P.vy = -3.6; P.onGround = false; } if (!M.fin) { M.fin = 1; B.confetti(true); } }
+    if (B.L.cleared && !M.run.quiet) { if (P.onGround && !B.input.left && !B.input.right && B.frame % 42 === 0) { P.vy = -3.6; P.onGround = false; } if (!M.fin) { M.fin = 1; B.confetti(true); } }
   }
   /* an awning throws him up again (hold JUMP: higher; slammed on: highest) */
   function awningTick(M) {
