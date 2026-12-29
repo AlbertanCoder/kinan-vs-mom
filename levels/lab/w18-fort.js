@@ -24,7 +24,7 @@
       id: 'moon', name: 'THE NEEDLE', cols: W, heights: h, solid: [], s2checkpoints: [], candles: [], tiles: {}, goldenCandle: { col: 60, row: 3 },
       moon: {
         party: true, ring: false, same: { cues: 90, at: [-30, 7], len: 60 },
-        groove: { start: [90], x: 700, y: 150, r0: 320, gap: 46, rs: [300, 200, 118], deck: [-20, 640], deck2: [980, 1700], bits: bits, lumps: lumps, gaps: gaps, can: can, gold: [99, 105] },
+        groove: { start: [90], x: 700, y: 150, r0: 320, gap: 46, rs: [300, 200, 118], deck: [-20, 640], deck2: [980, 1700], bits: bits, lumps: lumps, gaps: gaps, can: can, gold: [99, 98] },
         props: [['truck', 0, 8], ['shad', 10, 8], ['dad', 13, 8], ['annie', 16, 8], ['mom', 74, 8], ['chenoa', 77, 8]]
       },
       talk: [
