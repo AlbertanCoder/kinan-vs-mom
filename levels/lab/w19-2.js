@@ -86,7 +86,7 @@
   function lineTick(M, L) {
     var S = M.s, v = L.v * (F.B.easy ? 0.8 : 1), a = L.x0 * T, b = L.x1 * T, n = b - a, P = F.B.P;
     /* the last peg before the wheel waits for him a while */
-    var last = L === LINES[0] && P.onGround && !P.dead && L.hs.find(function (o) { return o.on && P.rideM === o.on.pad && o.s > n - 18; }); L.wait = last ? (L.wait || 0) + 1 : 0; if (last && L.wait < (F.B.easy ? 600 : 260)) { if (L.wait === 1) { F.tone(900, 0.2, 'square', 0.03, 300); F.say(b, L.y1 * T - 50, 'SQUEAK!', '#fff4ea', 40, 12); } v = 0; }
+    var last = L === LINES[0] && P.onGround && !P.dead && L.hs.find(function (o) { return o.on && P.rideM === o.on.pad && o.s > n - 18; }); L.wait = last ? (L.wait || 0) + 1 : 0; if (last && L.wait < (F.B.easy ? 700 : 420)) { if (L.wait === 1) { F.tone(900, 0.2, 'square', 0.03, 300); F.say(b, L.y1 * T - 50, 'SQUEAK!', '#fff4ea', 40, 12); } v = 0; }
     if (L === LINES[1] && L.hs.some(function (o) { return o.on && !o.on.by && P.rideM !== o.on.pad && o.s < 7 * T; }) && P.x < L.x0 * T) v *= 0.3;   /* the pair he has just made on the next line comes along slowly */
     L.now = v; L.u = (L.u || 0) + v;
     L.hs.forEach(function (o, i) {
