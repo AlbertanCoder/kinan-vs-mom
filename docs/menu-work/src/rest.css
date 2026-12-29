@@ -204,3 +204,17 @@ body:has(#dialog:not([hidden])) #toast.toast:not([hidden]){top:36%;bottom:auto}
   #screen#screen#screen .petgrid.petgrid>.petcard>:is(img,canvas):first-child{width:112px;height:88px;object-fit:contain}
 }
 @media (orientation:portrait) and (max-width:345px){#screen#screen#screen .petgrid.petgrid>.petcard.petcard>em{display:flex;align-items:flex-start;gap:4px;text-align:left}}
+/* the shop's tab Friends: three cards like the pets', side by side or one over the other */
+#screen#screen#screen .petgrid.petgrid.three.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-rows:1fr;gap:12px;width:100%;max-width:none;min-height:calc(100svh - 250px)}
+#screen#screen#screen .petgrid.three.three.three>.petcard.petcard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:0;height:auto;text-align:center}
+#screen#screen#screen .petgrid.three.three.three>.petcard>img:first-child{width:auto!important;height:clamp(56px,20svh,170px)!important;object-fit:contain;image-rendering:pixelated}
+@media (orientation:landscape) and (max-height:499px){#screen#screen#screen .petgrid.petgrid.three.three{min-height:calc(100svh - 150px);gap:8px}}
+@media (orientation:landscape) and (max-height:350px){#screen#screen#screen .petgrid.three.three.three>.petcard.petcard{gap:2px;padding:4px 6px!important}#screen#screen#screen .petgrid.three.three.three>.petcard>img:first-child{height:44px!important}}
+@media (orientation:portrait){#screen#screen#screen .petgrid.petgrid.three.three{grid-template-columns:minmax(0,1fr)!important;min-height:calc(100svh - 220px)}#screen#screen#screen .petgrid.three.three.three>.petcard>img:first-child{height:clamp(48px,11svh,150px)!important}}
+@media (orientation:portrait) and (max-width:499px) and (max-height:700px){
+  #screen#screen#screen .petgrid.three.three.three{gap:8px!important}
+  #screen#screen#screen .petgrid.three.three.three>.petcard.petcard{display:grid;grid-template-columns:72px minmax(0,1fr)!important;grid-auto-rows:min-content;align-content:center;justify-items:start;text-align:left;column-gap:12px;row-gap:2px;padding:6px 12px!important}
+  #screen#screen#screen .petgrid.three.three.three>.petcard.petcard>*{grid-column:2;grid-row:auto}
+  #screen#screen#screen .petgrid.three.three.three>.petcard.petcard>img:first-child{grid-column:1;grid-row:1/4;align-self:center;justify-self:center;height:72px!important}
+}
+@media (min-width:1600px) and (min-height:840px){#screen#screen#screen .petgrid.petgrid.three.three{min-height:calc((100svh - 376px)/1.25)}#screen#screen#screen .scrc:has(>.petgrid.three){max-width:none;width:100%}}

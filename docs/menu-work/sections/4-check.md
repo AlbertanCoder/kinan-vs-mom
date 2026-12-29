@@ -9,3 +9,4 @@ Done means: the list of findings is empty or each one left is explained in one l
 - 1,027 pictures of all pages outside the World Builder, at ten sizes, every one looked at.
 - Found and fixed: pages on tall upright phones ended at two thirds; the Original's stage list was cut by the lower buttons; a sound setting under the edge at 568x320; three buttons under 40 px; names of locked tracks at the edge at 320x568; a world's picture that showed as blocks while loading.
 - Left as it is: on 360x640 and 320x568 the help and the moves of the story have two pages, the second one is short.
+- Found on the way: the shop's tab Friends (only for a save from the old stages) was three plain bars; it has the same cards as the pets now.

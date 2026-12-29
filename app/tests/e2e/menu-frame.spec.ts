@@ -76,3 +76,12 @@ for (const [w, h] of [[844, 390], [568, 320], [390, 844], [360, 640], [320, 568]
     return { pages: v && v._pager ? v._pager.starts.length : 1, rows: rows.length, btn: btn.length, out: [...rows, ...btn].filter(out).map((e) => (e.textContent || '').slice(0, 20)), small: [...document.querySelectorAll<HTMLElement>('.overlist li :is(b,em,span,small)')].filter((e) => e.getClientRects().length && (e.textContent || '').trim() && size(e) < 11.5).map((e) => (e.textContent || '').slice(0, 16) + ' ' + size(e).toFixed(1)) }; });
   expect(r.pages).toBe(1); expect(r.rows).toBe(5); expect(r.btn).toBeGreaterThanOrEqual(3); expect(r.out).toEqual([]); expect(r.small).toEqual([]);
 });
+
+/* the tab Friends is there for somebody who met Milo and Aiden in the old stages: the same cards as the pets have, all three on one page */
+for (const [w, h] of [[320, 568], [568, 320], [390, 844], [844, 390], [820, 1180], [1920, 1080]]) test(`the shop's Friends: three cards on one page, one is chosen (${w}x${h})`, async ({ page }) => {
+  await boot(page, w, h, { ...NEW, friendsUnlocked: ['milo', 'aiden'] }); await open(page, ['#navShop', '[data-shop="mine"]']);
+  const at = () => page.evaluate(() => { const v = document.querySelector('#screen .scrv') as Any; return { pages: v && v._pager ? v._pager.starts.length : 1, on: [...document.querySelectorAll<HTMLElement>('.petgrid.three .petcard.on b')].map((e) => e.textContent), cut: [...document.querySelectorAll<HTMLElement>('.petgrid.three .petcard')].filter((c) => { const q = v.getBoundingClientRect(), r = c.getBoundingClientRect(); return r.bottom > q.bottom + 1 || r.right > innerWidth || [...c.children].some((x) => { const y = x.getBoundingClientRect(); return y.bottom > r.bottom || y.top < r.top || y.left < r.left || y.right > r.right; }); }).map((c) => c.textContent), n: document.querySelectorAll('.petgrid.three .petcard').length }; });
+  expect(await at()).toEqual({ pages: 1, on: ['Nobody'], cut: [], n: 3 });
+  await page.evaluate(() => document.querySelector<HTMLElement>('[data-friend="milo"]')!.click()); await page.waitForTimeout(200);
+  expect(await at()).toEqual({ pages: 1, on: ['Milo'], cut: [], n: 3 });
+});
