@@ -4043,6 +4043,57 @@ body:has(#dialog:not([hidden])) #toast.toast:not([hidden]){top:36%;bottom:auto}
 @supports (height:1lh){@media (max-width:640px) and (min-height:721px) and (orientation:portrait){:root:root .menu.menu #menuMove#menuMove textarea#moveCode{box-sizing:border-box;padding-block:8px;height:calc(5lh + 22px)!important;min-height:0}}}
 /* Back and the cross stand on one spot on every page of the pause menu: the list of worlds and levels starts where the other pages start */
 @media (min-height:501px){:root:root:root .menu.menu .menubox.menubox.menubox:has(>#menuJump:not([hidden])){margin-bottom:auto!important}}
+/* a level's card with its place on the map: the picture above, the words under it on the card's own ground (as on the cards of the worlds) */
+:root:root #menuJump #jumpBody .jspot{display:none}
+@media (min-width:641px) and (min-height:501px),(max-width:640px) and (min-height:721px){
+  :root:root .menu.menu #menuJump #jumpBody .jlevels.spots .jlevel.jlevel{display:grid;grid-template-columns:minmax(0,1fr) auto auto minmax(0,1fr);grid-template-rows:minmax(var(--sh,64px),1fr) auto auto;align-content:stretch;align-items:baseline;justify-content:stretch;gap:0 7px;padding:0 0 11px!important;overflow:hidden;min-height:0}
+  :root:root .menu.menu #menuJump #jumpBody .jlevels.spots .jspot{display:block;grid-column:1/-1;grid-row:1;width:100%;height:0;min-height:100%;object-fit:cover;image-rendering:pixelated;box-shadow:0 4px 0 rgba(10,6,30,.55)}
+  :root:root .menu.menu #menuJump #jumpBody .jlevels.spots .jlevel>b{grid-column:2;grid-row:2;margin-top:10px}
+  :root:root .menu.menu #menuJump #jumpBody .jlevels.spots .jlevel>small{grid-column:3;grid-row:2}
+  :root:root .menu.menu #menuJump #jumpBody .jlevels.spots .jlevel>span{grid-column:1/-1;grid-row:3;padding:0 8px}
+}
+@media (max-width:640px) and (min-height:721px){:root:root .menu.menu #menuJump #jumpBody .jlevels.spots:not(.few){--sh:36px;grid-auto-rows:auto!important}:root:root .menu.menu #menuJump #jumpBody .jlevels.spots:not(.few) .jlevel.jlevel{padding-bottom:8px!important}:root:root .menu.menu #menuJump #jumpBody .jlevels.spots:not(.few) .jlevel>b{margin-top:6px}}
+/* every move with its picture out of a real fight: beside the words where there is room */
+.mvshot{display:none;flex:none;aspect-ratio:8/5;background:#c98a5a url(looks/moves.webp) 0 0/1000% 500% no-repeat;image-rendering:pixelated;box-shadow:var(--edge4)}
+@media (orientation:portrait) and (min-width:340px) and (min-height:800px){:root:root .menu #menuMoves .mvlist .mvshot{display:block;width:84px}}
+@media (orientation:landscape) and (min-width:780px) and (min-height:380px){:root:root .menu #menuMoves .mvlist .mvshot{display:block;width:68px}}
+@media (min-width:641px) and (min-height:501px){
+  :root:root.navon .menu #menuMoves#menuMoves #movesBody>.mvlist.mvlist>li{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:1fr auto auto 1fr;gap:8px 24px;padding:14px;align-items:center}
+  :root:root .menu #menuMoves .mvlist .mvshot.mvshot{grid-row:1/-1;grid-column:1;width:auto;height:var(--mh,17vh)}
+  :root:root.navon .menu #menuMoves .mvlist .mvkey.mvkey{grid-row:2;grid-column:2;justify-self:start;justify-content:flex-start;min-width:0;width:auto;padding:0;margin:0}
+  :root:root.navon .menu #menuMoves .mvlist .mvkey+div{grid-row:3;grid-column:2}
+  :root:root.navon .menu #menuMoves#menuMoves #movesBody>.mvlist.mvlist[data-ml="at"]{--mh:13vh}
+  :root:root.navon .menu #menuMoves#menuMoves #movesBody>.mvlist.mvlist[data-ml="at"]>li{padding:6px 14px;row-gap:3px}
+  :root:root.navon .menu #menuMoves#menuMoves .mvlist[data-ml="at"] kbd.kbd,:root:root.navon .menu #menuMoves#menuMoves#menuMoves .mvlist[data-ml="at"] kbd{height:44px}
+}
+@media (min-width:641px) and (min-height:501px) and (orientation:portrait){
+  :root:root.navon .menu #menuMoves#menuMoves #movesBody>.mvlist.mvlist.mvlist{grid-template-columns:minmax(0,1fr);--mh:12.4vh}
+  :root:root.navon .menu #menuMoves#menuMoves #movesBody>.mvlist.mvlist.mvlist[data-ml="at"]{--mh:8.4vh;gap:10px}
+}
+@media (min-width:641px) and (min-height:501px) and (orientation:portrait),(min-width:1600px) and (min-height:840px){   /* room beside: the buttons stand in a column of their own */
+  :root:root.navon .menu #menuMoves#menuMoves #movesBody>.mvlist.mvlist>li.li,:root:root.navon .menu #menuMoves#menuMoves#menuMoves #movesBody>.mvlist.mvlist>li{grid-template-columns:auto minmax(112px,auto) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+  :root:root.navon .menu #menuMoves#menuMoves#menuMoves .mvlist .mvkey.mvkey{grid-row:1;grid-column:2}
+  :root:root.navon .menu #menuMoves#menuMoves#menuMoves .mvlist .mvkey+div{grid-row:1;grid-column:3}
+}
+/* the race's rules on the lowest phone: the explanation that needs two lines there leaves its question the room */
+@media (orientation:landscape) and (max-width:640px){:root:root .screen.screen .opt.opt:is(:has(#kAssist),:has([data-kmode]))>b>.osay.osay{display:none}}
+/* outfits seven in a row on a low phone: a picked one stays as wide as its card, its candle makes room for "Buy?" */
+@media (orientation:landscape) and (max-width:700px){#screen#screen#screen#screen .shopgrid[data-n="7"] .shopcard.shopcard{grid-template-columns:minmax(0,1fr)!important}#screen#screen#screen#screen .shopgrid[data-n="7"] .shopcard.ask small{white-space:normal!important;line-height:1.05;text-align:center}#screen#screen#screen#screen .shopgrid[data-n="7"] .shopcard.ask small i{display:none}}
+/* three race buttons on the narrowest phone */
+@media (orientation:portrait) and (max-width:345px){#screen#screen#screen#screen #kRules .opt .arenabtn[data-kmode]{padding-inline:0!important;font-size:14px!important;letter-spacing:-.2px}}
+/* the family's words on a map held sideways end before the Play button */
+@media (orientation:landscape) and (max-width:700px) and (max-height:500px){:root:root:root #owHost #storyLineMap.storysub.storysub{box-sizing:border-box;left:10px!important;right:auto!important;transform:none!important;width:auto!important;max-width:calc(100vw - 122px)!important;margin:0!important}}
+@media (min-width:1600px) and (min-height:840px){:root:root.navon .menu #menuMoves#menuMoves#menuMoves #movesBody>.mvlist.mvlist.mvlist{--mh:13vh}:root:root.navon .menu #menuMoves#menuMoves#menuMoves #movesBody>.mvlist.mvlist.mvlist[data-ml="at"]{--mh:9.6vh}:root:root.navon .menu #menuMoves#menuMoves#menuMoves#menuMoves #movesBody>.mvlist.mvlist.mvlist>li{grid-template-columns:auto auto minmax(0,1fr);column-gap:16px}}
+/* the pets still to find: each a dark one in its own colours, not six times the same grey */
+#screen#screen#screen#screen .petcard.locked img{filter:brightness(.5) saturate(.75)!important;opacity:1!important}
+@media (min-width:641px) and (min-height:501px) and (orientation:landscape) and (max-height:900px){:root:root.navon .menu #menuMoves#menuMoves #movesBody>.mvlist.mvlist.mvlist>li{padding-block:6px;row-gap:3px}:root:root.navon .menu #menuMoves#menuMoves#menuMoves .mvlist.mvlist kbd{height:44px}:root:root.navon .menu #menuMoves#menuMoves#menuMoves .mvlist.mvlist li b{line-height:1.05}}
+@media (min-width:641px) and (min-height:501px) and (orientation:landscape) and (max-height:800px){   /* low: the name stands beside its buttons, the words under both */
+  :root:root.navon .menu #menuMoves#menuMoves#menuMoves #movesBody>.mvlist.mvlist.mvlist>li{grid-template-columns:auto auto minmax(0,1fr);grid-template-rows:1fr auto auto 1fr;column-gap:14px;row-gap:5px}
+  :root:root.navon .menu #menuMoves#menuMoves#menuMoves .mvlist .mvkey+div{display:contents}
+  :root:root.navon .menu #menuMoves#menuMoves#menuMoves .mvlist .mvkey+div>b{grid-row:2;grid-column:3;margin:0}
+  :root:root.navon .menu #menuMoves#menuMoves#menuMoves .mvlist .mvkey+div>span{grid-row:3;grid-column:2/-1}
+}
+@media (min-width:641px) and (min-height:501px) and (orientation:landscape) and (max-width:1100px){:root:root.navon .menu #menuMoves#menuMoves#menuMoves#menuMoves .mvlist.mvlist[data-ml="at"] li b{font-size:26px!important}}
 /* the two lines under the yellow button */
 .hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
 @media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
@@ -14887,11 +14938,16 @@ function jumpDraw() {
     $('#jumpTitle').innerHTML = jumpNye() ? "Past Mom's Bedtime" : '<span>' + (jumpXmas() ? 'Christmas ' : 'World ') + pick.w.n + '</span><i> · </i><span>' + escAttr(jumpWorldName(pick.w)) + '</span>';
     box.innerHTML = (!jumpNye() ? '<i class="jview jban" aria-hidden="true">' + worldPic(pick.w.n, jumpXmas()) + (lookOn() ? '<img class="jbig" alt="" src="looks/worlds/' + (jumpXmas() ? 'x' + pick.w.n : 'w' + String(pick.w.n).padStart(2, '0')) + '.webp">' : '') + '</i>' : '') + '<div class="mgrid jgrid jlevels' + (pick.stops.length < 9 ? ' few' : '') + '">' + pick.stops.map((o) => {
       const beat = o.s.state === 'beaten', isHere = here.w === pick.w.n && here.at === o.i;
-      return '<button class="mitem jlevel k-' + o.k + ' ' + (beat ? 'beat' : 'open') + (isHere ? ' here' : '') + '" type="button" data-w="' + pick.w.n + '" data-at="' + o.i + '">' +
+      return '<button class="mitem jlevel k-' + o.k + ' ' + (beat ? 'beat' : 'open') + (isHere ? ' here' : '') + '" type="button" data-w="' + pick.w.n + '" data-at="' + o.i + '">' + (lookOn() && !jumpNye() ? '<canvas class="jspot" width="160" height="100" data-i="' + o.i + '" aria-hidden="true"></canvas>' : '') +
         '<b>' + escAttr(jumpCode(o)) + '</b><span>' + escAttr(jumpXmas() ? jumpName(o).replace(/^(?:\d+|Bonus)\s+/, '').replace(/^t(?=he )/, 'T') : jumpName(o)) + '</span><small>' + (beat ? '✓<em> beaten</em>' : '★ next up') + (isHere ? '<em> · here</em>' : '') + '</small></button>';
     }).join('') + '</div>';
   }
   worldPaint(box); emoPics(box);
+  /* every level's card shows its own place on the map (2026-12-29, blind review: "four large plain slabs"); no internet: the plain cards of before */
+  if (box.querySelector('.jspot')) {
+    const im = new Image(), g = box.querySelector('.jlevels'); im.onload = () => { g.querySelectorAll('.jspot').forEach((c) => { const i = +c.dataset.i; c.getContext('2d').drawImage(im, i % 4 * 160, (i >> 2) * 100, 160, 100, 0, 0, 160, 100); }); g.classList.add('spots'); };
+    im.src = 'looks/levels/' + (jumpXmas() ? 'x' + pick.w.n : 'w' + String(pick.w.n).padStart(2, '0')) + '.webp';
+  }
   { const g = box.querySelector('.jbig'); if (g) g.onerror = () => g.remove(); }   /* (no internet: the small piece under it stays) */
   if (keyboardSeen) { const f = box.querySelector('.here') || box.querySelector('button'); if (f) f.focus({ preventScroll: true }); }
 }
@@ -51462,14 +51518,16 @@ const ATK_ROWS = [
   ['run', 0, ['dash'], 'While you run.'], ['air', 0, ['nair', 'fair', 'uair', 'dair'], 'In the air: ◀ ▶ ▲ ▼']];
 /* a fighter's own version of an attack (SMASH_CHARS[who].moves, with a name and a line of its own) comes before everybody's */
 const atkOf = (who, id) => (SMASH_CHARS[who].moves || {})[id] || MOVES[id], atkName = (who, id) => { const t = atkOf(who, id).txt; return t.charAt(0) + t.slice(1).toLowerCase(); };
+/* a picture of every move out of a real fight (tools/menu-pics/moves.cjs): a row a fighter, the three specials, the Super, then the six rows of ATK_ROWS */
+const mvPic = (who, n) => '<i class="mvshot" aria-hidden="true" style="background-position:' + Math.round(n / 9 * 1e4) / 100 + '% ' + SMASH_ORDER.indexOf(who) * 25 + '%"></i>';
 let movesTab = 'sp';   /* a small screen shows one of the two lists */
 function movesDraw() {
   const w = movesWho, c = SMASH_CHARS[w], S = inGame() ? smash : null, keys = !touchFirst(), two = keys && S && S.local2, sp = two ? '/' : 'X', at = keys ? two ? '.' : 'Z' : '👊', k = (...a) => '<span class="mvkey">' + a.map((q) => '<kbd' + (q === '✨' || q === 'SUPER' ? ' class="p"' : q === at ? ' class="a"' : '') + '>' + q + '</kbd>').join('') + '</span>';
   const how = keys ? [k(sp), k('↑', sp), k('↓', sp), k(sp)] : [k('✨'), k('▲', '✨'), k('▼', '✨'), k('SUPER')], names = [c.sp.side, c.sp.up, c.sp.down, c.superName], arrows = (t) => (keys ? t.replace('◀ ▶', '← →').replace('▲', '↑').replace('▼', '↓') : t), word = { run: '◀ ▶', air: 'air' };
   $('#movesTry').hidden = !!(S && (S.online || S.practice || partyFrom));
   $('#movesBody').innerHTML = '<div class="mvwho" role="tablist" aria-label="Fighter">' + SMASH_ORDER.map((q) => '<button type="button" role="tab" class="mvpic' + (q === w ? ' on' : '') + '" aria-selected="' + (q === w) + '" data-mv="' + q + '">' + imgOf(fighterImage({ who: q, vx: 0, onGround: true, anim: 0, look: lookFor(q) }), 2) + '<b>' + SMASH_CHARS[q].name + '</b></button>').join('') + '</div>' + pickStars(w).replace('kstat', 'kstat mvstars') +
-    '<ul class="mvlist" data-ml="sp" aria-label="Specials">' + names.map((n, i) => '<li' + (i === 3 ? ' class="sup"' : '') + '>' + how[i] + '<div><b>' + (i === 3 ? '⭐ ' : '') + escAttr(n) + '</b><span>' + MOVES_SAY[w][i] + (i === 3 ? ' <i>Needs a full meter.</i>' : '') + '</span></div></li>').join('') + '</ul>' +
-    '<ul class="mvlist" data-ml="at" aria-label="Attacks">' + ATK_ROWS.map(([b, held, ids, say]) => { const own = ids.map((id) => atkOf(w, id)).filter((m) => m.say); return '<li class="' + (held ? 'held' : '') + (own.length ? ' own' : '') + '">' + k(...(b ? [arrows(word[b] || b)] : []), at) + '<div><b>' + [...new Set(ids.map((id) => atkName(w, id)))].map(escAttr).join(' · ') + '</b><span>' + (own.length && ids.length < 3 ? escAttr(own[0].say) : arrows(say)) + '</span></div></li>'; }).join('') + '</ul>';
+    '<ul class="mvlist" data-ml="sp" aria-label="Specials">' + names.map((n, i) => '<li' + (i === 3 ? ' class="sup"' : '') + '>' + mvPic(w, i) + how[i] + '<div><b>' + (i === 3 ? '⭐ ' : '') + escAttr(n) + '</b><span>' + MOVES_SAY[w][i] + (i === 3 ? ' <i>Needs a full meter.</i>' : '') + '</span></div></li>').join('') + '</ul>' +
+    '<ul class="mvlist" data-ml="at" aria-label="Attacks">' + ATK_ROWS.map(([b, held, ids, say], i) => { const own = ids.map((id) => atkOf(w, id)).filter((m) => m.say); return '<li class="' + (held ? 'held' : '') + (own.length ? ' own' : '') + '">' + mvPic(w, 4 + i) + k(...(b ? [arrows(word[b] || b)] : []), at) + '<div><b>' + [...new Set(ids.map((id) => atkName(w, id)))].map(escAttr).join(' · ') + '</b><span>' + (own.length && ids.length < 3 ? escAttr(own[0].say) : arrows(say)) + '</span></div></li>'; }).join('') + '</ul>';
   movesTabs();
   $$('[data-mv]', $('#movesBody')).forEach((b) => b.addEventListener('click', () => { SFX.click(); movesWho = b.dataset.mv; movesDraw(); const n = $('[data-mv="' + movesWho + '"]'); if (n && keyboardSeen) n.focus({ preventScroll: true }); }));
 }
@@ -54012,7 +54070,7 @@ function kartPickScreen(atTracks) {
   showScreen(
     scrHead('kBack', 'Pick a ride', (cup ? '<button type="button" class="btn wherebtn" id="kWhere" title="The tracks of the cup">' + uiImg('cup1') + '<span>Family Cup<small>' + T.length + ' races</small></span></button>' : whereStep('kWhere', 't', kartPicks.track)) + '<button class="btn go hgo" id="kGo" type="button">Race!</button>') +
     '<div class="pgpart pk ridepick" data-tab="Ride"><div class="pickrow"><div class="pickgrid">' + KART_ORDER.map((w) => kartPickCard(w, kartPicks.who, 'data-tag="kart"')).join('') + '</div><div class="pickside"><div class="pickinfo" id="kInfo">' + kartFacts(kartPicks.who) + '</div></div></div></div><div class="pgnew keep pk pkr" id="kRules" data-title="The rules" data-tab="Rules"><div class="kopts">' +
-    '<p class="tiny opt"><b>Race<small class="osay">One race, three with points, or alone against the clock</small></b> <button type="button" class="arenabtn' + (mode === 'one' ? ' on' : '') + '" data-kmode="one">One race</button> <button type="button" class="arenabtn' + (cup ? ' on' : '') + '" data-kmode="cup">Family Cup</button> <button type="button" class="arenabtn' + (mode === 'alone' ? ' on' : '') + '" data-kmode="alone" title="Alone on the track: beat your own best time">Best time</button></p>' +
+    '<p class="tiny opt"><b>Race<small class="osay">One race, a cup, or the clock</small></b> <button type="button" class="arenabtn' + (mode === 'one' ? ' on' : '') + '" data-kmode="one">One race</button> <button type="button" class="arenabtn' + (cup ? ' on' : '') + '" data-kmode="cup">Family Cup</button> <button type="button" class="arenabtn' + (mode === 'alone' ? ' on' : '') + '" data-kmode="alone" title="Alone on the track: beat your own best time">Best time</button></p>' +
     '<p class="tiny opt"><b>How tough?<small class="osay">How fast the family drives</small></b> ' + ['easy', 'normal', 'hard'].map((l) => '<button type="button" class="arenabtn kartlvl' + (kartLevelNow() === l ? ' on' : '') + '" data-lvl="' + l + '">' + (l === 'normal' ? 'Medium' : l[0].toUpperCase() + l.slice(1)) + '</button>').join(' ') + '</p>' +
     '<p class="tiny opt"><b>Help<small class="osay">Keeps you on the road</small></b> <button type="button" class="arenabtn" id="kAssist" title="Helps you stay on the road">' + kAssistSay() + '</button> <button type="button" class="arenabtn" id="kGas" title="The ride drives by itself, you only steer">' + kGasSay() + '</button>' + (tiltPossible() ? ' <button type="button" class="arenabtn" id="kTilt" title="Steer by turning your phone like a wheel">' + kTiltSay() + '</button>' : '') + '</p>' +
     (cup ? '' : '<p class="tiny opt"><b>Road<small class="osay">Mirror: the same road the other way round</small></b> <button type="button" class="arenabtn' + (kartMirrorOn() ? ' on' : '') + '" data-mirror title="The same road the other way round, as in a mirror">' + kMirrorSay() + '</button></p>') + '</div></div>' +

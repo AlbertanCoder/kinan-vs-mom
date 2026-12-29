@@ -126,3 +126,34 @@ test('locked stages stand in the order they open and say what opens them; so do 
     const bad = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.shopcard.locked')].filter((c) => { const r = c.getBoundingClientRect(), s = c.querySelector('small')!; const g = document.createRange(); g.selectNodeContents(s); const q = g.getBoundingClientRect(); return !/Beat \d+ levels/.test(s.textContent || '') || q.left < r.left || q.right > r.right || q.bottom > r.bottom; }).length);
     expect(await page.locator('.shopcard.locked').count()).toBe(3); expect(bad, `${w}x${h}`).toBe(0); }
 });
+
+test('every level has the picture of its own place on its card (and the plain card where there is no room)', async ({ page }) => {
+  for (const [w, h, room] of [[1180, 820, true], [820, 1180, true], [390, 844, true], [844, 390, false]] as [number, number, boolean][]) {
+    await boot(page, w, h, OLD); await open(page, ['#cardMom', '#homeMore', '#homeLevels']); await page.locator('.jworld').last().click(); await page.waitForTimeout(900);
+    const c = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.jlevel')].map((e) => { const p = e.querySelector<HTMLCanvasElement>('.jspot'), r = e.getBoundingClientRect(), q = p!.getBoundingClientRect(), t = e.querySelector('span')!.getBoundingClientRect(), d = p!.getContext('2d')!.getImageData(0, 0, p!.width, p!.height).data; let s = 0; for (let i = 0; i < d.length; i += 40) s = (s * 31 + d[i]! + d[i + 1]! * 3) >>> 0; return { sum: s, seen: q.height > 20, words: t.bottom <= r.bottom + 1 && t.left >= r.left - 1 && t.right <= r.right + 1 }; }));
+    expect(c.length).toBeGreaterThanOrEqual(10); expect(new Set(c.map((q) => q.sum)).size, 'no picture twice').toBeGreaterThanOrEqual(c.length - 1);
+    for (const q of c) { expect(q.words, `${w}x${h}`).toBe(true); expect(q.seen, `${w}x${h}`).toBe(room); }
+  }
+});
+
+test('every move has its picture out of a real fight, another one for every fighter, and all rows fit', async ({ page }) => {
+  expect((await page.request.get(BASE.replace(/index.*/, 'looks/moves.webp'))).status()).toBe(200);
+  for (const [w, h, room] of [[1180, 820, true], [1366, 768, true], [1920, 1080, true], [820, 1180, true], [390, 844, true], [360, 640, false], [568, 320, false]] as [number, number, boolean][]) {
+    await boot(page, w, h, NEW); await open(page, ['#titleBrawl', '#smCpu']); await page.locator('button:visible', { hasText: /moves$/i }).first().click(); await page.waitForTimeout(200); const all = new Set<string>();
+    for (const [tab, n] of [['sp', 4], ['at', 6]] as [string, number][]) { await page.locator(`button[data-mt="${tab}"]`).click();
+      for (const who of ['kinan', 'dad']) { await page.locator(`[data-mv="${who}"]`).click(); await page.waitForTimeout(80);
+        const R = await page.evaluate(() => { const L = [...document.querySelectorAll<HTMLElement>('.mvlist li')].filter((e) => e.getClientRects().length), nav = document.querySelector('#navGames')!.getBoundingClientRect(), end = nav.top > innerHeight / 2 ? nav.top : innerHeight; return L.map((e) => { const r = e.getBoundingClientRect(), p = e.querySelector<HTMLElement>('.mvshot')!, q = p.getBoundingClientRect(), t = e.querySelector('div')!.getBoundingClientRect(); return { at: p.style.backgroundPosition, seen: q.width > 40, shape: q.width / q.height, fits: r.bottom <= end + 1 && t.right <= r.right + 1 && t.bottom <= r.bottom + 1 && (!q.width || (q.bottom <= r.bottom + 1 && q.right <= t.left)) }; }); });
+        expect(R.length).toBe(n); for (const q of R) { all.add(q.at); expect(q.seen, `${w}x${h}`).toBe(room); if (room) expect(q.shape).toBeCloseTo(1.6, 1); expect(q.fits, `${w}x${h} ${tab} ${who}`).toBe(true); } } }
+    expect(all.size).toBe(20);
+  }
+});
+
+test('small phones held sideways: race rules under each other, a picked outfit whole, the words on the Christmas map clear of Play', async ({ page }) => {
+  await boot(page, 568, 320, NEW); await open(page, ['#titleKart', '#kRace', '[data-ptab="1"]']);
+  const rows = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('#kRules .opt')].filter((e) => e.getClientRects().length).map((e) => { const r = e.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(e.querySelector('b')!); const q = g.getBoundingClientRect(); return q.top >= r.top - 1 && q.bottom <= r.bottom + 1; }));
+  expect(rows.length).toBe(4); expect(rows).not.toContain(false);
+  for (const [w, h] of [[568, 320], [667, 375]]) { await page.setViewportSize({ width: w!, height: h! }); await open(page, ['#navShop']); await page.locator('.shopcard', { hasText: 'Blue hoodie' }).click(); await page.waitForTimeout(200);
+    expect(await page.evaluate(() => { const c = document.querySelector<HTMLElement>('.shopcard.ask')!, r = c.getBoundingClientRect(); return [...c.querySelectorAll('img,b,small')].every((e) => { const g = document.createRange(); g.selectNodeContents(e); const q = e.tagName === 'IMG' ? e.getBoundingClientRect() : g.getBoundingClientRect(); return q.left >= r.left - 1 && q.right <= r.right + 1; }); }), `${w}`).toBe(true); }
+  for (const [w, h] of [[568, 320], [667, 375]]) { await boot(page, w!, h!, NEW); if (!await page.locator('#xmasGo').isVisible()) await page.locator('#xmasBtn').click(); await page.locator('#xmasGo').click(); await page.locator('#owPlay').waitFor(); await page.waitForTimeout(1500);
+    const o = await page.evaluate(() => { const s = document.querySelector<HTMLElement>('#storyLineMap')!, p = document.querySelector('#owPlay')!.getBoundingClientRect(), r = s.getBoundingClientRect(); return { on: r.width > 0, end: r.right, play: p.left }; }); if (o.on) expect(o.end, `${w}`).toBeLessThanOrEqual(o.play); }
+});
