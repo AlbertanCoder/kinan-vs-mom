@@ -12,7 +12,7 @@ type Any = any;
 const STOPS = ['1', '2', '3', '4', 'fort', '5', '6', '7', 'secret', '8', 'castle'];
 const beaten = (castle15: boolean) => { const o: Record<string, number> = {}; for (let w = 1; w <= 15; w++) for (const k of ['1', '2', '3', '4', '5', '6', '7', '8', 'fort', 'castle']) o[`${w}-${k}`] = 1; if (!castle15) delete o['15-castle']; return o; };
 /* the trip done up to and with world `w` (and its scenes, unless one is left out) */
-const trip = (w: number, without: string[] = [], more: object = {}) => { const o: Record<string, unknown> = { seen: 1 }; for (let v = 16; v <= w; v++) for (const k of STOPS) o[`${v}-${k}`] = 1; for (const k of ['17-turn', '18-turn', '19-start', '20-start', '20-road', '20-turn']) if (parseInt(k, 10) <= w) o[k] = 1; for (const k of without) delete o[k]; return { ...o, ...more }; };
+const trip = (w: number, without: string[] = [], more: object = {}) => { const o: Record<string, unknown> = { seen: 1 }; for (let v = 16; v <= w; v++) for (const k of STOPS) o[`${v}-${k}`] = 1; for (const k of ['17-turn', '18-turn', '19-start', '20-start', '20-hello', '20-wait', '20-road', '20-twenty', '20-turn']) if (parseInt(k, 10) <= w) o[k] = 1; for (const k of without) delete o[k]; return { ...o, ...more }; };
 async function boot(page: Page, castle15: boolean, more: object = {}) {
   await page.addInitScript(([k, s]) => { if (!sessionStorage.getItem('sp')) { sessionStorage.setItem('sp', '1'); localStorage.setItem(k, s); } }, [KEY, JSON.stringify({ unlocked: 165, beaten: [1, 2], introSeen: true, portraitOk: true, tough: 'medium', wallet: 44, levelsBeaten: beaten(castle15), ...more })] as const);
   await page.goto(URL); await page.waitForFunction(() => (window as Any).__k11 && (window as Any).KinanLevels?.ready);
