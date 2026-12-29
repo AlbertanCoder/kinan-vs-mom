@@ -19,6 +19,7 @@ async function phone(browser: Browser, w: number, h: number, save: object = {}, 
 }
 const K = <T,>(page: Page, f: (k: Any, a: Any) => T | Promise<T>, a?: Any): Promise<T> => page.evaluate(`(${f.toString()})(window.__k11, ${JSON.stringify(a ?? null)})`) as Promise<T>;
 const tap = (page: Page, q: string) => page.evaluate((s) => { const n = document.querySelector<HTMLElement>(s); if (!n) throw new Error('no ' + s); n.click(); }, q);
+const goF = async (page: Page, f: string) => { await K(page, (k) => k.builder.home()); await page.waitForTimeout(60); await tap(page, `[data-folder=${f}]`); };
 const looks = (page: Page) => expect.poll(() => K(page, (k) => k.lookNow())).toBeTruthy();
 /* how much of what q finds is whole on the first page */
 const onFirst = (page: Page, q: string) => page.evaluate((s) => {
@@ -70,9 +71,9 @@ test('the Next button at the end of a film can be read', async ({ browser }) => 
 
 test('the first page shows films at once, and "New level" is always on it', async ({ browser }) => {
   for (const [w, h] of [...PHONES, ...UPRIGHT, [1180, 820], [1440, 900]] as const) {
-    const { page, done } = await phone(browser, w, h, {}, w < 1400), at = `${w}x${h}`; await tap(page, '[data-folder=learn]'); await page.waitForTimeout(150);
+    const { page, done } = await phone(browser, w, h, {}, w < 1400), at = `${w}x${h}`; await goF(page, 'learn'); await page.waitForTimeout(150);
     for (let i = 0; i < 7; i++) { await tap(page, `[data-shelf="${i}"]`); await page.waitForTimeout(80); expect(await onFirst(page, '[data-film]'), `${at} shelf ${i}`).toBeGreaterThan(0); }
-    for (const n of [1, 6]) { await K(page, (k, m) => { for (let i = 0; i < m; i++) k.builder.make('short'); k.builder.menu(); }, n); await tap(page, '[data-folder=work]'); await page.waitForTimeout(150); expect(await onFirst(page, '[data-new]'), `${at}: ${n} more`).toBe(4); }
+    for (const n of [1, 6]) { await K(page, (k, m) => { for (let i = 0; i < m; i++) k.builder.make('short'); k.builder.menu(); }, n); await goF(page, 'work'); await page.waitForTimeout(150); expect(await onFirst(page, '[data-new]'), `${at}: ${n} more`).toBe(1); }
     await done();
   }
 });
@@ -177,33 +178,33 @@ test('a practice level he wants to keep while his list is full waits until he ha
 });
 
 test('every button that asks twice can be read while it asks', async ({ browser }) => {
-  const { page, done } = await phone(browser, 844, 390); await K(page, (k) => { k.builder.make('short'); k.builder.menu(); }); await page.waitForTimeout(150);
+  const { page, done } = await phone(browser, 844, 390); await K(page, (k) => { k.builder.make('short'); }); await goF(page, 'work'); await page.waitForTimeout(150);
   const asks = async (q: string) => { await tap(page, q); await page.waitForTimeout(250); expect(await contrast(page, q), q).toBeGreaterThanOrEqual(4.5); expect(await seen(page, q)).toBeGreaterThan(0); };
-  await asks('[data-del]'); expect(await builds(page)).toHaveLength(1);
-  await tap(page, '[data-folder=worlds]'); await tap(page, '#kwNew'); await K(page, (k) => k.builder.menu()); await tap(page, '[data-folder=worlds]'); await page.waitForTimeout(100); await asks('[data-wdel]');
-  await tap(page, '[data-folder=party]'); await page.waitForTimeout(100); await tap(page, '#kpStage'); await page.waitForTimeout(300); await K(page, (k) => k.builder.menu()); await tap(page, '[data-folder=party]'); await page.waitForTimeout(100); await asks('[data-pdel]');
+  await tap(page, '[data-cmore]'); await asks('[data-del]'); expect(await builds(page)).toHaveLength(1);
+  await goF(page, 'worlds'); await tap(page, '#kwNew'); await K(page, (k) => k.builder.menu()); await goF(page, 'worlds'); await page.waitForTimeout(100); await asks('[data-wdel]');
+  await goF(page, 'brawl'); await page.waitForTimeout(100); await tap(page, '#kpStage'); await page.waitForTimeout(300); await K(page, (k) => k.builder.menu()); await goF(page, 'brawl'); await page.waitForTimeout(100); await asks('[data-pdel]');
   await done();
 });
 
 test('a long list: the level he worked on comes first, he comes back to the one he left, and a full list says why there is no new one', async ({ browser }) => {
-  const { page, done } = await phone(browser, 844, 390); await K(page, (k) => { for (let i = 0; i < 14; i++) k.builder.make('short'); k.builder.menu(); }); await page.waitForTimeout(200);
-  const names = () => page.evaluate(() => [...document.querySelectorAll<HTMLInputElement>('input.bname')].map((n) => n.value)); expect((await names()).slice(0, 2)).toEqual(['My level 14', 'My level 13']); expect(await onFirst(page, '[data-new]')).toBe(4);
+  const { page, done } = await phone(browser, 844, 390); await K(page, (k) => { for (let i = 0; i < 14; i++) k.builder.make('short'); }); await goF(page, 'work'); await page.waitForTimeout(200);
+  const names = () => page.evaluate(() => [...document.querySelectorAll<HTMLInputElement>('input.bname')].map((n) => n.value)); expect((await names()).slice(0, 2)).toEqual(['My level 14', 'My level 13']); expect(await onFirst(page, '[data-new]')).toBe(1);
   /* looked at the fifth and left it as it was: he is on its page again. Changed it: it comes first */
   const at = () => page.evaluate(() => { const v = document.querySelector<Any>('.scrv'), c = document.querySelector('.bname[value="My level 5"]')!.closest('.bcard')!.getBoundingClientRect(), r = v.getBoundingClientRect(); return c.top >= r.top - 2 && c.bottom <= r.bottom + 2; });
   await tap(page, '[data-edit="4"]'); await tap(page, '#bDone'); await page.waitForTimeout(200); expect(await at(), 'My level 5 is on the page he sees').toBe(true);
   await tap(page, '[data-edit="4"]'); await K(page, (k) => k.builder.tool('brick')); await square(page, 8, 7); await tap(page, '#bDone'); await page.waitForTimeout(200); expect((await names())[0]).toBe('My level 5'); expect(await at()).toBe(true);
-  await K(page, (k) => { for (let i = 0; i < 36; i++) k.builder.make('short'); k.builder.menu(); }); await page.waitForTimeout(200); await expect(page.locator('.bnew').first()).toContainText('50 levels is the most. Delete one to make another.'); await expect(page.locator('.bnew').first()).toContainText('New level'); await done();
+  await K(page, (k) => { for (let i = 0; i < 36; i++) k.builder.make('short'); }); await goF(page, 'work'); await page.waitForTimeout(200); await expect(page.locator('.bfull')).toContainText('50 levels is the most. Delete one to make another.'); await expect(page.locator('[data-new]')).toHaveCount(0); await done();
 });
 
 for (const [w, h] of [[844, 390], [390, 844]] as const) test(`the first guide does not end by an accident (${w}x${h}): Skip has no edge one can't see, and asks once`, async ({ browser }) => {
-  const { page, done } = await phone(browser, w, h); await K(page, (k) => k.builder.menu()); await tap(page, '#bTourGo'); await page.waitForTimeout(300);
+  const { page, done } = await phone(browser, w, h); await goF(page, 'work'); await tap(page, '#bTourGo'); await page.waitForTimeout(300);
   const near = await page.evaluate(() => { const r = document.querySelector('#bTourSkip')!.getBoundingClientRect(), own = (x: number, y: number) => !!document.elementFromPoint(x, y)?.closest('#bTourSkip'), out: number[][] = []; for (let d = 4; d <= 12; d += 2) for (const [x, y] of [[r.left - d, r.top + r.height / 2], [r.right + d, r.top + r.height / 2], [r.left + r.width / 2, r.top - d], [r.left + r.width / 2, r.bottom + d]]) if (own(x, y)) out.push([d, x, y]); return out; }); expect(near).toEqual([]);
   await tap(page, '#bTourSkip'); expect(await K(page, (k) => k.builder.state().tour), 'one tap: it asks').toBe(0); await expect(page.locator('#bTourSkip')).toHaveText(/Sure/); expect(await contrast(page, '#bTourSkip')).toBeGreaterThanOrEqual(4.5);
   await tap(page, '#bTourSkip'); expect(await K(page, (k) => k.builder.state().tour)).toBe(null); await done();
 });
 
 test('a copy of a stage has all the pieces at once, with its boss, its checkpoint and its jump', async ({ browser }) => {
-  const { page, said, done } = await phone(browser, 844, 390, { bPower: 1, bLearn: { point: 1 } }); await tap(page, '#bCopyGo'); await page.waitForTimeout(300);
+  const { page, said, done } = await phone(browser, 844, 390, { bPower: 1, bLearn: { point: 1 } }); await goF(page, 'work'); await tap(page, '#bCopyOpen'); await tap(page, '[data-copy="0"]'); await page.waitForTimeout(300);
   expect(await seen(page, '#pwMake')).toBe(1); await tap(page, '#pwBuild'); await page.waitForTimeout(150); expect(await seen(page, '#xRenew'), '"This level was made before them"').toBe(0); expect(await seen(page, '[data-piece=ladder]')).toBe(1); await page.keyboard.press('Escape');
   const s = await K(page, (k) => k.builder.state()); expect(s.boss).toBe(0); expect(s.checkpoint).toBeTruthy();
   /* the jump: five blocks, the same as in the stage */
@@ -219,7 +220,7 @@ test('a copy of a stage has all the pieces at once, with its boss, its checkpoin
 });
 
 test('a level of the time before, with a boss: its copy with the new pieces keeps the boss and the jump', async ({ browser }) => {
-  const { page, done } = await phone(browser, 844, 390); await K(page, (k) => { k.builder.copy(0); const b = k.builder.build(); delete b.e; delete b.x; k.builder.edit(0); k.builder.menu(); }); await page.waitForTimeout(200); await tap(page, '[data-renew]'); await page.waitForTimeout(200);
+  const { page, done } = await phone(browser, 844, 390); await K(page, (k) => { k.builder.copy(0); const b = k.builder.build(); delete b.e; delete b.x; k.builder.edit(0); }); await goF(page, 'work'); await page.waitForTimeout(200); await tap(page, '[data-renew]'); await page.waitForTimeout(200);
   const b = (await builds(page)); expect(b).toHaveLength(2); expect(b[0].e, 'the old one is as it was').toBeUndefined(); expect([b[1].e, b[1].boss, b[1].x.old, b[1].checkpoint]).toEqual([2, b[0].boss, 1, b[0].checkpoint]); await expect(page.locator('#bPanel')).toContainText('The boss and the jumps are just like before'); await done();
 });
 
@@ -269,7 +270,7 @@ test('he beats his own level: Share is on that screen, ◀ Back comes back to it
 
 test('the castle of his world: a boss level that is on the map already can move in', async ({ browser }) => {
   const { page, done } = await phone(browser, 844, 390); await K(page, (k) => { const q = k.builder; q.make('short'); q.build().x.t.push(['boss', 40, 2, 20, 9]); q.build().x.boss = q.lab().norm({ look: 'b:moose' }); q.build().name = 'Boss lev'; }); await tap(page, '#bDone');
-  for (const q of ['[data-folder=worlds]', '#kwNew', '#kwAdd', '[data-use]', '#kwMap', '#kwCastle']) { await tap(page, q); await page.waitForTimeout(150); }
+  await goF(page, 'worlds'); for (const q of ['#kwNew', '#kwAdd', '[data-use]', '#kwMap', '#kwCastle']) { await tap(page, q); await page.waitForTimeout(150); }
   await expect(page.locator('.screen')).not.toContainText('Put a boss in one of your levels'); await expect(page.locator('[data-use]')).toHaveText(/castle/); await tap(page, '[data-use]'); await page.waitForTimeout(150);
   const w = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!).myWorlds[0], KEY); expect(w.castle.b).toBeTruthy(); expect(w.lv).toEqual([]); await done();
 });

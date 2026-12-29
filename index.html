@@ -45130,12 +45130,12 @@ function applyGameName() {
 }
 /* the four games of the opening screen: [button, its picture, its name, its line, what a tap does] */
 function titleGames(playSub) {
-  const made = (progress.builds || []).length;
+  const made = ['builds', 'myArenas', 'myTracks'].reduce((n, k) => n + (Array.isArray(progress[k]) ? progress[k].length : 0), 0);
   return [
     ['startBtn', 'mom', gameName(), playSub, playEntry],
     ['titleKart', 'kart', 'Family Kart', "Race the family's real rides", kartMenu],
     ['titleBrawl', 'brawl', 'Family Brawl', 'Bonk the family off the stage', smashMenu],
-    ['titleBuild', 'build', 'World Builder', 'Make your own levels' + (made ? ' · ' + made + ' so far' : ''), builderHome]
+    ['titleBuild', 'build', 'World Builder', 'Your own levels, races and brawls' + (made ? ' · ' + made + ' so far' : ''), builderHome]
   ];
 }
 function titleScreen() {
@@ -53917,7 +53917,7 @@ window.__k11 = window.__k11DevOnly() ? {
     ents: puzzle.ents.map((e) => ({ x: e.x, on: !!e.on })), gold: puzzle.gold ? Object.assign({}, puzzle.gold) : null } : null),
   pieces: () => pieces.map((pc) => ({ x: pc.x, y: pc.y, j: pc.j, got: hasGold(L.i, pc.j), cool: pieceCool[pc.j] })),
   builder: {
-    menu: () => builderMenu(), lab: () => BE.boss, makers: () => BE.makers, rules: () => BE.rules, worlds: () => BE.worlds, party: () => BE.party, films: () => BE.films, keep: () => BE.keep, build: () => (builder ? builder.b : null), startLesson: (id) => BE.lessonStart(id),
+    menu: () => builderMenu(), home: () => builderHome(), lab: () => BE.boss, makers: () => BE.makers, rules: () => BE.rules, worlds: () => BE.worlds, party: () => BE.party, films: () => BE.films, keep: () => BE.keep, build: () => (builder ? builder.b : null), startLesson: (id) => BE.lessonStart(id),
     makersShut: (as) => BE.makersShut(as), lessons: () => Object.keys(BE.LESSONS), lesson: () => BE.lessonSteps().map((q) => ({ mark: q.mark || null, drag: q.drag || null, paint: !!q.paint, say: q.say })),
     ride: () => (L && P ? { rope: !!P.s2rope, th: P.s2rope ? P.s2rope.th : 0, om: P.s2rope ? P.s2rope.om || 0 : 0, bar: !!P.s2bar, ride: !!P.rideM, mv: L.tw && L.tw.movers[0] ? { x: L.tw.movers[0].x, dir: L.tw.movers[0].dir } : null, hp: P.hp } : null),
     make: (size) => { const b = BE.newBuild(size || 'short'); saveBuild(b); BE.editBuild(b); return progress.builds.length - 1; },

@@ -132,13 +132,13 @@ test('the room: undo, the eraser, a shorter level, one in a level, Stop brings h
   const [c] = await rooms() as number[]; await page.evaluate((x) => { const q = (window as unknown as Win).__k11.builder; q.tool('erase'); q.view((x - 4) * 16, 0); }, c);
   await tap(page, c + 9, 6); expect(await rooms()).toHaveLength(1);   /* rubbing in the middle leaves it alone */
   await tap(page, c, 6); expect(await rooms()).toEqual([]);
-  await page.evaluate(() => { const q = (window as unknown as Win).__k11.builder; q.tool('boss'); q.view(400, 0); }); await tap(page, 40, 9); await press(page, '#mkOk'); await press(page, '#bSize'); await press(page, '#bzLong'); await press(page, '#bzOk'); expect(await rooms()).toHaveLength(1);
+  await page.evaluate(() => { const q = (window as unknown as Win).__k11.builder; q.tool('boss'); q.view(400, 0); }); await tap(page, 40, 9); await press(page, '#mkOk'); await press(page, '#bOpts'); await press(page, '#bSize'); await press(page, '#bzLong'); await press(page, '#bzOk'); expect(await rooms()).toHaveLength(1);
 });
 
 test('⚖ the weight meter: light, heavy, and a phone that is not so strong is asked first', async ({ page }) => {
-  await open(page); await page.evaluate(() => (window as unknown as Win).__k11.builder.make('long')); await expect(page.locator('.bweigh')).toHaveText(/Light/);
+  await open(page); await page.evaluate(() => (window as unknown as Win).__k11.builder.make('long')); await expect(page.locator('#btools .bweigh')).toHaveCount(0); await press(page, '#bOpts'); await expect(page.locator('.bweigh')).toContainText(/Light/); await press(page, '#boOk');
   await page.evaluate(() => { const b = (window as unknown as Win).__k11.builder.build(); for (let k = 0; k < 40; k++) b.foes.push([10 + k, 10, 'sock']); (window as unknown as Win).__k11.builder.tool('foe'); });
-  await expect(page.locator('.bweigh')).toHaveText(/Heavy/);
+  await expect(page.locator('#btools .bweigh')).toHaveText(/Heavy/);
   await page.evaluate(() => Object.defineProperty(navigator, 'hardwareConcurrency', { value: 2, configurable: true }));
   await press(page, '#bPlay'); await expect(page.locator('#hvLow')).toBeVisible(); await press(page, '#hvLow'); await expect(page.locator('#bBackBtn')).toBeVisible();
 });

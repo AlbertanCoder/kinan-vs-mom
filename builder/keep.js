@@ -6,7 +6,7 @@
    ============================================================ */
 'use strict';
 window.KV_KEEP = function (G, X) {
-const { $, escAttr, mineSig, moveCheck, partySig, buildId, save, scrHead, SFX, showScreen, toast } = G;
+const { $, escAttr, mineSig, moveCheck, partySig, buildId, save, scrHead, SFX, showScreen, toast, uiImg } = G;
 const levels = () => G.progress.builds || (G.progress.builds = []), WD = X.worlds, PT = X.party, KEY = { a: 'myArenas', t: 'myTracks' };
 const mine = () => levels().filter((b) => !b.practice), party = (k) => PT.list(k);
 const nodes = (w) => w.lv.concat(w.castle || [], w.secret || []);
@@ -79,7 +79,7 @@ function show(raw) {
   for (const q of ['#kkBack', '#kkNo']) $(q).addEventListener('click', () => { SFX.click(); open(); }); const a = $('#kkAdd'); if (a) a.addEventListener('click', () => { a.disabled = true; bring(P); SFX.gift(); toast(n2(n, 'thing is', 'things are') + ' here now!', 1800); X.menu(P.add.length ? P.add[0].folder : P.addW.length ? 'worlds' : 'party'); });
 }
 /* the button in the Builder's menu; it says so when there is something new that is in no file yet */
-function button() { const f = total() ? fresh() : 0; return '<button class="btn kkbtn" type="button" id="kkGo" aria-label="Keep my things safe">' + G.uiImg('disk') + ' <span>Keep my things</span>' + (f ? ' <b class="kkdot">' + f + '</b>' : '') + '</button>'; }
+function button() { const f = total() ? fresh() : 0; return '<button class="btn kkbtn" type="button" id="kkGo" aria-label="Keep my things safe">' + uiImg('disk') + ' <span>Keep my things</span>' + (f ? ' <b class="kkdot">' + f + '</b>' : '') + '</button>'; }
 (function css() {
   const s = document.createElement('style');
   s.textContent = '.kkgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;margin-top:8px}.kkbox{background:var(--panel);border:2px solid var(--panel2);border-radius:14px;padding:12px 14px;text-align:center}.kkbox h3,.kkbox h2{margin:0 0 6px;color:var(--gold)}.kkbox p{margin:0 0 8px;line-height:1.35}.kkbox .btnrow{justify-content:center}.kkone{max-width:560px;margin:12px auto}.kknew{color:#ffb3a0}.kkdot{display:inline-block;min-width:20px;padding:1px 5px;box-sizing:border-box;border-radius:10px;background:#e8364b;color:#fff;font:700 13px/18px sans-serif}@media (max-width:720px){.kkbtn span{display:none}}@media (max-height:420px){.kkbox{padding:8px 12px}.kkbox p{margin-bottom:5px}}';

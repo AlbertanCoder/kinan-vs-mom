@@ -103,7 +103,7 @@ const WHY = { small: 'Draw a bigger loop, all the way round.', long: 'Wow, that 
 const KNAME = { a: 'Brawl stage', t: 'Kart track' };
 let kind = 't';   /* which of the two pages he is on: his races, or his brawls */
 function listHtml(k) {
-  kind = k; const all = list(k).sort((p, q) => made(q) - made(p));
+  kind = k; const all = list(k).slice().sort((p, q) => made(q) - made(p));
   return all.length ? '<ul class="buildgrid">' + all.map((o) => '<li class="bcard"><canvas width="216" height="96" data-ppic="' + o.id + '" aria-hidden="true"></canvas><b class="kwname">' + escAttr(o.name) + '</b><span class="tiny">' + KNAME[k] + (tried(o) ? ' · <b class="bwon">★ played</b>' : '') + (o.mail ? ' · 📬 from a friend' : '') + '</span><span class="bcardbtns"><button class="btn small go" type="button" data-pplay="' + o.id + '">▶ ' + (k === 'a' ? 'Fight' : 'Race') + '</button> <button class="btn small" type="button" data-pedit="' + o.id + '">Build</button> <button class="btn small" type="button" data-pshare="' + o.id + '">Share</button> <button class="btn small ghost" type="button" data-pdel="' + o.id + '">Delete</button></span></li>').join('') + '</ul>' : '';
 }
 /* when he worked on it last; one from before that was kept: when he made it (it is in its id) */

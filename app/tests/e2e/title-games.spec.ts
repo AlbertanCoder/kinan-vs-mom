@@ -37,7 +37,7 @@ test('each game opens with one tap, and Back comes home; the pictures move', asy
   const errors = await open(page, OLD, '2026-12-27T12:00:00');
   const pics = () => page.evaluate(() => [...document.querySelectorAll<HTMLCanvasElement>('.gtpic')].map((c) => c.toDataURL()));
   const a = await pics(); expect(a.length).toBe(4); expect(new Set(a).size).toBe(4); await expect.poll(async () => { const b = await pics(); return b.filter((q, i) => q !== a[i]).length; }).toBe(4);
-  for (const [tile, back, sign] of [['#titleKart', '#kBack', /Family Kart/], ['#titleBrawl', '#smBack', /Family Brawl/], ['#titleBuild', '#bBack', /World Builder/]] as [string, string, RegExp][]) {
+  for (const [tile, back, sign] of [['#titleKart', '#kBack', /Family Kart/], ['#titleBrawl', '#smBack', /Family Brawl/], ['#titleBuild', '#bBack', /What do you want to make/]] as [string, string, RegExp][]) {
     await page.locator(tile).click(); await expect(page.locator('#screen h1.title')).toHaveText(sign); await page.locator(back).click(); await expect(page.locator('#titleBrawl')).toBeVisible();
   }
   await page.locator('#startBtn').click(); await expect(page.locator('#owHost .km-canvas')).toBeVisible(); expect(errors).toEqual([]);
@@ -46,7 +46,7 @@ test('each game opens with one tap, and Back comes home; the pictures move', asy
 test('the Tab key goes through the games in their order, and the ones he made are counted', async ({ page }) => {
   const errors = await open(page, OLD, '2026-12-27T12:00:00');
   await page.evaluate(() => { const k = (window as unknown as { __k11: { builder: { make: (s: string) => void } } }).__k11; k.builder.make('short'); }); await page.reload(); await page.waitForFunction(() => (window as unknown as Win).KinanLevels?.ready);
-  await expect(page.locator('#titleBuild small')).toHaveText('Make your own levels · 1 so far');
+  await expect(page.locator('#titleBuild small')).toHaveText('Your own levels, races and brawls · 1 so far');
   await page.locator('#startBtn').focus(); const seen = new Set<string>(); for (let i = 0; i < 3; i++) { seen.add(await page.evaluate(() => document.activeElement!.id)); await page.keyboard.press('Tab'); } seen.add(await page.evaluate(() => document.activeElement!.id));
   expect([...seen]).toEqual(['startBtn', 'titleKart', 'titleBrawl', 'titleBuild']); expect(errors).toEqual([]);
 });

@@ -25,7 +25,7 @@ test.beforeEach(async ({ page }) => {
 
 test('Family Brawl, Family Kart and Builder: one page with its big buttons, on every screen', async ({ page }) => {
   await page.goto(URL); await page.waitForFunction(() => (window as unknown as Win).__k11 && (window as unknown as Win).KinanLevels?.ready);
-  for (const [id, want] of [['#smashBtn', ['#smBack', '.gcast', '#smCpu', '#smOnline', '#smHow']], ['#kartBtn', ['#kBack', '.gcast', '#kRace', '#kOnline', '#kHow']], ['#buildBtn', ['#bBack', '[data-new="short"]', '[data-new="xlong"]', '#bCopyGo', '#bTourGo']]] as [string, string[]][]) {
+  for (const [id, want] of [['#smashBtn', ['#smBack', '.gcast', '#smCpu', '#smOnline', '#smHow']], ['#kartBtn', ['#kBack', '.gcast', '#kRace', '#kOnline', '#kHow']], ['#buildBtn', ['#bBack', '[data-folder="work"]', '[data-folder="race"]', '[data-folder="brawl"]', '[data-folder="worlds"]', '[data-folder="learn"]', '#bhCode', '#kkGo']]] as [string, string[]][]) {
     for (const [width, height] of SIZES) {
       await page.setViewportSize({ width, height }); await open(page, id);
       await expect.poll(() => look(page, want), { message: `${id} ${width}x${height}` }).toEqual({ pages: 1, out: [] });
