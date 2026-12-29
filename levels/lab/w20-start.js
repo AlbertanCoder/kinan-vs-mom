@@ -103,7 +103,7 @@
       who(S.k, function (o) { if (!o.in && o.y > -1) F.oval(g, 'rgba(40,60,130,.4)', o.x, 1, 8, 2); g.save(); g.translate(Math.round(o.x) - (P.x + 5 - B.camX), Math.round(o.y) - (P.y + P.h)); if (S.lean) { g.translate(P.x + 5 - B.camX, P.y + P.h); g.rotate(-S.lean * S.kf); g.translate(-(P.x + 5 - B.camX), -(P.y + P.h)); } B.kid(); g.restore(); });
       if (S.hat) lid(g, 0, S.hy, 0); else if (S.o <= 0.35) lid(g, 0, 2 - (S.rat > 0 ? Math.abs(sin(S.rat * 1.6)) * 3 : 0), S.o);
       /* the round shape on the lamp: it was there all along */
-      var ow = S.took ? Math.min(1, S.tt / 26) : 0, ox = BX + 2 + (S.took ? Math.max(0, S.tt - 26) * 1.1 : 0), oy = -58 - (S.took ? Math.max(0, S.tt - 26) * 0.7 : 0) - (S.took && S.tt > 26 ? 0 : Math.abs(sin(t / 60)) * 0.8), im = F.owlPic(S.took && S.tt > 26 ? ((t >> 2) % 2 ? 'fly0' : 'fly1') : S.wing > 0.2 && !S.took ? 'back' : 'back', 0); if (S.took) g.drawImage(im, Math.round(ox - 18), Math.round(oy - 24));
+      var ow = S.took ? Math.min(1, S.tt / 26) : 0, ox = BX + 2 + (S.took ? Math.max(0, S.tt - 26) * 1.9 : 0), oy = -58 - (S.took ? Math.max(0, S.tt - 26) * 0.35 : 0) - (S.took && S.tt > 26 ? 0 : Math.abs(sin(t / 60)) * 0.8), im = F.owlPic(S.took && S.tt > 26 ? ((t >> 2) % 2 ? 'fly0' : 'fly1') : S.wing > 0.2 && !S.took ? 'back' : 'back', 0); if (S.took) g.drawImage(im, Math.round(ox - 18), Math.round(oy - 24));
       S.puff.forEach(function (q) { for (i = 0; i < 8; i++) { g.globalAlpha = 1 - q.t / 40; F.disc(g, i % 2 ? '#ffffff' : SN[1], q.x + (i - 3.5) * (2 + q.t / 9), q.y - sin(Math.min(1, q.t / 30) * 3.14) * (3 + i % 3 * 2), 1.5); } g.globalAlpha = 1; });
       g.restore();
 
