@@ -253,7 +253,7 @@
       }
       /* the last beat of a wing that he is standing on: a kind one waits a moment, on Easy */
       if (B.easy) S.ow.forEach(function (o) { if (o.on && o.hold === 8 && !o.kind) { o.kind = 1; o.hold = 40; } });
-      if (S.t === 50) F.soon(0); if (S.o1.n && !S.hi) { S.hi = 1; F.soon(1, 2, 3); S.o1.mt = 400; } if (S.hi === 1 && M.said[3]) { S.hi = 2; S.o1.mood = 'shh'; S.o1.mt = 100; S.o1.hold = Math.min(S.o1.hold, 120); }
+      if (S.t === 50) F.soon(0); if (S.o1.n && !S.hi) { S.hi = 1; F.soon(1, 2, 3); S.o1.mt = 400; } if (S.hi === 1 && M.said[3]) { S.hi = 2; S.o1.mood = 'shh'; S.o1.mt = 100; S.o1.hold = Math.min(S.o1.hold, 300); }
       if (S.two && !S.told && X > 46.5 && P.onGround) { S.told = 1; M.cq = M.cq.filter(function (k) { return k > 3; }); F.soon(4, 5); }
       if (Q && Q.met && !S.sees && X > 28) { S.sees = 1; word(M, S.o2, '...', '#fffbe0', 60); }
       M.call = Q.stay && X > 81 && X < 128 && Y < 11 ? 1 : 0;
