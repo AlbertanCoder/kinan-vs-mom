@@ -5,8 +5,10 @@
      1  MASHER   KICK   tall things fall over when they are hit, the heavy one only when it is hit up high
      *  shut! ...and Dad pulls it open again: "These still WORK!" and the pile gets higher
      2  THINGY   DOWN in the air   it goes in one way only, upside down. A kick pushes it, a slam makes it jump and turn over
-     *  shut! ...and Dad pulls it open again
-     3  YOU      DOWN on the ground   there's nothing left to put away, only him. And three beats later Same
+     *  shut! "And all the MENUS!"
+     3  EVERYTHING, faster   two mashers. They were on sale
+     *  shut! "There. That's everything."
+     4  YOU      DOWN on the ground   there's nothing left to put away, only him. And three beats later Same
      *  CLICK
    The golden candle: in the fruit bowl on top of the cupboard. The whisk throws him up there.
    ============================================================================ */
@@ -87,7 +89,7 @@
     M.targets.push({ get off() { return q.st !== 'up' || !!q.gone; }, get x() { return q.x - 6 + Math.sin(q.a) * 40; }, get y() { return S.fy - q.len; }, w: 12, h: q.len, test: function () { return true; }, hit: function (t) { hit(M, q, t.vx > 0 ? 1 : -1, S.fy - t.y, 1); return 'stop'; } });
     return q; }
   function hit(M, q, d, high, kick) { var B = F.B, S = M.s, big = q.k === 'masher', z = clamp(high / q.len, 0, 1); q.hits++; var up = high > (B.easy ? 40 : 52);
-    q.va += d * (big ? (up ? 0.115 : 0.05) : 0.1); F.say(q.x, S.fy - Math.min(high + 16, q.len) - 6, big ? (up ? 'BONK!' : 'WOBBLE') : 'TOCK!', up || !big ? '#ffe27a' : '#f4ecdc', 34, up ? 14 : 11); B.dust(q.x, S.fy - high, 5, 'rgba(255,240,220,.9)'); snd.clack(); B.haptic(8);
+    if (big && !up) q.va = d * 0.042; else q.va += d * (big ? 0.125 : 0.1); F.say(q.x, S.fy - Math.min(high + 16, q.len) - 6, big ? (up ? 'BONK!' : 'WOBBLE') : 'TOCK!', up || !big ? '#ffe27a' : '#f4ecdc', 34, up ? 14 : 11); B.dust(q.x, S.fy - high, 5, 'rgba(255,240,220,.9)'); snd.clack(); B.haptic(8);
     if (big && !up) { S.low = (S.low || 0) + 1; if (S.low === 2) F.soon(3); } }
   function jolt(M, v) { M.s.tall.forEach(function (q) { if (q.st === 'up') { q.va += (Math.random() - 0.5) * 0.02 * v; } if (!q.gone) q.vh = -v * (0.5 + Math.random() * 0.4); }); var H = M.s.th; if (H && H.st === 'on') H.vh = -v * 0.6; if (M.s.wh) M.s.whq = 6; }
   function over(M) {   /* everything that is over the line now, the one nearest to him first */
@@ -129,9 +131,9 @@
       /* the tall things */
       S.tall.forEach(function (q) {
         if (q.gone) return; q.t++; if (q.st === 'flat' && S.fy < 192 && !S.pour) { q.sink = (q.sink || 0) + 1; if (q.sink > 40 && S.st !== 'in') q.gone = 1; } if (q.hop < 0 || q.vh < 0) { q.vh += 0.35; q.hop = Math.min(0, q.hop + q.vh); if (q.hop === 0) q.vh = 0; }
-        if (q.st === 'up') { var th = q.k === 'masher' ? 0.44 : 0.3; q.va -= q.a * 0.018; q.va *= 0.975; q.a += q.va; if (Math.abs(q.a) > th) { q.st = 'fall'; q.d = q.a > 0 ? 1 : -1; tone(330, 0.4, 'triangle', 0.05, 120); } }
+        if (q.st === 'up') { var th = q.k === 'masher' ? 0.5 : 0.3; q.va -= q.a * 0.018; q.va *= 0.975; q.a += q.va; if (Math.abs(q.a) > th) { q.st = 'fall'; q.d = q.a > 0 ? 1 : -1; tone(330, 0.4, 'triangle', 0.05, 120); } }
         else if (q.st === 'fall') { q.va = clamp(q.va + Math.sin(q.a) * 0.0065, -0.14, 0.14); q.a += q.va;
-          S.tall.forEach(function (z) { if (z !== q && z.st === 'up' && !z.gone && (z.x - q.x) * q.d > 0 && Math.abs(Math.sin(q.a) * q.len) > Math.abs(z.x - q.x) && !z['by' + q.x]) { z['by' + q.x] = 1; z.va += q.d * (z.k === 'masher' ? 0.045 : 0.1); snd.clack(); F.say(z.x, S.fy - 80, 'TOCK!', '#ffe27a', 24, 11); } });
+          S.tall.forEach(function (z) { if (z !== q && z.st === 'up' && !z.gone && (z.x - q.x) * q.d > 0 && Math.abs(Math.sin(q.a) * q.len) > Math.abs(z.x - q.x) && !z['by' + q.x]) { z['by' + q.x] = 1; if (z.k === 'masher') z.va = q.d * 0.042; else z.va += q.d * 0.1; snd.clack(); F.say(z.x, S.fy - 80, 'TOCK!', '#ffe27a', 24, 11); } });
           if (Math.abs(q.a) >= 1.53) { q.a = q.d * 1.571; q.st = 'flat'; q.va = 0; q.vh = -1.8; snd.clack(); B.shake(q.k === 'masher' ? 5 : 2); if (q.k === 'masher') { tone(90, 0.3, 'triangle', 0.2, 50); F.say(q.x + q.d * 60, S.fy - 26, 'WHUMP!', '#ffffff', 40, 18); } for (var k = 1; k < 7; k++) B.dust(q.x + q.d * q.len * k / 6, S.fy - 2, 2, 'rgba(255,240,220,.8)'); if (P.onGround && Math.abs(P.x - q.x) < 90) P.vy = -2.2, P.onGround = false; } }
       });
       /* the whisk throws him */
@@ -140,7 +142,7 @@
       /* more and more in it */
       if (S.pour) { S.pt++; if (S.pt < 78 && S.pt % 2 === 0) S.bits.push({ x: X0 - 6 + Math.random() * 10, y: 96, vx: 1.4 + Math.random() * 6, vy: -3 - Math.random() * 2.4, k: bn[(S.pt / 2 | 0) % bn.length] }); if (S.pt % 5 === 0) { tone(200 + Math.random() * 500, 0.05, 'square', 0.03, 120); B.shake(1); }
         S.fy = S.from + (S.to - S.from) * clamp((S.pt - 24) / 66, 0, 1); if (S.pt > 60) S.tall.forEach(function (q) { if (q.st === 'flat') q.gone = 1; });
-        if (S.pt === 100) { S.pour = 0; S.round++; S.miss = 0; go(S, 'rest'); S.t = e ? -160 : -60; if (S.round === 1) { put(M, 'spoon', X0 + 128).hop = -150; put(M, 'fork', X0 + 272).hop = -190; S.th = { x: X0 + 66, y: -40, vy: 0, vx: 0, hop: -170, vh: 0, up: 1, st: 'on', rot: 0, turn: 0, fresh: 1 }; F.soon(5, 6); } if (S.round === 2) { S.round = 3; go(S, 'shake'); S.t = -70; M.things.forEach(function (t) { t.st = 'gone'; }); M.held = []; M.piles.forEach(function (p) { p.n = 0; }); } } }
+        if (S.pt === 100) { S.pour = 0; S.round++; S.miss = 0; go(S, 'rest'); S.t = e ? -160 : -60; if (S.round === 1) { put(M, 'spoon', X0 + 128).hop = -150; put(M, 'fork', X0 + 272).hop = -190; S.th = { x: X0 + 66, y: -40, vy: 0, vx: 0, hop: -170, vh: 0, up: 1, st: 'on', rot: 0, turn: 0, fresh: 1 }; F.soon(5, 6); } if (S.round === 2) { S.tall = S.tall.filter(function (q) { return !q.gone; }); [['spoon', 64], ['fork', 108], ['masher', 186], ['fork', 256], ['spoon', 296]].forEach(function (q, i) { put(M, q[0], X0 + q[1]).hop = -150 - i * 34; }); S.t = e ? -120 : -40; F.soon(19, 20); } if (S.round === 3) { go(S, 'shake'); S.t = -70; M.things.forEach(function (t) { t.st = 'gone'; }); M.held = []; M.piles.forEach(function (p) { p.n = 0; }); } } }
       S.bits.forEach(function (q) { q.vy += 0.24; q.x += q.vx; q.y += q.vy; if (q.x > X1 - 20) q.vx = -1; }); S.bits = S.bits.filter(function (q) { return q.y < S.fy - 4 || q.vy < 0; });
       if (S.fy < 192 && !P.dead && P.x > X0 - 8 && P.x < X1 - 2 && P.y + P.h > S.fy + 1 && P.y + P.h < 210) { P.y = S.fy - P.h; P.vy = Math.min(0, P.vy); }
       cup(M, inn); if (P.y < TOP + 8 && P.x > S.n + 178) { P.x = S.n + 178; P.vx = Math.min(0, P.vx); if (!S.toast) { S.toast = 1; F.say(S.n + 208, TOP - 40, 'DING!', '#ffe27a', 50); tone(1760, 0.6, 'sine', 0.08); } } if (S.round >= 3) M.noKick = 1; if (S.st === 'done' && M.things.length) { M.things.forEach(function (t) { t.st = 'gone'; }); M.held = []; }
@@ -156,7 +158,7 @@
       /* the pile */
       if (S.fy < 192) { g.drawImage(pilePic(), 0, 0, X1 - X0, 200 - y, X0 - ox + (S.st === 'in' && S.t % 6 < 3 ? 1 : 0), y, X1 - X0, 200 - y); R(g, O, X0 - ox, y - 1, X1 - X0, 1); R(g, '#ffe4b0', X0 - ox, y, X1 - X0, 2); R(g, '#c88a58', X0 - ox, y + 2, X1 - X0, 3); R(g, '#5a2c38', X0 - ox, y + 5, X1 - X0, 1); for (i = 0; i < 24; i++) R(g, ['#f4ecdc', '#e8a838', '#d8504a', '#7aa4ec'][i % 4], X0 - ox + i * 16 + F.hash(i, 3) % 9, y + 1, 5, 2); }
       /* where the thingy goes: two holes, and the clean shape it left */
-      if (S.th && S.round >= 1 && S.round < 3) { var lit = S.th.st === 'in' ? 0 : 0.5 + 0.5 * Math.sin(S.f / 10); for (i = 0; i < 2; i++) { var hx = SLOT - 21 + i * 28 - ox; R(g, O, hx - 1, y, 16, 41); R(g, '#1a0c20', hx, y, 14, 40); g.globalAlpha = lit; R(g, '#c79bff', hx - 1, y, 1, 41); R(g, '#c79bff', hx + 14, y, 1, 41); R(g, '#c79bff', hx - 1, y + 40, 16, 1); g.globalAlpha = 1; } if (S.th.st !== 'in') { g.globalAlpha = 0.4 + lit * 0.5; for (i = 0; i < 6; i++) { R(g, '#c79bff', SLOT - 27 + i * 9 - ox, y - 11, 5, 1); } R(g, '#c79bff', SLOT - 27 - ox, y - 11, 1, 10); R(g, '#c79bff', SLOT + 26 - ox, y - 11, 1, 10); g.globalAlpha = 1; } }
+      if (S.th && S.fy > 146) { var lit = S.th.st === 'in' ? 0 : 0.5 + 0.5 * Math.sin(S.f / 10); for (i = 0; i < 2; i++) { var hx = SLOT - 21 + i * 28 - ox; R(g, O, hx - 1, y, 16, 41); R(g, '#1a0c20', hx, y, 14, 40); g.globalAlpha = lit; R(g, '#c79bff', hx - 1, y, 1, 41); R(g, '#c79bff', hx + 14, y, 1, 41); R(g, '#c79bff', hx - 1, y + 40, 16, 1); g.globalAlpha = 1; } if (S.th.st !== 'in') { g.globalAlpha = 0.4 + lit * 0.5; for (i = 0; i < 6; i++) { R(g, '#c79bff', SLOT - 27 + i * 9 - ox, y - 11, 5, 1); } R(g, '#c79bff', SLOT - 27 - ox, y - 11, 1, 10); R(g, '#c79bff', SLOT + 26 - ox, y - 11, 1, 10); g.globalAlpha = 1; } }
       if (S.wh) { var wi = ART.whisk(S.round >= 2 || S.whq > 6 ? 14 : S.whq > 0 ? 6 : 0); g.drawImage(wi, Math.round(S.wh.x - ox - 22), y - wi.height + 2); }
       S.tall.forEach(function (q) { if (!q.gone) stand(g, q, S, ox); });
       if (S.th) thingDraw(g, S, ox);
@@ -185,7 +187,7 @@
         if (S.flat || S.st === 'done') { var sx = M.same.x - ox; B.glowDisc(sx + 6, S.fy - 8, 46, 'rgba(255,246,192,.9)', 0.5); } if (S.lie || S.st === 'done') { var ex = Math.round(P.x + 5 - ox + (P.face || 1) * 5), ey = Math.round(S.lie ? S.fy - 7 : P.y + 6); if (S.f % 120 > 5) { R(g, '#ffffff', ex - 1, ey, 2, 2); R(g, '#ffffff', ex + 3, ey, 2, 2); } } }
       if (S.door > 0) { var d = S.door; g.fillStyle = 'rgba(255,236,170,' + 0.34 * d + ')'; g.beginPath(); g.moveTo(x1, 128); g.lineTo(x1, 160); g.lineTo(x1 - 230 * d, 176); g.lineTo(x1 - 230 * d, 118); g.fill(); R(g, '#fff6d0', x1 - 2, 160 - 32 * d, 34, 32 * d); B.glowDisc(x1, 146, 50 * d, 'rgba(255,240,180,.9)', 0.7); }
       face(g, S, nx);
-      if (S.pour || S.st === 'shut' && S.t > 60) { var ba = S.pour ? clamp(S.pt / 20, 0, 1) * 1.9 : 0; if (S.pt < 96 || !S.pour) { g.save(); g.translate(X0 - 2 - ox, 84 + (S.pour ? Math.sin(S.pt) : 0)); g.rotate(ba); R(g, O, -16, -13, 32, 25); R(g, '#c8925a', -15, -12, 30, 23); R(g, '#e8bc84', -15, -12, 30, 4); R(g, '#9a683c', -15, 8, 30, 3); F.text(g, S.round ? 'MENUS' : 'WORKS', 0, 1, '#5a3420', 8, false); g.restore(); } }
+      if (S.pour || S.st === 'shut' && S.t > 60) { var ba = S.pour ? clamp(S.pt / 20, 0, 1) * 1.9 : 0; if (S.pt < 96 || !S.pour) { g.save(); g.translate(X0 - 2 - ox, 84 + (S.pour ? Math.sin(S.pt) : 0)); g.rotate(ba); R(g, O, -16, -13, 32, 25); R(g, '#c8925a', -15, -12, 30, 23); R(g, '#e8bc84', -15, -12, 30, 4); R(g, '#9a683c', -15, 8, 30, 3); F.text(g, ['WORKS', 'MENUS', 'MISC.', ''][S.round], 0, 1, '#5a3420', 8, false); g.restore(); } }
       /* the way down has to be there on a phone, too */
       if (S.round >= 3 && S.st !== 'done' && inside(P)) { var bt = document.getElementById('slamBtn'); if (bt) bt.hidden = false; if (S.me && S.miss > 1 && !S.lie && S.f % 90 < 70) F.keyTag(g, Math.round(P.x + 5 - ox), 160, 'LIE FLAT', 'DOWN'); }
       /* what it was */
@@ -214,7 +216,7 @@
     if (!H.up && !H.turn && H.hop >= 0 && Math.abs(H.x - SLOT) < (B.easy ? 16 : 11) && Math.abs(H.vx) < 3) { H.st = 'in'; H.x = SLOT; H.sink = 0; tone(700, 0.25, 'triangle', 0.12, 140); B.freeze(4); }
   }
   function sinkTick(M) { var S = M.s, H = S.th; H.sink = Math.min(1, H.sink + 0.14); if (H.sink < 1) return; F.B.shake(5); tone(160, 0.25, 'square', 0.1, 70); tone(880, 0.3, 'sine', 0.08, 1320); F.say(SLOT, S.fy - 26, 'POK!', '#ffe27a', 60, 22); for (var i = 0; i < 6; i++) F.B.dust(SLOT - 25 + i * 10, S.fy - 4, 3, 'rgba(228,204,255,.9)'); }
-  function thingDraw(g, S, ox, r) { var H = S.th, im = ART.thingy(), y; if (H.st === 'in' && S.fy < 140) return; if (r) im = red('th', im); if (H.st === 'in') { y = S.fy - 26 + H.sink * 40; } else y = S.fy - 25 + H.hop; g.save(); g.translate(Math.round(H.x - ox), Math.round(y)); g.rotate((H.up ? 0 : 3.1416) + (H.turn ? H.rot : 0) + (H.st === 'in' ? 0 : H.vx * 0.04)); g.drawImage(im, -27, -26); g.restore(); }
+  function thingDraw(g, S, ox, r) { var H = S.th, im = ART.thingy(), y; if (H.st === 'in' && S.fy < 147) return; if (r) im = red('th', im); if (H.st === 'in') { y = S.fy - 26 + H.sink * 40; } else y = S.fy - 25 + H.hop; g.save(); g.translate(Math.round(H.x - ox), Math.round(y)); g.rotate((H.up ? 0 : 3.1416) + (H.turn ? H.rot : 0) + (H.st === 'in' ? 0 : H.vx * 0.04)); g.drawImage(im, -27, -26); g.restore(); }
   /* the cupboard: waits, holds its breath, comes, and what it does then */
   function cup(M, inn) {
     var S = M.s, B = F.B, P = B.P, e = B.easy, r = S.round, o, i;
@@ -223,14 +225,14 @@
     if (!P.dead && P.x + P.w > S.n - 4 && P.y + P.h > TOP + 16 && P.x < X1 + 400 && S.st !== 'done') {
       if (P.y < LINE && !(S.lie && P.y > 100)) { if (P.x + 5 < S.n + 12 && P.x > X0 - 4) { if (r >= 3 && S.st === 'in') { clonk(M, 'You.'); P.vx = -3.4; P.vy = -2.4; P.onGround = false; P.x = S.n - 6 - P.w; if (!S.me) { S.me = 1; F.soon(12); } else F.soon(13); return; } if (S.st === 'in' && r < 3) B.hurt({ x: S.n + 8, y: P.y }); P.x = S.n - 5 - P.w; P.vx = -2.4; } else if (P.x > S.n) { P.y = LINE; P.vy = Math.max(0.5, P.vy); } } }
     if (S.st === 'done' && P.x + P.w > S.n && P.y < LINE && P.y > TOP + 8 && P.x < S.n + 560) { P.y = LINE; P.vy = Math.max(0.5, P.vy); }
-    if (S.st === 'rest') { S.n += (REST - S.n) * 0.2; S.look = null; if (S.t > (e ? 560 : [430, 400, 0, 200][r]) && inn && !S.pour) go(S, 'shake'); else if (inn && !S.pour && S.t > 0 && r < 3 && !over(M).length) { S.look = { x: X0 + 60, y: 170 }; if (++S.calm > 40) go(S, 'shake'); } else S.calm = 0; if (!inn) S.t = Math.min(S.t, 60); }
+    if (S.st === 'rest') { S.n += (REST - S.n) * 0.2; S.look = null; if (S.t > (e ? 560 : [430, 400, 230, 200][r]) && inn && !S.pour) go(S, 'shake'); else if (inn && !S.pour && S.t > 0 && r < 3 && !over(M).length) { S.look = { x: X0 + 60, y: 170 }; if (++S.calm > 40) go(S, 'shake'); } else S.calm = 0; if (!inn) S.t = Math.min(S.t, 60); }
     else if (S.st === 'shake') { if (S.t < 0) return; S.n = REST + Math.min(14, S.t / 3); if (S.t % 9 === 0) { snd.creak(1 + S.t / 40); B.dust(S.n + Math.random() * 40, LINE, 2, 'rgba(255,240,220,.7)'); } if (S.t > 54) { go(S, 'in'); S.v = 0; S.pass = []; } }
     else if (S.st === 'in') {
-      S.v = Math.min(S.v + 0.08, (e ? 1.9 : [2.3, 2.7, 0, 2.2][r])); if (r >= 3 && S.lie && S.n < P.x + 90) S.v = Math.min(S.v, 1.7); S.n -= S.v; if (S.t % 4 === 0) { tone(64 + (REST - S.n) * 0.16 + (S.t % 8) * 3, 0.07, 'sawtooth', 0.035, 60); B.shake(1); }
+      S.v = Math.min(S.v + 0.08, (e ? 1.9 : [2.3, 2.7, 3.2, 2.2][r])); if (r >= 3 && S.lie && S.n < P.x + 90) S.v = Math.min(S.v, 1.7); S.n -= S.v; if (S.t % 4 === 0) { tone(64 + (REST - S.n) * 0.16 + (S.t % 8) * 3, 0.07, 'sawtooth', 0.035, 60); B.shake(1); }
       o = over(M)[0]; S.look = o ? { x: o.x, y: LINE } : null;
       /* one after the other they go in under it */
       S.tall.forEach(function (q) { var mx = q.x + (q.st === 'flat' ? q.d * q.len / 2 : 0); if (!q.gone && q.st === 'flat' && S.n < mx && S.pass.indexOf(q) < 0) { S.pass.push(q); S.ticks.push({ x: mx, t: 0 }); tone(520 * Math.pow(1.122, S.pass.length), 0.12, 'triangle', 0.1); } });
-      if (S.th && S.th.st === 'in' && r < 3 && S.n < SLOT && S.pass.indexOf(S.th) < 0) { S.pass.push(S.th); S.ticks.push({ x: SLOT, t: 0 }); tone(780, 0.16, 'triangle', 0.1); }
+      if (S.th && S.th.st === 'in' && r < 2 && S.n < SLOT && S.pass.indexOf(S.th) < 0) { S.pass.push(S.th); S.ticks.push({ x: SLOT, t: 0 }); tone(780, 0.16, 'triangle', 0.1); }
       if (o && S.n < o.x + 5 && o.x > X0) { clonk(M, o.w); if (o.q) o.q.va = -0.05; if (o.th) { o.th.vx = -4.6; o.th.vh = -2; o.th.hop = -1; if (S.miss === 2) F.soon(8); } if (o.t) { F.back(M, o.t); } return; }
       if (r >= 3 && S.lie && !S.under && S.n < P.x - 2) { S.under = 1; }
       if (S.under && !S.flat) { P.vx = 0; var q = M.same, side = P.x - X0 > 44 ? -1 : 1; if (!S.placed) { S.placed = 1; q.stay = 1; q.x = P.x + 5 + side * 28; q.f = S.fy; q.face = 1; q.g = 1; q.shx = 0; } if (S.n < q.x + 14) { go(S, 'same'); snd.clonk(); B.shake(3); F.say(q.x, LINE + 26, 'Clonk.', '#f4ecdc', 50, 12); F.soon(14); } }
@@ -241,7 +243,7 @@
     else if (S.st === 'out') { S.look = null; S.n = Math.min(REST, S.n + 5.5); if (S.n >= REST) { go(S, 'rest'); } }
     else if (S.st === 'shut') {   /* shut! for a moment */
       S.dark = Math.min(0.86, 0.55 + S.t / 60); if (S.t === 34) { S.door = 0.25; tone(300, 0.5, 'triangle', 0.05, 420); }
-      if (S.t === 62) { S.wide = 1; F.soon(r === 0 ? 4 : 9); M.fam.forEach(function (q) { if (q.who === 'dad' && !q.end) q.vy = 2; }); if (r) F.soon(10); S.dad = 1; } if (S.t > 84) { S.n = Math.min(REST, S.n + 9); S.door = 0; if (S.n >= REST) { S.wide = 0; S.dark = 0; go(S, 'rest'); S.t = -999; pour(M, r === 0 ? 152 : 128); S.sad = 200; } } }
+      if (S.t === 62) { S.wide = 1; F.soon([4, 9, 21][r]); M.fam.forEach(function (q) { if (q.who === 'dad' && !q.end) q.vy = 2; }); if (r === 1) F.soon(10); S.dad = 1; } if (S.t > 84) { S.n = Math.min(REST, S.n + 9); S.door = 0; if (S.n >= REST) { S.wide = 0; S.dark = 0; go(S, 'rest'); S.t = -999; pour(M, [152, 140, 128][r]); S.sad = 200; } } }
     else if (S.st === 'done') { S.n = SHUT; S.dark = 0.8; if (S.t === 70) { F.soon(16); [392, 330, 262].forEach(function (f, k) { tone(f, 1.1, 'triangle', 0.09, f * 0.7); }); }
       if (S.t > 70 && S.t < 150) { S.fy = 128 + 32 * clamp((S.t - 70) / 60, 0, 1); if (S.t % 8 === 0) { tone(1200 + Math.random() * 600, 0.03, 'square', 0.02); B.dust(X0 + Math.random() * 380, S.fy, 2, 'rgba(255,240,220,.6)'); } } if (S.t === 134) { S.under = 0; S.flat = 0; M.same.hide = 0; M.same.stay = 0; M.same.q = []; }
       if (S.t === 150) { for (i = 7; i < 10; i++) for (var cc = 40; cc < 42; cc++) B.L.g[(i + (B.L.up | 0)) * B.L.w + cc] = 0; B.SFX.win && tone(523, 0.3, 'triangle', 0.1); tone(784, 0.6, 'triangle', 0.09); } if (S.t > 150) S.door = Math.min(1, S.door + 0.02); if (S.t > 150) M.fam.forEach(function (q) { q.off = q.end ? 0 : 1; }); }
@@ -269,7 +271,10 @@
     ['SAME', 'SAME.', 1],
     ['DRAWER', 'Ahhhhh.', 1.8],
     ['DAD', 'Has anybody seen the car keys?', 1.6],
-    ['DRAWER', 'No.', 1]
+    ['DRAWER', 'No.', 1],
+    ['MOM', 'We have TWO mashers?!', 1.4],
+    ['DAD', 'They were on SALE!', 1.2],
+    ['DAD', 'There. That\'s everything.', 1.6]
   ]);
   KinanLevels.register({
     id: 'lab-w19-fort', world: 0, name: 'THE DRAWER THAT WON\'T CLOSE', theme: 500, up: 24, song: 'space',
