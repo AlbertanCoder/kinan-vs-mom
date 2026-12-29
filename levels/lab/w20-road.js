@@ -40,7 +40,7 @@
   ]);
 
   /* ---- THE BAND ---- one more voice for every lamp. A beat is S.bt frames; everything of one beat is ordered at its start.
-     One and two, and hold the rope, / one and two, and mind your toe, / left and right and heel and toe, / one and two, and ... (and there it stops: nobody sings over the gap) */
+     One and two, and hold the rope, / mind the puddle, mind the slope, / left and right and heel and toe, / one and two, and ... (and there it stops: nobody sings over the gap) */
   var TUNE = [67, 64, 67, 64, 69, 67, 64, 0, 65, 62, 65, 62, 67, 65, 62, 0, 67, 64, 67, 64, 69, 67, 72, 0, 67, 64, 67, 64, 0, 0, 0, 0], ROOT = [48, 48, 43, 43, 48, 41, 48, 43], TRI = { 48: [60, 64, 67], 43: [59, 62, 67], 41: [60, 65, 69] };
   function band(M, S) {
     var A = F.B.AudioSys, b = S.beat, n = S.voices, q = S.bt / 60, k = b % 32, bar = k >> 2, in4 = k % 4, r = ROOT[bar], tr = TRI[r], m = TUNE[k], i, j;
@@ -314,7 +314,7 @@
       var S = M.s, B = F.B, P = B.P, w = B.W, to = S.end ? w * 0.42 : S.mo || S.arc ? w * 0.42 : S.hold ? w * (S.hold.k > 60 ? 0.3 : 0.38) : S.v > 3.6 || S.fly ? w * 0.3 : P.face > 0 ? w * 0.36 : w * 0.55, X = P.x + 5;
       if (S.arc || S.mo && !S.hold) { var m = S.mo ? S.mo.m : null; if (m) X = m.x + (P.x + 5 - m.x) * 0.35; } S.lead += clamp(to - S.lead, -4, 4); if (S.lead < 9) S.lead = to; return Math.round(X - S.lead + (S.v > 3.6 && !S.hold ? S.v * 5.5 : 0));
     },
-    cam: function (M) { var S = M.s, m = S.mo ? S.mo.m : S.arc ? S.arc.m : null; if (m) return m.y - (m.r > 50 ? 112 : 128); if (S.arc) return 10; if (S.fly && F.B.P.x > 140 * T && F.B.P.x < 157 * T && F.B.P.y < 90) return -62; return null; },
+    cam: function (M) { var S = M.s, m = S.mo ? S.mo.m : S.arc ? S.arc.m : null; if (m || S.arc) return Math.min(m ? m.y - (m.r > 50 ? 112 : 128) : 10, F.B.P.y - 44); if (S.fly && F.B.P.x > 140 * T && F.B.P.x < 157 * T && F.B.P.y < 90) return -62; return null; },
     flip: function (M) { var t = M.s.tilt; if (!t) return 0; t = t * (F.B.P.face || 1) / PI2; t = (t % 1 + 1) % 1; return t < 0.001 ? 0 : t; },
     tile: tile, scene: scene,
     front: function (M, g, ox, dark) {
