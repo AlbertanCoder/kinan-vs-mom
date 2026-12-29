@@ -36,6 +36,7 @@ everything / behind the houses / in front of them, `mid / over (M, g, ox)`, `sla
 - **The yellow ring:** `yellow: { col, row, text, from, to }`, once in a level, just before the clever part.
 - **The whole level in one picture:** `F.picture(M, seconds)` on a safe ledge: he stands still, the camera goes back until all of it is in the picture.
 - **Awnings** throw him up again (hold JUMP: higher). Every 9 columns, 7 wide, 3 rows lower each: he can run down them without stopping.
+- **Colour without a ring** (a light that runs along something): `F.paint(M, x, y, r)`; what stands there is found with `F.found(M, o, null)`.
 - **Your own light:** `F.ring(M, x, y, { max: 12 * 16, v: 5, c: '255,240,200' })`; a small lamp that doesn't paint: `M.lamps = [{ x, y, r: 30, a: 0.6 }]`.
 - **Sound:** every new thing found is the next note of the walking song, by itself. `F.tone(hz, seconds, wave, volume, slideTo)`, `F.chime(midi, 1)`.
 - **Changing a block:** `B.L.g[(row + (B.L.up | 0)) * B.L.w + col] = 1 | 7 | 0`, then `F.redraw(M, c0, c1)`.
