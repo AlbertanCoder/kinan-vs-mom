@@ -15,7 +15,7 @@ const sigL = (b) => 'l' + mineSig(b), sigP = (o) => o.id[0] + partySig(o);
 function sigW(w, of) { const n = nodes(w); return 'w' + moveCheck(JSON.stringify([w.name, w.look, w.lv.length, !!w.castle, w.secret ? w.secret.on && n.map((q) => q.b).indexOf(w.secret.on) : -1, n.map((q) => [q.at, of(q.b)])])); }
 const levelSig = (id) => { const b = levels().filter((q) => q.id === id)[0]; return b ? sigL(b) : ''; };
 /* (for "not in a file yet" a new name or colour counts too) */
-const whole = (o) => moveCheck(JSON.stringify(o, (k, v) => (k === 'ok' || k === 'won' || k === 'mail' ? undefined : v))), sigs = () => mine().map((b) => whole(WD.pack(b))).concat(WD.worlds().map((w) => whole([w.name, w.look, sigW(w, levelSig)])), party('a').map(whole), party('t').map(whole));
+const whole = (o) => moveCheck(JSON.stringify(o, (k, v) => (k === 'ok' || k === 'won' || k === 'mail' || k === 'at' ? undefined : v))), sigs = () => mine().map((b) => whole(WD.pack(b))).concat(WD.worlds().map((w) => whole([w.name, w.look, sigW(w, levelSig)])), party('a').map(whole), party('t').map(whole));
 function fresh() { const k = G.progress.bKeep, had = k && Array.isArray(k.s) ? k.s : []; return sigs().filter((s) => had.indexOf(s) < 0).length; }
 const total = () => mine().length + WD.worlds().length + party('a').length + party('t').length;
 
@@ -79,7 +79,7 @@ function show(raw) {
   for (const q of ['#kkBack', '#kkNo']) $(q).addEventListener('click', () => { SFX.click(); open(); }); const a = $('#kkAdd'); if (a) a.addEventListener('click', () => { a.disabled = true; bring(P); SFX.gift(); toast(n2(n, 'thing is', 'things are') + ' here now!', 1800); X.menu(P.add.length ? P.add[0].folder : P.addW.length ? 'worlds' : 'party'); });
 }
 /* the button in the Builder's menu; it says so when there is something new that is in no file yet */
-function button() { const f = total() ? fresh() : 0; return '<button class="btn kkbtn" type="button" id="kkGo" aria-label="Keep my things safe">💾 <span>Keep my things</span>' + (f ? ' <b class="kkdot">' + f + '</b>' : '') + '</button>'; }
+function button() { const f = total() ? fresh() : 0; return '<button class="btn kkbtn" type="button" id="kkGo" aria-label="Keep my things safe">' + G.uiImg('disk') + ' <span>Keep my things</span>' + (f ? ' <b class="kkdot">' + f + '</b>' : '') + '</button>'; }
 (function css() {
   const s = document.createElement('style');
   s.textContent = '.kkgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;margin-top:8px}.kkbox{background:var(--panel);border:2px solid var(--panel2);border-radius:14px;padding:12px 14px;text-align:center}.kkbox h3,.kkbox h2{margin:0 0 6px;color:var(--gold)}.kkbox p{margin:0 0 8px;line-height:1.35}.kkbox .btnrow{justify-content:center}.kkone{max-width:560px;margin:12px auto}.kknew{color:#ffb3a0}.kkdot{display:inline-block;min-width:20px;padding:1px 5px;box-sizing:border-box;border-radius:10px;background:#e8364b;color:#fff;font:700 13px/18px sans-serif}@media (max-width:720px){.kkbtn span{display:none}}@media (max-height:420px){.kkbox{padding:8px 12px}.kkbox p{margin-bottom:5px}}';

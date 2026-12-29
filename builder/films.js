@@ -10,13 +10,13 @@ const { $, $$, AudioSys, escAttr, save, SFX, T, toast } = G;
 const cv = $('#cv'), still = matchMedia('(prefers-reduced-motion: reduce)');
 /* the pages of the list: [title, films]. A film that is no lesson has its steps in OWN */
 const SHELF = [
-  ['👣 Start', ['first', 'point', 'flag']],
-  ['🏃 Move', ['ladder', 'hill', 'mover', 'pipe', 'door', 'water', 'vine', 'rope', 'bars', 'ring', 'belt', 'draft', 'skate']],
-  ['🧱 Blocks', ['crate', 'crack', 'board', 'iceblock', 'ice', 'lava']],
-  ['🛠 Make', ['boss', 'robot', 'foemaker', 'powmaker', 'paint', 'place']],
-  ['📜 Rules', ['rules', 'goal', 'story']],
-  ['🏁 Race + brawl', ['track', 'stage']],
-  ['🗺️ Worlds', ['world', 'keep']]
+  ['shoe|Start', ['first', 'point', 'flag']],
+  ['jump|Move', ['ladder', 'hill', 'mover', 'pipe', 'door', 'water', 'vine', 'rope', 'bars', 'ring', 'belt', 'draft', 'skate']],
+  ['bbrick|Blocks', ['crate', 'crack', 'board', 'iceblock', 'ice', 'lava']],
+  ['gear|Make', ['boss', 'robot', 'foemaker', 'powmaker', 'paint', 'place']],
+  ['book|Rules', ['rules', 'goal', 'story']],
+  ['flag|Race + brawl', ['track', 'stage']],
+  ['map|Worlds', ['world', 'keep']]
 ];
 /* act: tap a button, cells of the level [x0, y0, x1, y1], a square of a stage, a bit of a road, a loop drawn by hand, or type */
 const OWN = {
@@ -47,9 +47,9 @@ const seen = () => G.progress.bFilm || {}, open = (id) => !!OWN[id] || X.open(id
 let shelf = 0;   /* which shelf is open: a film opens its own */
 function listHtml() {
   const learned = G.progress.bLearn || {}, n = all().filter((id) => seen()[id]).length, S = SHELF[shelf], has = (id) => OWN[id] || X.LESSONS[id];
-  return '<div class="fmtabs">' + SHELF.map((s, i) => '<button type="button" class="btn small' + (i === shelf ? ' go' : '') + '" data-shelf="' + i + '" aria-pressed="' + (i === shelf) + '">' + s[0] + '</button>').join('') + '<span class="tiny">' + n + ' of ' + all().length + '<i> watched</i></span></div><div class="fmgrid">' + S[1].filter(has).map((id) => {
-    const ok = open(id); return '<article class="fmcard' + (ok ? '' : ' fmshut') + '"><b>' + (seen()[id] ? '✅ ' : '') + escAttr(nameOf(id)) + '</b><small>' + escAttr(ok ? helpOf(id) : X.hint(id) || 'Play the story to open this.') + '</small><span class="fmbtns">' +
-      (ok ? '<button type="button" class="btn small go" data-film="' + id + '">🎬 Watch</button><button type="button" class="btn small" data-filmtry="' + id + '">✋ Try it' + (learned[id] ? ' ★' : '') + '</button>' : '🔒') + '</span></article>'; }).join('') + '</div>';
+  return '<div class="fmtabs">' + SHELF.map((s, i) => '<button type="button" class="btn small' + (i === shelf ? ' go' : '') + '" data-shelf="' + i + '" aria-pressed="' + (i === shelf) + '">' + X.ico(s[0].split('|')[0]) + s[0].split('|')[1] + '</button>').join('') + '<span class="tiny">' + n + ' of ' + all().length + '<i> watched</i></span></div><div class="fmgrid">' + S[1].filter(has).map((id) => {
+    const ok = open(id); return '<article class="fmcard' + (ok ? '' : ' fmshut') + '"><b>' + (seen()[id] ? '<i class="bwon">★</i> ' : '') + escAttr(nameOf(id)) + '</b><small>' + escAttr(ok ? helpOf(id) : X.hint(id) || 'Play the story to open this.') + '</small><span class="fmbtns">' +
+      (ok ? '<button type="button" class="btn small go" data-film="' + id + '">▶ Watch</button><button type="button" class="btn small" data-filmtry="' + id + '">Try it' + (learned[id] ? ' ★' : '') + '</button>' : '🔒') + '</span></article>'; }).join('') + '</div>';
 }
 function listBind(root) {
   $$('[data-shelf]', root).forEach((x) => x.addEventListener('click', () => { SFX.click(); shelf = Number(x.dataset.shelf); X.menu('learn'); const f = $('[data-shelf="' + shelf + '"]'); if (f) f.focus({ preventScroll: true }); }));
@@ -107,10 +107,10 @@ const words = (h) => String(h).replace(/<[^>]+>/g, '').split(/\s+/).length;
 function say(R, html, i, n) { R.txt.innerHTML = html; R.bar.style.width = Math.round((i + 1) / n * 100) + '%'; }
 async function play(R) {
   const O = OWN[R.id]; await wait(R, 500);
-  if (O) for (let i = 0; i < O.steps.length; i++) { const S = O.steps[i]; say(R, S.say, i, O.steps.length); const n = S.tap || S.look ? $(S.tap || S.look) : null; if (n) side(R, mid(n)[1]); R.skip = false; await wait(R, 700 + words(S.say) * 190); R.skip = false; R.done.push(await real(R, S)); await wait(R, 500); }
+  if (O) for (let i = 0; i < O.steps.length; i++) { const S = O.steps[i]; say(R, X.words(S.say), i, O.steps.length); const n = S.tap || S.look ? $(S.tap || S.look) : null; if (n) side(R, mid(n)[1]); R.skip = false; await wait(R, 700 + words(S.say) * 190); R.skip = false; R.done.push(await real(R, S)); await wait(R, 500); }
   else {
     const L = X.LESSONS[R.id].steps.slice(), n = L.length + 1;
-    for (let i = 0; i < L.length; i++) { const S = L[i]; if (S.mark) side(R, cell(S.mark[0], S.mark[3])[1]); say(R, S.say, i, n); R.skip = false; await wait(R, 700 + words(S.say) * 190); R.skip = false; for (let k = 0; k < 3 && !did(S); k++) { await lessonAct(R, S); await until(R, () => did(S), S.in || S.hl ? 2500 : 700); } R.done.push(did(S)); await wait(R, 700); }
+    for (let i = 0; i < L.length; i++) { const S = L[i]; if (S.mark) side(R, cell(S.mark[0], S.mark[3])[1]); say(R, X.words(S.say), i, n); R.skip = false; await wait(R, 700 + words(S.say) * 190); R.skip = false; for (let k = 0; k < 3 && !did(S); k++) { await lessonAct(R, S); await until(R, () => did(S), S.in || S.hl ? 2500 : 700); } R.done.push(did(S)); await wait(R, 700); }
     const A = X.LESSONS[R.id]; say(R, A.tip || 'That is all!', n - 1, n); await wait(R, 2600);
   }
   ended(R);
@@ -136,10 +136,10 @@ let last = null;
     '.fmtxt{flex:1 1 auto;min-width:0}.fmtxt small{font-size:12px;color:#7a5a86;font-weight:700}.fmtxt p{margin:2px 0 0;font-size:17px;line-height:1.3}.fmctl{display:flex;gap:4px;flex:none}.fmcap .btn{min-width:40px;min-height:40px;padding:0 6px}.fmbar{position:absolute;left:0;right:0;bottom:0;height:5px;background:#eadfcf}.fmbar i{display:block;height:100%;width:0;background:#e8364b;transition:width .4s}' +
     '.fmhand{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;will-change:transform}.fmhand b{position:absolute;left:-17px;top:-4px;font-size:44px;line-height:1;filter:drop-shadow(0 4px 3px rgba(0,0,0,.5));transition:transform .12s;transform-origin:40% 0}.fmhand i{position:absolute;left:-22px;top:-22px;width:44px;height:44px;box-sizing:border-box;border-radius:50%;border:4px solid #f6c445;opacity:0;transform:scale(.4);transition:transform .2s,opacity .2s}.fmdown b{transform:scale(.86)}.fmdown i{opacity:1;transform:scale(1)}.fmsee{outline:4px solid #f6c445;outline-offset:2px}.filming #bTourMsg{visibility:hidden}' +
     '.fmover .fmcap{display:none}.fmend{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(17,19,43,.72);padding:12px}.fmend>div{background:#fff8ec;color:#1b1220;border-radius:18px;padding:16px 20px;max-width:430px;text-align:center;display:flex;flex-direction:column;gap:8px;box-shadow:0 8px 0 rgba(27,18,32,.5);max-height:94vh;overflow:auto}.fmend h2{margin:0;font-size:26px}.fmend p{margin:0 0 6px;font-size:15px;line-height:1.35}.fmend .btn{color:#fff}.fmend .btn.go,.fmend .btn.ghost{color:#1b1220}' +
-    '.fmtabs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}.fmtabs .tiny{margin-left:auto;white-space:nowrap}.fmtabs i{font-style:normal}.fmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;text-align:left}.fmcard{background:var(--panel);border:2px solid var(--panel2);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:4px}.fmcard small{font-size:13px;line-height:1.3;color:var(--dim);flex:1 1 auto}.fmbtns{display:flex;gap:6px}.fmshut{opacity:.62}.filming #kpTip,.filming .kwtip{display:none!important}.filming .kkbox .btn:disabled{opacity:1;filter:none}.fmctl .btn{color:#fff;font-size:16px}' +
+    '@media (min-width:1041px) and (min-height:501px){.fmgrid.fmgrid{grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}.fmcard b{font-size:18px}.screen .fmcard small{font-size:15px}.screen .fmtabs .btn{min-height:46px;font-size:15px}}.fmtabs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}.fmtabs .tiny{margin-left:auto;white-space:nowrap}.fmtabs i{font-style:normal}.fmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;text-align:left}.fmcard{background:var(--panel);border:2px solid var(--panel2);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:4px}.fmtabs .btn{display:inline-flex;align-items:center;justify-content:center;gap:5px}.fmtabs .uipic.bico{width:20px;height:20px}.fmcard small{font:600 13px/1.3 var(--read);color:var(--dim);flex:1 1 auto}.fmbtns{display:flex;gap:6px}.fmshut{opacity:.62}.filming #kpTip,.filming .kwtip{display:none!important}.filming .kkbox .btn:disabled{opacity:1;filter:none}.fmctl .btn{color:#fff;font-size:16px}' +
     /* a phone: the films themselves are on the first page (they were on the second): the shelves in one row (two, upright), and a film is a low card with its buttons beside the words */
     '@media (max-height:500px) and (min-width:560px),(orientation:portrait) and (max-width:640px){.fmtabs{margin:0;gap:5px}.fmtabs .btn{flex:1 1 auto;margin:0;padding:2px 5px}.fmgrid{gap:6px}.fmcard{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 8px;align-content:center;align-items:center;padding:5px 7px 6px 10px}.fmcard b{align-self:end}.fmcard small{grid-column:1;align-self:start;font-size:12.5px;line-height:1.2}.fmbtns{grid-column:2;grid-row:1/3;gap:5px}.fmbtns .btn{margin:0;padding:2px 7px}}' +
-    '@media (max-height:500px) and (min-width:560px){.fmtabs{flex-wrap:nowrap}.fmtabs .btn{white-space:nowrap;font-size:clamp(12px,1.62vw,14px)}.fmgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.fmcard:last-child:nth-child(odd){grid-column:1/-1}}@media (max-height:500px) and (min-width:560px){.fmcard small{font-size:12px}.fmcard{padding:4px 6px 5px 9px}.fmbtns .btn{font-size:13px;padding:2px 5px;min-height:38px}}@media (max-height:500px) and (min-width:560px) and (max-width:800px){.fmtabs i{display:none}.fmbtns{flex-direction:column}}@media (max-height:350px) and (min-width:560px){.fmbtns{flex-direction:row}.fmcard b{font-size:13px;white-space:nowrap}.fmcard small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}}' +
+    '@media (max-height:500px) and (min-width:560px){.fmtabs{flex-wrap:nowrap}.fmtabs .btn{white-space:nowrap;font-size:clamp(12px,1.62vw,14px)}.fmgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.fmcard:last-child:nth-child(odd){grid-column:1/-1}}@media (max-height:500px) and (min-width:560px){.fmcard small{font-size:12px}.fmcard{padding:4px 6px 5px 9px}.fmbtns .btn{font-size:13px;padding:2px 5px;min-height:38px}}@media (max-height:500px) and (min-width:560px) and (max-width:800px){.fmtabs i,.fmtabs .uipic.bico{display:none}.fmbtns{flex-direction:column}}@media (max-height:350px) and (min-width:560px){.fmbtns{flex-direction:row}.fmcard b{font-size:13px;white-space:nowrap}.fmcard small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}}' +
     '@media (orientation:portrait) and (max-width:640px){.fmtabs .btn{font-size:13px}.fmtabs .tiny{flex:1 1 100%;text-align:right;line-height:1}.fmbtns{flex-direction:column}}@media (orientation:portrait) and (max-width:640px) and (max-height:600px){.fmtabs .tiny{display:none}}' +
     '@media (max-height:420px){.fmtxt p{font-size:15px}.fmcap{padding:5px 8px 9px 12px}}';
   document.head.appendChild(s);
