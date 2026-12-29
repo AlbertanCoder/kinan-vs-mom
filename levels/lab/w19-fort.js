@@ -101,7 +101,7 @@
 
   F.level('19-fort', {
     init: function (M) {
-      var S = M.s = { st: 'rest', t: 0, f: 0, n: REST, fy: 192, round: 0, tall: [], clonks: 0, ticks: [], dark: 0, door: 0, bits: [], stats: {} };
+      var S = M.s = { st: 'rest', t: 0, f: 0, n: REST, fy: 192, round: 0, up: 0, toss: 0, tall: [], clonks: 0, ticks: [], dark: 0, door: 0, bits: [], stats: {} };
       put(M, 'spoon', X0 + 58); put(M, 'fork', X0 + 104); put(M, 'fork', X0 + 146); put(M, 'masher', X0 + 226);
       S.wh = { x: X0 + 286 }; M.fam.forEach(function (q) { if (q.x > X1) { q.end = 1; q.off = 1; } }); S.whq = 0; S.boxes = 0;
       M.tw.movers.push({ kind: 'pad', ride: 'moon', own: true, x: X0, y: 192, w: X1 - X0, h: 6, dx: 0, dy: 0, off: false, floor: 1, f: function (m) { m.y = S.fy; m.off = S.fy >= 192; } });
@@ -145,6 +145,8 @@
       if (S.fy < 192 && !P.dead && P.x > X0 - 8 && P.x < X1 - 2 && P.y + P.h > S.fy + 1 && P.y + P.h < 210) { P.y = S.fy - P.h; P.vy = Math.min(0, P.vy); }
       cup(M, inn); if (P.y < TOP + 8 && P.x > S.n + 178) { P.x = S.n + 178; P.vx = Math.min(0, P.vx); if (!S.toast) { S.toast = 1; F.say(S.n + 208, TOP - 40, 'DING!', '#ffe27a', 50); tone(1760, 0.6, 'sine', 0.08); } } if (S.round >= 3) M.noKick = 1; if (S.st === 'done' && M.things.length) { M.things.forEach(function (t) { t.st = 'gone'; }); M.held = []; }
       if (S.ticks.length) { S.ticks.forEach(function (q) { q.t++; }); S.ticks = S.ticks.filter(function (q) { return q.t < 40; }); }
+      /* whoever stays up there too long is asked to leave */
+      if (P.y < TOP + 4 && P.x > S.n - 12 && S.st === 'rest' && !P.dead) { if (++S.up === 330) { S.toss = 90; F.say(S.n + 50, TOP - 46, 'OFF.', '#ffffff', 60, 18); snd.clonk(); B.shake(4); P.vy = -4; P.onGround = false; } } else S.up = 0; if (S.toss > 0) { S.toss--; if (P.x > S.n - 24 && P.y < TOP + 4) { P.vx = -4.4; if (P.onGround) P.vy = -2.5; } else S.toss = 0; }
       /* the golden candle rides along in the bowl */
       var gd = B.gold && !S.goldOff ? B.gold() : null; if (gd && !gd.got) { gd.x = S.n + 133; gd.y = TOP - 42 + Math.sin(S.f / 18) * 2; } else S.goldOff = 1;
       if (P.x > X1 + 60 && S.st === 'done' && !S.keys && P.onGround) { S.keys = 1; F.soon(17, 18); }
