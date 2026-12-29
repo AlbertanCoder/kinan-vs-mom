@@ -7,7 +7,8 @@
      3  buses the other way, and then everything's closed: from the top groove it can jump
      -  stop two. It isn't here either
      4  change here: a night bus that's half asleep, and a very small one that does everything twice
-     5  rush hour, and the end of the road
+     5  a traffic jam, and he goes over the top of it to his own bus
+     6  rush hour, and the end of the road
    ============================================================================ */
 (function () {
   var W = 1110, h = [], c, ev = [], can = [], x, i;
@@ -29,7 +30,7 @@
   w(3040, [1]); w(3500, [0, 2]); w(4110, [0, 1]); arc(2742, 1, 3, 40); arc(3460, 1, 5); arc(4080, 2, 5);
   ev.push([4180, 'f']);
   /* 3: the other way */
-  ev.push([4220, 't', 'me']); ev.push([4410, 't', 'me']); ev.push([4690, 't', 'two', 2]); ev.push([4950, 't', 'two', 2]);
+  ev.push([4220, 't', 'me']); ev.push([4410, 't', 'me']); ev.push([4690, 't', 'two', 2]);
   arc(5322, 0, 5); ev.push([5122, 'c', 9]);
   all(5562); arc(5422, 0, 11, 96); can.push([5532, 0, 150, 1]);
   ev.push([5902, 's', 2]); ev.push([5912, 'f']);
@@ -40,21 +41,28 @@
   /* 4: change here */
   ev.push([6682, 'c', 13]); ev.push([6692, 'c', 14]); ev.push([6722, 'n', 1]);
   /* it reacts late, a whole second: stomp for the next one while this one's still going by */
-  w(7300, [0, 2]); arc(7260, 1, 5); w(7640, [1, 2]); arc(7600, 0, 5); w(7920, [0, 2]); arc(7890, 1, 4); w(8250, [1]); arc(8230, 2, 4); can.push([8322, 2, 12, 1]);
+  w(7300, [0, 2]); arc(7260, 1, 5); w(7640, [1, 2]); arc(7600, 0, 5); w(7920, [0, 2]); arc(7890, 1, 4);
   ev.push([8360, 'n', 2]);
   var Q = 8970;
   w(Q, [1, 2]); arc(Q - 20, 0, 4); w(Q + 260, [0, 1]); arc(Q + 240, 2, 4);
   /* only the middle's open, and the small one can't do the middle: it jumps, twice */
   leap(Q + 700, [0, 2]); leap(Q + 925, [0, 2]); arc(Q + 560, 0, 9, 84); arc(Q + 800, 0, 9, 84); can.push([Q + 712, 0, 142, 1]);
-  ev.push([Q + 1010, 'n', 0]);
+  ev.push([Q + 1002, 'f']); ev.push([Q + 1010, 'j', 1050]);
+  /* the jam: over their backs, and the one with his mother on it is right at the front */
+  var J = Q + 1160;
+  [[62, 6], [186, 6], [334, 18], [490, 26], [640, 52], [798, 48], [946, 46]].forEach(function (q) { can.push([J + q[0] - 16, 0, q[1] - 6], [J + q[0] + 4, 0, q[1]], [J + q[0] + 24, 0, q[1] - 6]); });
+  can.push([J + 410, 0, 112, 1]);   /* a big one, and only a blowhole gets him up there */
   /* 5: rush hour, and everything at once: closed, a brush that got loose, the other buses in the groove he wants, and then there's no road */
-  var R = 10260;
-  
+  var R = Q + 1880;
+
   w(R + 600, [1]); arc(R + 560, 2, 5); can.push([R + 690, 2, 12, 1]); ev.push([R + 330, 't', [2], -1]);
   all(R + 990); arc(R + 850, 0, 11, 96); can.push([R + 960, 0, 150, 1]);
   ev.push([R + 1050, 'c', 21]); ev.push([R + 1000, 't', [2], -1]); w(R + 1600, [0, 1]); arc(R + 1580, 2, 4); ev.push([R + 1700, 'b']);
-  ev.push([R + 1630, 't', [1], -1]); w(R + 2030, [0, 2]); arc(R + 2000, 1, 4); w(R + 2320, [1, 2]); arc(R + 2300, 0, 5);
-  ev.push([R + 2660, 'e']);
+  w(R + 2110, [1, 2]); arc(R + 2090, 0, 5);
+  var E = R + 2470; ev.push([E, 'e']);
+  /* the road's shorter where nothing happened */
+  function sh(x) { return x - (x > 4960 ? 260 : 0) - (x > 8000 ? 330 : 0); }
+  ev.forEach(function (e) { e[0] = sh(e[0]); }); can.forEach(function (k) { k[0] = sh(k[0]); });
   KinanLevels.register({
     id: 'lab-w18-5', world: 0, name: 'THE WHALE BUS', theme: 500, up: 20, song: 'space',
     spawn: { col: 7, row: 7 },
@@ -62,8 +70,9 @@
       id: 'moon', name: 'THE WHALE BUS', cols: W, heights: h, solid: [], s2checkpoints: [], candles: [], tiles: {}, goldenCandle: { col: 372, row: 1 },
       moon: {
         party: true, ring: false, same: { cues: 1010, at: [-30, 7], len: 60 },
-        bus: { start: [120, 138], lanes: [92, 138, 184], arrive: [420], gold: [6281, -16], wash: [2700, 3860], tun: [[8790, 9960]],
-          decks: [[-20, 420, 138], [2392, 2550, 96, 's1'], [5930, 6090, 96, 's2'], [5944, 6020, 46, 'hi'], [13210, 13860, 138]], ev: ev.sort(function (a, b) { return a[0] - b[0]; }), can: can },
+        bus: { start: [120, 138], lanes: [92, 138, 184], arrive: [420], gold: [sh(6281), -16], wash: [2700, 3860], tun: [[sh(8790), sh(9960)]],
+          jam: { x: sh(J), w: [[118, 138, 'ok', 'HOME', 'HELLO!'], [254, 138, 'dn', 'MORE CAKE', 'I GO UNDER! SORRY!'], [410, 124, 'z', 'NIGHT BUS', 'zz... hm?'], [570, 128, 'up', 'KITCHEN', 'GOING UP!'], [722, 98, 'dn', 'HOME', 'GLUB! HELLO!'], [872, 104, 'dn', 'MORE CAKE', 'NICE SHOES!']] },
+          decks: [[-20, 420, 138], [2392, 2550, 96, 's1'], [sh(5930), sh(6090), 96, 's2'], [sh(5944), sh(6020), 46, 'hi'], [sh(E) + 290, sh(E) + 940, 138]], ev: ev.sort(function (a, b) { return a[0] - b[0]; }), can: can },
         props: []
       },
       talk: [
@@ -90,7 +99,7 @@
         [1090, 'DAD', 'I bet it says that every time.', 1.8, 'now'],
         [1094, 'KINAN', 'There\'s the tower! Hang ON, everybody! I\'m DRIVING!', 2.2, 'now']
       ],
-      goal: { col: 844, row: 8 }
+      goal: { col: Math.round((sh(E) + 584) / 16), row: 8 }
     }]
   });
 })();
