@@ -4852,7 +4852,7 @@ function freshStart(xmas) {
 function playLevel(idOrDef) {
   if (typeof idOrDef === 'string' && isNye(idOrDef) && !nyeOpen()) { titleScreen(); return null; }
   if (typeof idOrDef === 'string' && isCane(idOrDef) && !xmasOpen()) { giftScreen(); return null; }
-  owWonAt = '';
+  owWonAt = ''; if (spOn) spLeave();   /* the map of the trip lets go of the keys: SPACE was its PLAY, and began the level again */
   const K = window.KinanLevels;
   const def = typeof idOrDef === 'string' ? (K ? K.get(idOrDef) : null) : idOrDef;
   lastLevelProblems = !def ? ['no level "' + idOrDef + '" is registered'] : (K ? K.validate(def) : []);
