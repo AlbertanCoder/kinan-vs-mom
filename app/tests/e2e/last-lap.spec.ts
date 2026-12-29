@@ -261,12 +261,12 @@ test('a race survives a reload: Carry on goes on from the same place, Start over
   for (const bad of ['{', '{"v":1,"n":99}', '{"v":1,"n":2,"at":9e15,"t":5,"laps":[],"fin":[],"k":[{}]}', 'null']) { await page.evaluate((x) => { localStorage.setItem('kinan-lap-mid', x); (window as any).M.garage(); }, bad); await expect(page.locator('#lapGo')).toBeVisible(); }
 });
 
-test('in the push nobody walks in past the camera, and a computer is always told SPACE', async ({ page }) => {
+test('in the push nobody walks in past the camera, and a computer is always told SPACE, a tablet always TAP', async ({ page, hasTouch }) => {
   await garage(page, { seen: { ...SEEN, lap4: 1 }, race: Object.fromEntries(Array.from({ length: 11 }, (_, k) => [k + 1, { place: 1, t: 4000, ok: 1 }])) });
   const r = await page.evaluate(() => { const w = window as any, K = w.__k11, said = new Set<string>(); let close = 1e9; const f = CanvasRenderingContext2D.prototype.fillText; CanvasRenderingContext2D.prototype.fillText = function (t: any, ...a: any[]) { if (/(TAP|SPACE) TO PUSH!$/.test(t)) said.add(t); return (f as any).call(this, t, ...a); };
     K.freeze(true); w.M.go(12); w.__kartAuto = true; for (let g = 0; g < 30000 && K.kart.raw(); g += 5) { K.step(5, {}); const R = K.kart.raw(); if (!R || !R.quit) continue; if (R.quit.ph === 'over') break; if (R.quit.ph === 'push' && R.quit.pt > 60) { const me = R.karts[0]; if (g % 50 === 0) K.kart.frameMs(16); if (R.shot) for (const q of R.quit.fig) if (q.on && q.wx != null) close = Math.min(close, Math.hypot(q.wx - R.shot.x, q.wy - R.shot.y)); void me; } }
     return [[...said], close]; });
-  for (const t of r[0] as string[]) expect(t).toBe('PRESS SPACE TO PUSH!'); expect(r[1] as number).toBeGreaterThan(38);
+  for (const t of r[0] as string[]) expect(t).toBe(hasTouch ? 'TAP TO PUSH!' : 'PRESS SPACE TO PUSH!'); expect(r[1] as number).toBeGreaterThan(38);
 });
 
 /* a second look at the Inspector's list, 2026-12-29 */
