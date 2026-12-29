@@ -4,7 +4,7 @@
      1  he's it: be off the moon he points at. 24 beats, and there's a lamp for each
      2  Kinan's it. Nobody ever caught him. But he always goes left
      3  whoever runs on a moon turns it: run left till it spins the other way, get off, and let him land on it. Three tags.
-        First he goes from moon to moon, then he skips one, then he's faster and it wears off sooner
+        Then the stage stands up: it's a record as big as the whole show, he comes round and round on it, and it's the same trick
    Then the wish.
    ============================================================================ */
 (function () {
@@ -50,7 +50,8 @@
         [164, 'COMET', 'You can\'t take one back.', 1.4, 'now'],
         [168, 'COMET', 'You can\'t take one back. But you can make sure it isn\'t the LAST one he gets.', 3.4, 'now'],
         [172, 'COMET', 'Nobody... EVER...', 1.2, 'now'],
-        [176, 'DAD', 'He hops off now! Turn TWO of them, side by side!', 2, 'now']
+        [176, 'DAD', 'It\'s the same trick, buddy! Only BIGGER!', 1.8, 'now'],
+        [180, 'COMET', 'Okay! The BIG record! FULL speed!', 1.5, 'now']
       ],
       goal: { col: 35, row: 6 }
     }]
