@@ -26,7 +26,7 @@
 }
 :root:root .screen.screen.screen .shopgrid.shopgrid .shopcard .candle-ico{width:.62em;height:1em;background-size:contain;vertical-align:-.1em}
 :root:root .screen.screen.screen .shopgrid .shopcard .lw{font-style:normal}
-@media (max-width:640px),(max-height:500px){:root:root .screen.screen.screen .shopgrid .shopcard .lw{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+
 @media (max-width:640px) and (orientation:portrait){:root:root .screen.screen.screen .shopgrid.shopgrid .shopcard.shopcard b{max-width:100%;text-wrap:balance}}
 /* ten hats upright: three, three and four in a row, so none stands alone */
 @media (orientation:portrait){:root:root .screen.screen.screen .tabsaway~.shopgrid.shopgrid.shopgrid[data-n="10"]:not([data-n="4"],[data-n="5"],[data-n="7"]){grid-template-columns:repeat(12,minmax(0,1fr))}:root:root .screen.screen.screen .shopgrid[data-n="10"]>*{grid-column:span 4}:root:root .screen.screen.screen .shopgrid[data-n="10"]>:nth-child(n+7){grid-column:span 3}}

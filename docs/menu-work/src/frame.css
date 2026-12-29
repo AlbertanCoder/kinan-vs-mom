@@ -17,12 +17,7 @@
   :is(#pk_,.screen) .rooms .roomcard.roomcard>span{font-size:var(--w2)}
   :is(#pk_,.screen) .rooms .roomcard.roomcard.rwho{justify-content:flex-start}
   :is(#pk_,.pk).roompk.roompk{display:flex;flex-direction:column}
-  /* rules: four blocks, the question above its answers */
   :root:root:root .screen.screen.screen .sheets :is(#pk_,.pk).pkr{display:flex;flex-direction:column;padding:4px 4px 12px;box-sizing:border-box}
-  :root:root:root .screen.screen.screen .sheets :is(#pk_,.pk).pkr :is(.kopts,#smRules).kopts,:root:root:root .screen.screen.screen .sheets :is(#pk_,.pk).pkr #smRules.smrules{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:minmax(min-content,1fr);gap:14px!important;flex:1 1 auto;width:100%!important;max-width:none!important;height:auto!important;margin:0!important;padding:0;background:none;box-shadow:none;align-self:stretch}
-  :root:root:root .screen.screen.screen .sheets :is(#pk_,.pk).pkr :is(.kopts,#smRules)>.opt.opt.opt{display:flex;flex-flow:row wrap;align-content:center;align-items:center;justify-content:flex-start;gap:14px!important;margin:0;padding:18px 26px!important;border:0!important;background:var(--deck)!important;box-shadow:var(--edge4)}
-  :root:root:root .screen.screen.screen .sheets :is(#pk_,.pk).pkr :is(.kopts,#smRules)>.opt.opt.opt>b:first-child{flex:1 0 100%!important;font-size:var(--w1)!important;color:var(--gof)}
-  :root:root:root .screen.screen.screen .sheets :is(#pk_,.pk).pkr :is(.kopts,#smRules)>.opt.opt.opt>:is(.btn,.arenabtn):not(#kAssist):not(#kGas):not(#kTilt):not([data-mirror]):not(#itemsBtn){flex:1 1 0;min-width:0;min-height:76px!important;padding-inline:8px}
   /* moves: the fighters over the whole width, the four moves share the rest */
   :root:root.navon .menu #menuMoves.mpage{display:flex;flex-direction:column}
   :root:root.navon .menu #menuMoves #movesBody{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:18px;width:100%;max-width:none}
@@ -55,8 +50,6 @@
 }
 @media (min-width:641px) and (min-height:501px) and (orientation:portrait){
   :is(#pk_,.screen) .howto.howto.howto.howto{grid-template-columns:repeat(2,minmax(0,1fr))}
-  :root:root:root .screen.screen.screen .sheets :is(#pk_,.pk).pkr :is(.kopts,#smRules)>.opt.opt.opt{padding:14px 16px!important;gap:10px!important}
-  :root:root:root .screen.screen.screen .sheets :is(#pk_,.pk).pkr :is(.kopts,#smRules).kopts.kopts,:root:root:root .screen.screen.screen .sheets :is(#pk_,.pk).pkr #smRules.smrules{grid-template-columns:minmax(0,1fr)!important}
 }
 
 /* the big picture of a world lies over its small one */
@@ -65,19 +58,8 @@
 @media (min-width:641px) and (min-height:501px){
   :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings:not([hidden]){gap:14px!important;height:100%;min-height:0;box-sizing:border-box}
   :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings#menuSettings::after{display:none!important}
-  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .setgrp>.toughrow.toughrow.toughrow{flex-wrap:wrap;align-content:center;gap:14px}
-  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .setgrp>.toughrow.toughrow.toughrow>.toughq{flex:1 0 calc(100% - 80px)}
-  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .setgrp>:is(.toughrow,.lookrow).pi>.toughb.toughb{flex:1 1 0;min-height:60px}
-  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .setgrp>.lookrow.lookrow.lookrow{flex-wrap:wrap;align-content:center;gap:14px}
-  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .setgrp>.lookrow.lookrow.lookrow>.toughq{flex:1 0 calc(100% - 80px)}
-  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .setgrid.setgrid.setgrid{background:none!important;box-shadow:none!important;gap:14px;padding:0!important;display:flex;flex-direction:column}
-  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .setgrp.setgrp.setgrp.on{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:minmax(min-content,1fr)!important;gap:14px!important;flex:1 1 auto;align-content:start}
-  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .setgrp.setgrp.setgrp>:is(.toughrow,.lookrow,.mitem,.arow){grid-column:auto!important;min-height:78px!important;max-height:236px;height:auto!important;margin:0;padding:12px 24px!important;border:0!important;background:var(--deck)!important;box-shadow:var(--edge4)!important}
-  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .setgrp.setgrp.setgrp>:is(.mcredits,#padHint,p){grid-column:1/-1;align-self:start;margin:0;padding:12px 24px!important;background:var(--deck);box-shadow:var(--edge4)}
-  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .sethint{background:var(--deck);box-shadow:var(--edge4);margin:0!important;padding:12px 24px!important}
 }
 @media (min-width:641px) and (min-height:501px) and (orientation:portrait){
-  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .setgrp.setgrp.setgrp.on{grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:minmax(min-content,1fr)!important}
 }
 
 @media (min-width:641px) and (min-height:501px) and (orientation:landscape){
@@ -85,7 +67,6 @@
 }
 @media (min-width:641px) and (min-height:501px) and (orientation:portrait){
   :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings:not([hidden]){grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto minmax(0,1fr)!important;padding-bottom:14px!important}
-  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .setgrp.setgrp.setgrp>:is(.toughrow,.lookrow,.mitem,.arow){min-height:64px!important;max-height:170px}
 }
 
 /* --- the World Builder's pages in the same frame --- */

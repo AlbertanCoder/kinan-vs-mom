@@ -85,3 +85,44 @@ for (const [w, h] of [[320, 568], [568, 320], [390, 844], [844, 390], [820, 1180
   await page.evaluate(() => document.querySelector<HTMLElement>('[data-friend="milo"]')!.click()); await page.waitForTimeout(200);
   expect(await at()).toEqual({ pages: 1, on: ['Milo'], cut: [], n: 3 });
 });
+
+/* THE SECOND ROUND (2026-12-29): help with a picture of every move, one list for settings and rules */
+for (const [w, h] of [[1366, 768], [1180, 820], [820, 1180], [1920, 1080], [844, 390], [390, 844]]) test(`the help shows a picture for every card, and its words in one line per row (${w}x${h})`, async ({ page }) => {
+  await boot(page, w, h, NEW);
+  const cards = () => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.howto>li')].map((e) => { const p = e.querySelector<HTMLImageElement>('.hscene'), b = e.querySelector('b')!.getBoundingClientRect(), r = e.getBoundingClientRect(), q = p?.getBoundingClientRect(); return { ok: !!p && p.naturalWidth === 120 && q!.width > 50 && q!.height > 35, row: Math.round(r.top), head: Math.round(b.top), low: r.bottom, over: e.scrollWidth > e.clientWidth + 2 }; }));
+  for (const [steps, tabs] of [[['#cardMom', '#homeMore', '#homeHow'], ['moves', 'treasure', 'family', 'games', 'story']], [['#titleKart', '#homeMore', '#kHow'], []], [['#titleBrawl', '#homeMore', '#smHow'], []], [['#xmasBtn', '#homeMore', '#xmHow'], ['xmas', 'moves', 'family', 'games']]] as [string[], string[]][]) {
+    await open(page, steps);
+    for (const tab of tabs.length ? tabs : ['']) {
+      if (tab) await page.locator(`[data-how="${tab}"]`).click(); await page.waitForTimeout(150); const c = await cards(); expect(c.length, tab).toBeGreaterThanOrEqual(4);
+      for (const q of c) { expect(q.ok, steps[2] + ' ' + tab).toBe(true); expect(q.over).toBe(false); }
+      if (w > 640 && h > 500) for (const q of c) expect(Math.abs(q.head - c.find((z) => z.row === q.row)!.head), tab + ': headings of a row').toBeLessThanOrEqual(1);
+    }
+  }
+});
+
+test('the Christmas special has a help page of its own; the keys are named on a computer, not on a phone', async ({ page }) => {
+  await boot(page, 1366, 768, NEW); await open(page, ['#xmasBtn', '#homeMore', '#xmHow']); const list = page.locator('.howto');
+  for (const word of ['mysteries', 'Puzzle rooms', 'climbs', 'Golden canes', 'jokes', 'present']) await expect(list).toContainText(word);
+  await page.locator('.scrhead .mback').click(); await expect(page.locator('#xmasBtn')).toBeVisible();
+  const touch = await page.evaluate(() => matchMedia('(pointer:coarse)').matches); await open(page, ['#titleBrawl', '#homeMore', '#smHow']);
+  if (touch) await expect(list).not.toContainText('(Z)'); else for (const k of ['(Z)', '(X)', '(C)']) await expect(list).toContainText(k);
+});
+
+for (const [w, h] of [[1366, 768], [1180, 820], [820, 1180], [1920, 1080]]) test(`settings and rules are one list: the question left, the answers right, one row under the other (${w}x${h})`, async ({ page }) => {
+  await boot(page, w, h, NEW);
+  const rows = (q: string) => page.evaluate((s) => [...document.querySelectorAll<HTMLElement>(s)].filter((e) => e.getClientRects().length).map((e) => { const r = e.getBoundingClientRect(); return { t: Math.round(r.top), b: Math.round(r.bottom), l: Math.round(r.left), r: Math.round(r.right), h: Math.round(r.height), end: Math.max(...[...e.querySelectorAll('button')].map((z) => Math.round(z.getBoundingClientRect().right)), 0) }; }), q);
+  const list = (R: Any[], n: number, name: string) => { expect(R.length, name).toBeGreaterThanOrEqual(n); for (let i = 1; i < R.length; i++) { expect(R[i].t, name).toBeGreaterThanOrEqual(R[i - 1].b - 1); expect(Math.abs(R[i].l - R[0].l), name).toBeLessThanOrEqual(1); expect(Math.abs(R[i].r - R[0].r), name).toBeLessThanOrEqual(1); } expect(Math.max(...R.map((q) => q.b)), name).toBeLessThanOrEqual(h); };
+  await open(page, ['#navSet']); list(await rows('#menuSettings .setgrp.on>:is(.toughrow,.lookrow,.mitem,.arow)'), 4, 'settings');
+  await open(page, ['#titleKart', '#kRace', '[data-ptab="1"]']); let R = await rows('#kRules .opt'); list(R, 4, 'race'); for (const r of R) expect(r.r - r.end, 'the answers stand at the right end').toBeLessThan(60);
+  await expect(page.locator('#kRules')).toContainText('the same road the other way round');
+  await open(page, ['#titleBrawl', '#smCpu', '[data-ptab="1"]']); R = await rows('#smRules .opt'); list(R, 4, 'fight'); for (const r of R) expect(r.r - r.end).toBeLessThan(60);
+});
+
+test('locked stages stand in the order they open and say what opens them; so do locked hats, whole, on the smallest phones', async ({ page }) => {
+  await boot(page, 360, 640, NEW);
+  await open(page, ['#titleBrawl', '#smCpu', '[data-ptab="2"]']); const n = await page.evaluate(() => [...document.querySelectorAll('.arenabtn .plock')].map((e) => (e.textContent || '').trim())); expect(n.length).toBeGreaterThan(5);
+  for (const t of n) expect(t).toMatch(/Beat \d+ levels/); const v = n.map((t) => +t.replace(/\D/g, '')); expect(v).toEqual([...v].sort((a, b) => a - b));
+  for (const [w, h] of [[360, 640], [320, 568], [390, 844], [844, 390], [568, 320], [667, 375]]) { await page.setViewportSize({ width: w, height: h }); await open(page, ['#navShop', '[data-shop="hat"]']);
+    const bad = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.shopcard.locked')].filter((c) => { const r = c.getBoundingClientRect(), s = c.querySelector('small')!; const g = document.createRange(); g.selectNodeContents(s); const q = g.getBoundingClientRect(); return !/Beat \d+ levels/.test(s.textContent || '') || q.left < r.left || q.right > r.right || q.bottom > r.bottom; }).length);
+    expect(await page.locator('.shopcard.locked').count()).toBe(3); expect(bad, `${w}x${h}`).toBe(0); }
+});

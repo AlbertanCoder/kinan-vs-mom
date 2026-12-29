@@ -83,3 +83,19 @@ What was done, as a rule for every page:
 - The lowest phones (568x320) show all sound settings on one page; before, the last one stood under the edge and nothing said so.
 - The picture of a world no longer flashes up as a few big blocks while it loads.
 - The World Builder is redesigned on a branch of its own; the faults found here are listed in `docs/menu-work/sections/1-builder.md`.
+
+## The review after that: 8.3, and 8.6 without the World Builder
+
+02213c5 was looked at blind on 29 December: finding a game 8.8, beauty 8.3, reading 8.5, matching 8.1, small screens 8.4. The World Builder is another branch's work; the rest had three causes:
+
+1. **Few things stretched into big boxes.** Settings and the rules had one switch in a box as large as a television. The tidy version was already in the game (the settings in a level, the rules on a phone), only not on big screens.
+2. **Help without pictures.** Six blocks of text with an icon the size of a letter. The keys of a fight were not named at all, and Christmas showed the main game's help word for word.
+3. **Half sentences.** "9 levels" on a locked hat, and locked stages in no order.
+
+What was done, as a rule for every page:
+
+- Settings and rules are one framed list everywhere: the question on the left (with a short line that says what it does), the answers on the right.
+- Every help card has a little scene from the game's own figures: the jump, the kick, the drift, the shield. The keys are named on a computer. Christmas has its own page.
+- A locked thing says "Beat 9 levels", and locked stages stand in the order they open.
+- On the widest screens the room, the buttons over a row and the lowest row end where everything else ends.
+- `menu-frame.spec.ts` checks the scenes, the headings of a row, the lists and the locked words.

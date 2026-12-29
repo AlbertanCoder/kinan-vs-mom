@@ -18,7 +18,7 @@ Usage: at 90% of the week start nothing new, commit, push, write down where thin
 | 6 | [Join with the live game, full tests, report the commit](sections/6-join.md) | waits for the release before it | |
 | 7 | [Map list of Dec 26: small spots on the maps](sections/7-maps.md) | fixed on a local branch, waits | |
 
-Scores of the blind reviews so far: 8.1, 8.3, 8.1, 8.3, 7.8, 8.3 (last: 1f19c8f). What held them back, and why: `docs/MENU_NOTES.md`.
+Scores of the blind reviews so far: 8.1, 8.3, 8.1, 8.3, 7.8, 8.3, 8.3 (last: 02213c5; 8.6 without the World Builder). What held them back, and why: `docs/MENU_NOTES.md`.
 
 ## Decided, not to be opened again
 - Front page: big picture, one yellow button, small cards of the games below. One colour per game. Yellow is only for the one main action, cream is "chosen".

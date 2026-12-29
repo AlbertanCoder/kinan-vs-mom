@@ -3520,12 +3520,7 @@ html:not(.navon) :is(#pk_,.menu) #menuJump{padding-bottom:16px}
   :is(#pk_,.screen) .rooms .roomcard.roomcard>span{font-size:var(--w2)}
   :is(#pk_,.screen) .rooms .roomcard.roomcard.rwho{justify-content:flex-start}
   :is(#pk_,.pk).roompk.roompk{display:flex;flex-direction:column}
-  /* rules: four blocks, the question above its answers */
   :root:root:root .screen.screen.screen .sheets :is(#pk_,.pk).pkr{display:flex;flex-direction:column;padding:4px 4px 12px;box-sizing:border-box}
-  :root:root:root .screen.screen.screen .sheets :is(#pk_,.pk).pkr :is(.kopts,#smRules).kopts,:root:root:root .screen.screen.screen .sheets :is(#pk_,.pk).pkr #smRules.smrules{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:minmax(min-content,1fr);gap:14px!important;flex:1 1 auto;width:100%!important;max-width:none!important;height:auto!important;margin:0!important;padding:0;background:none;box-shadow:none;align-self:stretch}
-  :root:root:root .screen.screen.screen .sheets :is(#pk_,.pk).pkr :is(.kopts,#smRules)>.opt.opt.opt{display:flex;flex-flow:row wrap;align-content:center;align-items:center;justify-content:flex-start;gap:14px!important;margin:0;padding:18px 26px!important;border:0!important;background:var(--deck)!important;box-shadow:var(--edge4)}
-  :root:root:root .screen.screen.screen .sheets :is(#pk_,.pk).pkr :is(.kopts,#smRules)>.opt.opt.opt>b:first-child{flex:1 0 100%!important;font-size:var(--w1)!important;color:var(--gof)}
-  :root:root:root .screen.screen.screen .sheets :is(#pk_,.pk).pkr :is(.kopts,#smRules)>.opt.opt.opt>:is(.btn,.arenabtn):not(#kAssist):not(#kGas):not(#kTilt):not([data-mirror]):not(#itemsBtn){flex:1 1 0;min-width:0;min-height:76px!important;padding-inline:8px}
   /* moves: the fighters over the whole width, the four moves share the rest */
   :root:root.navon .menu #menuMoves.mpage{display:flex;flex-direction:column}
   :root:root.navon .menu #menuMoves #movesBody{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:18px;width:100%;max-width:none}
@@ -3558,8 +3553,6 @@ html:not(.navon) :is(#pk_,.menu) #menuJump{padding-bottom:16px}
 }
 @media (min-width:641px) and (min-height:501px) and (orientation:portrait){
   :is(#pk_,.screen) .howto.howto.howto.howto{grid-template-columns:repeat(2,minmax(0,1fr))}
-  :root:root:root .screen.screen.screen .sheets :is(#pk_,.pk).pkr :is(.kopts,#smRules)>.opt.opt.opt{padding:14px 16px!important;gap:10px!important}
-  :root:root:root .screen.screen.screen .sheets :is(#pk_,.pk).pkr :is(.kopts,#smRules).kopts.kopts,:root:root:root .screen.screen.screen .sheets :is(#pk_,.pk).pkr #smRules.smrules{grid-template-columns:minmax(0,1fr)!important}
 }
 
 /* the big picture of a world lies over its small one */
@@ -3568,19 +3561,8 @@ html:not(.navon) :is(#pk_,.menu) #menuJump{padding-bottom:16px}
 @media (min-width:641px) and (min-height:501px){
   :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings:not([hidden]){gap:14px!important;height:100%;min-height:0;box-sizing:border-box}
   :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings#menuSettings::after{display:none!important}
-  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .setgrp>.toughrow.toughrow.toughrow{flex-wrap:wrap;align-content:center;gap:14px}
-  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .setgrp>.toughrow.toughrow.toughrow>.toughq{flex:1 0 calc(100% - 80px)}
-  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .setgrp>:is(.toughrow,.lookrow).pi>.toughb.toughb{flex:1 1 0;min-height:60px}
-  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .setgrp>.lookrow.lookrow.lookrow{flex-wrap:wrap;align-content:center;gap:14px}
-  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .setgrp>.lookrow.lookrow.lookrow>.toughq{flex:1 0 calc(100% - 80px)}
-  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .setgrid.setgrid.setgrid{background:none!important;box-shadow:none!important;gap:14px;padding:0!important;display:flex;flex-direction:column}
-  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .setgrp.setgrp.setgrp.on{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:minmax(min-content,1fr)!important;gap:14px!important;flex:1 1 auto;align-content:start}
-  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .setgrp.setgrp.setgrp>:is(.toughrow,.lookrow,.mitem,.arow){grid-column:auto!important;min-height:78px!important;max-height:236px;height:auto!important;margin:0;padding:12px 24px!important;border:0!important;background:var(--deck)!important;box-shadow:var(--edge4)!important}
-  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .setgrp.setgrp.setgrp>:is(.mcredits,#padHint,p){grid-column:1/-1;align-self:start;margin:0;padding:12px 24px!important;background:var(--deck);box-shadow:var(--edge4)}
-  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .sethint{background:var(--deck);box-shadow:var(--edge4);margin:0!important;padding:12px 24px!important}
 }
 @media (min-width:641px) and (min-height:501px) and (orientation:portrait){
-  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .setgrp.setgrp.setgrp.on{grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:minmax(min-content,1fr)!important}
 }
 
 @media (min-width:641px) and (min-height:501px) and (orientation:landscape){
@@ -3588,7 +3570,6 @@ html:not(.navon) :is(#pk_,.menu) #menuJump{padding-bottom:16px}
 }
 @media (min-width:641px) and (min-height:501px) and (orientation:portrait){
   :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings:not([hidden]){grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto minmax(0,1fr)!important;padding-bottom:14px!important}
-  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .setgrp.setgrp.setgrp>:is(.toughrow,.lookrow,.mitem,.arow){min-height:64px!important;max-height:170px}
 }
 
 /* --- the World Builder's pages in the same frame --- */
@@ -3626,7 +3607,7 @@ html:not(.navon) :is(#pk_,.menu) #menuJump{padding-bottom:16px}
 }
 :root:root .screen.screen.screen .shopgrid.shopgrid .shopcard .candle-ico{width:.62em;height:1em;background-size:contain;vertical-align:-.1em}
 :root:root .screen.screen.screen .shopgrid .shopcard .lw{font-style:normal}
-@media (max-width:640px),(max-height:500px){:root:root .screen.screen.screen .shopgrid .shopcard .lw{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+
 @media (max-width:640px) and (orientation:portrait){:root:root .screen.screen.screen .shopgrid.shopgrid .shopcard.shopcard b{max-width:100%;text-wrap:balance}}
 /* ten hats upright: three, three and four in a row, so none stands alone */
 @media (orientation:portrait){:root:root .screen.screen.screen .tabsaway~.shopgrid.shopgrid.shopgrid[data-n="10"]:not([data-n="4"],[data-n="5"],[data-n="7"]){grid-template-columns:repeat(12,minmax(0,1fr))}:root:root .screen.screen.screen .shopgrid[data-n="10"]>*{grid-column:span 4}:root:root .screen.screen.screen .shopgrid[data-n="10"]>:nth-child(n+7){grid-column:span 3}}
@@ -3982,6 +3963,86 @@ body:has(#dialog:not([hidden])) #toast.toast:not([hidden]){top:36%;bottom:auto}
   #screen#screen#screen .petgrid.three.three.three>.petcard.petcard>img:first-child{grid-column:1;grid-row:1/4;align-self:center;justify-self:center;height:72px!important}
 }
 @media (min-width:1600px) and (min-height:840px){#screen#screen#screen .petgrid.petgrid.three.three{min-height:calc((100svh - 376px)/1.25)}#screen#screen#screen .scrc:has(>.petgrid.three){max-width:none;width:100%}}
+/* SETTINGS AND RULES ON TABLETS AND COMPUTERS (2026-12-29, second round): one framed list, the question on the left, its answers on the right, as on a phone and in a level. They were single boxes with a switch in each */
+@media (min-width:641px) and (min-height:501px){
+  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .setgrid.setgrid.setgrid{background:var(--deck)!important;box-shadow:var(--edge4)!important;padding:0!important;display:flex;flex-direction:column;overflow:hidden}
+  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .setgrp.setgrp.setgrp.on{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:minmax(min-content,1fr)!important;gap:0!important;flex:1 1 auto;align-content:start}
+  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .setgrp.setgrp.setgrp>:is(.toughrow,.lookrow,.mitem,.arow){grid-column:auto!important;display:flex;flex-wrap:nowrap;align-items:center;gap:14px;min-height:56px!important;max-height:104px;height:auto!important;margin:0;padding:8px 28px!important;border:0!important;background:none!important;box-shadow:inset 0 -4px 0 rgba(0,0,0,.28)!important}
+  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .setgrp.setgrp.setgrp>:is(.toughrow,.lookrow)>.toughq{flex:1 1 auto}
+  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .setgrp.setgrp.setgrp>:is(.toughrow,.lookrow).pi>.toughb.toughb{flex:0 0 auto;min-width:clamp(96px,11vw,190px);min-height:52px}
+  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .setgrp.setgrp.setgrp>:is(.mcredits,#padHint,p){margin:0;padding:14px 28px!important;background:none;box-shadow:none;align-self:start}
+  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .sethint{margin:auto 0 0!important;padding:14px 28px!important;background:rgba(0,0,0,.28);box-shadow:none}
+  :root:root:root .screen.screen.screen .sheets :is(#pk_,.pk).pkr{display:flex;flex-direction:column;padding:4px 4px 12px;box-sizing:border-box}
+  :root:root:root .screen.screen.screen .sheets :is(#pk_,.pk).pkr :is(.kopts,#smRules).kopts,:root:root:root .screen.screen.screen .sheets :is(#pk_,.pk).pkr #smRules.smrules{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:minmax(min-content,1fr);gap:0!important;flex:1 1 auto;width:100%!important;max-width:none!important;height:auto!important;margin:0!important;padding:0;background:var(--deck);box-shadow:var(--edge4);align-self:stretch}
+  :root:root:root .screen.screen.screen .sheets :is(#pk_,.pk).pkr :is(.kopts,#smRules)>.opt.opt.opt{display:flex;flex-flow:row nowrap;align-items:center;justify-content:flex-start;gap:14px!important;margin:0;min-height:0;padding:10px 28px!important;border:0!important;background:none!important;box-shadow:inset 0 -4px 0 rgba(0,0,0,.28)}
+  :root:root:root .screen.screen.screen .sheets :is(#pk_,.pk).pkr :is(.kopts,#smRules)>.opt.opt.opt:last-child{box-shadow:none}
+  :root:root:root .screen.screen.screen .sheets :is(#pk_,.pk).pkr :is(.kopts,#smRules)>.opt.opt.opt>b:first-child{flex:1 1 0!important;min-width:0!important;width:auto!important;font-size:var(--w1)!important;color:var(--gof);white-space:normal}
+  :root:root:root .screen.screen.screen .sheets :is(#pk_,.pk).pkr :is(.kopts,#smRules)>.opt.opt.opt>:is(.btn,.arenabtn):not(#kAssist):not(#kGas):not(#kTilt):not([data-mirror]):not(#itemsBtn){flex:0 0 auto;width:clamp(120px,15.5vw,290px);min-height:64px!important;padding-inline:8px}
+  :root:root .screen.screen .opt>b>.osay.osay{display:block;margin-top:4px;font:600 var(--w2)/1.3 var(--read);color:#d9dcf5;text-shadow:none;letter-spacing:0}
+}
+.opt>b>.osay{display:none}
+@media (min-width:641px) and (min-height:501px) and (orientation:portrait){
+  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .setgrp.setgrp.setgrp>:is(.toughrow,.lookrow,.mitem,.arow){max-height:120px}
+}
+@media (min-width:641px) and (min-height:501px){
+  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .setgrp.setgrp.setgrp:not([data-grp="sound"]).on{grid-auto-rows:minmax(min-content,clamp(64px,10.5svh,112px))!important}
+  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .setgrp.setgrp.setgrp:not([data-grp="sound"])>:is(.toughrow,.lookrow,.mitem,.arow){max-height:none}
+}
+@media (min-width:1600px) and (min-height:840px){#screen#screen#screen .scrc.sheets>:is(.pgnew,.pgpart).pk{box-sizing:border-box;padding-bottom:24px!important}}
+@media (min-width:641px) and (min-height:501px){
+  :root:root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings#menuSettings .setgrp.setgrp.setgrp>:is(.toughrow,.lookrow).pi::before{position:static!important;flex:none;margin:0!important}
+  :root:root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings#menuSettings .setgrp.setgrp.setgrp>:is(.toughrow,.lookrow).pi>.toughq{padding:0!important;margin:0!important}
+}
+@media (min-width:641px) and (min-height:501px) and (orientation:portrait){
+  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .setgrid.setgrid.setgrid{align-self:start;height:auto!important;min-height:0!important}
+  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .setgrp.setgrp.setgrp.on{flex:none}
+  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .setgrp.setgrp.setgrp[data-grp="sound"].on{grid-auto-rows:clamp(64px,8svh,96px)!important}
+}
+/* HOW TO PLAY: a little scene on every card, the words under it at one height (2026-12-29) */
+:is(#pk_,.screen) .howto.howto.howto.howto>li>.hscene{display:block;flex:none;image-rendering:pixelated;object-fit:cover;object-position:50% 50%;box-shadow:0 0 0 3px #1b1220}
+#screen#screen#screen .howto.howto.howto.howto>li.hs>.uipic{display:none!important}
+@media (min-width:641px) and (min-height:501px){
+  #screen#screen#screen .howto.howto.howto.howto>li.hs{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;padding:0 0 14px!important;overflow:hidden}
+  #screen#screen#screen .howto.howto.howto.howto>li.hs>.hscene{position:static;width:100%;height:0;flex:1 1 90px;min-height:90px;margin:0 0 14px;box-shadow:inset 0 0 0 0,0 4px 0 #1b1220}
+  #screen#screen#screen .howto.howto.howto.howto>li.hs>span{flex:0 0 auto;min-height:calc(var(--w1)*1.2 + var(--w2)*2.6 + 6px);padding:0 24px}
+  #screen#screen#screen .howto .hs #howAutoRun{position:absolute;top:10px;right:10px;margin:0}
+}
+@media (max-width:640px),(max-height:500px){
+  #screen#screen#screen .howto.howto.howto.howto>li.hs{align-items:center}
+  #screen#screen#screen .howto.howto.howto.howto>li.hs>.hscene{width:84px;height:57px;margin:0}
+  #screen#screen#screen .howto.howto.howto.howto>li.hs:has(#howAutoRun)>.hscene{object-position:4% 50%}
+}
+@media (max-height:500px){
+  #screen#screen#screen .howto.howto.howto.howto>li.hs{gap:9px;padding:5px 8px 6px!important}
+  #screen#screen#screen .howto.howto.howto.howto>li.hs>.hscene{width:68px;height:46px}
+}
+@media (max-height:500px) and (max-width:700px){#screen#screen#screen .howto.howto.howto.howto>li.hs>.hscene{width:56px;height:38px}#screen#screen#screen .howto.howto.howto.howto>li.hs{gap:7px}}
+@media (max-height:500px) and (max-width:600px){#screen#screen#screen .howto.howto.howto.howto>li.hs>.hscene{display:none}}
+@media (max-width:340px) and (orientation:portrait){#screen#screen#screen .howto.howto.howto.howto>li.hs>.hscene{width:56px;height:46px}#screen#screen#screen .howto #howAutoRun{padding-inline:8px;gap:6px}}
+/* the row of tabs never runs past its own dark bar */
+@media (max-width:499px) and (min-width:386px) and (orientation:portrait){#screen#screen#screen .howtabs .bktab.bktab.bktab.bktab{padding-inline:4.6px}}
+@media (max-height:499px) and (max-width:700px) and (orientation:landscape){#screen#screen#screen .howtabs.howtabs{max-width:none;width:max-content}#screen#screen#screen .howtabs .bktab.bktab.bktab.bktab{padding-inline:5px}}
+/* on big screens the pictures of a row are one height, and the words under them start on one line */
+@supports (grid-template-rows:subgrid){@media (min-width:641px) and (min-height:501px){
+  #screen#screen#screen .howto.howto.howto.howto:has(>.hs){grid-template-rows:repeat(2,minmax(80px,1fr) auto)!important;grid-auto-rows:auto!important}
+  #screen#screen#screen .howto.howto.howto.howto>li.hs{grid-row:span 2;display:grid;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr);row-gap:12px!important}
+  #screen#screen#screen .howto.howto.howto.howto>li.hs>.hscene{height:100%;min-height:0;margin:0}
+  #screen#screen#screen .howto.howto.howto.howto>li.hs>span{min-height:0;align-self:start}
+}
+@media (min-width:641px) and (min-height:501px) and (max-width:900px) and (orientation:portrait){#screen#screen#screen .howto.howto.howto.howto:has(>.hs){grid-template-rows:repeat(3,minmax(90px,1fr) auto)!important}#screen#screen#screen .howto.howto.howto.howto:has(>.hs:nth-child(4):last-child){grid-template-rows:repeat(2,minmax(90px,1fr) auto)!important}}
+@media (min-width:1000px) and (min-height:501px) and (orientation:landscape){#screen#screen#screen .howto.howto.howto.howto:has(>.hs:nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:17vw auto!important;flex:none}}}
+/* a locked thing says in full what opens it, on two lines where a card is narrow; the question "Buy?" without a dark edge on gold */
+:root:root .screen.screen.screen .shopgrid .shopcard.locked>small{white-space:normal;line-height:1.1}
+#screen#screen#screen .shopgrid .shopcard.ask :is(b,small){text-shadow:none!important}
+/* the widest screens: the button over the row ends where the row ends, the room stands in the middle */
+@media (min-width:1600px){#screen#screen#screen .lineup.lineup{max-width:none}#screen#screen#screen.roomscr .scrc.scrc{max-width:none}}
+@media (max-width:499px) and (orientation:portrait),(max-width:700px) and (max-height:499px){
+  #screen#screen#screen .shopgrid.shopgrid .shopcard.locked{min-width:0;overflow:hidden}
+  #screen#screen#screen .shopgrid.shopgrid .shopcard.locked.locked>small{white-space:normal!important;font-size:var(--w3)!important;line-height:1.05;max-width:100%;overflow-wrap:normal}
+}
+@supports (height:1lh){@media (max-width:640px) and (min-height:721px) and (orientation:portrait){:root:root .menu.menu #menuMove#menuMove textarea#moveCode{box-sizing:border-box;padding-block:8px;height:calc(5lh + 22px)!important;min-height:0}}}
+/* Back and the cross stand on one spot on every page of the pause menu: the list of worlds and levels starts where the other pages start */
+@media (min-height:501px){:root:root:root .menu.menu .menubox.menubox.menubox:has(>#menuJump:not([hidden])){margin-bottom:auto!important}}
 /* the two lines under the yellow button */
 .hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
 @media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
@@ -15131,7 +15192,7 @@ $('#petsBtnP').addEventListener('click', () => {
 $('#shopBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); const back = menuBackTo(); if (menuFrom === 'game') autoSave(); shopPetsNext = menuFrom === 'game' && petsHere(); backpackScreen(back); });
 $('#roomBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); const back = menuBackTo(); if (menuFrom === 'game') autoSave(); backpackFrom = back; roomScreen(back); });   /* (backpackFrom: the shop's own way back, and how a Christmas level's shop knows its words) */
 var howSet = false; let howInSet = false; $('#setHowBtn').addEventListener('click', () => { howInSet = true; $('#howBtn').click(); howInSet = false; });   /* help has a place in Settings too: that is where people look */
-$('#howBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); if (builder && !howInSet) { menuShow(false); BE.guide(); return; } howSet = howInSet; const back0 = menuBackTo(), back = !howInSet ? back0 : () => { back0(); (menuEl.hidden ? $('#navSet') : $('#settingsBtn')).click(); }; if (menuFrom === 'game') autoSave(); if (kart || smash) { Music.play('title'); gameHow('howBack', kart ? 'Family Kart' : 'Family Brawl', kart ? KART_HOW() : BRAWL_HOW, back); } else howToScreen(back); });   /* in a race the race's own help, in a fight the fight's */
+$('#howBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); if (builder && !howInSet) { menuShow(false); BE.guide(); return; } howSet = howInSet; const back0 = menuBackTo(), back = !howInSet ? back0 : () => { back0(); (menuEl.hidden ? $('#navSet') : $('#settingsBtn')).click(); }; if (menuFrom === 'game') autoSave(); if (kart || smash) { Music.play('title'); gameHow('howBack', kart ? 'Family Kart' : 'Family Brawl', kart ? KART_HOW() : BRAWL_HOW(), back); } else howToScreen(back, '', !!(L && L.levelId && isXmas(L.levelId)) || curScreen === 'xmas'); });   /* in a race the race's own help, in a fight the fight's */
 $('#introBtn').addEventListener('click', () => { AudioSys.init(); SFX.click(); const back = menuBackTo(); if (menuFrom === 'game') autoSave(); menuShow(false); cutIntro({ replay: true, back: back }); });
 /* World 11: the ending again (it shows once the ending has been seen) */
 for (const [id, fin] of [['#endingBtn', false], ['#finaleBtn', true]]) $(id).addEventListener('click', () => { AudioSys.init(); SFX.click(); const back = menuBackTo(); if (menuFrom === 'game') autoSave(); menuShow(false); if (!cutEnding({ replay: true, s2final: fin, back: back }) && back) back(); });   /* World 11's, and the finale after World 15 (2026-12-25: that one could be seen only once) */
@@ -47720,11 +47781,11 @@ function homeGames() {
     { id: 'mom', card: 'cardMom', gift: 'A birthday game from Shad', name: gameName(), word: 'Vs. Mom', line: !GUEST && (progress.levelsBeaten || {})['15-castle'] ? 'Worlds 16 to 18 · ' + spaceSub().replace(/ of 33.*/, ' of 33 levels') : titlePlaySub(),
       play: ['startBtn', begun ? 'Continue' : 'Play', go(() => { if (spaceOpen() && store.get('kinan-lastmap-v1', '') === 'space') spaceScreen(); else playEntry(); })], more: [...(spaceOpen() ? [['homeSpace', 'Worlds 16 to 18', 'globe', go(spaceScreen)]] : []), ...(begun && !GUEST ? [['homeLevels', 'Levels', 'jump', go(() => { jumpWorld = 0; menuShow(true, 'jump'); })]] : []), tough, ['homeHow', 'How to play', 'how', page('#howBtn')], ['homeIntro', 'Watch the opening', 'film', page('#introBtn')], ...(progress.endingSeen ? [['homeEnd', 'Watch the ending', 'film', page('#endingBtn')]] : []), ...(progress.s2FinalSeen ? [['homeFin', 'Watch the finale', 'film', page('#finaleBtn')]] : []), ...(hasGameToStartOver() ? [['newBtn', 'Start over', 'again', go(startOverScreen)]] : [])] },
     { id: 'xmas', card: 'xmasBtn', gift: 'A Christmas present from Shad', name: 'Christmas Special', word: 'Christmas', line: !xmasOpen() ? 'Still wrapped. No peeking!' : xmasDone() ? xmasDone() + ' of ' + xmasShown().length + ' levels solved' : '4 mysteries · 24 levels · 4 big climbs',
-      play: ['xmasGo', xmasDone() ? 'Continue' : 'Play', go(xmasScreen)], more: [...(xmasOpen() ? [['homeBook', 'Christmas book', 'book', go(() => menuShow(true, 'book'))]] : []), tough, ['xmHow', 'How to play', 'how', page('#howBtn')]] },
+      play: ['xmasGo', xmasDone() ? 'Continue' : 'Play', go(xmasScreen)], more: [...(xmasOpen() ? [['homeBook', 'Christmas book', 'book', go(() => menuShow(true, 'book'))]] : []), tough, ['xmHow', 'How to play', 'how', go(howXmas)]] },
     { id: 'kart', card: 'titleKart', name: 'Family Kart', word: 'Kart', line: "Race the family's real rides", right: cupShelf(),
       play: ['kRace', 'Race', go(kartPickScreen)], more: [['kOnline', 'Race online', 'globe', go(kartOnlineScreen)], ...(lapStory() ? [['kLap', 'The Last Lap', 'story', go(() => lapThen((M) => M.enter()))]] : []), ['kHow', 'How to play', 'how', go(() => gameHow('kHowBack', 'Family Kart', KART_HOW(), kartMenu))]] },
     { id: 'brawl', card: 'titleBrawl', name: 'Family Brawl', word: 'Brawl', line: 'Bonk the family off the stage' + (two ? ' · 1 or 2 players' : ''),
-      play: ['smCpu', 'Fight', go(() => smashPickScreen('cpu'))], more: [...(two ? [['smLocal', '2 players', 'glove', go(() => smashPickScreen('local'))]] : []), ['smOnline', 'Fight online', 'globe', go(smashOnlineScreen)], ['smPrac', 'Practice', 'spark', go(() => { picksLoad(); practiceStart(smashPicks.p1); })], ['smHow', 'How to play', 'how', go(() => gameHow('smHowBack', 'Family Brawl', BRAWL_HOW, smashMenu))]] },
+      play: ['smCpu', 'Fight', go(() => smashPickScreen('cpu'))], more: [...(two ? [['smLocal', '2 players', 'glove', go(() => smashPickScreen('local'))]] : []), ['smOnline', 'Fight online', 'globe', go(smashOnlineScreen)], ['smPrac', 'Practice', 'spark', go(() => { picksLoad(); practiceStart(smashPicks.p1); })], ['smHow', 'How to play', 'how', go(() => gameHow('smHowBack', 'Family Brawl', BRAWL_HOW(), smashMenu))]] },
     { id: 'build', card: 'titleBuild', name: 'World Builder', word: 'Builder', line: 'Make your own levels' + (made ? ' · ' + made + ' so far' : ''), play: ['buildGo', 'Build', go(builderMenu)], more: [] }
   ];
   if (nyeButton()) list.push(nyeOpen()
@@ -47915,49 +47976,119 @@ function scrHead(id, title, right, back) {
   return '<div class="scrhead"><button class="btn mback" id="' + id + '" type="button">◀ ' + (back || 'Back') + '</button><h1 class="title"><span class="t2">' + title + '</span></h1><div class="scrright">' + (right || '') + '</div></div>';
 }
 const gamePic = (c, fig) => '<img alt="" src="' + c.toDataURL() + '" style="--w:' + c.width + ';--h:' + c.height + '" class="' + (fig ? 'fig' : 'ride') + '">';   /* a figure: whole screen pixels to one of the game's (--z) */
-const howCard = ([pic, name, words, cls]) => '<li' + (cls ? ' class="' + cls + '"' : '') + '>' + (pic[0] === '<' ? pic : uiImg(pic)) + '<span><b>' + name + '</b> ' + words + '</span></li>';
+/* A LITTLE SCENE FOR EVERY MOVE (2026-12-29, blind review: "text in large boxes with tiny icons and no picture of a move"). Drawn from the game's own figures, 120 x 38 of its pixels;
+   what counts stands in the middle 60, because a phone shows only those. Each is made once */
+const HOW_W = 120, HOW_H = 38, HOW_G = 31, howPics = {};
+function howScene(key) {
+  if (howPics[key]) return howPics[key];
+  const F = HOW_SCENES[key]; if (!F) return '';
+  const c = document.createElement('canvas'); c.width = HOW_W; c.height = HOW_H; const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+  const R = (col, x, y, w, h) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+  const P = (img, cx, foot, flip, k) => { const o = outlined(img), kp = img.kp, w = o.width * (k || 1), h = o.height * (k || 1), y = Math.round(foot - h + (kp ? (POSE_B + 1) * (k || 1) : 1)); g.save(); g.translate(Math.round(cx), 0); if (flip) g.scale(-1, 1); g.drawImage(o, Math.round(-w / 2), y, Math.round(w), Math.round(h)); g.restore(); };
+  const I = (name, x, y, k) => { const A = UI_ART[name]; k = k || 1; for (const [, a, b, w, h] of A) { R('#1b1220', x + (a - 1) * k, y + b * k, (w + 2) * k, h * k); R('#1b1220', x + a * k, y + (b - 1) * k, w * k, (h + 2) * k); } for (const [col, a, b, w, h] of A) R(col, x + a * k, y + b * k, w * k, h * k); };
+  const dots = (col, pts) => pts.forEach(([x, y]) => R(col, x, y, 2, 2));
+  const burst = (x, y, col) => { for (const [a, b] of [[-6, 0], [5, 0], [0, -6], [0, 5], [-4, -4], [4, -4], [-4, 4], [4, 4]]) R(col || '#fff3b0', x + a, y + b, 2, 2); };
+  const land = (sky, sky2, top, soil) => { R(sky, 0, 0, HOW_W, HOW_H); R(sky2, 0, 14, HOW_W, HOW_H); for (const [x, y, w] of [[8, 5, 14], [12, 3, 7], [92, 7, 16], [97, 5, 7]]) R('rgba(255,255,255,.5)', x, y, w, 3); R(top, 0, HOW_G, HOW_W, 2); R(soil, 0, HOW_G + 2, HOW_W, 8); for (let x = 3; x < HOW_W; x += 11) R('rgba(0,0,0,.16)', x, HOW_G + 4, 4, 1); };
+  const K = kinanSprites(''), fig = (who, pose) => { const im = fighterImage({ who, vx: 0, vy: 0, anim: 0, onGround: true }); return pose ? poseImage(who, im, pose) : im; };
+  const sock = (x, foot, col, squash) => { const h = squash ? 5 : 13, y = foot - h; R('#1b1220', x - 1, y - 1, 14, h + 2); R(col, x + (squash ? 0 : 2), y, squash ? 12 : 7, h); if (!squash) R(col, x + 2, y + 9, 10, 4); R('#fff', x + 3, y + (squash ? 1 : 4), 2, 2); R('#fff', x + 7, y + (squash ? 1 : 4), 2, 2); R('#1b1220', x + 4, y + (squash ? 2 : 5), 1, 1); R('#1b1220', x + 8, y + (squash ? 2 : 5), 1, 1); };
+  F({ g, R, P, I, K, fig, dots, burst, land, sock, home: () => land('#5aa9e6', '#8fd0f2', '#6cc644', '#8a5a34'), snow: () => { land('#26356e', '#3c5296', '#f4f8ff', '#9fb4d8'); for (let i = 0; i < 26; i++) R('#dfe9ff', (i * 37) % 120, (i * 17) % 29, 1, 1); },
+    stage: () => { R('#8a2b5e', 0, 0, HOW_W, HOW_H); R('#a83a70', 0, 0, HOW_W, 13); for (let x = 0; x < HOW_W; x += 20) R('rgba(255,255,255,.06)', x, 0, 10, HOW_H); R('#f6c445', 14, HOW_G, 92, 2); R('#c2643a', 14, HOW_G + 2, 92, 8); },
+    road: () => { R('#5aa9e6', 0, 0, HOW_W, 10); R('#6cc644', 0, 10, HOW_W, HOW_H); R('#5b6275', 0, 17, HOW_W, HOW_H); for (let x = 0; x < HOW_W; x += 8) R(x % 16 ? '#e8364b' : '#ffffff', x, 15, 8, 3); for (let x = 4; x < HOW_W; x += 20) R('#d8dce8', x, 29, 10, 2); }, ride: (who, cx, foot) => P(kartCard(who), cx, foot, false, 30 / kartCard(who).height) });
+  return (howPics[key] = c.toDataURL());
+}
+const HOW_SCENES = {
+  run: (q) => { q.home(); q.P(q.K.kWalk, 36, HOW_G); for (const [x, y, w] of [[14, 16, 12], [9, 21, 16], [16, 26, 10]]) q.R('#ffffff', x, y, w, 1); },
+  jump: (q) => { q.home(); q.R('#3a2a4a', 48, HOW_G, 24, 8); q.P(q.K.kJump, 60, 24); q.dots('#ffffff', [[38, 25], [42, 17], [47, 10], [72, 10], [77, 17], [81, 25]]); },
+  stomp: (q) => { q.home(); q.sock(54, HOW_G, '#c9c2d8', true); q.P(q.K.kFall, 60, 25); q.burst(44, 24); q.burst(76, 24); q.sock(92, HOW_G, '#e8a0c0'); },
+  kick: (q) => { q.home(); for (const [x, y] of [[74, 19], [74, 25]]) { q.R('#1b1220', x - 1, y - 1, 15, 8); q.R('#c98a5a', x, y, 13, 6); q.R('#8a5a34', x, y + 2, 13, 1); } q.P(q.K.kick_extend, 56, HOW_G); q.burst(75, 21, '#ffffff'); },
+  gift: (q) => { q.home(); q.I('gift', 52, 0); q.P(q.K.kJump, 60, 33); q.I('heart', 71, 1); q.I('candle', 34, 1); },
+  flag: (q) => { q.home(); q.P(SP.flag, 74, HOW_G); q.P(q.K.kStand, 52, HOW_G); },
+  hit: (q) => { q.stage(); q.P(q.fig('kinan', 'jab3_b'), 50, HOW_G); q.P(q.fig('shad', 'hurt'), 77, HOW_G, true); q.burst(66, 20); },
+  special: (q) => { q.stage(); q.P(q.fig('kinan', 'popper'), 48, HOW_G); q.dots('#f6c445', [[66, 18], [73, 14], [80, 20]]); q.dots('#6fc8ff', [[69, 22], [77, 17], [86, 15]]); q.dots('#ff6fae', [[71, 11], [82, 25], [90, 21]]); },
+  super: (q) => { q.stage(); for (let i = 0; i < 12; i++) { q.g.save(); q.g.translate(60, 20); q.g.rotate(i * Math.PI / 6); q.R(i % 2 ? '#f6c445' : '#ff8ac0', -2, -46, 5, 34); q.g.restore(); } q.P(q.fig('kinan', 'super'), 60, HOW_G); },
+  shield: (q) => { q.stage(); q.g.fillStyle = 'rgba(111,200,255,.55)'; q.g.beginPath(); q.g.arc(52, 21, 14, 0, 6.3); q.g.fill(); q.P(q.fig('mom', 'guard'), 52, HOW_G); q.P(q.fig('dad', 'jab_b'), 78, HOW_G, true); },
+  edge: (q) => { q.R('#8a2b5e', 0, 0, HOW_W, HOW_H); q.R('#a83a70', 0, 0, HOW_W, 13); q.R('#f6c445', 0, 14, 54, 2); q.R('#c2643a', 0, 16, 54, 6); q.P(q.fig('chenoa', 'hang'), 61, 37, true); },
+  items: (q) => { q.stage(); q.P(q.fig('kinan', 'cheer_a'), 60, HOW_G); q.I('gift', 33, 14); q.I('heart', 72, 1); q.I('star', 72, 15); q.I('candle', 34, 0); },
+  drive: (q) => { q.road(); for (const [x, y, w] of [[20, 22, 14], [16, 27, 18], [22, 32, 10]]) q.R('#ffffff', x, y, w, 1); q.ride('kinan', 60, 36); },
+  hop: (q) => { q.road(); q.R('rgba(0,0,0,.35)', 46, 33, 28, 3); q.ride('shad', 60, 30); q.dots('#6fc8ff', [[38, 31], [34, 28], [41, 34]]); q.dots('#f6c445', [[36, 34], [31, 32], [42, 29]]); },
+  boost: (q) => { q.road(); q.R('#f6c445', 24, 26, 20, 6); q.R('#e8364b', 18, 28, 16, 3); q.R('#fff3b0', 34, 27, 10, 3); q.ride('chenoa', 60, 36); },
+  box: (q) => { q.road(); q.ride('mom', 44, 36); q.I('gift', 68, 17); q.I('gift', 92, 17); },
+  back: (q) => { q.road(); q.R('#6cc644', 0, 24, HOW_W, 14); q.R('#4f9a34', 0, 24, HOW_W, 1); q.ride('dad', 54, 36); q.I('road', 76, 16); },
+  meter: (q) => { q.road(); q.ride('kinan', 46, 36); for (const x of [62, 72, 82]) q.I('candle', x, 14); },
+  mystery: (q) => { q.snow(); q.P(q.K.kStand, 46, HOW_G); q.dots('#6d86c4', [[58, 32], [64, 33], [70, 32], [76, 33], [82, 32]]); q.I('map', 68, 8); },
+  puzzle: (q) => { q.snow(); q.P(q.K.kWalk, 46, HOW_G); for (const [x, y] of [[62, 19], [74, 19], [68, 7]]) q.I('gift', x, y - 2, 0.8); },
+  climb: (q) => { q.snow(); for (const [y, w] of [[3, 10], [10, 20], [17, 32], [24, 44]]) q.R('#2f7d4a', 66 - w / 2, y, w, 7); q.R('#7a4a2a', 63, HOW_G - 1, 6, 3); q.I('star', 58, -3); q.P(q.K.kJump, 40, 27); },
+  cane: (q) => { q.snow(); q.P(q.K.kJump, 50, 28); q.P(goldCaneImg(), 72, 24, false, 1.3); q.burst(72, 16); },
+  joke: (q) => { q.snow(); q.P(SP.dStand, 70, HOW_G); q.P(q.K.kStand, 50, HOW_G); q.R('#ffffff', 80, 4, 20, 10); q.R('#ffffff', 80, 13, 4, 4); q.R('#1b1220', 84, 8, 2, 2); q.R('#1b1220', 89, 8, 2, 2); q.R('#1b1220', 94, 8, 2, 2); },
+  power: (q) => { q.snow(); q.P(q.K.kJump, 58, 26); q.I('hat', 76, 2); q.I('shoe', 80, 17); q.I('clock', 28, 6); },
+  candles: (q) => { q.home(); for (const x of [32, 42, 52]) q.I('candle', x, 13); q.I('heart', 70, 8); },
+  secret: (q) => { q.home(); q.P(SP.goldCandle[0], 60, 28, false, 1.4); q.burst(60, 14, '#ffffff'); q.dots('#fff3b0', [[42, 20], [78, 20], [44, 8], [76, 8]]); },
+  pets: (q) => { q.home(); [['cat1', 42], ['dog1', 60], ['cat2', 78]].forEach(([k, x]) => q.P(PET_SPRITES[k] || SP.cat, x, HOW_G)); },
+  boss: (q) => { q.home(); q.P(SP.mStand, 60, HOW_G); q.R('#1b1220', 54, 1, 13, 6); q.R('#1b1220', 57, 6, 7, 4); q.R('#f6c445', 55, 2, 11, 3); q.R('#f6c445', 58, 5, 5, 3); q.P(q.K.kJump, 43, 22); },
+  map: (q) => { q.R('#4a9ad8', 0, 0, HOW_W, HOW_H); q.R('#6cc644', 14, 6, 92, 28); q.R('#8ad85c', 14, 6, 92, 2); q.dots('#f0dfb0', [[47, 25], [51, 23], [65, 18], [70, 20]]); for (const [x, y, c] of [[36, 24, '#7be3a3'], [54, 15, '#f6c445'], [74, 19, '#e8364b']]) { q.R('#1b1220', x, y, 9, 9); q.R(c, x + 1, y + 1, 7, 7); } q.P(q.K.kStand, 58, 16, false, 0.8); },
+  hardhat: (q) => { q.home(); q.P(SP.sStand, 72, HOW_G); q.P(q.K.kStand, 48, HOW_G); q.I('hat', 52, -1); },
+  kinan: (q) => { q.home(); q.P(q.K.kStand, 60, HOW_G); q.I('candle', 76, 13); }, mom: (q) => { q.home(); q.P(SP.mStand, 60, HOW_G); }, chenoa: (q) => { q.home(); q.P(SP.cStand, 60, HOW_G); },
+  dad: (q) => { q.home(); q.P(SP.dStand, 60, HOW_G); }, shad: (q) => { q.home(); q.P(SP.sStand, 60, HOW_G); q.I('hammer', 76, 14); }, foes: (q) => { q.home(); q.sock(36, HOW_G, '#c9c2d8'); q.sock(56, HOW_G, '#e8a0c0'); q.sock(76, HOW_G, '#f6c445'); },
+  build: (q) => { q.home(); for (const [x, y] of [[40, 23], [54, 23], [68, 23], [54, 14]]) { q.R('#1b1220', x, y, 13, 9); q.R('#d8743a', x + 1, y + 1, 11, 7); q.R('#f09a5a', x + 1, y + 1, 11, 1); } q.I('hammer', 74, 2); q.P(q.K.kStand, 32, HOW_G); },
+  unlock: (q) => { q.home(); q.I('gift', 34, 14); q.I('kart', 52, 12); q.I('glove', 71, 12); },
+  phone: (q) => { q.R('#241b4a', 0, 0, HOW_W, HOW_H); q.R('#1b1220', 24, 3, 72, 32); q.R('#5aa9e6', 28, 5, 64, 28); q.R('#6cc644', 28, 27, 64, 6); q.P(q.K.kStand, 60, 27, false, 0.8); for (const x of [30, 39]) q.R('rgba(255,255,255,.7)', x, 23, 7, 7); q.R('#f6c445', 82, 23, 7, 7); q.R('#e8364b', 74, 23, 7, 7); },
+  keys: (q) => { q.R('#241b4a', 0, 0, HOW_W, HOW_H); const k = (x, y, w, c) => { q.R('#1b1220', x, y, w, 11); q.R(c || '#fff3d6', x + 1, y + 1, w - 2, 8); q.R('rgba(0,0,0,.25)', x + 1, y + 7, w - 2, 2); }; k(34, 20, 11); k(46, 20, 11); k(58, 20, 28, '#f6c445'); k(46, 8, 11); k(64, 8, 11, '#ff8a9a'); },
+  peek: (q) => { q.home(); q.P(q.K.kStand, 44, HOW_G); q.I('gift', 62, 8, 1.4); q.burst(74, 4, '#ff6fae'); },
+  glitch: (q) => { q.home(); q.P(SP.glitchyWalk, 66, HOW_G, false, Math.min(1, 28 / SP.glitchyWalk.height)); q.dots('#6fc8ff', [[50, 12], [54, 22], [80, 10], [84, 20]]); q.dots('#ff6fae', [[48, 18], [82, 26], [76, 4]]); },
+  open: (q) => { q.snow(); q.P(q.K.kStand, 46, HOW_G); q.I('gift', 60, 12, 1.2); q.P(SP.dog, 88, HOW_G); }
+};
+const howCard = ([pic, name, words, cls, scene]) => '<li' + (cls || scene ? ' class="' + (cls || '') + (scene ? ' hs' : '') + '"' : '') + '>' + (scene ? '<img class="hscene" alt="" src="' + howScene(scene) + '">' : pic[0] === '<' ? pic : uiImg(pic)) + '<span><b>' + name + '</b> ' + words + '</span></li>';
 const howList = (cards) => '<ul class="howto">' + cards.map(howCard).join('') + '</ul>';
 function gameHow(back, name, cards, go) {
   showScreen(scrHead(back, name + ' <small>How to play</small>') + howList(cards));
   el.screen.querySelector('.scrc').classList.add('fillscr');
   $('#' + back).addEventListener('click', () => { SFX.click(); go(); });
 }
+/* the Christmas special has a page of its own in front (2026-12-29, blind review: "word for word the same as Vs. Mom") */
+const HOW_XTABS = [['xmas', 'Christmas'], ['moves', 'Moves'], ['family', 'Family'], ['games', 'Games']], howXmas = () => howToScreen(titleScreen, 'xmas', true);
 const HOW_TABS = [['moves', 'Moves'], ['treasure', 'Treasure'], ['family', 'Family'], ['games', 'Games'], ['story', 'Story']];
-function howToScreen(back, tab) {   /* back: where Back goes (the title by default, or the world map). 2026-12-23: five short pages, it was one wall of text (ten screens on a phone) */
-  Music.play('title'); tab = tab || 'moves';
+function howToScreen(back, tab, xmas) {   /* back: where Back goes (the title by default, or the world map). 2026-12-23: five short pages, it was one wall of text (ten screens on a phone) */
+  Music.play('title'); tab = tab || (xmas ? 'xmas' : 'moves'); const TABS = xmas ? HOW_XTABS : HOW_TABS;
   const own = (c) => '<img class="uipic" alt="" width="36" src="' + c.toDataURL() + '">', t = touchFirst(), P1 = {
     moves: () => howList([
-      ['shoe', 'Hold ' + (t ? '▶' : '→') + ' to run.', 'Kinan speeds up by himself. Big gaps need a run-up. ' + (t ? '' : '<span class="keysonly">Hold SHIFT or X to walk.</span> ') + '<button class="mitem mtoggle autorun" id="howAutoRun" type="button">Auto-run: ON</button>'],
-      ['spring', 'Tap to jump.', 'Hold it for a big jump.'],
-      ['star', 'Jump on monsters.', 'Bonk another one before you land: combo!'],
-      ['belt', 'KICK' + (t ? '' : ' (X)'), 'Breaks wooden boards, makes small monsters dizzy. Never kick a boss.'],
-      ['gift', 'Gift blocks', 'Hit them from below: candles, powers and hearts.'],
-      ['flag', 'No game over, ever.', 'You go on from the last checkpoint flag. Stuck? Glitchy helps.']]),
+      ['shoe', 'Hold ' + (t ? '▶' : '→') + ' to run.', 'Kinan speeds up by himself. ' + (t ? 'Big gaps need a run-up. ' : '<span class="keysonly">Hold SHIFT or X to walk.</span> ') + '<button class="mitem mtoggle autorun" id="howAutoRun" type="button">Auto-run: ON</button>', '', 'run'],
+      ['spring', t ? 'Tap to jump.' : 'SPACE to jump.', 'Hold it for a big jump.', '', 'jump'],
+      ['star', 'Bonk monsters.', 'Jump on them. One more before you land: combo!', '', 'stomp'],
+      ['belt', 'KICK' + (t ? '' : ' (X)'), 'Breaks boards, makes monsters dizzy. Never kick a boss.', '', 'kick'],
+      ['gift', 'Gift blocks', 'Hit them from below: candles, powers and hearts.', '', 'gift'],
+      ['flag', 'No game over!', 'You go on from the last checkpoint flag. Stuck? Glitchy helps.', '', 'flag']]),
+    xmas: () => howList([
+      ['map', '4 mysteries', 'Kinan is the detective. Every level gives you the next clue.', '', 'mystery'],
+      ['puzzle', 'Puzzle rooms', 'Solve one without the arrow, and its gold piece is yours.', '', 'puzzle'],
+      ['star', '4 big climbs', 'One more level after each mystery, all the way up.', '', 'climb'],
+      ['candy', 'Golden canes', 'One golden candy cane is hidden in every level.', '', 'cane'],
+      ['d', "Dad's jokes", 'Stand still beside Dad and wait. The Christmas book keeps them.', '', 'joke'],
+      ['gift', 'Your present', 'Solve a mystery, and there is a present from Shad to open.', '', 'open']]),
     treasure: () => howList([
-      ['candle', '25 candles', 'That is an extra heart. The Shop takes candles, too.'],
-      ['spark', 'Secrets', '3 of them and a golden candle in every numbered level. Look for a glint.'],
-      [own(PET_SPRITES.cat1), '4 cats and 2 dogs', 'In glowing crates in Worlds 1 to 5. Their powers work all by themselves.'],
-      ['crown', 'A castle boss', 'At the end of every world, smarter every time. Jump at the gold ▼.'],
-      ['map', 'The world map', 'Walk to a stop and press Play. It saves itself after every level.'],
-      ['hat', 'A hard hat', 'Shad drops in and leaves you one. It blocks a hit.']]),
+      ['candle', '25 candles', 'That is an extra heart. The Shop takes candles, too.', '', 'candles'],
+      ['spark', 'Secrets', '3 of them and a golden candle in every numbered level.', '', 'secret'],
+      [own(PET_SPRITES.cat1), '4 cats and 2 dogs', 'In glowing crates, Worlds 1 to 5. They work all by themselves.', '', 'pets'],
+      ['crown', 'A castle boss', 'Ends every world, smarter every time. Jump at the gold ▼.', '', 'boss'],
+      ['map', 'The world map', 'Walk to a stop and press Play. It saves itself after every level.', '', 'map'],
+      ['hat', 'A hard hat', 'Shad drops in and leaves you one. It blocks a hit.', '', 'hardhat']]),
     family: () => howList([['k', 'Kinan', 'The birthday boy. Very good at jumping on things.'], ['m', 'Mom', 'The first boss. Sees EVERYTHING. Bakes, too.'], ['c', 'Chenoa', "Big sister, 6'3&quot;. Runs a restaurant."],
-      ['d', 'Dad', 'Works in the oilfield. Brings burgers, never runs out of jokes.'], ['s', 'Shad', 'Big brother, carpenter apprentice. He made this game.']].map(([k, n, w]) => [own(SP[k + 'Stand']), n, w]).concat([[own(PET_SPRITES.dog1), 'The troublemakers', 'Plotting socks, a rude robot vacuum and an army of broccoli.']])),
+      ['d', 'Dad', 'Works in the oilfield. Brings burgers, never runs out of jokes.'], ['s', 'Shad', 'Big brother, carpenter apprentice. He made this game.']].map(([k, n, w]) => [own(SP[k + 'Stand']), n, w, '', { k: 'kinan', m: 'mom', c: 'chenoa', d: 'dad', s: 'shad' }[k]]).concat([[own(PET_SPRITES.dog1), 'The troublemakers', 'Plotting socks, a rude robot vacuum and an army of broccoli.', '', 'foes']])),
     games: () => howList([
-      ['kart', 'Family Kart', 'Race the family. Drift for a boost, open gift boxes for items.'],
-      ['glove', 'Family Brawl', 'Knock everybody else off the stage.'],
-      ['brick', 'World Builder', 'Make your own levels and play them. It keeps 50.'],
-      ['gift', 'More to open', 'Beat levels: they open new stages and tracks.'],
-      ['menu', 'Phone or tablet', 'Hold it sideways. The buttons are in the corners.'],
-      ['how', 'Keyboard', '← → move, SPACE jumps, X kicks, Esc opens the menu. A gamepad works too.']]),
+      ['kart', 'Family Kart', 'Race the family. Drift for a boost, open gift boxes for items.', '', 'drive'],
+      ['glove', 'Family Brawl', 'Knock everybody else off the stage.', '', 'hit'],
+      ['brick', 'World Builder', 'Make your own levels and play them. It keeps 50.', '', 'build'],
+      ['gift', 'More to open', 'Beat levels: they open new stages and tracks.', '', 'unlock'],
+      ['menu', 'Phone or tablet', 'Hold it sideways. The buttons are in the corners.', '', 'phone'],
+      ['how', 'Keyboard', '← → move, SPACE jumps, X kicks, Esc opens the menu. A gamepad works too.', '', 'keys']]),
     story: () => howList([
-      ['gift', 'Kinan is 11!', "It is his birthday in Saskatoon. Big bro Shad left a present: &quot;Don't open this until I get there!&quot;"],
-      ['spark', 'Glitchy', 'Kinan peeks. A scared little glitch gets out, and everything he touches goes wild.'],
-      ['map', 'The chase', 'Follow him across Canada, world by world, with your family and your pets.'],
-      ['crown', 'First stop: home', 'Mom is the boss there, and she sees EVERYTHING.']]) };
-  showScreen(scrHead('backBtn', 'How to play <small>The story and the moves</small>') +
-    '<div class="bktabs howtabs" role="tablist" aria-label="How to play">' + HOW_TABS.map(([k, n]) => '<button class="mitem bktab' + (k === tab ? ' on' : '') + '" type="button" role="tab" aria-selected="' + (k === tab) + '" data-how="' + k + '"><b>' + n + '</b></button>').join('') + '</div>' + P1[tab]());
+      ['gift', 'Kinan is 11!', "It is his birthday in Saskatoon. Big bro Shad left a present: &quot;Don't open this until I get there!&quot;", '', 'peek'],
+      ['spark', 'Glitchy', 'Kinan peeks. A scared little glitch gets out, and everything he touches goes wild.', '', 'glitch'],
+      ['map', 'The chase', 'Follow him across Canada, world by world, with your family and your pets.', '', 'map'],
+      ['crown', 'Stop 1: home', 'Mom is the boss there, and she sees EVERYTHING.', '', 'boss']]) };
+  showScreen(scrHead('backBtn', 'How to play <small>' + (xmas ? 'Christmas special' : 'The story and the moves') + '</small>') +
+    '<div class="bktabs howtabs" role="tablist" aria-label="How to play">' + TABS.map(([k, n]) => '<button class="mitem bktab' + (k === tab ? ' on' : '') + '" type="button" role="tab" aria-selected="' + (k === tab) + '" data-how="' + k + '"><b>' + n + '</b></button>').join('') + '</div>' + P1[tab]());
   $('#backBtn').addEventListener('click', () => { SFX.click(); (back || titleScreen)(); });
-  $$('.howtabs [data-how]').forEach((b) => b.addEventListener('click', () => { SFX.click(); howToScreen(back, b.dataset.how); if (keyboardSeen) { const f = $('.howtabs .on'); if (f) f.focus({ preventScroll: true }); } }));
+  $$('.howtabs [data-how]').forEach((b) => b.addEventListener('click', () => { SFX.click(); howToScreen(back, b.dataset.how, xmas); if (keyboardSeen) { const f = $('.howtabs .on'); if (f) f.focus({ preventScroll: true }); } }));
   const ar = $('#howAutoRun'); if (ar) { ar.addEventListener('click', toggleAutoRun); applyAutoRun(); }   /* V2 */
 }
 function fmtTime(frames) {
@@ -50152,7 +50283,7 @@ const DROP_INFO = {
 };
 function itemsRowHTML() {
   const on = progress.smashItems !== false;
-  return '<p class="tiny opt"><b>Birthday items</b> <button class="btn small' + (on ? ' go' : ' ghost') + '" type="button" id="itemsBtn" aria-pressed="' + on + '">' + (on ? 'ON' : 'OFF') + '</button></p>';
+  return '<p class="tiny opt"><b>Birthday items<small class="osay">They drop from above: grab them first</small></b> <button class="btn small' + (on ? ' go' : ' ghost') + '" type="button" id="itemsBtn" aria-pressed="' + on + '">' + (on ? 'ON' : 'OFF') + '</button></p>';
 }
 function bindItemsRow(root) {
   const b = $('#itemsBtn', root);
@@ -50167,7 +50298,7 @@ function bindItemsRow(root) {
 }
 function speedRowHTML() {
   const cur = SMASH_SPEEDS[progress.smashSpeed] ? progress.smashSpeed : 'normal';
-  return '<p class="tiny opt"><b>Speed</b> ' + [['relaxed', 'Relaxed'], ['normal', 'Normal'], ['fast', 'Fast']].map((s) => '<button class="btn small' + (cur === s[0] ? ' go' : ' ghost') + '" type="button" data-speed="' + s[0] + '">' + s[1] + '</button>').join(' ') + '</p>';
+  return '<p class="tiny opt"><b>Speed<small class="osay">How fast everybody moves</small></b> ' + [['relaxed', 'Relaxed'], ['normal', 'Normal'], ['fast', 'Fast']].map((s) => '<button class="btn small' + (cur === s[0] ? ' go' : ' ghost') + '" type="button" data-speed="' + s[0] + '">' + s[1] + '</button>').join(' ') + '</p>';
 }
 function bindSpeedRow(root) {
   $$('[data-speed]', root).forEach((b) => b.addEventListener('click', () => {
@@ -51384,13 +51515,13 @@ function smashSkip() {
   }
   if (S.winner >= 0) SFX.win(); smashResults();
 }
-const BRAWL_HOW = [   /* [picture, name, what it does]: one short line each (2026-12-29: they were paragraphs, and a phone needed four pages for them) */
-  ['glove', 'Attack', 'Tap for quick hits, hold for a big one. ▲ and ▼ aim it.'],
-  ['spark', 'Special', 'Three moves: alone, with ▼, with ▲ (it lifts you back up).'],
-  ['star', 'Super', 'Hits fill the meter. When it shines, use your Special.'],
-  ['shield', 'Shield', 'Hold it to block. With ◀ or ▶ you roll away.'],
-  ['shoe', 'On the edge', 'You grab it by yourself, once each fall. ▼ twice on a shelf: you drop.'],
-  ['gift', 'Birthday items', '🍰 speed, 🎉 shots, ❤ heart, ⛑️ helmet, 🎈 floating, ⭐ Super, 🍭 harder hits.']];
+const BRAWL_HOW = () => { const k = (a) => (touchFirst() ? '' : ' <span class="keysonly">(' + a + ')</span>'); return [   /* [picture, name, what it does]: one short line each (2026-12-29: they were paragraphs, and a phone needed four pages for them) */
+  ['glove', 'Attack' + k('Z'), 'Tap for quick hits, hold for a big one. ▲ and ▼ aim it.', '', 'hit'],
+  ['spark', 'Special' + k('X'), 'Three moves: alone, with ▼, with ▲ (it lifts you back up).', '', 'special'],
+  ['star', 'Super', 'Hits fill the meter. When it shines, use your Special.', '', 'super'],
+  ['shield', 'Shield' + k('C'), 'Hold it to block. With ◀ or ▶ you roll away.', '', 'shield'],
+  ['shoe', 'On the edge', 'You grab it by yourself, once each fall. ▼ twice on a shelf: you drop.', '', 'edge'],
+  ['gift', 'Birthday items', '🍰 speed, 🎉 shots, ❤ heart, ⛑️ helmet, 🎈 floating, ⭐ Super, 🍭 harder hits.', '', 'items']]; };
 const twoCan = () => keyboardLikely() || padList().length > 1;   /* two people on this device: a keyboard, or a gamepad for each */
 function smashMenu() {
   partyFrom = ''; paperWarm();
@@ -51435,11 +51566,12 @@ function linePlayers(two) {
   return peopleOf(two).map((w, i) => one(w, i && q.teams === 1 ? 2 : 1)).concat(q.rivals.map((w, i) => one(w, mateOf(q, i, two) ? 1 : 2, 1)).sort((a, b) => a.team - b.team));
 }
 function arenaRowHTML(sel, own) {
+  const inTurn = (e) => (e[2] ? e[0] / 1000 - 1 : arenaNeed(e[0]));   /* the locked ones in the order they open */
   const all = ARENAS.every((a, i) => arenaUnlocked(i));
   return '<div class="pgnew' + (own ? ' pk' : '') + '" data-title="Pick a stage" data-tab="Stage"><p class="tiny opt phead' + (all && own ? ' bare' : '') + '"><b>Stage</b> <span>' + (all ? '🌊 = a sinking stage' : 'Beat levels in Kinan vs. Mom to open more' + (own ? '' : '<i class="psink"> · 🌊 = a sinking stage</i>')) + '</span></p>' + partyRowHTML('a', sel, ARENAS.map((a, i) => {
     const open = arenaUnlocked(i);
-    return [i, (a.sink && !own ? '🌊 ' : '') + a.name, open, { cls: a.sink ? ' sinkbtn' : '', title: a.about, tag: open ? (a.sink && own ? '<small class="ptag">🌊 It sinks</small>' : '') : '<small class="plock">🔒 ' + arenaNeed(i) + ' levels</small>' }];   /* (2026-12-25: its name too, so he knows what he plays for) */
-  }), own) + '</div>';
+    return [i, (a.sink && !own ? '🌊 ' : '') + a.name, open, { cls: a.sink ? ' sinkbtn' : '', title: a.about, tag: open ? (a.sink && own ? '<small class="ptag">🌊 It sinks</small>' : '') : '<small class="plock">🔒 Beat ' + arenaNeed(i) + ' levels</small>' }];   /* (2026-12-25: its name too, so he knows what he plays for) */
+  }).sort((a, b) => inTurn(a) - inTurn(b)), own) + '</div>';
 }
 function bindArenaRow(root, onPick) {
   paintPicks(root); lockedSay(root, (id) => 'opens after ' + arenaNeed(+id) + ' levels of Kinan vs. Mom.');
@@ -51451,10 +51583,10 @@ function bindArenaRow(root, onPick) {
 }
 /* how smart the computer players are, and teams (shared by the computer screen and the host's room) */
 function levelRowHTML(cur) {
-  return '<p class="tiny opt"><b>How tough?</b> ' + ['easy', 'medium', 'hard'].map((l) => '<button class="btn small' + (cur === l ? ' go' : ' ghost') + '" type="button" data-level="' + l + '">' + l.charAt(0).toUpperCase() + l.slice(1) + '</button>').join(' ') + '</p>';
+  return '<p class="tiny opt"><b>How tough?<small class="osay">How well the family fights</small></b> ' + ['easy', 'medium', 'hard'].map((l) => '<button class="btn small' + (cur === l ? ' go' : ' ghost') + '" type="button" data-level="' + l + '">' + l.charAt(0).toUpperCase() + l.slice(1) + '</button>').join(' ') + '</p>';
 }
 function teamsRowHTML(on, two) {   /* two: two people on this device can also fight together (2) */
-  return '<p class="tiny opt"><b>Teams</b> ' + [[0, 'No teams']].concat(two ? [[2, 'Together']] : [], [[1, 'Red vs Blue']]).map((q) => '<button class="btn small' + (Number(on) === q[0] ? ' go' : ' ghost') + '" type="button" data-teams="' + q[0] + '">' + q[1] + '</button>').join(' ') + '</p>';
+  return '<p class="tiny opt"><b>Teams<small class="osay">Everybody alone, or two sides</small></b> ' + [[0, 'No teams']].concat(two ? [[2, 'Together']] : [], [[1, 'Red vs Blue']]).map((q) => '<button class="btn small' + (Number(on) === q[0] ? ' go' : ' ghost') + '" type="button" data-teams="' + q[0] + '">' + q[1] + '</button>').join(' ') + '</p>';
 }
 function bindLevelTeams(root, onLevel, onTeams) {
   $$('[data-level]', root).forEach((b) => b.addEventListener('click', () => { SFX.click(); onLevel(b.dataset.level); $$('[data-level]', root).forEach((o) => { o.classList.toggle('go', o === b); o.classList.toggle('ghost', o !== b); }); }));
@@ -53851,16 +53983,16 @@ function bindTrackRow(root, onPick) {
 }
 const KART_HOW = () => (touchFirst() ? KART_HOW_TOUCH : KART_HOW_KEYS.concat(KART_HOW_TOUCH.slice(3)));
 const KART_HOW_KEYS = [
-  ['wheel', 'Drive', 'With the arrow keys: ↑ goes, ↓ slows down and backs up. W A S D works too.'],
-  ['shoe', 'Hop and drift', 'SPACE (or Z) hops. Hold it in a corner, let go when it sparks: boost!'],
-  ['star', 'Go faster', '↑ on the last candle, SPACE over a ramp, or stay close behind somebody. X uses your item, C your special.']];
+  ['wheel', 'Drive', 'With the arrow keys: ↑ goes, ↓ slows down and backs up. W A S D works too.', '', 'drive'],
+  ['shoe', 'Hop and drift', 'SPACE (or Z) hops. Hold it in a corner, let go when it sparks: boost!', '', 'hop'],
+  ['star', 'Go faster', '↑ on the last candle, SPACE over a ramp, or stay close behind somebody. X uses your item, C your special.', '', 'boost']];
 const KART_HOW_TOUCH = [
-  ['wheel', 'Drive', 'Steer with ◀ ▶. BRAKE backs up, too. Want a GAS button? See Rules.'],
-  ['shoe', 'Hop and drift', 'HOP in a corner and hold it. Let go when it sparks: boost!'],
-  ['star', 'Go faster', 'HOP on the last candle, HOP over a ramp, or stay close behind somebody.'],
-  ['gift', 'Items', '🍰 speed, 🍌 trap, 🎈 throw, 🕯️ candles. With a ⭐ nothing stops you.'],
-  ['road', 'Stuck?', 'Open the menu and tap Back on track, or press R.'],
-  ['candle', 'Your special', 'Candles fill it. Everybody has a different one: look under the rides.']];
+  ['wheel', 'Drive', 'Steer with ◀ ▶. BRAKE backs up, too. Want a GAS button? See Rules.', '', 'drive'],
+  ['shoe', 'Hop and drift', 'HOP in a corner and hold it. Let go when it sparks: boost!', '', 'hop'],
+  ['star', 'Go faster', 'HOP on the last candle, HOP over a ramp, or stay close behind somebody.', '', 'boost'],
+  ['gift', 'Items', '🍰 speed, 🍌 trap, 🎈 throw, 🕯️ candles. With a ⭐ nothing stops you.', '', 'box'],
+  ['road', 'Stuck?', 'Open the menu and tap Back on track' + (touchFirst() ? '.' : ', or press R.'), '', 'back'],
+  ['candle', 'Your special', 'Candles fill it. Everybody has a different one: look under the rides.', '', 'meter']];
 function kartMenu() {
   partyFrom = ''; paperWarm();
   if (kart) endKart();
@@ -53880,10 +54012,10 @@ function kartPickScreen(atTracks) {
   showScreen(
     scrHead('kBack', 'Pick a ride', (cup ? '<button type="button" class="btn wherebtn" id="kWhere" title="The tracks of the cup">' + uiImg('cup1') + '<span>Family Cup<small>' + T.length + ' races</small></span></button>' : whereStep('kWhere', 't', kartPicks.track)) + '<button class="btn go hgo" id="kGo" type="button">Race!</button>') +
     '<div class="pgpart pk ridepick" data-tab="Ride"><div class="pickrow"><div class="pickgrid">' + KART_ORDER.map((w) => kartPickCard(w, kartPicks.who, 'data-tag="kart"')).join('') + '</div><div class="pickside"><div class="pickinfo" id="kInfo">' + kartFacts(kartPicks.who) + '</div></div></div></div><div class="pgnew keep pk pkr" id="kRules" data-title="The rules" data-tab="Rules"><div class="kopts">' +
-    '<p class="tiny opt"><b>Race</b> <button type="button" class="arenabtn' + (mode === 'one' ? ' on' : '') + '" data-kmode="one">One race</button> <button type="button" class="arenabtn' + (cup ? ' on' : '') + '" data-kmode="cup">Family Cup</button> <button type="button" class="arenabtn' + (mode === 'alone' ? ' on' : '') + '" data-kmode="alone" title="Alone on the track: beat your own best time">Best time</button></p>' +
-    '<p class="tiny opt"><b>How tough?</b> ' + ['easy', 'normal', 'hard'].map((l) => '<button type="button" class="arenabtn kartlvl' + (kartLevelNow() === l ? ' on' : '') + '" data-lvl="' + l + '">' + (l === 'normal' ? 'Medium' : l[0].toUpperCase() + l.slice(1)) + '</button>').join(' ') + '</p>' +
-    '<p class="tiny opt"><b>Help</b> <button type="button" class="arenabtn" id="kAssist" title="Helps you stay on the road">' + kAssistSay() + '</button> <button type="button" class="arenabtn" id="kGas" title="The ride drives by itself, you only steer">' + kGasSay() + '</button>' + (tiltPossible() ? ' <button type="button" class="arenabtn" id="kTilt" title="Steer by turning your phone like a wheel">' + kTiltSay() + '</button>' : '') + '</p>' +
-    (cup ? '' : '<p class="tiny opt"><b>Road</b> <button type="button" class="arenabtn' + (kartMirrorOn() ? ' on' : '') + '" data-mirror title="The same road the other way round, as in a mirror">' + kMirrorSay() + '</button></p>') + '</div></div>' +
+    '<p class="tiny opt"><b>Race<small class="osay">One race, three with points, or alone against the clock</small></b> <button type="button" class="arenabtn' + (mode === 'one' ? ' on' : '') + '" data-kmode="one">One race</button> <button type="button" class="arenabtn' + (cup ? ' on' : '') + '" data-kmode="cup">Family Cup</button> <button type="button" class="arenabtn' + (mode === 'alone' ? ' on' : '') + '" data-kmode="alone" title="Alone on the track: beat your own best time">Best time</button></p>' +
+    '<p class="tiny opt"><b>How tough?<small class="osay">How fast the family drives</small></b> ' + ['easy', 'normal', 'hard'].map((l) => '<button type="button" class="arenabtn kartlvl' + (kartLevelNow() === l ? ' on' : '') + '" data-lvl="' + l + '">' + (l === 'normal' ? 'Medium' : l[0].toUpperCase() + l.slice(1)) + '</button>').join(' ') + '</p>' +
+    '<p class="tiny opt"><b>Help<small class="osay">Keeps you on the road</small></b> <button type="button" class="arenabtn" id="kAssist" title="Helps you stay on the road">' + kAssistSay() + '</button> <button type="button" class="arenabtn" id="kGas" title="The ride drives by itself, you only steer">' + kGasSay() + '</button>' + (tiltPossible() ? ' <button type="button" class="arenabtn" id="kTilt" title="Steer by turning your phone like a wheel">' + kTiltSay() + '</button>' : '') + '</p>' +
+    (cup ? '' : '<p class="tiny opt"><b>Road<small class="osay">Mirror: the same road the other way round</small></b> <button type="button" class="arenabtn' + (kartMirrorOn() ? ' on' : '') + '" data-mirror title="The same road the other way round, as in a mirror">' + kMirrorSay() + '</button></p>') + '</div></div>' +
     trackRowHTML(cup ? -1 : kartPicks.track, true, cup && T)
   );
   $$('.pickbtn[data-tag="kart"]', el.screen).forEach((b) => b.addEventListener('click', () => {
