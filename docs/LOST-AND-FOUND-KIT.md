@@ -22,5 +22,5 @@ goal, hearts), so a level is a normal level file plus its own small piece of cod
 - **Walls that open:** `M.set` while building; later change `B.L.g[(row + (B.L.up | 0)) * B.L.w + col]` (1 = shelf, 0 = air).
 - **Talk:** inline rows `[col, 'WHO', 'text', seconds]` are said when he walks by. `KV_FAR.AT(CUES, rows)` makes rows that are said by `cue(k)` (now) or
   `soon(k, ...)` (one after the other, when nobody else talks). CUES columns lie right of the level; the level's width must hold CUES + 4 * rows.
-- **Drawing help:** R (rect), oval, disc, line, poly, pic (paint once), text, item(name, hue), HUES, person, keeper, sameDraw, keyTag, say (words in the air),
+- **Drawing help:** R (rect), oval, disc, line, poly, pic (paint once), text, item(name, hue), HUES, person, keeper(g, x, feet, face, { talk, walk, shut, ring, up, hold }), ball / limb (round things with light on them, with a ramp of colours), sameDraw, keyTag, say (words in the air),
   `B` (the game: P = Kinan, camX, camY, W, H, frame, solid, dust, part, glowDisc, SFX, shake, hurt, addCandle, confetti, gold() = the golden candle).
