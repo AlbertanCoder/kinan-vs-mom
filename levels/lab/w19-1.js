@@ -163,12 +163,12 @@
 
       /* ---- the heart of it: nothing left to kick but the pipe ---- */
       if (S.h === 1 && k === 1) { S.h = 2; S.ht = 0; Z.beats = []; M.quiet(0.12); M.fam.forEach(function (q) { if (q.x > 98 * T && q.x < 118 * T) q.look = 1; }); }
-      if (S.h === 2) { S.ht++; S.dark = Math.min(1, S.dark + 0.03); if (S.ht === 78) answer(M, [0], function () { S.h = 3; S.ht = 0; Z.beats = null; S.lastK = 0; F.say(P.x + 5, P.y - 30, '?', '#fffbe0', 50, 18); }, S.spot); }
+      if (S.h === 2) { S.ht++; S.dark = Math.min(1, S.dark + 0.03); if (S.ht === 78) answer(M, [0], function () { S.h = 3; S.ht = 0; Z.beats = null; S.lastK = 0; F.say(P.x - 26, P.y - 12, '?', '#fffbe0', 60, 20); }, S.spot); }
       else if (S.h === 3 && S.lastK && k > 44) { S.h = 3.5; Z.beats = []; answer(M, NIGHT, function () { S.h = 4; S.ht = 0; F.soon(2); }, S.spot); }
-      else if (S.h === 4) { S.ht++; if (S.ht > 150 && S.ht < 200) { Z.shake = 12; if (S.ht % 6 === 0) { B.shake(3); F.clank(0.5, 300 + S.ht % 5 * 40); B.dust(S.spot.x + (S.ht % 7 - 3) * 22, 60, 3, 'rgba(255,240,220,.8)'); } }
-        if (S.ht === 200 || S.ht === 214 || S.ht === 228) F.drop(M, 'cushion', Z.spots[0].x + [22, -22, 0][(S.ht - 200) / 14], -30, [5, 0, 3][(S.ht - 200) / 14]);
-        if (S.ht === 226) { M.quiet(1); B.confetti(); B.SFX.power && B.SFX.power(); M.fam.forEach(function (q) { q.vy = 2; }); }
-        if (S.ht > 214) S.dark = Math.max(0, S.dark - 0.04); if (S.ht === 236) { F.soon(3, 4); Z.beats = null; S.h = 5; S.lastK = 0; Z.show = 0; S.dark = Math.min(S.dark, 0.5); } }
+      else if (S.h === 4) { S.ht++; if (S.ht === 4) F.say(P.x + 5, P.y - 30, '!', '#ffe27a', 50, 22); if (S.ht > 95 && S.ht < 145) { Z.shake = 12; if (S.ht % 6 === 0) { B.shake(3); F.clank(0.5, 300 + S.ht % 5 * 40); B.dust(S.spot.x + (S.ht % 7 - 3) * 22, 60, 3, 'rgba(255,240,220,.8)'); } }
+        if (S.ht === 145 || S.ht === 159 || S.ht === 173) F.drop(M, 'cushion', Z.spots[0].x + [22, -22, 0][(S.ht - 145) / 14], -30, [5, 0, 3][(S.ht - 145) / 14]);
+        if (S.ht === 171) { M.quiet(1); B.confetti(); B.SFX.power && B.SFX.power(); M.fam.forEach(function (q) { q.vy = 2; }); }
+        if (S.ht > 159) S.dark = Math.max(0, S.dark - 0.04); if (S.ht === 181) { F.soon(3, 4); Z.beats = null; S.h = 5; S.lastK = 0; Z.show = 0; S.dark = Math.min(S.dark, 0.5); } }
       if (S.h === 5 && S.dark > 0) S.dark = Math.max(0, S.dark - 0.04);
       /* afterwards: as many knocks, so many cushions (and what still sticks lets go) */
       if (S.h === 5 && S.lastK && S.spot && !S.ans && k > (S.knocks > 2 ? 78 : 34)) {
@@ -206,13 +206,16 @@
     },
     again: function (M) { ROADS.forEach(reset); M.things.forEach(function (q) { if (q.st === 'stuck' && !q.by) F.back(M, q); }); if (M.s.h > 1 && M.s.h < 5) { M.s.h = 5; M.pipe.beats = null; M.quiet(1); } M.s.nn = 0; if (M.s.h === 2 || M.s.h === 3) M.s.dark = 0; if (F.B.P.x > 140 * T) { M.s.miss = (M.s.miss || 0) + 1; if (M.s.miss === 2) F.soon(13); } },
     back: function (M, g, ox) {
-      var S = M.s, x = S.desk - ox, B = F.B, i, q, a;
+      var S = M.s, x = S.desk - ox, B = F.B, i, q, a, im;
+      /* more lost things: an umbrella that never came down again, and somebody's best hat */
+      if (F.seen(35 * T, 80)) big(g, 'umbrella', 38 * T - ox + Math.sin(B.frame / 60) * 6, 74 + Math.sin(B.frame / 34) * 4);
+      if (F.seen(122 * T, 70)) { im = F.pic('w1hat', 54, 50, function (g) { F.oval(g, '#3f9a58', 27, 24, 23, 17); F.oval(g, '#74c884', 21, 18, 11, 10); R(g, '#3f9a58', 4, 24, 46, 14); R(g, '#266a40', 42, 22, 8, 16); for (var i = 0; i < 6; i++) { F.poly(g, '#f4ecdc', [[5 + i * 8, 32], [9 + i * 8, 25], [13 + i * 8, 32]]); } R(g, '#f4ecdc', 1, 37, 52, 12); R(g, '#ffffff', 1, 37, 52, 2); for (i = 0; i < 13; i++) R(g, '#cbbfa8', 3 + i * 4, 38, 1, 10); F.disc(g, '#d8504a', 27, 6, 6); F.disc(g, '#f08070', 25, 4, 2); }); g.drawImage(im, 124 * T - ox - 28, 62); }
       /* the pipe, long before it matters */
       if (B.camX < 112 * T) { var b = 108 * T - ox; for (i = Math.floor((ox) / 96) * 96; i < Math.min(108 * T, ox + B.W + 96); i += 96) { q = Math.min(96, 108 * T - i) + 2; if (q > 0) g.drawImage(F.pipeBit(0), 0, 0, q, 14, i - ox - 1, -67, q, 14); } for (i = -200; i < -56; i += 48) g.drawImage(F.pipeBit(1), b - 7, i); }
       /* names on the shelves */
       [[8, 'MARGARET'], [22, 'OLD TOM'], [38, 'ROBIN']].forEach(function (n) { if (F.seen(n[0] * T - 40, 80)) { var X = n[0] * T - ox, w = n[1].length * 6 + 8; R(g, O, X - w / 2 - 1, 150, w + 2, 13); R(g, '#e8d8b0', X - w / 2, 151, w, 11); F.text(g, n[1], X, 157, '#7a5a40', 9, false); } });
       /* Chenoa's left boot */
-      if (F.seen(15 * T, 70)) { var im = F.pic('w1boot', 52, 62, function (g) { var a = '#e87aa8', l = '#ffb0cc', d = '#b04a78'; R(g, a, 8, 6, 26, 40); R(g, l, 8, 6, 6, 40); R(g, d, 30, 6, 4, 36); F.poly(g, a, [[8, 36], [34, 36], [50, 46], [51, 56], [8, 56]]); F.poly(g, l, [[34, 37], [38, 38], [49, 46], [44, 45]]); R(g, d, 6, 54, 46, 7); R(g, '#7a2f58', 6, 58, 46, 3); for (var i = 0; i < 6; i++) R(g, '#7a2f58', 8 + i * 8, 60, 4, 2); R(g, '#f4ecdc', 5, 0, 32, 9); R(g, '#ffffff', 5, 0, 32, 3); R(g, '#cbbfa8', 5, 7, 32, 2); F.disc(g, '#ffe27a', 21, 24, 5); R(g, d, 19, 22, 1, 2); R(g, d, 23, 22, 1, 2); R(g, d, 19, 26, 5, 1); }); g.save(); g.translate(15 * T - ox + 24, 193); g.rotate(Math.sin(S.bw / 3) * S.bw / 260); g.drawImage(im, -26, -63); g.restore(); }
+      if (F.seen(15 * T, 70)) { im = F.pic('w1boot', 52, 62, function (g) { var a = '#e87aa8', l = '#ffb0cc', d = '#b04a78'; R(g, a, 8, 6, 26, 40); R(g, l, 8, 6, 6, 40); R(g, d, 30, 6, 4, 36); F.poly(g, a, [[8, 36], [34, 36], [50, 46], [51, 56], [8, 56]]); F.poly(g, l, [[34, 37], [38, 38], [49, 46], [44, 45]]); R(g, d, 6, 54, 46, 7); R(g, '#7a2f58', 6, 58, 46, 3); for (var i = 0; i < 6; i++) R(g, '#7a2f58', 8 + i * 8, 60, 4, 2); R(g, '#f4ecdc', 5, 0, 32, 9); R(g, '#ffffff', 5, 0, 32, 3); R(g, '#cbbfa8', 5, 7, 32, 2); F.disc(g, '#ffe27a', 21, 24, 5); R(g, d, 19, 22, 1, 2); R(g, d, 23, 22, 1, 2); R(g, d, 19, 26, 5, 1); }); g.save(); g.translate(15 * T - ox + 24, 193); g.rotate(Math.sin(S.bw / 3) * S.bw / 260); g.drawImage(im, -26, -63); g.restore(); }
       if (F.seen(S.desk - 30, 130)) {
         var up = S.flap > 0 ? -9 : 0, dn = S.stamp > 0 ? Math.min(12, S.stamp) : 0;
         im = F.pic('w1desk', 88, 92, function (g) { R(g, '#83483c', 0, 14, 88, 78); R(g, '#ad6a48', 0, 14, 4, 78); R(g, '#5c3034', 84, 14, 4, 78); R(g, '#d6955c', 0, 14, 88, 3); R(g, '#3f9a78', 6, 0, 76, 15); R(g, '#74c884', 6, 0, 76, 2); R(g, '#266a40', 6, 13, 76, 2); F.text(g, 'RETURNS', 44, 8, '#fff6d8', 12, false); R(g, '#1c1018', 10, 24, 68, 30); R(g, '#d6955c', 2, 56, 84, 7); R(g, '#f4c484', 2, 56, 84, 2); R(g, '#5c3034', 2, 62, 84, 1); for (var i = 0; i < 2; i++) { R(g, '#5c3034', 8 + i * 38, 68, 34, 20); R(g, '#ad6a48', 10 + i * 38, 70, 30, 16); R(g, '#f4ecdc', 17 + i * 38, 73, 16, 5); R(g, '#e8b050', 23 + i * 38, 81, 4, 2); } });
@@ -227,6 +230,7 @@
         if (F.seen(152 * T - 12, 24)) { a = 152 * T - ox; R(g, O, a - 9, -222, 18, 32); R(g, '#e8b050', a - 8, -221, 16, 30); R(g, '#fff2c0', a - 8, -221, 16, 2); R(g, '#fff2c0', a - 6, -221, 2, 30); R(g, '#7c481c', a - 8, -193, 16, 2); R(g, '#7c481c', a + 6, -221, 2, 30); }
         S.wav.forEach(function (w) { [-1, 1].forEach(function (d) { var s = w.s + d * w.t * 9, p = s >= 0 && onPipe(s); if (!p) return; g.globalAlpha = 1 - w.t / 70; if (p[2]) R(g, '#fffbe0', p[0] - ox - 6, p[1] - 5, 12, 10); else R(g, '#fffbe0', p[0] - ox - 5, p[1] - 6, 10, 12); B.glowDisc(p[0] - ox, p[1], 16, '#ffe9a0', 0.6 * (1 - w.t / 70)); g.globalAlpha = 1; }); });
       }
+      if (S.dark > 0 && S.h > 3 && S.h < 5) for (i = 0; i < 5; i++) B.glowDisc(M.pipe.spots[0].x - ox, 20 + i * 36, 20, '#c79bff', (0.22 + 0.16 * Math.sin(B.frame / 7 - i)) * S.dark);
       S.lights.forEach(function (q) { R(g, '#fffbe0', q.x - ox - 6, q.y - 5, 12, 10); B.glowDisc(q.x - ox, q.y, 22, q.v > 0 ? '#c79bff' : '#ffe27a', 0.7); });
       /* the places, their posts and what lies on them */
       ROADS.forEach(function (rd) { var next = rd.p.find(function (p) { return p.st === 'no' && p.x0 > B.P.x + 17; }); rd.p.forEach(function (p) {
@@ -264,7 +268,7 @@
         pipe: { row: -13, c0: 108, c1: 150, gives: 'cushion', spots: [[113, 10], [135, 5]] },
         fam: [['dad', 9, 11], ['mom', 111, 11], ['chenoa', 13, 11], ['shad', 45, 11], ['annie', 64, 11], ['dad', 116, 11], ['mom', 143, -12], ['chenoa', 200, -16], ['mom', 283, LROW - 1], ['dad', 285, LROW - 1], ['shad', 287, LROW - 1], ['chenoa', 289, LROW - 1], ['annie', 291, LROW - 1]],
         keeper: [], signs: [[2, 11, 'LOST|AND FOUND']],
-        props: [['umbrella', 36, 6, 1, 'big'], ['hat', 124, 6, 2, 'big']],
+        props: [],
         hints: [[60, 82, 9], [128, 140, 10]]
       },
       talk: talk,

@@ -144,7 +144,7 @@
     K.first = half(M, { x: 183 * T + 13, y: FY - 9, c: 2, d: -1, hide: function () { return K.st !== 'wait'; }, got: function (t) { if (t.by) return; K.st = 'wake'; K.t = 0; } });
     return K;
   }
-  function flockReset(M) { var K = M.s.K; if (K.st === 'done') return; K.st = 'wait'; K.x = FX0; K.v = 0; K.t = 0; K.got = 0; K.lone.forEach(function (o) { o.box.off = true; o.dead = 1; }); K.lone = []; K.up = []; K.plan = null; K.slots.forEach(function (q) { q.on = 0; q.gap = 0; }); K.first.box.off = false; if (K.first.on) F.back(M, K.first.on); K.first.on = null; M.s.bits.forEach(function (b) { b.gone = 0; }); if (M.same) M.same.stay = 0; }
+  function flockReset(M) { var K = M.s.K; if (K.st === 'done') return; K.st = 'wait'; K.x = FX0; K.v = 0; K.t = 0; K.got = 0; K.lone.forEach(function (o) { o.box.off = true; o.dead = 1; }); K.lone = []; K.up = []; K.plan = null; K.in = 0; K.low = K.lw = 0; K.slots.forEach(function (q) { q.on = 0; q.gap = 0; }); K.first.box.off = false; if (K.first.on) F.back(M, K.first.on); K.first.on = null; M.s.bits.forEach(function (b) { b.gone = 0; }); if (M.same) M.same.stay = 0; }
   function lone(M, o) { var K = M.s.K; half(M, o); o.age = 0; K.lone.push(o); return o; }
   function flockTick(M) {
     var S = M.s, K = S.K, B = F.B, P = B.P, i; K.t++;
@@ -168,8 +168,10 @@
       if (M.same) { M.same.x = K.x - SL; M.same.f = K.slots[3].y + 1; M.same.face = 1; M.same.g = 1; }
     }
     if (K.st === 'land') { if (P.x > (END + 1) * T && P.onGround) { K.st = 'done'; K.t = 0; if (M.same) { M.same.stay = 0; M.same.q = []; M.same.x = P.x - 20; M.same.f = P.y + 18; } } if (M.same && M.same.stay) { M.same.x = K.x - SL; M.same.f = K.slots[3].y + 1; } }
-    if (K.st !== 'done') K.y = pathY(K.x);
-    K.slots.forEach(function (q) { q.x = K.x + q.i * SL; if (q.pop > 0) q.pop--; var w = K.st === 'fly' ? Math.sin(M.t / 26 + q.i * 0.8) * 7 * Math.min(1, K.t / 200) : 0; q.y = pathY(K.st === 'fly' ? q.x : K.x) + w + (P.rideM === q.m && P.onGround ? 2 : 0); if (q.gap > 0) q.gap--; if (K.st === 'fly' && NEED.some(function (n) { return Math.abs(n - q.x) < 14; })) q.gap = 2; });
+    /* towards the end they get tired, and every new pair lifts them */
+    if (K.st === 'fly') { var uu = (K.x - FX0) / (FX1 - FX0); if (uu > 0.6 && uu < 0.92) K.low = Math.min(44, (K.low || 0) + 0.16); else K.low = (K.low || 0) * 0.94; K.lw = (K.lw || 0) + ((K.low || 0) - (K.lw || 0)) * 0.08; } else if (K.st !== 'done') K.lw = K.low = 0;
+    if (K.st !== 'done') K.y = pathY(K.x) + K.lw;
+    K.slots.forEach(function (q) { q.x = K.x + q.i * SL; if (q.pop > 0) q.pop--; var w = K.st === 'fly' ? Math.sin(M.t / 26 + q.i * 0.8) * 7 * Math.min(1, K.t / 200) : 0; q.y = pathY(K.st === 'fly' ? q.x : K.x) + (K.lw || 0) + w + (P.rideM === q.m && P.onGround ? 2 : 0); if (q.gap > 0) q.gap--; if (K.st === 'fly' && NEED.some(function (n) { return Math.abs(n - q.x) < 14; })) q.gap = 2; });
     /* the needles: over them, please */
     if (K.st === 'fly') NEED.forEach(function (n) { if (!P.dead && Math.abs(P.x + 5 - n) < 9 && P.y + 18 > pathY(n) - 24 && M.t - (S.ouch || 0) > 40) { S.ouch = M.t; P.vy = -7.6; P.vx = 0; P.onGround = false; P.rideM = null; P.springy = true; P.cuttable = false; F.say(n, P.y - 16, 'BOINK!', '#ffd27a', 30); B.SFX.thud && B.SFX.thud(); B.shake(2); K.bend = n; K.bt = 30; } });
     if (K.bt > 0) K.bt--;
@@ -179,8 +181,8 @@
     /* lone halves on the way to their places */
     K.lone.forEach(function (o) {
       o.age++; var P0 = o.x; if (o.slot) { var tx = K.x + o.slot * SL + (o.slot > 0 ? -9 : 9), q = K.slots[o.slot + 4]; o.x += (tx - o.x) * 0.07 + K.v * 0.93; o.y = q.y + 6 - (o.on ? 0 : Math.sin(M.t / 9) * 2);
-        if (o.on) { var t = o.on; o.on = null; t.mate = null; q.on = 1; q.c = o.c; q.pop = 14; K.got++; F.back(M, t); B.addCandle(1); o.dead = 1; if (K.got === 4) { F.say(K.x, K.y - 60, 'EVERYBODY\'S IN!', '#ffe27a', 60); B.confetti(); } }
-      } else { o.x -= 0.9 - 0; o.y = K.y - o.dy + Math.sin(M.t / 14 + o.dy) * 4; if (o.on) { var t2 = o.on; o.on = null; t2.mate = null; F.back(M, t2); K.up.push({ x: o.x, y: o.y, c: o.c, n: K.up.length }); B.addCandle(2); K.got++; o.dead = 1; } if (o.x < K.x - 300) o.dead = 1; }
+        if (o.on) { var t = o.on; o.on = null; t.mate = null; q.on = 1; q.c = o.c; q.pop = 14; K.got++; K.in = (K.in || 0) + 1; F.back(M, t); B.addCandle(1); o.dead = 1; if (K.in === 4) { F.say(K.x, K.y - 60, 'EVERYBODY\'S IN!', '#ffe27a', 60); B.confetti(); } }
+      } else { o.x -= 0.9 - 0; o.y = K.y - o.dy + Math.sin(M.t / 14 + o.dy) * 4; if (o.on) { var t2 = o.on; o.on = null; t2.mate = null; F.back(M, t2); K.up.push({ x: o.x, y: o.y, c: o.c, n: K.up.length }); B.addCandle(2); K.got++; o.dead = 1; K.low = Math.max(0, (K.low || 0) - 22); F.say(K.x + 20, K.y - 52, 'UP!', '#ffe27a', 34, 16); F.tone(440 + K.up.length * 90, 0.25, 'triangle', 0.08, 880 + K.up.length * 90); } if (o.x < K.x - 300) o.dead = 1; }
       if (K.st !== 'fly') o.dead = 1; if (o.dead) o.box.off = true;
     });
     if (K.lone.some(function (o) { return o.dead; })) { K.lone.forEach(function (o) { if (o.dead) { M.targets.splice(M.targets.indexOf(o.box), 1); S.halves.splice(S.halves.indexOf(o), 1); } }); K.lone = K.lone.filter(function (o) { return !o.dead; }); }
