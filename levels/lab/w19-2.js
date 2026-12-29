@@ -67,7 +67,7 @@
       hit: function (t) {
         if (o.shut && o.shut()) { F.tone(160, 0.1, 'square', 0.05); F.say(o.x, o.y - 18, 'TOK!', '#ffd27a', 26, 12); return 'stop'; }
         if (t.c !== o.c) { o.no = 26; F.tone(196, 0.14, 'square', 0.05, 150); if (!t.by) { F.say(o.x, o.y - 20, 'NOT MINE!', '#ffd0d8', 40, 12); S.wrong++; } return 'stop'; }
-        F.KINDS.mitten.stick = true; o.on = t; t.mate = o; t.w = 38; o.t = 0; love(o.x + o.d * 9, o.y); chime(t.by ? 2 : 4); S.pairs++; if (!t.by) F.say(o.x + o.d * 9, o.y - 22, ['♥', 'PAIR!', '♥ ♥'][S.pairs % 3], '#ff9ac0', 34); if (o.got) o.got(t);
+        F.KINDS.mitten.stick = true; o.on = t; t.mate = o; t.w = 38; o.t = 0; love(o.x + o.d * 9, o.y); chime(t.by ? 2 : 4); S.pairs++; if (!t.by && o.age == null) F.say(o.x + o.d * 9, o.y - 22, ['♥', 'PAIR!', '♥ ♥'][S.pairs % 3], '#ff9ac0', 34); if (o.got) o.got(t);
         return { x: o.x + o.d * 9, y: o.y };
       } };
     M.targets.push(o.box); return o;
@@ -345,7 +345,7 @@
       moon: {
         cues: CUES, len: 326, cap: 4, far: [0.08, 0.16], hue: 'wool', leave: 15,
         piles: [[21, 11, 'mitten', 1, 0], [45, 11, 'mitten', 1, 1], [75, 4, 'mitten', 1, 2], [125, -1, 'mitten', 1, 3]],
-        fam: [['dad', 52, 11], ['mom', 169, -8], ['shad', 36, 6], ['chenoa', 119.6, -1], ['annie', 70, 4], ['mom', END + 24, EROW - 1], ['dad', END + 16, EROW - 1], ['shad', END + 18, EROW - 1], ['chenoa', END + 20, EROW - 1], ['annie', END + 22, EROW - 1]],
+        fam: [['dad', 52, 11], ['mom', 169, -8], ['shad', 36, 6], ['chenoa', 122.6, -1], ['annie', 70, 4], ['mom', END + 24, EROW - 1], ['dad', END + 16, EROW - 1], ['shad', END + 18, EROW - 1], ['chenoa', END + 20, EROW - 1], ['annie', END + 22, EROW - 1]],
         keeper: [[15, 11]], signs: [[2, 11, 'MITTENS|(LEFT)']], props: [],
         hints: [[80, 118, 2]]
       },
