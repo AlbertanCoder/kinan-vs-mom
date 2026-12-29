@@ -8,7 +8,7 @@ Branch `claude/charming-davinci-nsjmwy`. Never push to main or another branch.
 | 2 | [Fresh eyes on the racing faults](2-racing-fresh-eyes.md) | done | `39212a49` |
 | 3 | [Safari's engine and Firefox, the changed parts](3-engines.md) | done, only old failures | `39212a49` |
 | 4 | [Join, one full test, report](4-join-and-report.md) | waits until New Year's is live | |
-| 5 | [Later, parked](5-later.md) | not now | |
+| 5 | [Not in this round](5-later.md) | parked: Shad wants the game finished, no new ideas (2026-12-29) | |
 
 ## Where it stands (2026-12-29)
 - Live: build 132, `14595549` (racing story, Inspector 8.5). Next onto main: New Year's (branch new-years-eve, build 133). Ours takes the next free number after that.
