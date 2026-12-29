@@ -92,7 +92,7 @@ test('every part makes the car better, and never worse at something else', async
 
 test('leaving a race from the pause menu goes back to the garage', async ({ page }) => {
   await garage(page, { seen: SEEN }); await page.locator('#lapGo').click(); await page.waitForFunction(() => (window as any).__k11.kart.state()); await page.evaluate(() => (window as any).__k11.kart.frameMs(300));
-  await page.locator('#menuBtn').click(); await expect(page.locator('#mapBtnP')).toContainText('Back to the garage'); await page.locator('#mapBtnP').click(); await page.waitForTimeout(500); await page.locator('#mapBtnP').click();   /* the menu asks: sure? */ await expect(page.locator('#lapBody')).toBeVisible(); expect(await page.evaluate(() => (window as any).__k11.kart.state())).toBeNull();
+  await page.locator('#menuBtn').click(); await expect(page.locator('#mapBtnP')).toContainText('Garage'); await page.locator('#mapBtnP').click(); await page.waitForTimeout(500); await page.locator('#mapBtnP').click();   /* the menu asks: sure? */ await expect(page.locator('#lapBody')).toBeVisible(); expect(await page.evaluate(() => (window as any).__k11.kart.state())).toBeNull();
 });
 
 for (const [w, h] of [[667, 375], [375, 667], [844, 390], [390, 844], [1024, 768], [1280, 720]]) test(`nothing runs off the garage at ${w}x${h}`, async ({ page }) => {
