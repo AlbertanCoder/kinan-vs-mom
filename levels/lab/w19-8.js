@@ -21,7 +21,7 @@
     { s: [[1.4, 5, 11], [2.5, 5, 10, { item: ['mitten', 0], home: 1 }], [2.8, 5, 9.6, { lean: 12 }], [2.5, 8.5, 10.4, { tea: 1 }], [2.6, 5, 9.4, { item: ['tooth', 0], home: 1 }], [2.8, 5, 9, { lean: 12 }], [2.6, 5, 7.8, { item: ['key', 0], home: 1 }], [2.8, 5, 7, { lean: 12 }], [2.6, 4.6, 5.8], [2.4, 4, 4.5, { ride: 1 }]], isle: 13 },
     { s: [[0, 6, 12], [0.1, 4, 2, { wall: 1 }], [9.6, 7, 12, { item: ['remote', 5], home: 1 }], [3, 5, 12], [0.1, 4, 2.4, { wall: 1 }], [9, 4, 2, { wall: 1, on: 1 }], [9.2, 4, 1.4, { wall: 1, on: 1 }], [10, 7, 12, { item: ['teddy', 0], home: 1 }], [3, 5, 12], [0.1, 3.5, 1.6, { wall: 1, up: 1 }], [7.5, 5, 8.6, { firm: 1 }], [2.6, 5, 9.6], [2.6, 5, 10.8]], isle: 13 },
     { s: [[1.4, 5, 11], [2.6, 6, 9.8, { item: ['ball', 2], home: 1, roll: 1 }], [2.8, 5, 9, { lean: 12 }], [2.6, 6.5, 7.8, { item: ['car', 0], home: 1, roll: 1.4 }], [2.8, 5, 7, { lean: 12 }], [2.6, 5, 5.6, { item: ['slipper', 0], home: 1 }], [3, 5, 4.2, { ride: 1, mid: 1 }]], meet: 1, isle: 13 },
-    { s: [[1.4, 5, 11], [2.5, 5, 9.6, { item: ['hat', 1], home: 1 }], [2.8, 5, 8.2, { lean: 12 }], [2.5, 6, 6.8, { item: ['book', 2], home: 1 }], [2.8, 5, 5.4, { lean: 12 }], [2.5, 6.2, 4, { item: ['umbrella', 4], home: 1, air: 34 }], [2.8, 5, 2.6, { lean: 12 }], [2.5, 6.2, 1.2, { item: ['sock', 5], home: 1 }], [3, 5, -0.2, { lean: 12 }], [2.5, 6, -1.6], [2.4, 7, -4, { ride: 1, big: 1, name: 'EVERYBODY ELSE' }]], isle: 60 }
+    { s: [[1.4, 5, 11], [2.5, 5, 9.6, { item: ['hat', 1], home: 1 }], [2.8, 5, 8.2, { lean: 12 }], [2.5, 6, 6.8, { item: ['book', 2], home: 1 }], [2.8, 5, 5.4, { lean: 12 }], [2.5, 6.2, 4, { item: ['umbrella', 4], home: 1, air: 34 }], [2.8, 5, 2.6, { lean: 12 }], [2.5, 6.2, 1.2, { item: ['sock', 5], home: 1 }], [3, 5, -0.2, { lean: 12 }], [2.5, 6, -1.6], [2.4, 7, -4, { ride: 1, big: 1, name: 'EVERYBODY ELSE' }]], isle: 66 }
   ];
   var NAMES = ['MARGARET', 'OLD TOM', 'HAROLD', 'THE TWINS', 'ROSA', 'MR. ABEL', 'UNCLE JOE', 'ROOM 12', 'BIG AL', 'NOOR', 'GRANDMA', 'THE BAND', 'PENNY', 'YUSUF', 'ROBIN', 'BUS 9', 'MAY', 'STELLA', 'COACH', 'IGOR'];
   var SH = [], ISLES = [], cur = 0, k = 0;
@@ -38,7 +38,7 @@
   });
   var COLS = Math.ceil(cur / T), CUES = COLS + 4, W = CUES + 4 * 20 + 6, h = [], c;
   for (c = 0; c < W; c++) h.push(ISLES.some(function (q) { return c >= q[0] && c < q[1]; }) ? FLOOR : null);
-  var END = ISLES[ISLES.length - 1][0], KX = END + 20;
+  var END = ISLES[ISLES.length - 1][0], KX = END + 22, LAST = (END + 17.5) * T;   /* LAST: one more hole, for whatever he missed on the way */
 
   /* small candles: over the gaps, and a few up on each shelf that stands up straight again */
   var C = [];
@@ -118,7 +118,7 @@
     if (t < 0) { s.a = Math.sin(S.rt / 3) * 0.012; if (S.rt % 9 === 1) F.tone(92 + S.rt, 0.2, 'sawtooth', 0.04, 70); return; }
     var u = Math.min(1, t / n), miss = run_miss(M, s.run), a = 90 * RAD * Math.pow(u, 2.3) * (1 - 0) + 0.01; s.a = Math.min(90 * RAD, a); s.dy = u > 0.6 ? miss * (u - 0.6) / 0.4 : 0;
     if (t % 10 === 0 && u < 0.7) { F.tone(110 - u * 50, 0.26, 'sawtooth', 0.045, 60); if (big) B.shake(1.2); } if (t % 5 === 0 && u > 0.35) { var q = at(s, s.w * 0.5, s.h * 0.9); B.dust(q[0], q[1], 2, 'rgba(255,226,200,.6)'); }
-    if (u >= 1) { s.st = 'rest'; s.a = 90 * RAD; var p = at(s, s.w, s.h); thunk(M, s, p, big ? 7 : 4); B.haptic(big ? 40 : 20); for (var i = 0; i < (big ? 12 : 6); i++) B.dust(p[0] - i * s.h / 12, p[1] + 2, 4, 'rgba(255,236,214,.9)'); if (on) { P.vy = big ? -5.4 : -4; P.onGround = false; P.rideM = null; } W.i++; S.ride = -1; F.say(p[0] - 30, p[1] - 40, big ? 'BOOOOOM!' : ['BOOM!', 'KABOOM!', 'BOOM!', 'KA-BOOM!'][s.run % 4], '#ffe27a', big ? 90 : 50, big ? 26 : 20); if (big) { S.fin = 1; S.ft = 0; S.litT = 120; ['THERE it is!', 'HA!', 'THANK YOU!', 'It was HERE all along!', 'Mom! LOOK!', 'Well, well, well.', 'FOUND it!'].forEach(function (w, i) { S.far.push({ w: w, x: P.x + 40 + (i * 97) % 260, y: 196 - (i * 37) % 80, t: -70 - i * 26 }); }); } }
+    if (u >= 1) { s.st = 'rest'; s.a = 90 * RAD; var p = at(s, s.w, s.h); thunk(M, s, p, big ? 7 : 4); B.haptic(big ? 40 : 20); for (var i = 0; i < (big ? 12 : 6); i++) B.dust(p[0] - i * s.h / 12, p[1] + 2, 4, 'rgba(255,236,214,.9)'); if (on) { P.vy = big ? -5.4 : -4; P.onGround = false; P.rideM = null; } W.i++; S.ride = -1; F.say(p[0] - 30, p[1] - 40, big ? 'BOOOOOM!' : ['BOOM!', 'KABOOM!', 'BOOM!', 'KA-BOOM!'][s.run % 4], '#ffe27a', big ? 90 : 50, big ? 26 : 20); if (big) { var late = S.items.filter(function (t) { return t.st !== 'done' && t.st !== 'fly'; }); late.forEach(function (t, i) { t.last = 1; t.st = 'sit'; t.x = (END + 6 + i * Math.min(1.6, 9 / late.length)) * T; t.y = FLOOR; }); S.late = late.length; S.fin = 1; S.ft = 0; S.litT = 120; ['THERE it is!', 'HA!', 'THANK YOU!', 'It was HERE all along!', 'Mom! LOOK!', 'Well, well, well.', 'FOUND it!'].forEach(function (w, i) { S.far.push({ w: w, x: P.x + 40 + (i * 97) % 260, y: 190 - [0, 62, 28, 90, 46, 106, 14][i], t: -70 - i * 30 }); }); } }
   }
   /* every thing that did not go home leaves the last shelf a bit lower */
   function run_miss(M, r) { var n = 0; for (var i = RUNS[r].i0; i <= RUNS[r].i1; i++) if (SH[i].it && SH[i].it.st !== 'done') n++; return Math.min(26, n * 8); }
@@ -131,11 +131,11 @@
   }
 
   /* ---- HOME ---- */
-  function kickIt(M) { var S = M.s, P = F.B.P, d = P.face || 1, x = P.x + 5, best = null; S.items.forEach(function (t) { if (t.st !== 'sit') return; var dx = (t.x - x) * d; if (dx > -16 && dx < 40 && Math.abs(t.y - P.y - 12) < (t.s.o.air ? 42 : 30) && (!best || dx < best.dx)) best = { t: t, dx: dx }; }); if (!best) return false; var t = best.t, z = next(t.s); t.st = 'fly'; t.t = 0; t.x0 = t.x; t.y0 = t.y; t.hx = z.x - z.hole / 2 + (t.s.x + t.s.w - (z.x - z.hole)) / 2; t.hx = (t.s.x + t.s.w + z.x) / 2; F.B.dust(t.x, t.y, 5, 'rgba(255,240,220,.9)'); F.say(t.x, t.y - 18, 'POK!', '#ffffff', 20, 12); F.tone(520, 0.08, 'square', 0.05, 900); F.B.SFX.thud && F.B.SFX.thud(); F.B.haptic(10); M.recKick = null; return true; }
+  function kickIt(M) { var S = M.s, P = F.B.P, d = P.face || 1, x = P.x + 5, best = null; S.items.forEach(function (t) { if (t.st !== 'sit') return; var dx = (t.x - x) * d; if (dx > -16 && dx < 40 && Math.abs(t.y - P.y - 12) < (t.s.o.air ? 42 : 30) && (!best || dx < best.dx)) best = { t: t, dx: dx }; }); if (!best) return false; var t = best.t, z = next(t.s); t.st = 'fly'; t.t = 0; t.x0 = t.x; t.y0 = t.y; t.hx = t.last ? LAST : (t.s.x + t.s.w + z.x) / 2; F.B.dust(t.x, t.y, 5, 'rgba(255,240,220,.9)'); F.say(t.x, t.y - 18, 'POK!', '#ffffff', 20, 12); F.tone(520, 0.08, 'square', 0.05, 900); F.B.SFX.thud && F.B.SFX.thud(); F.B.haptic(10); M.recKick = null; return true; }
   function arrive(M, t) {
-    var S = M.s, B = F.B, z = next(t.s); t.st = 'done'; S.homeSet[t.s.n] = 1; S.homes = Object.keys(S.homeSet).length; S.combo++; S.pulse.push({ x: t.hx, z: z, t: 0 }); S.litT = 60;
+    var S = M.s, B = F.B, z = t.last ? null : next(t.s); t.st = 'done'; S.homeSet[t.s.n] = 1; S.homes = Object.keys(S.homeSet).length; S.combo++; S.pulse.push({ x: t.hx, z: z, t: 0 }); S.litT = 60;
     [523, 659, 784, 1047].forEach(function (f, i) { F.B.AudioSys.tone(f * Math.pow(1.0595, Math.min(7, S.homes - 1)), 0.4, { type: 'triangle', vol: 0.09, at: i * 0.07 }); });
-    F.say(t.hx, 168, 'HOME!' + (S.combo > 1 ? ' x' + S.combo : ''), '#ffe27a', 60, 16); B.addCandle(1);
+    F.say(t.hx, t.last ? 140 : 168, 'HOME!' + (S.combo > 1 ? ' x' + S.combo : ''), '#ffe27a', 60, 16); B.addCandle(1);
     if (VOICE[t.k] != null) F.soon(VOICE[t.k]); else if (FAR[t.k]) S.far.push({ w: FAR[t.k], x: t.hx, t: -22 }); if (t.k === 'glasses') F.soon(2);
     if (S.homes === S.total) S.all = 1;
   }
@@ -200,7 +200,7 @@
         } else { x = clamp(x, l, q); m.ny = topAt(s, x); m.x = l; m.y = m.ny; }
       });
       /* what lies about */
-      S.items.forEach(function (t) { t.t++; s = t.s; if (t.st === 'sit') { if (t.v && s.st === 'stand') { t.u += t.v * (t.r || 1) / s.w; if (t.u > 0.9) t.r = -1; if (t.u < 0.16) t.r = 1; } var p = at(s, s.w * (1 - t.u), s.h); t.x = p[0]; t.y = p[1] - (s.o.air ? s.o.air + Math.sin(S.t / 16) * 5 : 0); if (s.a > 0.5) { t.st = 'drop'; t.vx = 1; t.vy = -2; S.combo = 0; } } else if (t.st === 'fly') { var u = Math.min(1, t.t / 18); t.x = t.x0 + (t.hx - t.x0) * u; t.y = t.y0 + (232 - t.y0) * u * u - Math.sin(u * 3.14) * 26; if (u >= 1) arrive(M, t); } else if (t.st === 'drop') { t.vy += 0.25; t.x += t.vx; t.y += t.vy; } });
+      S.items.forEach(function (t) { t.t++; s = t.s; if (t.last && t.st === 'sit') return; if (t.st === 'sit') { if (t.v && s.st === 'stand') { t.u += t.v * (t.r || 1) / s.w; if (t.u > 0.9) t.r = -1; if (t.u < 0.16) t.r = 1; } var p = at(s, s.w * (1 - t.u), s.h); t.x = p[0]; t.y = p[1] - (s.o.air ? s.o.air + Math.sin(S.t / 16) * 5 : 0); if (s.a > 0.5) { t.st = 'drop'; t.vx = 1; t.vy = -2; S.combo = 0; } } else if (t.st === 'fly') { var u = Math.min(1, t.t / 18); t.x = t.x0 + (t.hx - t.x0) * u; t.y = t.y0 + ((t.last ? 200 : 232) - t.y0) * u * u - Math.sin(u * 3.14) * 26; if (u >= 1) arrive(M, t); } else if (t.st === 'drop') { t.vy += 0.25; t.x += t.vx; t.y += t.vy; } });
       S.pulse = S.pulse.filter(function (q) { q.t++; if (q.t === 8 && q.z && q.z.o.lean && q.z.st === 'stand') { q.z.fix = 1; F.say(q.z.x + q.z.w / 2, q.z.top + 44, 'SHOVE!', '#ffe27a', 34, 13); F.tone(200, 0.16, 'square', 0.06, 420); B.dust(q.z.x + 8, q.z.top + 40, 6, 'rgba(255,236,190,.9)'); } return q.t < 40; });
       S.far.forEach(function (q) { q.t++; if (q.t === 0) F.say(q.x, q.y || 206, q.w, '#ffdca0', 90, 11); }); S.far = S.far.filter(function (q) { return q.t < 2; });
       S.bits = S.bits.filter(function (b) { b.vy += 0.2; b.x += b.vx; b.y += b.vy; b.a += b.vx * 0.06; return b.y < 330; });
@@ -218,7 +218,7 @@
       /* the claw machine at the end of the hall: a bit nearer every time. And the more is home, the warmer the light from below */
       var u = clamp(B.camX / (END * T), 0, 1), z = 0.5 + u * 0.75, cx = B.W * (0.9 - u * 0.1); if (B.camX < (END - 6) * T) { B.glowDisc(cx, B.camY + 118, 90 * z, '#ffd88a', 0.45); var fy = Math.round(B.camY + 128 + 26 * z); R(g, '#2a1c44', cx - 48 * z, fy, 96 * z, 60 * z); R(g, '#8a5c78', cx - 48 * z, fy, 96 * z, 3 * z); R(g, '#c890a0', cx - 48 * z, fy, 96 * z, 1); for (var q = 0; q < 4; q++) g.drawImage(F.item(F.INAMES[q * 3 + 2], q, true), cx - 42 * z + q * 23 * z, fy + 9 * z, 14 * z, 14 * z); var mg = g.createLinearGradient(0, fy + 4, 0, fy + 60 * z); mg.addColorStop(0, 'rgba(58,40,88,.45)'); mg.addColorStop(1, 'rgba(58,40,88,1)'); g.fillStyle = mg; g.fillRect(cx - 49 * z, fy + 3 * z, 98 * z, 58 * z); machine(M, g, cx, fy + 1, z); }
       var wm = S.homes / S.total; if (wm > 0) { var lg = g.createLinearGradient(0, B.camY + 60, 0, B.camY + 240); lg.addColorStop(0, 'rgba(255,150,90,0)'); lg.addColorStop(1, 'rgba(255,160,90,' + 0.42 * wm + ')'); g.fillStyle = lg; g.fillRect(0, B.camY + 60, B.W, 190); }
-      if (F.seen((END + 38) * T, 160)) machine(M, g, (END + 43) * T - ox, FLOOR, 2);
+      if (F.seen((END + 43) * T, 160)) machine(M, g, (END + 48) * T - ox, FLOOR, 2);
       /* the wells of light */
       SH.forEach(function (s) { var it = s.o.home && s; if (!it) return; var z = next(s), x = Math.round((s.x + s.w + z.x) / 2 - ox); if (x < -60 || x > B.W + 60) return; var on = S.homeSet[s.n], a = on ? 0.25 : 0.62 + 0.14 * Math.sin(S.t / 9), w = 20; for (var j = 0; j < 7; j++) { g.fillStyle = 'rgba(255,214,120,' + a * (1 - j / 7) * 0.7 + ')'; var y = 226 - j * 18; g.fillRect(x - w - j * 1.4, y, (w + j * 1.4) * 2, 18); } B.glowDisc(x, 226, 40, '#ffd27a', a); for (j = 0; j < 5; j++) { var q = (S.t * 0.7 + j * 23) % 100; R(g, '#fff2b8', x - 14 + (j * 7 + hash(j, s.n)) % 28, 226 - q, 1, 2); } });
       S.right.forEach(function (s) { shelfDraw(M, g, s, ox); });
@@ -238,6 +238,7 @@
       var y0 = 226 + B.camY * 0.96, k = g.createLinearGradient(0, y0 - 46, 0, y0 + 12); k.addColorStop(0, 'rgba(28,20,64,0)'); k.addColorStop(0.7, 'rgba(28,20,64,.72)'); k.addColorStop(1, 'rgba(24,18,58,.96)'); var isleY = 0; g.save(); g.beginPath(); var a = B.camX / T | 0; for (var c = a; c <= a + Math.ceil(B.W / T) + 1; c++) if (h[c] == null) g.rect(c * T - ox, y0 - 46, T, 700); g.clip(); g.fillStyle = k; g.fillRect(0, y0 - 46, B.W, 58); R(g, '#18123a', 0, y0 + 12, B.W, B.VT ? 560 : 60); town(M, g, y0 + 2); if (B.VT) for (var q = 1; q < 7; q++) town(M, g, y0 + 6 + q * 34 + q * q * 3, 1 + q * 0.22, q); g.restore();
       /* the holes */
       SH.forEach(function (s) { if (!s.o.home) return; var z = next(s), x = Math.round((s.x + s.w + z.x) / 2 - ox), y = 217 + Math.min(0, Math.round(B.camY * 0.9)); if (x < -50 || x > B.W + 50 || s.st === 'gone') return; var on = S.homeSet[s.n], p = Math.sin(S.t / 9) * 1.5; if (!on) B.glowDisc(x, y, 34, '#ffd27a', 0.75); F.oval(g, O, x, y, 21 + p, 7); F.oval(g, on ? '#c8a060' : '#ffe27a', x, y, 20 + p, 6); F.oval(g, on ? '#6a4c5c' : '#fff6d0', x, y, 15 + p, 4); F.oval(g, '#3a2050', x, y + 1, 12 + p, 3); if (!on) for (var j = 0; j < 4; j++) { var a = S.t / 14 + j * 1.57; R(g, '#ffffff', x + Math.cos(a) * 17, y + Math.sin(a) * 5, 2, 1); } });
+      if (S.late && F.seen(LAST - 40, 80)) { var lx = LAST - ox; B.glowDisc(lx, FLOOR + 4, 34, '#ffd27a', 0.75); F.oval(g, O, lx, FLOOR + 4, 22, 6); F.oval(g, '#ffe27a', lx, FLOOR + 4, 21, 5); F.oval(g, '#3a2050', lx, FLOOR + 5, 15, 3); }
       S.items.forEach(function (t) { if (t.st === 'fly') { var u = t.t / 18; itemDraw(g, t, t.x - ox, t.y, 1.3 - u * 0.7, t.t * 0.4); } else if (t.st === 'drop' && t.y < 300) itemDraw(g, t, t.x - ox, t.y, 1.1, t.t * 0.2); });
       S.pulse.forEach(function (q) { if (!q.z) return; var u = Math.min(1, q.t / 8), x = q.x + (q.z.x + 6 - q.x) * u - ox, y = 226 + (q.z.top + 60 - 226) * u; B.glowDisc(x, y, 22, '#ffe27a', 0.9 * (1 - q.t / 40)); F.disc(g, '#fff6c0', x, y, 4 * (1 - q.t / 40)); });
     },
@@ -252,7 +253,7 @@
   }
   function kinanPic() { return F.pic('kinanshelf', 58, 92, function (g) { R(g, '#c88a50', 0, 0, 58, 92); R(g, '#ffe0a8', 0, 0, 58, 3); R(g, '#e8b070', 0, 0, 3, 92); R(g, '#8a5430', 55, 3, 3, 89); for (var r = 0; r < 3; r++) { R(g, '#7a4a34', 5, 18 + r * 24, 48, 20); R(g, '#5e3628', 5, 18 + r * 24, 48, 3); R(g, '#f0c088', 5, 38 + r * 24, 48, 2); } R(g, '#f4e6c0', 11, 5, 36, 11); F.text(g, 'KINAN', 29, 11, '#96283a', 10, false); }); }
 
-  var fam = [['chenoa', 8, 11], ['shad', 11, 11], ['mom', ISLES[2][0] + 6, 11], ['dad', ISLES[2][0] + 8, 11], ['annie', ISLES[3][0] + 6, 11], ['shad', ISLES[4][0] + 6, 11], ['chenoa', ISLES[4][0] + 8, 11], ['mom', END + 33, 11], ['dad', END + 35, 11], ['annie', END + 37, 11]];
+  var fam = [['chenoa', 8, 11], ['shad', 11, 11], ['mom', ISLES[2][0] + 6, 11], ['dad', ISLES[2][0] + 8, 11], ['annie', ISLES[3][0] + 6, 11], ['shad', ISLES[4][0] + 6, 11], ['chenoa', ISLES[4][0] + 8, 11], ['mom', END + 37, 11], ['dad', END + 41.5, 11], ['annie', END + 43, 11]];
   KinanLevels.register({
     id: 'lab-w19-8', world: 0, name: 'SHELVES', theme: 500, up: 26, song: 'space',
     spawn: { col: 5, row: 11 },
@@ -266,7 +267,7 @@
         hints: RUNS.map(function (q) { return [Math.floor(q.x0 / T) - 6, Math.ceil(q.x1 / T), 9]; })
       },
       talk: talk,
-      goal: { col: END + 34, row: 11 }
+      goal: { col: END + 39, row: 11 }
     }]
   });
 })();
