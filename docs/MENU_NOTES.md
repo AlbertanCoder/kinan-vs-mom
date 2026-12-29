@@ -44,3 +44,23 @@ The whole score is close to the plain average of the other five. Finding a game 
 4. Done: the world map uses the same word sizes. A level's number is not said twice any more, and on a phone the map shows only the place, the candles and MENU. His belt is on the map's menu, and what he saves for is in the shop.
 5. Done: the same three sizes on tablets and laptops, and a clear c and a in the game's letters.
 6. Then one new blind review, not one after every step.
+
+## The review after that: 7.8
+
+14e05e4 was looked at blind on 29 December: whole 7.8, finding a game 8.6, beauty 8.0, reading 7.6, matching 7.5, small screens 7.2. Lower than before, although the main pages were better. Why:
+
+1. **The rules reached only the main pages.** The front page, the shop, the map, the pause menu and the pick pages were called as good as a bought game. The pages one step deeper (moves, help, Christmas book, the online room, the track editor, the lists of the World Builder) still had their old look, and a reviewer opens every one of them.
+2. **Bigger words made new faults.** Words that were 12 px became 14 or 16, in boxes made for 12. Some ran into each other on a phone held sideways.
+3. **Four kinds of tabs**, four places for them.
+4. **Pictures from the phone.** Emoji beside drawn icons, and they look different on every device.
+
+What was done about each, as a rule for every page and not one by one:
+
+- One strip of tabs, in the head of the page, beside Back.
+- The deeper pages use the same three word sizes, the same solid cards and the same head. Back stands on the same spot everywhere.
+- Fewer words. The moves, the help, the hints of the track editor and the rules of a fight were cut to what one needs. "Everyone for themselves" is "No teams".
+- Every picture on a menu page and on the fight buttons is drawn in the game's own pixels.
+- One name for one thing: Spring, Safe mode, Save and leave.
+- An empty list is one card that says what goes there, with its button on it.
+- Locked stages and tracks show their own picture in the dark. Back turns the page round first.
+- `app/tests/e2e/menu-deeper.spec.ts` checks 19 of the deeper pages on five screen sizes.
