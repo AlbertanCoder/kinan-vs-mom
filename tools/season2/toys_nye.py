@@ -7,10 +7,10 @@ from toys_w4 import toy, top, pit, wall, level
 # ---- WHAT ONLY THIS CITY HAS, between the toys (T4.city): first an easy one (more=0), later a longer one (more=1)
 def city(a, style, more=0):
     D = {
-     'ferry':   ([dict(dx=9.4, h=.5, w=4, ax=3.8, per=250), dict(dx=19, h=.5, w=4, ax=3.8, per=250, ph=.5)], 28,
-                 [dict(dx=9.4, h=.5, w=3.4, ax=4.4, per=220), dict(dx=19, h=.9, w=3.4, ax=4.4, per=220, ph=.5), dict(dx=28.6, h=.5, w=3.4, ax=4.4, per=220)], 38),
+     'ferry':   ([dict(dx=9.2, h=.5, w=5.2, ax=3, per=270), dict(dx=18.6, h=.5, w=5.2, ax=3, per=270, ph=.5)], 28,
+                 [dict(dx=9.4, h=.5, w=4.2, ax=3.8, per=240), dict(dx=19, h=.9, w=4.2, ax=3.8, per=240, ph=.5), dict(dx=28.6, h=.5, w=4.2, ax=3.8, per=240)], 38),
      'awning':  ([dict(dx=10, h=.4, w=4.6), dict(dx=16, h=1.6, w=3.4), dict(dx=22, h=2.6, w=3.4)], 28,
-                 [dict(dx=10, h=.4, w=3), dict(dx=16.2, h=2.2, w=3), dict(dx=22.4, h=4, w=3), dict(dx=29, h=3, w=3)], 35),
+                 [dict(dx=9.8, h=.4, w=3.8), dict(dx=15.8, h=2.2, w=3.8), dict(dx=22, h=4, w=3.8), dict(dx=28.4, h=3, w=3.8)], 35),
      'gondola': ([dict(dx=8.8, h=.6, w=3.2, ax=4.4, ay=3, per=270), dict(dx=18.6, h=3.6, w=3.2, ax=4.4, ay=-3, per=270, ph=.5)], 28,
                  [dict(dx=8.8, h=.6, w=4, ax=4.4, ay=4, per=240), dict(dx=18.4, h=4.6, w=3.6, ax=4.4, ay=2, per=240, ph=.5), dict(dx=28, h=6.6, w=3.6, ax=4.4, ay=-6, per=240)], 38),
      'taxi':    ([dict(dx=8.6, h=1, w=5.6, ax=6), dict(dx=20.4, h=1, w=4, ax=5)], 31,
@@ -26,20 +26,20 @@ def city(a, style, more=0):
     o = dict(per=300) if style == 'window' else {}
     toy(a, 'city', x, far + 6, style=style, pads=pads, bank=[0, 7.9], way=[['pad', i] for i in range(len(pads))] + [['at', far, far + 5, 0]], **o)
 
-# ---- 1 THE AIRPLANE SPOON
+# ---- 1 THE AIRPLANE SPOON   (h0, where it waits: under 5 px, or whoever just WALKS on goes through it: moverLand)
 def spoon1(a, visible=None):    # safe: over the harbour, nothing in the way, a garland of sparklers that goes up and down
     x = a.c; a.g(x, x + 6); pit(a, x + 7, x + 25); a.g(x + 26, x + 31)
     a.cand([[x + 11 + k, 9 - r] for k, r in enumerate((0, 1, 2, 3, 4, 4, 3, 2, 1, 0, 0))]); visible and seen(a, x + 18, 3, visible)
-    toy(a, 'spoon', x, 32, **{'from': 7, 'to': 21.8}, pw=4, h0=.4, h1=.4, lo=.4, hi=4.2, bank=[0, 7], way=[['pad', 0], ['at', 26, 31, 0]])
+    toy(a, 'spoon', x, 32, **{'from': 7, 'to': 21.8}, pw=4, h0=.25, h1=.25, lo=.4, hi=4.2, bank=[0, 7], way=[['pad', 0], ['at', 26, 31, 0]])
 def spoon2(a):                  # supper is on it now, and bin chickens come for it: over them or under them
     x = a.c; a.g(x, x + 6); pit(a, x + 7, x + 40); a.g(x + 41, x + 47)
     a.cand([[x + 14 + 2 * k, 5 if k % 4 < 2 else 9] for k in range(12)])
-    toy(a, 'spoon', x, 48, **{'from': 7, 'to': 36.8}, pw=4, h0=.4, h1=.4, lo=.4, hi=5.4, food=5, birds=[[.16, 3], [.38, .9], [.58, 4.6], [.74, 1.2]], bank=[0, 7], way=[['pad', 0], ['at', 41, 47, 0]])
+    toy(a, 'spoon', x, 48, **{'from': 7, 'to': 36.8}, pw=4, h0=.25, h1=.25, lo=.4, hi=5.4, food=5, birds=[[.16, 3], [.38, .9], [.58, 4.6], [.74, 1.2]], bank=[0, 7], way=[['pad', 0], ['at', 41, 47, 0]])
 def spoon3(a, golden=True):     # over a tower, under a cloud, over a tower again; the golden one hangs over the cloud
     x = a.c; a.g(x, x + 6); pit(a, x + 7, x + 46); a.g(x + 47, x + 53)
     a.cand([[x + 15, 5], [x + 17, 5], [x + 19, 5], [x + 26, 10], [x + 28, 10], [x + 30, 10], [x + 37, 6], [x + 39, 6], [x + 41, 8]])
     if golden: gold(a, x + 27, 2)
-    toy(a, 'spoon', x, 54, **{'from': 7, 'to': 42.8}, pw=4, h0=.4, h1=.4, lo=.4, hi=8, food=5, rocks=[[17, 19, 0, 3.6], [26, 30, 4, 6], [37, 39, 0, 3]], birds=[[.3, 5.6], [.66, 1]], bank=[0, 7], way=[['pad', 0], ['at', 47, 53, 0]])
+    toy(a, 'spoon', x, 54, **{'from': 7, 'to': 42.8}, pw=4, h0=.25, h1=.25, lo=.4, hi=8, food=5, rocks=[[17, 19, 0, 3.6], [26, 30, 4, 6], [37, 39, 0, 3]], birds=[[.3, 5.6], [.66, 1]], bank=[0, 7], way=[['pad', 0], ['at', 47, 53, 0]])
 
 def toyr(a, kind, x, w, r, **o):    # like toy(), but its floor is row r
     a.extra.setdefault('toys4', []).append([kind, x, r, dict(o, w=w)]); a.route.append(['toy', x, [kind], {}, x + w]); a.c = x + w
