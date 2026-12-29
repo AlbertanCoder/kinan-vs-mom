@@ -227,7 +227,7 @@
   const owlPic = (p, v) => pic('owl' + p + v, 34, 26, (g) => { const [c, d, h] = FEAT[v % 3], fly = p === 'fly0' ? -1 : p === 'fly1' ? 1 : 0;
     if (fly) for (const s of [-1, 1]) poly(g, d, [[17 + s * 7, 10], [17 + s * 16, 10 + fly * 8], [17 + s * 15, 15 + fly * 7], [17 + s * 7, 19]]);
     disc(g, d, 17, 15, 10); disc(g, c, 16.5, 14.5, 9); if (p === 'back') { for (let y = 0; y < 3; y++) for (let x = -1; x < 2; x++) R(g, d, 16 + x * 5 + (y % 2) * 2, 11 + y * 4, 2, 1); }
-    else { oval(g, h, 17, 19, 6, 5); for (let i = 0; i < 3; i++) R(g, c, 13 + i * 3, 18 + (i % 2) * 2, 2, 1); const e = p === 'shut'; for (const s of [-1, 1]) { disc(g, h, 17 + s * 4, 12, 4); if (e) R(g, d, 17 + s * 4 - 2, 12, 5, 1); else { disc(g, '#ffd84a', 17 + s * 4, 12, 3); disc(g, O, 17 + s * 3.6, 12, p === 'wide' ? 1.4 : 2.2); R(g, '#ffffff', 17 + s * 4 - 1, 10, 2, 1); } } poly(g, '#f08a3a', [[15, 14], [19, 14], [17, 18]]); }
+    else { oval(g, h, 17, 19, 6, 5); for (let i = 0; i < 3; i++) R(g, c, 13 + i * 3, 18 + (i % 2) * 2, 2, 1); const e = p === 'shut'; for (const s of [-1, 1]) { disc(g, h, 17 + s * 4, 12, 4); if (e) R(g, d, 17 + s * 4 - 2, 12, 5, 1); else { disc(g, '#ffd84a', 17 + s * 4, 12, 3); R(g, O, 16 + s * 4, p === 'wide' ? 11 : 10, 2, p === 'wide' ? 3 : 4); R(g, '#ffffff', 16 + s * 4, p === 'wide' ? 11 : 10, 1, 1); } } poly(g, '#f08a3a', [[15, 14], [19, 14], [17, 18]]); }
     for (let x = -9; x <= 9; x++) R(g, x < 0 ? '#e07a2c' : '#a8501c', 17 + x, Math.round(12 - Math.sqrt(100 - x * x) * 1.05 + (Math.abs(x) > 7 ? 1 : 0)) , 1, 2); for (const s of [-1, 1]) { oval(g, '#c8641c', 17 + s * 10, 12, 3, 5); oval(g, '#ff9a3c', 17 + s * 10, 11, 2, 4); } if (p !== 'back' && !fly) { }
     if (p === 'shh') { poly(g, d, [[24, 14], [27, 20], [18, 17], [16, 14], [19, 13]]); poly(g, c, [[24, 15], [26, 19], [19, 16], [18, 14]]); } else if (!fly) for (const s of [-1, 1]) oval(g, d, 17 + s * 8, 17, 2, 5);
     if (!fly) { R(g, '#f08a3a', 13, 24, 3, 2); R(g, '#f08a3a', 18, 24, 3, 2); } });
@@ -271,7 +271,8 @@
   const tone = (f, len, type, vol, slide) => B.AudioSys.tone(f, len, { type: type || 'triangle', vol: vol || 0.08, slide: slide || f });
   const midi = (m) => 440 * Math.pow(2, (m - 69) / 12);
   const chime = (m, v) => { const f = midi(m); tone(f, 0.7, 'sine', 0.09 * v); tone(f * 2, 0.4, 'triangle', 0.025 * v); tone(f * 4.01, 0.16, 'sine', 0.02 * v); };
-  function music(on) { try { if (typeof Music === 'undefined') return; if (on) { Music.play(B.L.song || 'space'); } else if (Music.name) Music.stop(); } catch (e) { } }   /* eslint-disable-line no-undef */
+  /* the tune: silent, or it comes up slowly. The silence is only ever asked for a second ahead (pre asks again), so it can't outlive the level */
+  function music(on) { const M = cur(), A = B.AudioSys; if (!A || !A.music || !A.ctx) return; const g = A.music.gain, t = A.ctx.currentTime; try { if (M.vol == null) M.vol = g.value; if (on ? M.loudNow : 0) return; g.cancelScheduledValues(t); g.setValueAtTime(0.0001, t); if (on) { M.loudNow = 1; g.linearRampToValueAtTime(M.vol, t + 4); } else g.setValueAtTime(M.vol, t + 1.2); } catch (e) { } }
   function say(x, y, w, c, t, z) { const M = cur(); if (M.words.length > 8) M.words.shift(); M.words.push({ x: x, y: y, w: w, c: c || '#fffbe0', t: 0, len: t || 60, z: z || 12 }); }
   /* cue(k): talk row k of this level now; again: also if it was said before. soon(k): it waits until nobody else is talking */
   function cue(k, again) { const M = cur(), t = B.L.talk && B.L.talk.find((q) => q.cue === k || Math.round(q.x / T) === M.cues + 4 * k); if (!t || M.said[k] && !again) return false; M.said[k] = 1; t.cue = k; t.x = B.P.x - 1; t.done = false; return true; }
@@ -314,11 +315,11 @@
     const M = cur(); if (!M || M.lift) return; M.stats.slams++; M.slamAt = M.t; if (M.run.slam && M.run.slam(M, x, y)) return;
     if (M.fresh.has(cell(M, Math.floor(x / T), Math.floor((y - 4) / T)))) { say(x, y - 30, 'Fff.', '#a8bce4', 44); tone(90, 0.2, 'sine', 0.05, 60); return; }
     M.stamp = 1; tone(98, 0.5, 'sine', 0.16, 49); tone(392, 0.9, 'triangle', 0.05, 784); B.haptic(14);
-    if (M.asleep) { M.asleep = 0; ring(M, x, y, { max: 25 * T, v: 3.1, first: 1 }); B.freeze(7); B.shake(4); music(1); } else ring(M, x, y);
+    if (M.asleep) { M.asleep = 0; ring(M, x, y, { max: 25 * T, v: 3.1, first: 1 }); B.freeze(7); B.shake(4); music(1); } else ring(M, x, y, { max: (B.easy ? 11 : 9) * T });
   }
   /* the yellow ring: his own voice, on its way to somebody who isn't listening */
   function yellowTick(M) {
-    const Y = M.yel, P = B.P; if (!Y || Y.done) return; if (!Y.on) { if (P.x + 5 < Y.x || Y.row != null && P.y + P.h > (Y.row + 1) * T || !P.onGround || P.dead || M.lift || M.pan) return; Y.on = 1; Y.t = 0; Y.f = Math.max(Y.x0, B.camX - 40); music(1); }
+    const Y = M.yel, P = B.P; if (!Y || Y.done) return; if (!Y.on) { if (P.x + 5 < Y.x || Y.row != null && P.y + P.h > (Y.row + 1) * T || !P.onGround || P.dead || M.lift || M.pan) return; Y.on = 1; Y.t = 0; Y.f = Math.max(Y.x0, B.camX - 40); }
     Y.t++; const u = Y.f; Y.f = Math.min(Y.x1 + 290, Y.f + (Y.t < 24 ? 0 : 6.4)); if (Y.f > u) paintBox(M, Y, u - 46, Y.f - 46); if (Y.t % 9 === 0 && Y.t < 140) tone(520 + hash(Y.t, 3) % 500, 0.05, 'square', 0.012); if (Y.t === 24) { tone(196, 1.6, 'triangle', 0.09, 392); if (M.run.yellow) M.run.yellow(M, Y); }
     if (Y.f >= Y.x1 + 290) { Y.out = (Y.out || 0) + 1; if (Y.t > 210) Y.done = 1; }
   }

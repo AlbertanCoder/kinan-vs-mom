@@ -48,7 +48,7 @@
   }
   F.level('20-2', {
     init: function (M) {
-      M.s = { ped: [], bl: [], t: 0, st: 0 }; var S = M.s;
+      M.s = { ped: [], bl: [], t: 0, st: 0, gone: {}, fall: [] }; var S = M.s;
       S.b1 = blanket(M, 29, 37, 12); S.p1 = pedal(M, 9, 12, function () { out(S.b1); });
       /* the hammock */
       S.ham = { x0: 60 * T, w: 4 * T, y: 12 * T - 16, up: 0, fly: 0 }; S.ham.m = F.pad(M, S.ham.x0, S.ham.y, S.ham.w, function (m) { m.y = S.ham.y - S.ham.up; });
@@ -90,16 +90,18 @@
       if (K.st === 1 && ++K.t > 40) {
         K.v = Math.min(B.easy ? 2 : 2.5, (K.v || 0) + 0.03); if (K.x > 184 * T) K.v = Math.max(0.5, (187 * T - K.x) / 20); var x0 = K.x, y0 = K.y; K.x += K.v; var q = (K.x - 98.5 * T) / T; K.y = 3 * T - Math.sin(Math.min(1, q / 30) * 1.57) * 5 * T + Math.sin(q / 9) * 26 * Math.min(1, q / 20) + F.clamp((q - 62) / 24, 0, 1) * 10 * T; if (!P.onGround && !M.lift && Math.abs(P.x - K.x) < 60) { P.x += K.x - x0; if (P.x + 5 < K.x - 21) P.x += 1.5; if (P.x + 5 > K.x + 21) P.x -= 1.5; }
         else if (P.rideM === K.m) P.x = F.clamp(P.x, K.x - 23, K.x + 13);
-        if (K.x > 186.2 * T) { K.st = 2; K.t = 0; K.m.home = 0; Q.on = null; Q.stay = 0; Q.q = []; Q.x = K.x + 20; if (P.rideM === K.m || Math.abs(P.x - K.x) < 40) { P.vy = -7; P.onGround = false; P.rideM = null; P.springy = true; S.out = 26; } Q.loose = 1; F.say(K.x, K.y - 50, 'DING!', '#ffe27a', 50, 16); F.tone(1047, 0.8, 'sine', 0.1); B.dust(K.x + 30, 6 * T, 14, 'rgba(240,248,255,.95)'); }
+        if (K.x > 186.2 * T) { K.st = 2; K.t = 0; K.m.home = 0; Q.on = null; Q.stay = 0; Q.q = []; Q.x = K.x + 20; if (P.rideM === K.m || Math.abs(P.x - K.x) < 40) { P.vy = -7; P.onGround = false; P.rideM = null; P.springy = true; S.out = 26; } Q.loose = 1; F.ring(M, K.x + 40, 8 * T, { max: 17 * T, v: 4.4, c: '255,240,200' }); F.say(K.x, K.y - 50, 'DING!', '#ffe27a', 50, 16); F.tone(1047, 0.8, 'sine', 0.1); B.dust(K.x + 30, 6 * T, 14, 'rgba(240,248,255,.95)'); }
+        var gi = Math.floor((K.x + 14 - 86 * T) / 8); if (gi % 9 === 4 && !S.gone[gi]) { S.gone[gi] = 1; S.fall.push({ x: 86 * T + gi * 8, y: lineY(86 * T + gi * 8), i: gi / 9 | 0, t: 0 }); F.tone(700 + gi % 5 * 80, 0.08, 'triangle', 0.04, 1100); }
         S.owl.forEach(function (o) { var e = o.x - K.x; if (e < 60 && e > -40) { o.y = o.y0 - Math.max(0, Math.sin((60 - e) / 100 * 3.14)) * 62; if (!o.sh && e < 20) { o.sh = 1; o.t = 0; F.say(o.x, o.y - 30, 'SHHH!', '#ffc890', 40); } } else o.y = o.y0; });
       }
+      S.fall.forEach(function (o) { o.t++; o.y += o.t < 14 ? -1.6 : 0.7; o.x += Math.sin(o.t / 14) * 1.3; }); S.fall = S.fall.filter(function (o) { return o.t < 260; });
       if (S.out > 0) { S.out--; P.x += 1.9; }
       if (S.owl) S.owl.forEach(function (o) { if (K.st !== 1) o.y = o.y0; });
       /* G: the scarf */
       if (K.st === 2 && Q.loose && F.beside(M) && P.onGround && X > 189 && !S.sc) { S.sc = 1; }
       if (S.sc === 2 && ++S.sct === 150) { F.picture(M, 2.4); }
       /* gold: "stay" at the edge, and what his stamp shows down there */
-      if (S.gold && !S.gold.got) { S.gt++; d = Math.min(1, S.gt / 60); S.gold.x = 30.4 * T; S.gold.y = (16 - 7.2 * d) * T + Math.sin(S.gt / 14) * 2; }
+      if (S.gold && !S.gold.got) { S.gt++; d = Math.min(1, S.gt / 60); S.gold.x = 29.6 * T; S.gold.y = (16 - 7.4 * d) * T + Math.sin(S.gt / 14) * 2; }
     },
     /* on the pedal he sits right in the middle */
     stay: function (M, Q) { var S = M.s; S.ped.forEach(function (o) { if (Math.abs(o.x - Q.x) < 40 && Math.abs(o.y - Q.f) < 10) Q.x = o.x; }); if (Math.abs(Q.x - S.mat) < 44 && Math.abs(Q.f - 2 * T) < 6) Q.x = S.mat; if (!M.said[1]) F.soon(1, 2, 3); },
@@ -134,19 +136,27 @@
       /* the mat: here somebody takes a run */
       x = Math.round(S.mat - ox); if (F.seen(S.mat - 40, 80)) { R(g, dark ? '#141e44' : '#3f78c8', x - 22, 2 * T - 4, 44, 5); R(g, dark ? '#2a3b74' : '#8fe8ff', x - 22, 2 * T - 4, 44, 1); for (i = 0; i < 3; i++) F.poly(g, dark ? '#24346a' : '#fff4dc', [[x - 14 + i * 11, 2 * T - 4], [x - 9 + i * 11, 2 * T - 2], [x - 14 + i * 11, 2 * T]]); }
       /* the long line of the basket */
-      if (F.seen(86 * T, 104 * T)) for (i = Math.max(0, Math.floor((ox - 86 * T) / 8)); i < Math.min(104 * 2, (ox + F.B.W - 86 * T) / 8 + 1); i++) { x = 86 * T + i * 8; R(g, dark ? '#1c2a58' : '#c4d0ec', x - ox, lineY(x), 8, 1); if (i % 9 === 4) { if (dark) R(g, '#141e44', x - ox, lineY(x) + 1, 5, 6); else g.drawImage(F.garment(i / 9 | 0), 0, 0, 18, 18, Math.round(x - ox), Math.round(lineY(x)), 11, 11); } }
+      if (F.seen(86 * T, 104 * T)) for (i = Math.max(0, Math.floor((ox - 86 * T) / 8)); i < Math.min(104 * 2, (ox + F.B.W - 86 * T) / 8 + 1); i++) { x = 86 * T + i * 8; R(g, dark ? '#1c2a58' : '#c4d0ec', x - ox, lineY(x), 8, 1); if (i % 9 === 4 && !M.s.gone[i]) { if (dark) R(g, '#141e44', x - ox, lineY(x) + 1, 5, 6); else g.drawImage(F.garment(i / 9 | 0), 0, 0, 18, 18, Math.round(x - ox), Math.round(lineY(x)), 11, 11); } }
     },
     mid: function (M, g, ox) {
-      var S = M.s, K = S.bk, R = F.R, x = Math.round(K.x - ox), y = Math.round(K.y + (K.dip || 0)), i, k; if (!F.seen(K.x - 60, 120)) return;
+      var S = M.s, K = S.bk, R = F.R, x = Math.round(K.x - ox), y = Math.round(K.y + (K.dip || 0)), i, k; if (!S.gold && F.B.P.x > 22 * T && F.seen(29 * T, 40) && (F.B.frame >> 4) % 6 === 0) { R(g, '#ffe27a', 30 * T - ox, 14 * T + 4, 1, 5); R(g, '#ffe27a', 30 * T - 2 - ox, 14 * T + 6, 5, 1); }   /* something glints down there */
+      S.fall.forEach(function (o) { g.save(); g.translate(Math.round(o.x - ox), Math.round(o.y)); g.rotate(Math.sin(o.t / 12) * 0.6); g.drawImage(F.garment(o.i), -8, -8, 15, 15); g.restore(); }); if (!F.seen(K.x - 60, 120)) return;
       F.line(g, '#c4d0ec', x - 24, y - 2, x, lineY(K.x), 1); F.line(g, '#c4d0ec', x + 24, y - 2, x, lineY(K.x), 1); F.disc(g, '#e8b050', x, lineY(K.x), 4); F.disc(g, F.O, x, lineY(K.x), 1.5);
       if (K.st === 0) { R(g, F.O, x - 37, y + 24, 74, 14); R(g, '#fff3dc', x - 36, y + 25, 72, 12); F.text(g, 'TWO AT A TIME', x, y + 32, '#5a2c3a', 9, false); if (K.tip > 0) for (i = 0; i < 2; i++) { k = i === 0 ? M.same.on === K.m : K.in; F.disc(g, F.O, x - 8 + i * 16, y - 40, 5); F.disc(g, k ? '#7af0b0' : (F.B.frame >> 3) % 2 ? '#ffd23c' : '#33407a', x - 8 + i * 16, y - 40, 3.6); } }
     },
     over: function (M, g, ox) {
-      var S = M.s, K = S.bk, R = F.R, x = Math.round(K.x - ox), y = Math.round(K.y + (K.dip || 0)), i, j; if (F.seen(K.x - 60, 120)) { g.save(); g.translate(x, y); if (K.st === 0 && K.tip > 40) g.rotate(Math.sin(S.t * 0.6) * 0.05); F.poly(g, F.O, [[-29, -9], [29, -9], [24, 21], [-24, 21]]); for (i = 0; i < 5; i++) for (j = 0; j < 7; j++) { var w = 54 - i * 2.4; R(g, (i + j) % 2 ? '#c88a50' : '#e8b070', -w / 2 + j * w / 7, -7 + i * 5.4, w / 7, 5); R(g, '#8a5430', -w / 2 + j * w / 7, -3 + i * 5.4, w / 7, 1); } R(g, '#f4d090', -29, -9, 58, 3); R(g, '#a86c3c', -29, -6, 58, 1); g.restore(); }
+      var S = M.s, K = S.bk, R = F.R, x = Math.round(K.x - ox), y = Math.round(K.y + (K.dip || 0)), i, j; if (F.seen(K.x - 60, 120)) { g.save(); g.translate(x, y); if (K.st === 0 && K.tip > 40) g.rotate(Math.sin(S.t * 0.6) * 0.05); g.drawImage(basketPic(), -32, -13); g.restore(); }
       if (S.sc === 1 && F.beside(M) && F.B.P.onGround) F.keyTag(g, M.same.x + M.same.shx - ox, M.same.f - 42, 'SCARF');
     },
     look: function (M) { var S = M.s; return { s: { b1: S.b1.a, hold: S.b1.hold, peg: S.peg, back: S.back, flung: S.flung, top: S.top, bk: S.bk.st, bx: Math.round(S.bk.x / T), by: S.bk.y, sc: S.sc, tip: S.bk.tip, hop: !!S.hop, gold: S.gold ? [S.gold.x, S.gold.y] : 0 } }; }
   });
+  /* a laundry basket: woven, with a checked cloth in it that hangs over the edge */
+  function basketPic() {
+    return F.pic('basket', 62, 36, function (g) {
+      var R = F.R, x, y, w, k; for (y = 4; y < 36; y++) { w = Math.round(29 - (y > 26 ? (y - 26) * (y - 26) * 0.1 : 0) - y * 0.12); for (x = -w; x < w; x++) { k = ((x + 60) >> 2) + (y >> 2); R(g, k % 2 ? (y % 4 === 0 ? '#f6d8a0' : '#dca868') : (y % 4 === 3 ? '#8a5a34' : '#b88048'), 31 + x, y, 1, 1); } R(g, '#fbe4b8', 31 - w, y, 1, 1); R(g, '#7c4e30', 30 + w, y, 2, 1); }
+      for (x = 0; x < 62; x++) { var d = 9 + Math.round(3 * Math.abs(Math.sin(x * 0.2))); for (y = 0; y < d; y++) R(g, ((x >> 2) + (y >> 2)) % 2 ? '#fff6e4' : ((x >> 2) % 2 ? '#f08078' : '#e8605a'), x, y, 1, 1); R(g, '#a83c48', x, d, 1, 1); } R(g, '#ffffff', 1, 0, 60, 1);
+    });
+  }
   function P0(M) { return F.B.P.rideM === M.s.ham.m; }
   /* the height of the long line over column x */
   function lineY(x) { var q = x / T - 98.5; return 3 * T - Math.sin(F.clamp(q / 30, 0, 1) * 1.57) * 5 * T + Math.sin(q / 9) * 26 * F.clamp(q / 20, 0, 1) + F.clamp((q - 62) / 24, 0, 1) * 10 * T - 46; }
@@ -162,10 +172,10 @@
       candles: C, tiles: {}, goldenCandle: { col: 260, row: 5 },
       moon: {
         cues: CUES, len: 204, hue: 'violet', stay: true, same: 1,
-        chimneys: [[17, 9, 18, 11], [98, 7, 98], [120, 2, 122], [137, -1, 138], [152, 5, 154], [170, 7, 171]],
+        chimneys: [[17, 9, 18, 11], [120, 2, 122], [137, -1, 138], [152, 5, 154], [170, 7, 171]],
         hidden: [[42, 9, 44, 'gutter'], [45, 6, 47, 'plank'], [76, -2, 79, 'plank'], [81, -5, 84, 'gutter'], [86, -6, 89, 'gutter'], [92, -5, 95, 'gutter'], [98, -4, 101, 'gutter']],
-        shelves: [[39, 3, 42, 'plank'], [32, 5, 37, 'awning'], [21, 6, 26, 'awning']],
-        facades: [[41, 5, 48], [75, -4, 80], [82, -8, 90], [92, -7, 101], [114, 6, 119], [124, 0, 131], [132, 5, 136], [140, 3, 147], [148, -2, 151], [156, 6, 163], [164, 1, 169], [173, 4, 180]],
+        shelves: [[39, 3, 42, 'plank'], [104, -1, 107, 'plank'], [32, 5, 37, 'awning'], [21, 6, 26, 'awning']],
+        facades: [[20, 5, 27], [30, 3, 38], [40, 5, 48], [103, -2, 108], [75, -4, 80], [82, -8, 90], [92, -7, 101], [114, 6, 119], [124, 0, 131], [132, 5, 136], [140, 3, 147], [148, -2, 151], [156, 6, 163], [164, 1, 169], [173, 4, 180]],
         finds: [['pots', 5, 11], ['wash', 23, 11, { cols: 6, v: 2 }], ['vane', 26, 11], ['snowman', 53, 11], ['dish', 56, 11], ['antenna', 67, 1], ['skylight', 72, 1], ['owl', 74, 1, { v: 1 }], ['birdhouse', 80, 1], ['lights', 107, 1, { cols: 7 }], ['bump', 192, 7, { v: 3 }], ['bump', 196, 7, { v: 5 }], ['boots', 199, 7], ['antenna', 138, -2], ['owl', 121, 1, { v: 2 }], ['owl', 153, 4, { v: 1 }], ['pots', 111, 1]],
         yellow: { col: 39, row: 2, from: 0, to: 44, text: 'Knock knock. Who\'s there? Mitten. Mitten who? Mitten you a lot.' },
         hints: [[28, 50, 0]]

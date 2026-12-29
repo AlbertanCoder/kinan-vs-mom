@@ -57,13 +57,14 @@
       if (S.look > 0 && --S.look === 110) F.soon(7);
       if (S.caught === 1 && S.edge !== 1 && (S.look || 0) <= 60 && Math.abs(P.x + 5 - Q.x) < 20 && Math.abs(P.y + P.h - Q.f) < 40 && S.edge) { S.caught = 2; F.come(M); F.say(Q.x, Q.f - 40, 'SAME!', '#8fe8ff', 50); }
       if (S.caught === 1 && P.y + P.h < -14 * T) { S.caught = 2; F.come(M); }
+      if (S.gold && !S.g.got) { S.gt++; var t = Math.min(1, S.gt / 50); S.g.x = 14 * T + 34 * t; S.g.y = 6 * T - Math.sin(t * 3.14) * 40 + t * 44; }
       /* he looks back */
       if (!S.back && X > 185 && P.onGround) { S.back = 1; F.picture(M, 2.8); S.bt = 0; } if (S.back === 1 && ++S.bt === 120) { F.soon(8); S.back = 2; }
     },
     lead: function (M) { return M.s.look > 0 ? -90 : 0; },
     slam: function (M, x, y) { var S = M.s, g; if (!S.gold && x > 15 * T && x < 19 * T && y > 180 && !M.asleep && (g = F.B.gold())) { S.gold = 1; S.gt = 0; S.g = g; F.B.confetti(); F.tone(660, 0.5, 'triangle', 0.09, 1320); } return false; },
     mid: function (M, g, ox) {
-      var S = M.s, B = F.B, P = B.P, t; if (S.gold && !S.g.got) { S.gt++; t = Math.min(1, S.gt / 50); S.g.x = 14 * T + 34 * t; S.g.y = 6 * T - Math.sin(t * 3.14) * 40 + t * 44; }
+      var S = M.s, B = F.B, P = B.P;
       if (S.click > 0) B.glowDisc(P.x + 10 - ox, P.y + 4, 16, 'rgba(255,250,200,.8)', 0.7);
       S.thief.forEach(function (o) { if (o.x > 0 && F.seen(o.x, 10)) { var u = Math.sin(B.frame / 20) * 0.1; B.glowDisc(Math.round(o.x - ox + 9), o.y - 8, 10, 'rgba(255,220,120,.9)', (o.lit ? 0.75 : 0.28) + u); } });
       if (S.caught === 1) { var Q = M.same; g.drawImage(F.garment(2), Math.round(Q.x - ox - 10), Math.round(Q.f - 26 - (Q.up || 0)), 20, 20); }
@@ -81,7 +82,7 @@
       candles: C, tiles: {}, goldenCandle: { col: 250, row: 5 },
       moon: {
         cues: CUES, len: 198, hue: 'blue', asleep: true, same: 3,
-        chimneys: [[13, 6, 14, 11], [29, 11, 31], [36, 9, 38], [44, 10, 46], [83, 8, 85], [94, 4, 96], [191, -1, 193, 1], [129, -5, 130], [143, 1, 144], [160, 6, 161]],
+        chimneys: [[13, 6, 14, 11], [29, 11, 31], [36, 9, 38], [44, 10, 46], [83, 8, 85], [94, 4, 96], [191, -1, 193, 1]],
         facades: [[75, 6, 81], [87, 2, 92], [97, -7, 104], [106, -12, 111], [113, -19, 123], [126, -15, 133], [135, -12, 142], [144, -9, 151], [153, -6, 160], [162, -3, 169]],
         hidden: [[77, 9, 79, 'gutter'], [88, 5, 90, 'gutter'], [100, 1, 103, 'gutter'], [97, -2, 99, 'plank'], [101, -5, 103, 'gutter'], [107, -10, 109, 'plank'], [102, -13, 105, 'gutter'], [108, -16, 110, 'plank'], [114, -18, 117, 'gutter'], [120, -18, 123, 'gutter']],
         shelves: [[127, -14, 133, 'awning'], [136, -11, 142, 'awning'], [145, -8, 151, 'awning'], [154, -5, 160, 'awning'], [163, -2, 169, 'awning']],
