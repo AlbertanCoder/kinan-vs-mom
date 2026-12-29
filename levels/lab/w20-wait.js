@@ -2,11 +2,11 @@
    THE ENDING, 4 to 6: THE HILL. HOLD ON. THE WAIT (a played scene; it follows w20-hello.js, and w20-road.js follows it)
    The hill sits up, and she's a teacher. Same comes along the rope. Somebody has to walk Pim home, and the only way to go on is to let go of a hand.
    Then a lantern goes away along a road, there's nothing to do, and an owl has a lamp under its wing.
-   The people and the machine that runs it are F.cast, in w20-hello.js: whoever comes straight here fetches that file first.
+   The people and the machine that runs it are F.cast, in the kit (space/moon-q.js).
    ============================================================================ */
 (function () {
   'use strict';
-  const F = window.KV_DARK; let n = 0; const go = () => { if (F.cast) return build(); if (n++ > 3) return; const s = document.createElement('script'); s.src = 'levels/lab/w20-hello.js?v=' + (window.KV_BUILD || '') + (n > 1 ? '&r=' + n : ''); s.onload = go; s.onerror = () => { s.remove(); setTimeout(go, 500); }; document.head.appendChild(s); };
+  const F = window.KV_DARK;
   const O = F.O, clamp = F.clamp, hash = F.hash, sin = Math.sin, cos = Math.cos, PI = Math.PI, abs = Math.abs, T_ = 'MISS TALLY', rows = [], row = {}, add = (id, who, w, s) => { row[id] = rows.length; rows.push([who, w, s]); };
   add('awake', T_, 'Who\'s awake? ...Oh.', 1.8); add('youre', T_, 'YOU\'RE Kinan. He told us all about you.', 2.4); add('radio', 'KINAN', 'You\'re somebody\'s mom! On the radio!', 2.2); add('teacher', T_, 'I\'m nobody\'s mom, sweetie. I\'m their teacher.', 2.6);
   add('counted', T_, 'I counted twenty, in Grade One, and I turned round, and I counted nineteen.', 3.8); add('posters', T_, 'We\'ve put up posters. We\'ve sent postcards.', 2.4); add('first', T_, 'And your friend\'s the first one in all this time who ever put his hand up and asked if he could help.', 4.6);
@@ -101,7 +101,7 @@
       board(S, p0, V, g) {
         full(V, g, '#1b2d5e', '#29417f'); const t = S.pt; mid(V, g, (p) => { p.move(0, -20); p.size(0.82 + ease(0, 260, t) * 0.07); p.turn(-0.03); p.blob('#c4622a', [[-330, 90], [-60, 104], [330, 84], [330, 300], [-330, 300]]); p.box_('#a8743c', -150, -108, 300, 260, 9, 1); p.box_('#fbf4e0', -138, -92, 276, 240, 2, 1); p.box_('#aab6d8', -40, -118, 80, 22, 6, 1); p.box_('#e4ecfa', -34, -115, 60, 4, 2);
           F.text(g, 'GRADE ONE', V.x0 + V.W / 2, p.at(0, -78)[1], '#8a5a3c', 13, false);
-          for (let i = 0; i < 20; i++) { const x = -106 + (i % 5) * 53, y = -48 + (i >> 2 ? 0 : 0) + Math.floor(i / 5) * 40, me = i === 19; if (!me) { p.oval('#3b58a0', x - 8, y + 2, 9, 8.4, 1); p.blob(C.SUIT[(i + 3) % 7], [[x - 18, y], [x - 14, y - 8], [x - 8, y - 11], [x - 2, y - 8], [x + 2, y]], 1); for (const e of [-1, 1]) p.oval('#ffffff', x - 8 + e * 3.4, y + 3, 1.6, 2); const k = ease(8 + i * 4, 16 + i * 4, t); if (k > 0) { p.limb('#4c9c6c', [[x + 6, y + 2], [x + 6 + 4 * k, y + 2 + 5 * k]], 2.6); if (k >= 1) p.limb('#4c9c6c', [[x + 10, y + 7], [x + 19, y - 7]], 2.6); } }
+          for (let i = 0; i < 20; i++) { const x = -106 + (i % 5) * 53, y = -48 + (i >> 2 ? 0 : 0) + Math.floor(i / 5) * 40, me = i === 19; if (!me) { p.oval('#3b58a0', x - 8, y + 2, 9, 8.4, 1); p.blob(C.TOQUE[18 - i], [[x - 18, y], [x - 14, y - 8], [x - 8, y - 11], [x - 2, y - 8], [x + 2, y]], 1); for (const e of [-1, 1]) p.oval('#ffffff', x - 8 + e * 3.4, y + 3, 1.6, 2); const k = ease(8 + i * 4, 16 + i * 4, t); if (k > 0) { p.limb('#4c9c6c', [[x + 6, y + 2], [x + 6 + 4 * k, y + 2 + 5 * k]], 2.6); if (k >= 1) p.limb('#4c9c6c', [[x + 10, y + 7], [x + 19, y - 7]], 2.6); } }
             else { const u = 0.5 + 0.5 * sin(t / 14); p.box_('#fff7d8', x - 26, y - 17, 52, 34, 4, u > 0.5 ? '#e8a030' : '#f0c870'); /* small, with wheels, and it wanders off */ p.box_('#8a7a64', x - 16, y - 6, 22, 12, 2); p.box_('#fff7d8', x - 14, y - 4, 18, 8, 1); for (const q of [-12, -5, 2]) p.oval('#8a7a64', x + q, y + 8, 2.6, 2.6); p.limb('#8a7a64', [[x + 2, y - 6], [x + 4, y - 13]], 1.4); for (const q of [-9, -2]) p.oval('#8a7a64', x + q, y, 1.8, 1.8); if (t > 100) F.text(g, '?', p.at(x + 17, y)[0], p.at(x + 17, y)[1], '#d05040', 15, false); } } });
         B_().glowDisc(V.x0 + V.W / 2, V.y0 + V.H * 0.45, 200, 'rgba(255,214,130,.7)', 0.12);
       },
@@ -245,15 +245,11 @@
       /* and he runs */
       { id: 'run', play: 1, cam: (S) => [Math.max(330, S.v('kX') + 66 * (1 - S.ru)), -42 - 14 * S.ru, 1.2 + S.ru * 0.9], cut: 1, slow: 0.01, do(S, k) { if (k === 0) { S.ru = 0; S.idl = 0; S.go({ kUp: 0 }); } const on = S.dir > 0 || S.ru > 0.12 || k > 150; if (!on && k > 16) S.tag = [S.v('kX'), -96, 'RUN', '\u2192']; if (on) S.ru = Math.min(1, S.ru + 0.0031 * ease(0, 0.03, S.ru + 0.004) + 0.0004); const q = way(0.06 + S.ru * 0.62), a = ease(0, 0.08, S.ru); S.set('kX', 264 + (q[0] - 264) * a); S.set('kY', 20 + (q[1] - 20) * a); S.kz = q[2] * a + 1 - a; S.kp = on ? 'run' : 'stand'; S.kw = (S.kw || 0) + (on ? 0.3 : 0); S.set('kB', 1.2); S.set('kA', 1.2 + 0.5 * a); const r = way(0.06 + Math.max(0, S.ru - 0.07) * 0.62), b = ease(0.07, 0.15, S.ru); S.sx = 316 + (r[0] - 316) * b; S.sy_ = 26 + (r[1] - 26) * b; S.sz = r[2] * b + 1 - b; S.sw += on ? 0.4 : 0; S.sf = 1; if (on && k % 11 === 0) S.dust(S.v('kX') - 8, S.v('kY'), 3, 0.8 * S.kz); if (on && S.ru > 0.05) { const n = Math.floor(S.ru * 26); if (n !== S.rn) { S.rn = n; S.note([60, 60, 67, 60, 64, 60, 67, 72][n % 8], 0.3); } } if (S.ru > 0.72) S.out = 0.012; return S.ru >= 1; } }
     ];
-    real = C.scene('20-wait', { hooks: 1, name: 'HOLD ON', rows: rows, steps: steps, draw: draw, after: after,
+    C.scene('20-wait', { name: 'HOLD ON', rows: rows, steps: steps, draw: draw, after: after,
       init(S) { for (const n in START) S.set(n, START[n]); S.act = 1; S.glOn = 1; S.kids = 'sit'; S.sx = -642; S.sy_ = 24; S.sf = 1; S.sw = 0; S.rings = []; S.beam = 0; S.hug = 0; S.pt = 0; S.sWide = 0; S.ru = 0; S.kz = S.sz = 1; },
       tick(S, R) { S.pt++; for (const q of S.rings) q.t++; S.rings = S.rings.filter((q) => q.t < 70); if (!S.pic && S.t % 170 < 7 && S.t % 6 === 2) S.puff(S.v('kX') + 13 * sin(S.v('kA')), S.v('kY') - (S.kp === 'sit' ? 46 : 58) * S.kz, sin(S.v('kA')), 2); },
       look: (S) => ({ hn: S.hn || 0, zn: S.zn || 0, clicks: S.clicks || 0, kx: Math.round(S.v('kX')), ru: +(S.ru || 0).toFixed(2), ph: S.ph || 0 })
     });
   }
-  /* the level is there at once; the scene itself as soon as the cast is (after w20-hello.js: at once, too). Until then it's dark */
-  let real = null; const hook = (n, d) => (M, ...a) => (real ? real[n](M, ...a) : d), h = [], ROW0 = 72, talk = F.AT(ROW0, rows), W = ROW0 + rows.length * 4 + 8; for (let c = 0; c < W; c++) h.push(192);
-  F.level('20-wait', { init: (M) => { M.s = {}; if (real) real.init(M); }, kick: () => true, hall: () => 0.01, cam: () => 0, below: () => true, look: (M) => (real && M.s.D ? real.look(M) : { st: -1 }), pre(M) { if (!real) return; if (!M.s.D) real.init(M); real.pre(M); }, over(M, g) { if (real && M.s.D) real.over(M, g); else { g.fillStyle = '#03040c'; g.fillRect(-400, -1200, 1600, 3200); } } });
-  KinanLevels.register({ id: 'lab-w20-wait', world: 0, name: 'HOLD ON', theme: 500, up: 6, song: 'space', spawn: { col: 60, row: 11 }, areas: [{ id: 'moon', name: 'HOLD ON', cols: W, heights: h, solid: [], s2checkpoints: [], candles: [], tiles: {}, moon: { cues: ROW0, len: 30, same: false, hue: 'blue' }, talk: talk, goal: { col: W - 6, row: 11 } }] });
-  go();
+  build();
 })();
