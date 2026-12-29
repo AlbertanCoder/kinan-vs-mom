@@ -97,7 +97,7 @@
     var S = M.s, B = F.B, P = B.P, q = STEPS[S.si]; P.x = S.px; P.vx = 0; S.st++; S.lone = (S.lone || 0) + ((S.si >= 2 && S.si <= 4 ? 1 : 0) - (S.lone || 0)) * 0.06; if (P.onGround) P.face = S.si >= 2 && S.si <= 4 ? -1 : 1;
     if (B.input.jumpBuf > 0) { B.input.jumpBuf = 0; if (S.st > 16) nextLine(); }
     if (S.rule > 0) S.rule--; S.hush = B.line() || M.cq.length || S.rule > 0 ? 0 : (S.hush || 0) + 1;
-    if (S.st > 20 && S.hush > 9) {
+    if (S.st > 20 && S.hush > 4) {
       S.si++; S.st = 0; if (S.si >= STEPS.length) { S.m = 'go'; return; }
       q = STEPS[S.si]; F.cue(q[0], true);
       if (q[1] === 'rule') { S.rule = 112; [523, 659, 784].forEach(function (n, i) { B.AudioSys.tone(n, 0.5, { type: 'square', vol: 0.05, at: 0.3 + i * 0.12 }); }); }
@@ -110,7 +110,7 @@
   function goTick(M) {
     var S = M.s, B = F.B, P = B.P; S.lone = (S.lone || 0) * 0.94;
     S.give.forEach(function (w) { if (w.done || w.f.tx != null || P.x + 5 < w.x - 20) return; w.done = 1; F.soon(w.line); w.f.vy = 1.7; w.f.hop = Math.max(w.f.hop, 0.1); F.tone(587, 0.1, 'triangle', 0.07, 880); if (w.k) { if (S.gift) S.got[S.gift.k] = 1; S.gift = { k: w.k, t: 0, x: w.f.x, y: P.y }; } });
-    var at = MOMX - 24; if (!S.zip) { if (P.x + 5 > at) { P.x = at - 5; P.vx = Math.min(0, P.vx); S.wait = (S.wait || 0) + 1; S.hush = B.line() || M.cq.length ? 0 : (S.hush || 0) + 1; if (P.onGround && (S.hush > 14 || B.input.jumpBuf > 0 && S.wait > 40)) { M.cq.length = 0; S.zip = 1; S.st = 0; B.input.jumpBuf = 0; F.cue(12, true); } } }
+    var at = MOMX - 24; if (!S.zip) { if (P.x + 5 > at) { P.x = at - 5; P.vx = Math.min(0, P.vx); S.wait = (S.wait || 0) + 1; S.hush = B.line() || M.cq.length ? 0 : (S.hush || 0) + 1; if (P.onGround && (S.hush > 6 || S.wait > 70 && !M.cq.length && M.t > (M.cw || 0) + 55 || B.input.jumpBuf > 0 && S.wait > 40)) { M.cq.length = 0; S.zip = 1; S.st = 0; B.input.jumpBuf = 0; F.cue(12, true); } } }
     else if (S.zip === 1) { P.x = at - 5; P.vx = 0; P.vy = Math.max(0, P.vy); P.face = 1; S.st++; if (S.st === 16) { S.still = 'zip'; S.stT = 0; } if (S.still) { S.stT++; if (S.stT === 60) { F.tone(330, 0.5, 'sine', 0.07, 440); S.got.jacket = 1; } if (S.stT > 150) { S.still = null; S.zip = 2; M.fam.forEach(function (f) { if (f.who === 'mom') { f.tx = MOMX - 40; f.v = 1.2; f.end = 1; } }); } } B.input.jumpBuf = 0; }
     else if (P.x > X0 - 24) { P.x = X0 - 24; P.vx = Math.min(0, P.vx); goIn(M); }
   }
@@ -292,7 +292,7 @@
       R(g, O, x - 3, -126, 392, 320); R(g, '#c8344c', x - 2, -125, 390, 318); R(g, '#ffd84a', x - 8, -124, 402, 36); R(g, '#fff6c0', x - 8, -124, 402, 3); R(g, '#b87820', x - 8, -91, 402, 3); F.text(g, S.win ? 'WINNER!  WINNER!' : 'ONLY WHAT\'S LOST GOES UP', x + 192, -105, S.win && (S.t >> 3) % 2 || S.rule > 0 && (S.t >> 4) % 2 ? '#ff4a6a' : '#96283a', 20, false); lamps(g, x + 2, x + 388, -88, S.win);
       g.drawImage(bgPic(), x + 8, -84); g.drawImage(bgPic(), 0, 0, 26, 276, x + 360, -84, 14, 276);
       /* somebody very keen is looking in */
-      if (S.m !== 'walk' && S.m !== 'talk' && S.m !== 'go' && !S.see) dadFace(M, g, x + 266 + clamp((S.c.x - 650) * 0.1, -20, 20), 72 + Math.round(Math.sin(S.t / 16) * 1.5) + (S.dadhop > 0 ? -Math.abs(Math.sin(S.dadhop / 5)) * 5 : 0));
+      if (S.m !== 'walk' && S.m !== 'talk' && S.m !== 'go' && !S.see && !(S.neon > 0.25)) dadFace(M, g, x + 266 + clamp((S.c.x - 650) * 0.1, -20, 20), 72 + Math.round(Math.sin(S.t / 16) * 1.5) + (S.dadhop > 0 ? -Math.abs(Math.sin(S.dadhop / 5)) * 5 : 0));
       /* the rule, in neon on the glass. It goes out when a go starts, and comes on again when somebody's won */
       S.neon = (S.neon == null ? 1 : S.neon) + ((S.m === 'walk' || S.m === 'talk' || S.m === 'go' ? 1 : 0) - (S.neon == null ? 1 : S.neon)) * 0.1; if (S.neon > 0.05) { var nb = S.rule > 0 && (S.t >> 3) % 2; g.save(); g.globalAlpha = S.neon * (S.neon < 0.9 && (S.t >> 1) % 2 ? 0.3 : 1); B.glowDisc(x + 252, 74, 74, nb ? '#ffe27a' : '#ff8ab0', 0.45); F.text(g, 'ONLY WHAT\'S', x + 252, 62, nb ? '#ffffff' : '#ffe27a', 18); F.text(g, 'LOST GOES UP', x + 252, 84, nb ? '#ffffff' : '#ffe27a', 18); g.restore(); }
       /* how far the string goes */
