@@ -45,7 +45,7 @@
     a.m = F.pad(M, a.x - HALF, a.y, HALF * 2, function (m) { m.x = tipX(a) - HALF; m.y = tipY(a); m.off = a.slip > 0; }, { ant: a, home: a.home ? 1 : 0 });
     a.f = F.thing(M, 'aerial', a.x, a.y + 60, { a: a, on: function () { a.lit = 1; } }); a.f.w = 44; a.f.h = 60; M.s.an.push(a); return a;
   }
-  F.find('aerial', { w: 44, h: 60, still: 1, on: function () {}, pic: function (f) { var M = F.cur(), a = f.a; if (!M.pan || M.pan.ok) return null; if (a.ph) return a.ph; var q = F.canvas(60, 90), k = a.b, x = a.x, y = a.y; a.b = 0; a.x = 30; a.y = 8; antenna(q[1], a, 0, false, 1); a.b = k; a.x = x; a.y = y; f.y = y + 80; return a.ph = q[0]; } });
+  F.find('aerial', { w: 44, h: 60, still: 1, pic: function (f) { var M = F.cur(), a = f.a; if (!M.pan || M.pan.ok) return null; if (a.ph) return a.ph; var q = F.canvas(60, 90), k = a.b, x = a.x, y = a.y; a.b = 0; a.x = 30; a.y = 8; antenna(q[1], a, 0, false, 1); a.b = k; a.x = x; a.y = y; f.y = y + 80; return a.ph = q[0]; } });
   var tipX = function (a) { return a.x + a.b * 44 + Math.sin(F.B.frame / 38 + a.x * 0.013) * 1.5; }, tipY = function (a) { return a.y + Math.min(20, a.b * a.b * 17) + (a.dip || 0); };
   function antenna(g, a, ox, dark, still) {
     var tx = (still ? a.x : tipX(a)) - ox, ty = still ? a.y : tipY(a), bx = a.x - ox, by = a.y + FREE, dx = tx - bx, s, i, X, Y, px = null, py, k = Math.min(FREE, still ? 78 : FREE), at = function (s) { return [bx + dx * s * s, by + (ty - by) * s]; }, tilt = dx / 44 * 0.32, glow = a.t < 50 ? 1 - a.t / 50 : 0;
@@ -96,7 +96,7 @@
   function sky(M, g, dark, ox, cy, y0, h0) {
     var W2 = F.B.W, S = M.s, f = F.B.frame, i, k, x, y; g.save();
     /* the aurora: drawn in strips, each a bit higher or lower than the next */
-    if (!F.B.lite) { for (k = 0; k < 3; k++) { var p = rays(k), off = ox * (0.03 + k * 0.02) + f * [0.12, -0.08, 0.05][k] + k * 170; g.globalAlpha = (dark ? 0.3 : 0.85) * (k ? 0.75 : 1); for (x = 0; x < W2; x += 8) { var sx = ((x + off) % 512 + 512) % 512, yy = cy - 92 + k * 26 - cy * 0.05 + Math.sin(x / 70 + f / 70 + k * 2) * 15 + Math.sin(x / 29 - f / 50 + k) * 5; if (sx > 504) sx = 504; g.drawImage(p, sx, 0, 8, 190, x, Math.round(yy) - F.B.VT * 0.2, 8, 190 + F.B.VT * 0.25); } } }
+    if (!F.B.lite) { var sw0 = dark ? 24 : 12; for (k = 0; k < (dark ? 2 : 3); k++) { var p = rays(k), off = ox * (0.03 + k * 0.02) + f * [0.12, -0.08, 0.05][k] + k * 170; g.globalAlpha = (dark ? 0.3 : 0.85) * (k ? 0.75 : 1); for (x = 0; x < W2; x += sw0) { var sx = ((x + off) % 512 + 512) % 512, yy = cy - 92 + k * 26 - cy * 0.05 + Math.sin(x / 70 + f / 70 + k * 2) * 15 + Math.sin(x / 29 - f / 50 + k) * 5; if (sx > 512 - sw0) sx = 512 - sw0; g.drawImage(p, sx, 0, sw0, 190, x, Math.round(yy) - F.B.VT * 0.2, sw0, 190 + F.B.VT * 0.25); } } }
     /* what he has played stays up there */
     if (!dark) S.pil.forEach(function (q) { x = q.x - ox; if (x < -60 || x > W2 + 60) return; var a = Math.min(1, q.t / 10) * (0.8 + 0.14 * Math.sin(f / 22 + q.x) + (S.show ? 0.2 : 0)); g.globalAlpha = a; g.drawImage(pillar(q.c), Math.round(x - 36), Math.round(q.y - 236 - (1 - Math.min(1, q.t / 14)) * -60), 72, 256); });
     g.globalAlpha = 1; g.restore();
@@ -139,7 +139,7 @@
   var T0 = 170, TS = 5, TY = function (i) { return -16 - i * 0.36 - (NOTE[TUNE[i]][0] - 62) * 0.32; };
   function play(M, a) {
     var S = M.s, P = F.B.P, i = a.k, gap = S.t - (S.last || 0), slack = (i === 7 ? 5 : 2.5) * BEAT * (F.B.easy ? 1.5 : 1); if (i === 0) { S.tune = { n: 0, ok: 0, at: -1, bad: 0 }; S.an.forEach(function (o) { if (o.k != null) o.good = 0; }); S.pil = []; S.show = 0; }
-    var U = S.tune; if (!U) U = S.tune = { n: 0, ok: 0, at: i - 1, bad: 1 }; var ok = i === U.at + 1 && (i === 0 || gap < slack); if (i === U.at) { ok = 0; } S.last = S.t;
+    var U = S.tune; if (!U) U = S.tune = { n: 0, ok: 0, at: i - 1, bad: 1 }; var ok = i === U.at + 1 && (i === 0 || gap < slack); if (i === U.at) { ok = 0; if (a.good) { a.good = 0; U.ok--; } } S.last = S.t;
     if (!ok) { U.bad++; wrong(M, a); F.say(tipX(a), a.y - 30, ['BWONK.', 'BLORP.', 'MEEP?', 'BOINK.'][U.bad % 4], '#c8d8dc', 46, 13); if (i > U.at) { for (var j = U.at + 1; j < i; j++) U.bad++; } U.at = Math.max(U.at, i); S.laugh = 34; a.good = 0; if (U.bad === 3 && !M.said[9]) F.soon(9); }
     else {
       U.at = i; U.ok++; a.good = 1; ringIt(M, a, 1.1); S.pil.push({ x: a.x, y: a.y, c: a.c, t: 0 }); F.say(tipX(a), a.y - 40, WORDS[i], a.c, 40, 12);
@@ -201,17 +201,19 @@
       if (S.t - (S.last || 0) > 170 && S.tune && !S.tune.end && S.tune.at >= 0) S.tune.bad = Math.max(1, S.tune.bad);
       /* the whole field answers */
       if (S.show && S.show < 400) { S.show++; if (S.show > 40 && S.show % 14 === 0) { i = (S.show - 42) / 14; if (i >= 0 && i < 14) { ringIt(M, S.tu[i], 0.8, 12); S.tu[i].vb += 0.09; } } if (S.show === 60 && (S.gold = B.gold())) S.gt = 0; }
-      if (S.gold && !S.gold.got) { S.gt++; var gu = Math.min(1, S.gt / 70); S.gold.x = 249 * T + 4; S.gold.y = (-36 + 12 * gu) * T + Math.sin(S.gt / 14) * 2 * gu; }
+      if (S.gold && !S.gold.got) { S.gt++; var gu = Math.min(1, S.gt / 70); S.gold.x = 248 * T; S.gold.y = (-36 + 12 * gu) * T + Math.sin(S.gt / 14) * 2 * gu; }
       /* G: the road */
-      if (X > 257 && P.onGround && !S.g) { S.g = 1; S.gt2 = 0; F.ring(M, P.x, P.y, { max: 26 * T, v: 4, c: '160,255,210' }); }
+      if (X > 257 && P.onGround && !S.g) { S.g = 1; S.gt2 = 0; F.ring(M, P.x, P.y, { max: 34 * T, v: 5, c: '160,255,210' }); }
       if (S.g) { S.gt2++; if (S.gt2 > 30 && S.rd < 1) { S.rd = Math.min(1, S.rd + 0.0075); if (S.gt2 % 7 === 0) F.tone(210 + S.rd * 200, 0.12, 'sine', 0.05, 170 + S.rd * 200); } if (S.gt2 === 130) F.soon(11, 12);
         if (S.g === 1 && M.said[12] && !B.line() && S.gt2 > 200) { S.g = 2; S.shh = 100; tune(M, S.tv3); F.tone(4600, 0.9, 'sawtooth', 0.012, 1500); S.g2 = 0; } if (S.shh > 0) S.shh--;
         if (S.g === 2 && ++S.g2 === 100) { F.soon(13, 14); } if (S.g === 2 && M.said[14] && !B.line() && S.g2 > 110) { S.g = 3; S.g2 = 0; }
-        if (S.g === 3) { S.g2++; if (S.g2 === 20) { F.say(S.pal.x + 24, -26 * T, '...me! I\'m...', '#a8c0d8', 90, 9); F.tone(380, 0.3, 'square', 0.01, 330); } if (S.g2 === 100) F.soon(15); if (M.said[15] && !B.line() && S.g2 > 110) { S.g = 4; S.g2 = 0; } }
-        if (S.g === 4) { S.g2++; if (S.g2 === 16) { F.say(S.pal.x + 24, -26 * T, '...lo?', '#a8c0d8', 80, 9); F.tone(330, 0.25, 'square', 0.01, 300); } if (S.g2 === 90) F.soon(16, 17); if (S.g2 > 90 && S.truck == null && M.said[17]) S.truck = 0; } if (S.truck != null) S.truck++; }
+        if (S.g === 3) { S.g2++; if (S.g2 === 20) { F.say(P.x + 40, P.y - 26, '...me! I\'m...', '#d4e4ff', 90, 11); F.tone(380, 0.3, 'square', 0.01, 330); } if (S.g2 === 100) F.soon(15); if (M.said[15] && !B.line() && S.g2 > 110) { S.g = 4; S.g2 = 0; } }
+        if (S.g === 4) { S.g2++; if (S.g2 === 16) { F.say(P.x + 34, P.y - 26, '...lo?', '#d4e4ff', 80, 11); F.tone(330, 0.25, 'square', 0.01, 300); } if (S.g2 === 90) F.soon(16, 17); if (S.g2 > 90 && S.truck == null && M.said[17]) S.truck = 0; } if (S.truck != null) S.truck++; }
       if (S.g && !S.pic && S.truck > 30 && P.onGround && !B.line() && !B.L.cleared) { S.pic = 1; F.picture(M, 2.2); }
       /* once more? */
-      S.mo = S.tune && S.tune.end && S.tune.bad && X > 245 && X < 249.5 && P.onGround;
+      S.mo = S.tune && S.tune.end && S.tune.bad && X > 245 && X < 249.2 && P.onGround;
+      /* while he plays, nobody else does */
+      if (S.t % 20 === 1 && X > 160 && X < 257 && !(S.tune && S.tune.end && S.t - S.last > 260)) F.music(0);
     },
     kick: function (M) { var S = M.s, P = F.B.P, hit = null; S.tv.forEach(function (q) { if (!q.big && Math.abs(q.x - P.x - 5) < 44 && Math.abs(q.y - P.y - P.h) < 10) hit = q; });
       /* everybody knows how one mends a television */
@@ -225,7 +227,7 @@
       for (i = 0; i < S.an.length; i++) if (F.seen(S.an[i].x - 100, 200)) antenna(g, S.an[i], ox, dark);
       if (F.seen(S.pal.x - 60, 120)) moonArt(g, S.pal.x - ox, S.pal.y - 34, dark);
       /* the board at the start of the tune, and the counter at its end */
-      if (F.seen(249 * T, 80)) { x = 246.6 * T - ox; y = -22 * T; R(g, dark ? '#16244a' : '#33566a', x + 24, y - 34, 3, 34); R(g, dark ? '#0d1734' : O, x - 8, y - 56, 68, 26); R(g, dark ? '#14224a' : '#fff4dc', x - 7, y - 55, 66, 24); if (!dark) { var U = S.tune; F.text(g, U && U.end ? U.res + ' of 14' : '... of 14', x + 26, y - 47, '#7a3c5c', 11, false); for (i = 0; i < 14; i++) R(g, S.tu[i].good ? S.tu[i].c : '#c8b8a4', x - 3 + i * 4.2, y - 38, 3, 4); } }
+      if (F.seen(251 * T, 80)) { x = 249.4 * T - ox; y = -22 * T; R(g, dark ? '#16244a' : '#33566a', x + 24, y - 34, 3, 34); R(g, dark ? '#0d1734' : O, x - 8, y - 56, 68, 26); R(g, dark ? '#14224a' : '#fff4dc', x - 7, y - 55, 66, 24); if (!dark) { var U = S.tune; F.text(g, U && U.end ? U.res + ' of 14' : '... of 14', x + 26, y - 47, '#7a3c5c', 11, false); for (i = 0; i < 14; i++) R(g, S.tu[i].good ? S.tu[i].c : '#c8b8a4', x - 3 + i * 4.2, y - 38, 3, 4); } }
     },
     mid: function (M, g, ox) {
       var S = M.s, f = F.B.frame, i; S.tv.forEach(function (q) { if (F.seen(q.x - 70, 140)) { if (q.big) scaled(g, q, ox, function () { screen(M, g, q, ox); }); else screen(M, g, q, ox); } });
@@ -262,12 +264,12 @@
     areas: [{
       id: 'moon', name: 'THE ANTENNAS', cols: W, heights: h,
       solid: [[35, 8, 46, 14], [57, 3, 65, 14], [73, -4, 79, 14], [95, -17, 108, 14], [156, -16, 171, 14], [245, -22, 284, 14]],
-      s2checkpoints: [[37, 7], [62, 2], [97, -18], [157, -17], [256, -23]],
+      s2checkpoints: [[37, 7], [62, 2], [97, -18], [157, -17], [258, -23]],
       candles: C, tiles: {}, goldenCandle: { col: 360, row: 5 },
       moon: {
         cues: CUES, len: 284, hue: 'teal', same: 13,
-        finds: [['dish', 15, 11], ['snowman', 43, 7], ['bump', 77, -5, { v: 3 }], ['vane', 99, -18], ['pots', 104, -18], ['lights', 160, -17, { cols: 6 }], ['boots', 170, -17], ['dish', 254, -23], ['bump', 282, -23, { v: 1 }]],
-        yellow: { col: 166, row: -17, from: 150, to: 246, text: 'Two antennas got married. The reception was GREAT.' },
+        finds: [['dish', 15, 11], ['snowman', 43, 7], ['bump', 77, -5, { v: 3 }], ['vane', 99, -18], ['pots', 104, -18], ['lights', 160, -17, { cols: 6 }], ['boots', 170, -17], ['dish', 255, -23], ['bump', 282, -23, { v: 1 }]],
+        yellow: { col: 166, row: -17, from: 150, to: 257, text: 'Two antennas got married. The reception was GREAT.' },
         hints: [[168, 246, 9]]
       },
       talk: talk,
