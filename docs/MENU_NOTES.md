@@ -99,3 +99,9 @@ What was done, as a rule for every page:
 - A locked thing says "Beat 9 levels", and locked stages stand in the order they open.
 - On the widest screens the room, the buttons over a row and the lowest row end where everything else ends.
 - `menu-frame.spec.ts` checks the scenes, the headings of a row, the lists and the locked words.
+
+## Second polish, what was added after the page check (2026-12-29)
+- Every level's card shows its own place on the map (`looks/levels/`, cut by `tools/menu-pics/shoot.cjs` + `pack.py`); cards without room (low phones, windows under 700 px high) stay plain.
+- Every move on the Moves page shows a picture out of a real fight (`looks/moves.webp`, `tools/menu-pics/moves.cjs` + `movepack.py`: the game plays all fifty moves by itself).
+- Pets still to find are dark in their own colours instead of six times the same grey.
+- Faults found by looking at 99 pages at ten sizes, fixed: race rules on top of each other and a picked outfit cut (568 x 320), the family's words under Play on a low map, race buttons too tight (320 wide), the Moves title cut in the menu of a fight on an upright phone, level names too tall at 1280 x 720.
