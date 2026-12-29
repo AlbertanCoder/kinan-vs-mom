@@ -4813,7 +4813,7 @@ function secretExitFound() {
 }
 /* a level's id in words: '1-5' stays '1-5'; '1-castle' / '1-fort' / '1-secret' read WORLD 1 CASTLE / FORT / SECRET (QA 2026-10-28) */
 function levelTag(id) {
-  if (/^lab-w1[678]-/.test(String(id))) return spaceTag(id);
+  if (/^lab-w(1[6-9]|20)-/.test(String(id))) return spaceTag(id);
   if (/^lab-/.test(String(id))) return 'TEST LEVEL';   /* Season 2: ?lab=... test levels */
   if (isNye(id)) return (NYE_LEVELS.find((q) => q[0] === id) || [])[5] || "NEW YEAR'S EVE";
   if (id === 'xmas-29') return 'WAIT, WHAT?!';
@@ -4967,7 +4967,7 @@ function levelReturn() {
    ============================================================ */
 /* isXmas: 'plays like a Christmas level' (kept flags, people who turn around, big buttons): New Year's Eve plays the same way.
    isNye comes first wherever a list, a save or a word is meant */
-const isSpace = (id) => /^lab-w1[678]-/.test(String(id || ''));   /* Worlds 16 to 18 (block "WORLDS 16 TO 18") */
+const isSpace = (id) => /^lab-w(1[6-9]|20)-/.test(String(id || ''));   /* Worlds 16 to 18 (block "WORLDS 16 TO 18") */
 const isNye = (id) => !!(window.KinanLevels && KinanLevels.isNye && KinanLevels.isNye(id));
 const isXmas = (id) => !!(window.KinanLevels && KinanLevels.isXmas && KinanLevels.isXmas(id)) || isNye(id);
 const isCane = (id) => isXmas(id) && !isNye(id);   /* only Christmas has candy canes */
@@ -10876,7 +10876,7 @@ function loadProgress() {
   if (p.xmas && typeof p.xmas === 'object' && !Array.isArray(p.xmas)) for (const k in p.xmas) if (/^(xmas-([1-9]|1[0-9]|2[0-9])|gift[234]?|pz_(song|scale|socks|puck|train|bake|lights|beam|elves|clocks|crane|art|jugs|ferry|case|stars))$/.test(k) && p.xmas[k]) out.xmas[k] = 1;
   { const m = p.xmap; out.xmap = m && typeof m === 'object' && m.w >= 1 && m.w <= 4 && m.at >= 0 && m.at < 8 ? { w: Math.floor(m.w), at: Math.floor(m.at) } : null; }   /* where he stands on the Christmas maps (xmapSpot checks it is open) */
   out.nye = nyeClean(p.nye);
-  out.space = {}; if (p.space && typeof p.space === 'object' && !Array.isArray(p.space)) for (const k in p.space) if (/^(g:)?1[678]-([1-8]|fort|secret|castle|turn)$|^seen$/.test(k) && p.space[k]) out.space[k] = 1; if (p.space && /^1[678]-([1-8]|fort|secret|castle)$/.test(p.space.at)) out.space.at = p.space.at;   /* Worlds 16 to 18 */
+  out.space = {}; if (p.space && typeof p.space === 'object' && !Array.isArray(p.space)) for (const k in p.space) if (/^(g:)?(1[6-9]|20)-([1-8]|fort|secret|castle|turn)$|^seen$/.test(k) && p.space[k]) out.space[k] = 1; if (p.space && /^(1[6-9]|20)-([1-8]|fort|secret|castle)$/.test(p.space.at)) out.space.at = p.space.at;   /* Worlds 16 to 18 */
   out.jokes = {}; if (p.jokes && typeof p.jokes === 'object' && !Array.isArray(p.jokes)) for (const k in p.jokes) if (/^xj\d\d$/.test(k) && p.jokes[k]) out.jokes[k] = 1;
   out.goldenCandles = {};
   if (p.goldenCandles && typeof p.goldenCandles === 'object' && !Array.isArray(p.goldenCandles)) for (const k in p.goldenCandles) if ((levelIdOk(k) || /^xmas-([1-9]|1[0-9]|2[0-9])$|^ny-[1-8]$/.test(k) || /^old12-(\d|fort|secret|castle)$/.test(k)) && p.goldenCandles[k]) out.goldenCandles[k] = 1;
@@ -40300,7 +40300,8 @@ const xmasPrizeWords = (world) => XGIFTS[world].words.replace(/candles/g, 'candy
 const SPACE = [
   { w: 16, name: 'THE MOON', l: [['16-1', 'Going up', 'g'], ['16-2', 'One small step', 'a'], ['16-3', 'The cheese mine', 'a'], ['16-4', 'The long walkers', 'a'], ['16-fort', 'Mr. Lander', 'a'], ['16-5', 'The far side', 'a'], ['16-6', 'Late by two', 'b'], ['16-7', 'Earthrise Ridge', 'c'], ['16-secret', 'The mailboxes', 'h'], ['16-8', 'Forty feet', 'd'], ['16-castle', 'The Big Cheese', 'f']] },
   { w: 17, name: 'MARS', turn: '17-turn', l: [['17-1', 'Same', 'z'], ['17-2', 'Now you see it', 'z'], ['17-3', 'The sleeping rovers', 'z'], ['17-4', 'The big canyon', 'z'], ['17-fort', 'The twister', 'z'], ['17-5', 'The day shift', 'z'], ['17-6', 'Static', 'z'], ['17-7', 'Two of him', 'z'], ['17-secret', 'Unclaimed', 'z'], ['17-8', 'The spin cycle', 'z'], ['17-castle', 'Walter', 'z']] },
-  { w: 18, name: 'THE RINGS', turn: '18-turn', l: [['18-1', 'The guest list', 'z'], ['18-2', 'Little moons', 'z'], ['18-3', 'Mirror ball', 'z'], ['18-4', 'Under the dance floor', 'z'], ['18-fort', 'The needle', 'z'], ['18-5', 'The whale bus', 'z'], ['18-6', 'Crowd surfing', 'z'], ['18-7', 'The speaker tower', 'z'], ['18-secret', 'The humming woods', 'z'], ['18-8', 'Last song', 'z'], ['18-castle', 'DJ Comet', 'z']] }
+  { w: 18, name: 'THE RINGS', turn: '18-turn', l: [['18-1', 'The guest list', 'z'], ['18-2', 'Little moons', 'z'], ['18-3', 'Mirror ball', 'z'], ['18-4', 'Under the dance floor', 'z'], ['18-fort', 'The needle', 'z'], ['18-5', 'The whale bus', 'z'], ['18-6', 'Crowd surfing', 'z'], ['18-7', 'The speaker tower', 'z'], ['18-secret', 'The humming woods', 'z'], ['18-8', 'Last song', 'z'], ['18-castle', 'DJ Comet', 'z']] },
+  { w: 19, name: 'THE LOST AND FOUND', l: [['19-1', "So that's where it went", 'n'], ['19-2', 'Mitten drift', 'n'], ['19-3', 'Couch cushion canyon', 'n'], ['19-4', 'The ten millimetre mine', 'n'], ['19-fort', "The drawer that won't close", 'n'], ['19-5', 'The library of late books', 'n'], ['19-6', 'The puck storm', 'n'], ['19-7', 'A million keys, one door', 'n'], ['19-secret', 'The door frame', 'n'], ['19-8', 'Shelves', 'n'], ['19-castle', 'The claw', 'n']] }
 ];
 var spOn = false, spView = null, spTok = 0, spVer = '';   /* (var: hooks above may ask while the page is still being read) */
 const spKey = (id) => String(id || '').replace(/^lab-w/, ''), spWorld = (id) => SPACE.find((q) => q.w === parseInt(spKey(id), 10)) || SPACE[0];
@@ -40315,7 +40316,7 @@ function spState(n, i) {
 }
 function spFar(n) { let k = 0; SPACE[n - 16].l.forEach((q, i) => { if (!/secret/.test(q[0]) && spState(n, i) !== 'locked') k = i; }); return spWon(n + '-castle') ? 11 : k; }
 function spSpot() {
-  const m = String((progress.space || {}).at || ''), w = /^1[678]-/.test(m) ? spWorld(m) : null, i = w ? w.l.findIndex((q) => q[0] === m) : -1;
+  const m = String((progress.space || {}).at || ''), w = /^(1[6-9]|20)-/.test(m) ? spWorld(m) : null, i = w ? w.l.findIndex((q) => q[0] === m) : -1;
   if (i >= 0 && spWorldOpen(w.w) && spState(w.w, i) !== 'locked') return [w.w, i];
   let r = [16, 0]; SPACE.forEach((q) => { if (spWorldOpen(q.w)) r = [q.w, Math.min(10, spFar(q.w))]; }); return r;
 }
