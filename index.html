@@ -882,7 +882,7 @@ html.fill.uprightplay .stage.s2play.xmasplay.pzroom .toast.pztitle{bottom:calc(2
 html.fill .keys{position:fixed;left:0;right:0;bottom:7px;z-index:5;color:#fff;font-size:18px;font-weight:600;opacity:.94;text-shadow:0 1px 2px #000,0 0 4px #000;pointer-events:none}
 .keys span{white-space:nowrap;margin:0 9px}.keys b{color:var(--gold)}.keys kbd{display:inline-block;min-width:26px;box-sizing:border-box;margin-right:4px;padding:1px 6px 2px;border:2px solid #cfd6ff;border-bottom-width:4px;border-radius:6px;background:#1a1e48;color:#fff;font:700 .92em/1.15 var(--body);text-align:center;text-shadow:none}
 html.fill .stage.smashmode~.keys,html.fill .stage.kartmode~.keys{font-size:15px}
-/* the map of Worlds 16 to 18 (block "WORLDS 16 TO 18") */
+/* the map of Worlds 16 to 20 (block "WORLDS 16 TO 20") */
 .spmap{height:100%;width:100%;display:flex;flex-direction:column;background:#05060f;overflow:hidden}
 .spcv{flex:1 1 0;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}.spcv canvas{display:block;image-rendering:pixelated;cursor:pointer}
 #spNote{position:absolute;left:50%;top:max(58px,14%);transform:translateX(-50%);margin:0;max-width:92%;padding:7px 14px;background:rgba(14,16,44,.92);border:2px solid #f6c445;color:#ffe9a0;font:700 clamp(14px,2.6vw,20px)/1.2 'Pixelify Sans',monospace;text-align:center}#spNote[hidden]{display:none}
@@ -1856,7 +1856,7 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
       <div class="mgrid mbig mparty">
         <button class="mitem big c-red" id="xmasMenuBtn" type="button" data-sub="Four snowy mysteries">Christmas levels</button>
         <button class="mitem big c-pets" id="nyeMenuBtn" type="button" data-sub="Put the grown-ups to bed" hidden>Past Mom's Bedtime</button>
-        <button class="mitem big c-pets" id="spaceMenuBtn" type="button" data-sub="To the Moon, Mars and the rings" hidden>Worlds 16 to 18</button>
+        <button class="mitem big c-pets" id="spaceMenuBtn" type="button" data-sub="To the Moon, and on from there" hidden>Worlds 16 to 20</button>
         <button class="mitem big c-shop" id="smashBtn" type="button" data-sub="Bonk the family off the stage">Family Brawl</button>
         <button class="mitem big c-map" id="kartBtn" type="button" data-sub="Race the family's real rides">Family Kart</button>
         <button class="mitem big c-pets" id="buildBtn" type="button" data-sub="Make your own levels">World Builder</button>
@@ -4862,7 +4862,7 @@ function playLevel(idOrDef) {
   }
   const C = buildLevel(def);
   showGame(true);
-  startStage(C.i, true, C); lookSet();
+  startStage(C.i, true, C); lookSet(); spSkipSync(def.id);
   if (def.heartEvery) nextHeartAt = Math.round(def.heartEvery * xmasHard().canes);   /* Season 2: rarer candle hearts */
   running = true; run(); draw(); paused = false; last = 0; acc = 0;
   const powers = petPowersLine();
@@ -4967,7 +4967,7 @@ function levelReturn() {
    ============================================================ */
 /* isXmas: 'plays like a Christmas level' (kept flags, people who turn around, big buttons): New Year's Eve plays the same way.
    isNye comes first wherever a list, a save or a word is meant */
-const isSpace = (id) => /^lab-w(1[6-9]|20)-/.test(String(id || ''));   /* Worlds 16 to 18 (block "WORLDS 16 TO 18") */
+const isSpace = (id) => /^lab-w(1[6-9]|20)-/.test(String(id || ''));   /* Worlds 16 to 20 (block "WORLDS 16 TO 20") */
 const isNye = (id) => !!(window.KinanLevels && KinanLevels.isNye && KinanLevels.isNye(id));
 const isXmas = (id) => !!(window.KinanLevels && KinanLevels.isXmas && KinanLevels.isXmas(id)) || isNye(id);
 const isCane = (id) => isXmas(id) && !isNye(id);   /* only Christmas has candy canes */
@@ -5560,8 +5560,8 @@ function worldMapScreen(o) {
       jb.addEventListener('click', () => { SFX.click(); jumpWorld = 0; menuShow(true, 'jump'); });
       jr.insertBefore(jb, jr.firstChild);
     }
-    if (jr && !o.replay && spaceOpen()) {   /* Worlds 16 to 18 are a map of their own */
-      const sb = document.createElement('button'); sb.type = 'button'; sb.className = 'km-btn km-jump' + ((progress.space || {}).seen ? '' : ' km-new'); sb.id = 'owSpace'; sb.textContent = 'SPACE'; sb.setAttribute('aria-label', 'Go on to Worlds 16 to 18: the Moon, Mars and the rings');
+    if (jr && !o.replay && spaceOpen()) {   /* Worlds 16 to 20 have maps of their own */
+      const sb = document.createElement('button'); sb.type = 'button'; sb.className = 'km-btn km-jump' + ((progress.space || {}).seen ? '' : ' km-new'); sb.id = 'owSpace'; sb.textContent = 'SPACE'; sb.setAttribute('aria-label', spWords('Go on to '));
       sb.addEventListener('click', () => { SFX.click(); AudioSys.init(); spaceScreen(); }); jr.insertBefore(sb, jr.firstChild);
     }
     if (!o.replay) { Story.mapWorld = 0; storyArrive(spot.w); }   /* V1: the world intro the first time Kinan stands in a world */
@@ -6698,7 +6698,7 @@ const S2_FINAL_BEATS = END_BEATS_FIT([
   { name: 's2glow', min: 13000, lines: [[3800, 's2f_shad_01'], [7200, 's2f_annie_01'], [10800, 's2f_kinan_02']] }
 ]);
 /* the words on the photograph; and one small line at the very end */
-const S2_FINAL_CARD = ['KINAN vs. WORLDS', 'SEASON 2 COMPLETE!', 'The Bahamas, Japan, Mexico and France'], S2_NEXT = 'The trip goes on: Worlds 16 to 18!';
+const S2_FINAL_CARD = ['KINAN vs. WORLDS', 'SEASON 2 COMPLETE!', 'The Bahamas, Japan, Mexico and France'], S2_NEXT = 'The trip goes on: Worlds 16 to 20!';
 /* the goodbyes on the way home, where each is said: [the word, who waves] */
 const S2_BYES = [['AU REVOIR!', ['pigeon', 'gargoyle', 'goat', 'books']], ['SAYONARA!', ['samurai', 'snowmonkey', 'kitsune', 'sushi']], ['ADIÓS!', ['iguana', 'axolotl', 'runner', 'band']], ['GOOD MORNING! AND BYE!', ['zoe', 'ruth', 'octopus', 'desmond']]];   /* (in the Bahamas it is "good morning" first: 12-1) */
 const S2_FEAST = 'ONE BIG TABLE', S2_CHEESE = 'EVERYBODY SAY FROMAGE!', S2_PHOTO_SAYS = 'Paris. One table. Everybody.', S2_PHOTO_AT = 24600, S2_TITLE_AT = 4200;   /* ms: when the photograph is taken (s2feast), when the name comes up on it (s2photo) */
@@ -10770,7 +10770,7 @@ const DEFAULT_PROGRESS = { unlocked: 1, beaten: [], stars: {}, bestScore: {}, to
   autoRun: true,   /* V2: Kinan runs by himself; holding SHIFT or X walks. Off = classic hold-to-run (wantRun()) */
   storyHeard: {},   /* V1: the story lines already heard to the end (each is said once) */
   jokes: {},   /* Dad's joke book: the jokes heard { xj01: 1 } */
-  space: {},   /* Worlds 16 to 18 (block "WORLDS 16 TO 18") */
+  space: {},   /* Worlds 16 to 20 (block "WORLDS 16 TO 20") */
   nye: {},   /* the New Year's Eve special: { 'ny-1': 1, ..., at: where he stands on its map } */
   xmap: null, xmas: {},   /* where he stands on the Christmas maps; the Christmas levels he has finished { 'xmas-1': 1 } */
   goldenCandles: {}, unlockedLevels: [],   /* authored levels (pass A): golden candle per level id; levels a secret exit opened */
@@ -10876,7 +10876,7 @@ function loadProgress() {
   if (p.xmas && typeof p.xmas === 'object' && !Array.isArray(p.xmas)) for (const k in p.xmas) if (/^(xmas-([1-9]|1[0-9]|2[0-9])|gift[234]?|pz_(song|scale|socks|puck|train|bake|lights|beam|elves|clocks|crane|art|jugs|ferry|case|stars))$/.test(k) && p.xmas[k]) out.xmas[k] = 1;
   { const m = p.xmap; out.xmap = m && typeof m === 'object' && m.w >= 1 && m.w <= 4 && m.at >= 0 && m.at < 8 ? { w: Math.floor(m.w), at: Math.floor(m.at) } : null; }   /* where he stands on the Christmas maps (xmapSpot checks it is open) */
   out.nye = nyeClean(p.nye);
-  out.space = {}; if (p.space && typeof p.space === 'object' && !Array.isArray(p.space)) for (const k in p.space) if (/^(g:)?(1[6-9]|20)-([1-8]|fort|secret|castle|turn)$|^seen$/.test(k) && p.space[k]) out.space[k] = 1; if (p.space && /^(1[6-9]|20)-([1-8]|fort|secret|castle)$/.test(p.space.at)) out.space.at = p.space.at;   /* Worlds 16 to 18 */
+  out.space = {}; if (p.space && typeof p.space === 'object' && !Array.isArray(p.space)) for (const k in p.space) if (/^(g:)?(1[6-9]|20)-([1-8]|fort|secret|castle|start|road|turn)$|^seen$/.test(k) && p.space[k]) out.space[k] = 1; if (p.space && /^(1[6-9]|20)-([1-8]|fort|secret|castle)$/.test(p.space.at)) out.space.at = p.space.at;   /* Worlds 16 to 20 */
   out.jokes = {}; if (p.jokes && typeof p.jokes === 'object' && !Array.isArray(p.jokes)) for (const k in p.jokes) if (/^xj\d\d$/.test(k) && p.jokes[k]) out.jokes[k] = 1;
   out.goldenCandles = {};
   if (p.goldenCandles && typeof p.goldenCandles === 'object' && !Array.isArray(p.goldenCandles)) for (const k in p.goldenCandles) if ((levelIdOk(k) || /^xmas-([1-9]|1[0-9]|2[0-9])$|^ny-[1-8]$/.test(k) || /^old12-(\d|fort|secret|castle)$/.test(k)) && p.goldenCandles[k]) out.goldenCandles[k] = 1;
@@ -40292,36 +40292,49 @@ const xmasPrizeWords = (world) => XGIFTS[world].words.replace(/candles/g, 'candy
 /* THE FILMS (2026-12-24): about a minute of 3D each, in a file of its own (film/) that is fetched when it is wanted and starts nothing
    by itself. `then(how)` is called once: 'done', 'skipped' (its Skip button, Escape, B or Start on a gamepad) or 'failed' (no file,
    no 3D, too slow): then the special goes on the way it did before there were films. */
-/* ==== WORLDS 16 TO 18: begin (search isSpace for the small hooks elsewhere) ====
-   2026-12-28, Shad: "Push and publish all of the Kinan vs Mom 16 to 18 worlds too". The trip goes on after World 15's castle: the Moon, Mars and the rings.
+/* ==== WORLDS 16 TO 20: begin (search isSpace for the small hooks elsewhere) ====
+   2026-12-28, Shad: "Push and publish all of the Kinan vs Mom 16 to 18 worlds too". The trip goes on after World 15's castle: the Moon, Mars, the rings,
+   the Lost and Found and the roof over it (Worlds 19 and 20 joined on 2026-12-29).
    They have maps of their own (space/map.js) and stay out of the main trail's tables: their levels are levels/lab/w16-1.js and so on, never in
    levels/manifest.js, fetched when one is played. What he has done is in progress.space { '16-1': 1, 'g:16-1': 1 (its golden candle), at: '16-3', seen: 1 }.
-   Every level brings the space engine it was built and tested with (the last letter in its row: space/moon-<v>.js); only one is in use at a time. */
+   Every level brings the space engine it was built and tested with (the last letter in its row: space/moon-<v>.js); only one is in use at a time.
+   The table is the only place that knows how many worlds and levels there are. A world can have more than its eleven levels:
+     start: a scene before its first level, once (progress.space['19-start']); it has a SKIP button
+     turn: [scenes and road levels] that follow its castle at once, one after the other. Whoever stops halfway finds the next one behind PLAY on that castle */
 const SPACE = [
   { w: 16, name: 'THE MOON', l: [['16-1', 'Going up', 'g'], ['16-2', 'One small step', 'a'], ['16-3', 'The cheese mine', 'a'], ['16-4', 'The long walkers', 'a'], ['16-fort', 'Mr. Lander', 'a'], ['16-5', 'The far side', 'a'], ['16-6', 'Late by two', 'b'], ['16-7', 'Earthrise Ridge', 'c'], ['16-secret', 'The mailboxes', 'h'], ['16-8', 'Forty feet', 'd'], ['16-castle', 'The Big Cheese', 'f']] },
-  { w: 17, name: 'MARS', turn: '17-turn', l: [['17-1', 'Same', 'z'], ['17-2', 'Now you see it', 'z'], ['17-3', 'The sleeping rovers', 'z'], ['17-4', 'The big canyon', 'z'], ['17-fort', 'The twister', 'z'], ['17-5', 'The day shift', 'z'], ['17-6', 'Static', 'z'], ['17-7', 'Two of him', 'z'], ['17-secret', 'Unclaimed', 'z'], ['17-8', 'The spin cycle', 'z'], ['17-castle', 'Walter', 'z']] },
-  { w: 18, name: 'THE RINGS', turn: '18-turn', l: [['18-1', 'The guest list', 'z'], ['18-2', 'Little moons', 'z'], ['18-3', 'Mirror ball', 'z'], ['18-4', 'Under the dance floor', 'z'], ['18-fort', 'The needle', 'z'], ['18-5', 'The whale bus', 'z'], ['18-6', 'Crowd surfing', 'z'], ['18-7', 'The speaker tower', 'z'], ['18-secret', 'The humming woods', 'z'], ['18-8', 'Last song', 'z'], ['18-castle', 'DJ Comet', 'z']] },
-  { w: 19, name: 'THE LOST AND FOUND', l: [['19-1', "So that's where it went", 'n'], ['19-2', 'Mitten drift', 'n'], ['19-3', 'Couch cushion canyon', 'n'], ['19-4', 'The ten millimetre mine', 'n'], ['19-fort', "The drawer that won't close", 'n'], ['19-5', 'The library of late books', 'n'], ['19-6', 'The puck storm', 'n'], ['19-7', 'A million keys, one door', 'n'], ['19-secret', 'The door frame', 'n'], ['19-8', 'Shelves', 'n'], ['19-castle', 'The claw', 'n']] }
+  { w: 17, name: 'MARS', turn: ['17-turn'], l: [['17-1', 'Same', 'z'], ['17-2', 'Now you see it', 'z'], ['17-3', 'The sleeping rovers', 'z'], ['17-4', 'The big canyon', 'z'], ['17-fort', 'The twister', 'z'], ['17-5', 'The day shift', 'z'], ['17-6', 'Static', 'z'], ['17-7', 'Two of him', 'z'], ['17-secret', 'Unclaimed', 'z'], ['17-8', 'The spin cycle', 'z'], ['17-castle', 'Walter', 'z']] },
+  { w: 18, name: 'THE RINGS', turn: ['18-turn'], l: [['18-1', 'The guest list', 'z'], ['18-2', 'Little moons', 'z'], ['18-3', 'Mirror ball', 'z'], ['18-4', 'Under the dance floor', 'z'], ['18-fort', 'The needle', 'z'], ['18-5', 'The whale bus', 'z'], ['18-6', 'Crowd surfing', 'z'], ['18-7', 'The speaker tower', 'z'], ['18-secret', 'The humming woods', 'z'], ['18-8', 'Last song', 'z'], ['18-castle', 'DJ Comet', 'z']] },
+  { w: 19, name: 'THE LOST AND FOUND', start: '19-start', l: [['19-1', "So that's where it went", 'n'], ['19-2', 'Mitten drift', 'n'], ['19-3', 'Couch cushion canyon', 'n'], ['19-4', 'The ten millimetre mine', 'n'], ['19-fort', "The drawer that won't close", 'n'], ['19-5', 'The library of late books', 'n'], ['19-6', 'The puck storm', 'n'], ['19-7', 'A million keys, one door', 'n'], ['19-secret', 'The door frame', 'n'], ['19-8', 'Shelves', 'n'], ['19-castle', 'The claw', 'n']] },
+  { w: 20, name: 'THE QUIET', start: '20-start', turn: ['20-road', '20-turn'], l: [['20-1', 'The last light bulb', 'q'], ['20-2', 'Stay', 'q'], ['20-3', 'The Shushes', 'q'], ['20-4', 'The antennas', 'q'], ['20-fort', 'The Moth', 'q'], ['20-5', 'New snow', 'q'], ['20-6', 'A lesson', 'q'], ['20-7', 'Two by two', 'q'], ['20-secret', 'The drawings', 'q'], ['20-8', 'One is awake', 'q'], ['20-castle', 'Nineteen small people, asleep', 'q']] }
 ];
+/* NOT BUILT YET: no file in levels/lab/. A scene in this list is passed over, a level in it stays shut. Take a name out when its file is there; empty: everything is there */
+const SP_LATER = ['19-2', '19-3', '19-4', '19-fort', '19-5', '19-6', '19-7', '19-secret', '19-8', '19-castle',
+  '20-start', '20-1', '20-2', '20-3', '20-4', '20-fort', '20-5', '20-6', '20-7', '20-secret', '20-8', '20-castle', '20-road', '20-turn'];
+const SP_FIRST = SPACE[0].w, SP_LAST = SPACE[SPACE.length - 1].w, SP_COUNT = SPACE.reduce((a, w) => a + w.l.length, 0), spLater = (k) => SP_LATER.includes(k);
 var spOn = false, spView = null, spTok = 0, spVer = '';   /* (var: hooks above may ask while the page is still being read) */
 const spKey = (id) => String(id || '').replace(/^lab-w/, ''), spWorld = (id) => SPACE.find((q) => q.w === parseInt(spKey(id), 10)) || SPACE[0];
 const spWon = (k) => !!(progress.space && progress.space[k]);
+const spWords = (a) => (a || '') + 'Worlds ' + SP_FIRST + ' to ' + SP_LAST + ': the Moon, Mars, the rings, the Lost and Found and the Quiet';
+const spScene = (w) => (spWon(w.w + '-castle') && (w.turn || []).find((k) => !spWon(k) && !spLater(k))) || null;   /* what the story still owes him after that castle */
 /* the way in: World 15's castle. Never on Annie's link (the first nine worlds) */
 function spaceOpen() { return !GUEST && (!!(progress.levelsBeaten || {})['15-castle'] || SPACE.some((w) => w.l.some((q) => spWon(q[0]))) || !!(window.__k11DevOnly && window.__k11DevOnly())); }
-function spWorldOpen(n) { return n === 16 ? spaceOpen() : spWon((n - 1) + '-castle') || SPACE.find((q) => q.w === n).l.some((q) => spWon(q[0])); }
+function spWorldOpen(n) { return n === SP_FIRST ? spaceOpen() : spWon((n - 1) + '-castle') && !spScene(SPACE[n - 1 - SP_FIRST]) || SPACE[n - SP_FIRST].l.some((q) => spWon(q[0])); }
 function spState(n, i) {
-  const l = SPACE[n - 16].l, id = l[i][0]; if (spWon(id)) return 'beaten'; if (i === 0) return spWorldOpen(n) ? 'open' : 'locked';
+  const l = SPACE[n - SP_FIRST].l, id = l[i][0]; if (spWon(id)) return 'beaten'; if (spLater(id)) return 'locked'; if (i === 0) return spWorldOpen(n) ? 'open' : 'locked';
   let b = i - 1; if (/secret/.test(l[b][0])) b--;   /* (the secret one never holds up the way) */
   return spWon(l[b][0]) ? 'open' : 'locked';
 }
-function spFar(n) { let k = 0; SPACE[n - 16].l.forEach((q, i) => { if (!/secret/.test(q[0]) && spState(n, i) !== 'locked') k = i; }); return spWon(n + '-castle') ? 11 : k; }
+function spFar(n) { let k = 0; SPACE[n - SP_FIRST].l.forEach((q, i) => { if (!/secret/.test(q[0]) && spState(n, i) !== 'locked') k = i; }); return spWon(n + '-castle') ? 11 : k; }
 function spSpot() {
   const m = String((progress.space || {}).at || ''), w = /^(1[6-9]|20)-/.test(m) ? spWorld(m) : null, i = w ? w.l.findIndex((q) => q[0] === m) : -1;
+  /* he stood at the last castle there was, and there is a new world behind it now: that's where the map opens */
+  if (i === 10 && spWon(m) && w.w < SP_LAST && spWorldOpen(w.w + 1) && !SPACE[w.w + 1 - SP_FIRST].l.some((q) => spWon(q[0])) && !spLater(SPACE[w.w + 1 - SP_FIRST].l[0][0])) return [w.w + 1, 0];
   if (i >= 0 && spWorldOpen(w.w) && spState(w.w, i) !== 'locked') return [w.w, i];
-  let r = [16, 0]; SPACE.forEach((q) => { if (spWorldOpen(q.w)) r = [q.w, Math.min(10, spFar(q.w))]; }); return r;
+  let r = [SP_FIRST, 0]; SPACE.forEach((q) => { if (spWorldOpen(q.w)) r = [q.w, Math.min(10, spFar(q.w))]; }); return r;
 }
-function spaceTag(id) { const k = spKey(id), m = /^(\d+)-(fort|secret|castle)$/.exec(k); return m ? 'WORLD ' + m[1] + ' ' + m[2].toUpperCase() : /turn/.test(k) ? 'WORLD ' + parseInt(k, 10) : k; }
-function spaceSub() { const n = SPACE.reduce((a, w) => a + w.l.filter((q) => spWon(q[0])).length, 0); return n ? n + ' of 33 levels done' : 'New! To the Moon, Mars and the rings'; }
+function spaceTag(id) { const k = spKey(id), m = /^(\d+)-(fort|secret|castle)$/.exec(k); return m ? 'WORLD ' + m[1] + ' ' + m[2].toUpperCase() : /start|road|turn/.test(k) ? 'WORLD ' + parseInt(k, 10) : k; }
+function spaceSub() { const n = SPACE.reduce((a, w) => a + w.l.filter((q) => spWon(q[0])).length, 0); return n ? n + ' of ' + SP_COUNT + ' levels done' : 'New! To the Moon, and on from there'; }
 /* won, from the banner on (closing the page on the victory lap loses nothing) */
 function spaceWin(id) { progress.space = progress.space || {}; progress.space[spKey(id)] = 1; save(); }
 function spaceGold(id) { progress.space = progress.space || {}; progress.space['g:' + spKey(id)] = 1; save(); }
@@ -40335,12 +40348,12 @@ function spaceEngine(v) {
   return spLoad('space/moon-' + v + '.js').then(() => { spEngines[v] = window.KV_MOON; spVer = v; moonOn = false; moonCore(); });
 }
 function spaceNeed(id) {
-  const k = spKey(id), w = spWorld(k), q = w.l.find((x) => x[0] === k), v = q ? q[2] : 'z';
+  const k = spKey(id), w = spWorld(k), q = w.l.find((x) => x[0] === k), v = q ? q[2] : w.l[0][2];   /* (a scene: its world's own piece) */
   return spaceEngine(v).then(() => (KinanLevels.get('lab-w' + k) ? null : spLoad('levels/lab/w' + k + '.js')));
 }
 function spacePlay(id) {
-  const k = spKey(id), tok = ++spTok, cap = $('#spCap'); if (cap) cap.textContent = 'Here we go...';
-  progress.space = progress.space || {}; if (!/turn/.test(k)) progress.space.at = k; save(); AudioSys.init();
+  const k = spKey(id), w = spWorld(k), tok = ++spTok, cap = $('#spCap'); if (cap) cap.textContent = 'Here we go...';
+  progress.space = progress.space || {}; if (w.l.some((q) => q[0] === k)) progress.space.at = k; save(); AudioSys.init();
   return levelsReady().then(() => spaceNeed(k)).then(() => { if (tok !== spTok) return; if (!playLevel('lab-w' + k)) spaceScreen(); })
     .catch((e) => { console.warn('[space]', e); if (tok === spTok) { if (!spOn) spaceScreen(); else spSay(); toast('That level did not load. Check the connection and try once more.', 3400); } });
 }
@@ -40349,36 +40362,45 @@ function spaceReturn(id) {
   const k = spKey(id), w = spWorld(k), add = Math.max(0, got | 0); spaceWin(k);
   for (const c of ['asfilm', 'ascall', 'hushkeys']) document.documentElement.classList.remove(c);
   progress.wallet = (progress.wallet || 0) + add; progress.totalCandles = (progress.totalCandles || 0) + add;
-  if (/castle/.test(k) && w.turn && !spWon(w.turn)) { save(); spacePlay(w.turn); return; }   /* the story goes on at once */
-  const done = /castle|turn/.test(k), nw = done ? SPACE.find((q) => q.w === w.w + 1) : null; let say = 'WORLD ' + k.toUpperCase().replace('-', ' ') + ' CLEAR!';
+  if (k === w.start) { save(); spacePlay(w.l[0][0]); return; }
+  const scene = (w.turn || []).includes(k), done = k === w.w + '-castle' || scene, next = done ? spScene(w) : null; if (next) { save(); spacePlay(next); return; }   /* the story goes on at once */
+  const nw = done ? SPACE.find((q) => q.w === w.w + 1) : null; let say = 'WORLD ' + k.toUpperCase().replace('-', ' ') + ' CLEAR!';
   if (/^\d+-\d$/.test(k)) say = k + ' CLEAR!';
-  if (nw) { progress.space.at = nw.l[0][0]; say = 'WORLD ' + nw.w + ' IS OPEN: ' + nw.name + '!'; }
-  else if (done) { progress.space.at = '18-castle'; say = 'THE TRIP GOES ON SOON: WORLD 19!'; }
-  else { let i = w.l.findIndex((q) => q[0] === k); while (i < 10 && (/secret/.test((w.l[i + 1] || [''])[0]))) i++; if (w.l[i + 1] && !spWon(w.l[i + 1][0])) progress.space.at = w.l[i + 1][0]; else progress.space.at = k; if (k === w.w + '-7' && !spWon(w.w + '-secret')) say = k + ' CLEAR! AND THERE IS A SECRET WAY'; }
-  save(); nyeCalm(); spaceScreen({ notice: say });
+  if (nw && !nw.l.some((q) => spWon(q[0]))) { progress.space.at = spLater(nw.l[0][0]) ? w.w + '-castle' : nw.l[0][0]; say = spLater(nw.l[0][0]) ? 'THE TRIP GOES ON SOON: WORLD ' + nw.w + '!' : 'WORLD ' + nw.w + ' IS OPEN: ' + nw.name + '!'; }
+  else if (done) { progress.space.at = w.w + '-castle'; if (w.w === SP_LAST) say = (w.turn || []).some(spLater) ? 'THE STORY GOES ON SOON!' : 'THE WHOLE TRIP IS DONE!'; else if (scene) say = w.name + ': DONE!'; }
+  else { let i = w.l.findIndex((q) => q[0] === k); while (i < 10 && (/secret/.test((w.l[i + 1] || [''])[0]))) i++; if (w.l[i + 1] && !spWon(w.l[i + 1][0]) && !spLater(w.l[i + 1][0])) progress.space.at = w.l[i + 1][0]; else progress.space.at = k; if (k === w.w + '-7' && !spWon(w.w + '-secret') && !spLater(w.w + '-secret')) say = k + ' CLEAR! AND THERE IS A SECRET WAY'; }
+  save(); nyeCalm(); spaceScreen({ notice: say, won: k });
 }
 /* the words between the buttons, and which button can do what */
 function spSay(s) {
-  const cap = $('#spCap'); if (!cap || !spView) return; const n = spView.n || 16, w = SPACE[n - 16], i = spView.at, busy = s && s.busy || !spView.ready;
+  const cap = $('#spCap'); if (!cap || !spView) return; const n = spView.n || SP_FIRST, w = SPACE[n - SP_FIRST], i = spView.at, busy = s && s.busy || !spView.ready;
   el.stageLbl.textContent = gameLabel() + ' · WORLD ' + ((s && s.n) || n);
   if (busy) { cap.innerHTML = '<b>Painting the map...</b>'; } else if (spView.walking) cap.innerHTML = '<b>...</b>';
-  else { const q = w.l[i], st = spState(n, i); cap.innerHTML = '<b>' + escAttr(spaceTag(q[0]) + ': ' + q[1]) + '</b><span>' + (st === 'beaten' ? 'Done!' + (progress.space['g:' + q[0]] ? '' : ' A golden candle is still hiding') : st === 'open' ? 'Ready to play' : 'Beat the one before this first') + '</span>'; if (progress.space) progress.space.at = q[0]; }
+  else { const q = w.l[i], st = spState(n, i), more = i === 10 && spScene(w); cap.innerHTML = '<b>' + escAttr(spaceTag(q[0]) + ': ' + q[1]) + '</b><span>' + (more ? 'The story goes on here: press PLAY' : st === 'beaten' ? 'Done!' + (progress.space['g:' + q[0]] ? '' : ' A golden candle is still hiding') : st === 'open' ? 'Ready to play' : spLater(q[0]) ? 'Still being built' : 'Beat the one before this first') + '</span>'; if (progress.space) progress.space.at = q[0]; }
   const p = $('#spPlay'), a = $('#spPrev'), b = $('#spNext'); if (p) p.disabled = busy; if (a) a.disabled = busy; if (b) b.disabled = busy;
 }
 let spNoteT = 0;
 function spNote(t, ms) { const e = $('#spNote'); if (!e) return; e.textContent = t; e.hidden = false; clearTimeout(spNoteT); spNoteT = setTimeout(() => { e.hidden = true; }, ms || 2600); }
 function spGo(d) {
   if (!spView || !spView.ready || spView.walking) return; const n = spView.n, r = spView.go(d); if (!r) return; const o = n + d;
-  if (o < 16) { spNote('HOME IS THAT WAY: PRESS EARTH', 2200); return; }
-  if (o > 18) { spNote(spWon('18-castle') ? 'WORLD 19 IS COMING!' : 'BEAT THE CASTLE FIRST', 2200); return; }
+  if (o < SP_FIRST) { spNote('HOME IS THAT WAY: PRESS EARTH', 2200); return; }
+  if (d > 0 && spScene(SPACE[n - SP_FIRST])) { spNote('THE STORY GOES ON HERE: PRESS PLAY', 2200); return; }
+  if (o > SP_LAST) { spNote(spWon(n + '-castle') ? 'THIS IS AS FAR AS THE ROAD GOES' : 'BEAT THE CASTLE FIRST', 2200); return; }
   if (d > 0 && !spWorldOpen(o)) { spNote('BEAT THE CASTLE TO GO ON', 2200); return; }
   spView.world(o, d > 0 ? 0 : 10);
 }
-function spGoPlay() { if (!spView || !spView.ready || spView.walking || !menuEl.hidden) return; const n = spView.n, i = spView.at; if (spState(n, i) === 'locked') { spNote('LOCKED: BEAT THE YELLOW DOT FIRST', 1800); return; } SFX.click(); spacePlay(SPACE[n - 16].l[i][0]); }
+function spGoPlay() { if (!spView || !spView.ready || spView.walking || !menuEl.hidden) return; const n = spView.n, i = spView.at; const w = SPACE[n - SP_FIRST], id = w.l[i][0]; if (spState(n, i) === 'locked') { spNote(spLater(id) ? 'THIS ONE IS STILL BEING BUILT' : 'LOCKED: BEAT THE YELLOW DOT FIRST', 1800); return; }
+  SFX.click(); spacePlay(i === 10 && spScene(w) || (i === 0 && w.start && !spWon(w.start) && !spLater(w.start) ? w.start : id)); }
+/* SKIP, over the film before a world's first level (playLevel calls this for every level: it is there only for that film) */
+function spSkipSync(id) {
+  const k = spKey(id), film = isSpace(id) && spWorld(k).start === k; let b = $('#spSkip'); if (!film) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'spSkip'; b.className = 'cutskip'; b.textContent = 'SKIP ▶▶'; el.stage.appendChild(b); }
+  b.onclick = () => { b.remove(); if (!L || L.levelId !== id || L.returned) return; L.returned = true; got = 0; running = false; Story.stop(); Music.stop(); el.toast.hidden = true; spaceReturn(id); };
+}
 function spLeave() { if (!spOn) return; spOn = false; if (spView) spView.show(false); spView = null; el.screen.classList.remove('spmode', 'owmode'); document.documentElement.classList.remove('mapfill'); }
 function spaceScreen(o) {
   o = o || {}; if (!spaceOpen()) { worldMapScreen(); return; } spTok++; progress.space = progress.space || {}; const first = !progress.space.seen; progress.space.seen = 1; save(); Story.stop();
-  showScreen('<div class="owscr spmap" id="spHost" role="region" aria-label="The map of Worlds 16 to 18"><div class="spcv"><canvas id="spCv" width="432" height="240"></canvas><p id="spNote" role="status" hidden></p></div>' +
+  showScreen('<div class="owscr spmap" id="spHost" role="region" aria-label="' + spWords('The map of ') + '"><div class="spcv"><canvas id="spCv" width="432" height="240"></canvas><p id="spNote" role="status" hidden></p></div>' +
     '<div class="spbar"><button class="km-btn" type="button" id="spPrev" aria-label="Back one stop">◀</button><button class="km-btn" type="button" id="spNext" aria-label="On one stop">▶</button><p id="spCap"></p>' +
     '<button class="km-btn" type="button" id="spHome" aria-label="Back to the map of Worlds 1 to 15">EARTH</button><button class="km-btn go" type="button" id="spPlay">PLAY</button></div></div>');
   spOn = true; curScreen = 'space'; el.screen.classList.add('spmode', 'owmode'); document.documentElement.classList.add('mapfill'); const tok = spTok; Music.play('title'); refreshMenuCounters();
@@ -40386,18 +40408,19 @@ function spaceScreen(o) {
   $('#spPrev').onclick = () => spGo(-1); $('#spNext').onclick = () => spGo(1); $('#spPlay').onclick = spGoPlay;
   (window.KV_SMAP ? Promise.resolve() : spLoad('space/map.js')).then(() => {
     const cv = $('#spCv'); if (tok !== spTok || !spOn || !cv) return; const at = spSpot();
-    spView = window.KV_SMAP(cv, (s) => setTimeout(() => { if (spOn && tok === spTok) spSay(s); }, 0), { state: spState, far: (n) => Math.min(10, spFar(n)) + (spFar(n) > 10 ? 1 : 0), shut: () => spNote('BEAT THIS ONE TO OPEN THE PATH', 1800) });
-    spView.world(at[0], at[1]); spView.show(true); if (o.notice) spNote(o.notice, 3600); else if (first) spNote('THREE NEW WORLDS! FIRST STOP: THE MOON', 3600);
-    cv.onclick = (e) => { if (!spView || !spView.ready || spView.walking) return; const i = spView.near(e.clientX, e.clientY); if (i < 0) return; if (i === spView.at) spGoPlay(); else if (spState(spView.n, i) !== 'locked') { const step = () => { if (!spOn || tok !== spTok || !spView || spView.at === i) return; if (!spView.walking) spView.go(i > spView.at ? 1 : -1); setTimeout(step, 60); }; step(); } else spNote('LOCKED: BEAT THE YELLOW DOT FIRST', 1800); };
+    spView = window.KV_SMAP(cv, (s) => setTimeout(() => { if (spOn && tok === spTok) spSay(s); }, 0), { state: spState, far: (n) => Math.min(10, spFar(n)) + (spFar(n) > 10 ? 1 : 0), shut: () => spNote('BEAT THIS ONE TO OPEN THE PATH', 1800), won: spWorld(o.won).w === at[0] ? spWorld(o.won).l.findIndex((q) => q[0] === o.won) : -1, end: () => spWon('20-turn'),
+      tone: (f, len, v) => AudioSys.tone(f, len, { type: 'triangle', vol: v, slide: f * 0.98 }) });
+    spView.world(at[0], at[1]); spView.show(true); if (o.notice) spNote(o.notice, 3600); else if (first) spNote(SPACE.length + ' NEW WORLDS! FIRST STOP: THE MOON', 3600); else if (at[1] === 0 && at[0] > SP_FIRST && !spWon(SPACE[at[0] - SP_FIRST].l[0][0])) spNote('WORLD ' + at[0] + ' IS OPEN: ' + SPACE[at[0] - SP_FIRST].name + '!', 3600);
+    cv.onclick = (e) => { if (!spView || !spView.ready || spView.walking) return; const i = spView.near(e.clientX, e.clientY); if (i < 0) { spView.poke(e.clientY); return; } if (i === spView.at) spGoPlay(); else if (spState(spView.n, i) !== 'locked') { const step = () => { if (!spOn || tok !== spTok || !spView || spView.at === i) return; if (!spView.walking) spView.go(i > spView.at ? 1 : -1); setTimeout(step, 60); }; step(); } else spNote(spLater(SPACE[spView.n - SP_FIRST].l[i][0]) ? 'THIS ONE IS STILL BEING BUILT' : 'LOCKED: BEAT THE YELLOW DOT FIRST', 1800); };
   }).catch((e) => { console.warn('[space] map', e); const h = $('#spHost'); if (h && tok === spTok) { h.innerHTML = '<p class="owload">The map could not load. Check the connection and try again.</p><p class="owload"><button class="btn go" type="button" id="owRetry">Try again</button></p>'; $('#owRetry').onclick = () => spaceScreen(o); } });
 }
 addEventListener('resize', () => { if (spOn && spView) spView.size(); });
 addEventListener('keydown', (e) => {
   if (!spOn || !spView || !menuEl.hidden || !$('#sheet').hidden || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-  if (e.code === 'ArrowRight' || e.code === 'KeyD') { e.preventDefault(); spGo(1); } else if (e.code === 'ArrowLeft' || e.code === 'KeyA') { e.preventDefault(); spGo(-1); }
+  if (e.code === 'ArrowRight' || e.code === 'KeyD') { e.preventDefault(); spGo(1); } else if (e.code === 'ArrowLeft' || e.code === 'KeyA') { e.preventDefault(); spGo(-1); } else if (e.code === 'KeyX') spView.poke();   /* (World 19: he knocks on the pipe) */
   else if ((e.code === 'Enter' || e.code === 'Space') && !(document.activeElement && document.activeElement.id === 'spHome')) { e.preventDefault(); spGoPlay(); }
 });
-/* ==== WORLDS 16 TO 18: end ==== */
+/* ==== WORLDS 16 TO 20: end ==== */
 
 /* ==== NYE BLOCK START ==== */
 /* ============================================================
@@ -53754,7 +53777,7 @@ window.__k11 = window.__k11DevOnly() ? {
   },
   paint: (tx, ty, t) => { if (L) L.g[(ty + (L.up | 0)) * L.w + tx] = t || 0; return tileAt(tx, ty); },
   /* the overworld map (docs/OVERWORLD-MAP.md): open it, read it, walk it */
-  space: { play: (id) => spacePlay(id), screen: (o) => spaceScreen(o), view: () => spView, on: () => spOn, state: spState, open: spaceOpen, list: () => SPACE.flatMap((w) => w.l.map((q) => q[0]).concat(w.turn ? [w.turn] : [])), engine: () => spVer },   /* Worlds 16 to 18 */
+  space: { play: (id) => spacePlay(id), screen: (o) => spaceScreen(o), view: () => spView, on: () => spOn, state: spState, open: spaceOpen, list: () => SPACE.flatMap((w) => (w.start ? [w.start] : []).concat(w.l.map((q) => q[0]), w.turn || [])).filter((k) => !spLater(k)), later: () => SP_LATER.slice(), worlds: () => SPACE.map((w) => ({ w: w.w, name: w.name, start: w.start || null, turn: (w.turn || []).slice(), l: w.l.map((q) => q[0]) })), count: SP_COUNT, engine: () => spVer },   /* Worlds 16 to 20 */
   worldMap: (o) => { worldMapScreen(o); return true; },   /* o: what a LEVEL CLEAR passes (beatLevel's result: its ending, notice ...) */
   mapState: () => (window.KINAN && window.KINAN.state ? window.KINAN.state() : { mounted: false }),
   mapGo: (dir) => { if (window.KINAN) window.KINAN.go(dir); return window.KINAN ? window.KINAN.state() : null; },
