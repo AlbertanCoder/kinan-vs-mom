@@ -218,7 +218,7 @@
       if (S.sink) return G.camY;
       return null;
     },
-    hall: function (M) { var S = M.s, G = B(), x = G.P.x - S.base * T; if ((S.w.st === 'come' || S.w.st === 'stand') && x > 147 * T && x < 167 * T) return Math.min((S.base + 168) * T - G.W, G.P.x - 50); return null; },
+    hall: function (M) { var S = M.s, G = B(), x = G.P.x - S.base * T; if ((S.w.st === 'come' || S.w.st === 'stand') && x > 147 * T && x < 167 * T) return Math.min((S.base + 168) * T - G.seen[1], G.P.x - 50); return null; },
     look: function (M) { var S = M.s; return { ceil: S.ceil | 0, tower: S.w.st, sc: S.sc, piles: S.piles.map(function (p) { return [Math.round(p.x), Math.round(p.y), p.a.length]; }), lifts: S.lifts.map(function (L) { return [L.st, L.t, Math.round(L.y)]; }), dad: S.dad.st, sorry: S.sorry | 0, sink: S.sink ? 1 : 0, eleven: S.eleven | 0 }; },
     sky: null, tile: tile, below: below, back: back, mid: mid, over: over
   });
