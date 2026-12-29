@@ -171,7 +171,7 @@
   function crowd(M) {   /* every frame: where he'd hang or sit */
     const S = M.s, b = B(), P = b.P, Q = M.same; if (!Q || !Q.met) return; const x = P.x + 5, bal = S.bal && S.bal.st === 1, on = S.ride === 1 || S.ride === 3, k = S.k;
     S.hang = clamp((S.hang || 0) + (bal || gap(Q.x) || on ? 0.06 : -0.06), 0, 1); if (S.hang > 0) {
-      let tx, ty; if (bal) { tx = x + 1 + Math.sin(S.t / 19) * 4; ty = P.y + P.h + 20; } else if (on) { tx = k.x - long(k.n) + 15; ty = k.y - 21 + Math.sin(k.sl || 0) * (15 - long(k.n) / 2); } else { tx = x - 26; ty = wayY(S, tx); if (gap(tx) || !P.onGround) ty = Math.max(ty, P.y + P.h); }
+      let tx, ty; if (bal) { tx = x + 1 + Math.sin(S.t / 19) * 4; ty = P.y + P.h + 20; } else if (on) { const l = k.sl || 0, w = long(k.n) / 2, r = 15 - w; tx = k.x - w + Math.cos(l) * r + Math.sin(l) * 19; ty = k.y + Math.sin(l) * r - Math.cos(l) * 19; } else { tx = x - 26; ty = wayY(S, tx); if (gap(tx) || !P.onGround) ty = Math.max(ty, P.y + P.h); }
       if (S.hx == null) { S.hx = Q.x; S.hy = snap(S, Q); } S.hx += clamp(tx - S.hx, -8, 8); S.hy += clamp(ty - S.hy, -8, 8); if (bal && S.hang > 0.9) { S.hx = tx; S.hy = ty; } } else S.hx = null;
     b.pets().forEach((c, i) => { const cx = c.x + 6, h = wayY(S, cx), X = S.hx == null ? Q.x : S.hx, f = S.hx == null ? Q.f : S.hy; if (bal && S.hang > 0.4) { c.x += clamp(X - 6 + Math.sin(S.t / 19 - (i + 1) * 0.6) * 5 - c.x, -9, 9); c.y += clamp(f + 2 + i * 12 - c.y, -9, 9); } else if (on && S.hang > 0.3) { c.x += clamp((i ? k.x - long(k.n) - 2 - i * 14 : X - 8) - c.x, -9, 9); c.y += clamp((i ? wayY(S, c.x + 6) - 10 : f - 29) - c.y, -9, 9); } else if (c.y + 10 < h + 30 || h > 11 * T) c.y = clamp(c.y, h - 22, h - 10); });
   }
