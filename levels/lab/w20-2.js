@@ -7,7 +7,8 @@
      C  the hammock                        stamp, hop in, wait for it: WHUMP
      D  he can call him, too               up here, over the chimneys
      E  TWO AT A TIME                      a laundry basket in the middle of nothing: Same from the left, Kinan from the right
-     F  the washing line                   in the basket, over the whole dark town, and every stamp lights a street
+     F  the washing line                   in the basket, over the whole dark town, and every stamp lights a street, and candles. An owl sleeps on the line; snow lies
+                                           on it; two owls sleep on it. Nobody gets past but by stamping
      G  the scarf                          it isn't undone
    The golden candle: say "stay" at the edge of the first roof, and look down.
    ============================================================================ */
@@ -15,7 +16,7 @@
   var F = window.KV_DARK, T = 16, W = 268, CUES = 206, h = [], c;
   for (c = 0; c < W; c++) h.push(c < 29 ? 192 : null);
   var C = [], put = function () { for (var i = 0; i < arguments.length; i++) C.push(arguments[i]); }, arc = function (c0, r0, c1, r1, up, n) { for (var i = 0; i <= n; i++) { var u = i / n; C.push([Math.round(c0 + (c1 - c0) * u), Math.round(r0 + (r1 - r0) * u - Math.sin(u * 3.14) * up)]); } };
-  put([5, 10], [6, 10], [17, 7], [18, 7]); arc(30, 10, 36, 10, 0, 3); put([40, 7], [45, 4], [40, 1]); put([37, 3]); arc(32, 2, 26, 3, 1, 2); arc(20, 3, 15, 6, 1, 2);
+  put([7, 10], [9, 9], [17, 7], [18, 7]); arc(30, 10, 36, 10, 0, 3); put([40, 7], [45, 4], [40, 1]); put([37, 3]); arc(32, 2, 26, 3, 1, 2); arc(20, 3, 15, 6, 1, 2);
   put([61, 7], [61, 4], [61, 1], [61, -1], [64, -1]); put([77, -4], [78, -4], [82, -7], [87, -8], [88, -8], [93, -7]);
   var talk = F.AT(CUES, [
       ['KINAN', 'It lets go again. Somebody\'d have to stay here.', 2],
@@ -33,6 +34,7 @@
       ['KINAN', 'I know. It isn\'t undone.', 1.8],
       ['KINAN', 'Stamp, hop in, and wait for it...', 1.6]
   ]);
+  var SAG = { x: 141 * T, a: 13 };
   var QUILT = ['#e8605a', '#f4ecdc', '#5a90e8', '#f0b040', '#4cb884', '#f088b4'], HOLD = 92;
   /* a pedal: a plate in the roof with a boot on it */
   function pedal(M, col, row, pull) { var o = { x: col * T + 8, y: row * T, t: 0, pull: pull }; M.s.ped.push(o); return o; }
@@ -48,7 +50,7 @@
   }
   F.level('20-2', {
     init: function (M) {
-      M.s = { ped: [], bl: [], t: 0, st: 0, gone: {}, fall: [] }; var S = M.s;
+      SAG.a = 13; M.s = { ped: [], bl: [], t: 0, st: 0, gone: {}, fall: [], shy: [], lumps: [] }; var S = M.s;
       S.b1 = blanket(M, 29, 37, 12); S.p1 = pedal(M, 9, 12, function () { out(S.b1); });
       /* the hammock */
       S.ham = { x0: 60 * T, w: 4 * T, y: 12 * T - 16, up: 0, fly: 0 }; S.ham.m = F.pad(M, S.ham.x0, S.ham.y, S.ham.w, function (m) { m.y = S.ham.y - S.ham.up; });
@@ -57,7 +59,7 @@
       S.bk = { x: 98 * T + 8, y: 3 * T, tip: 0, st: 0, u: 0, n: 0 }; S.bk.m = F.pad(M, S.bk.x - 26, S.bk.y, 52, function (m) { var b = S.bk; m.x = b.x - 26; m.y = b.y + (b.dip || 0); }, { basket: 1 });
       S.mat = 86.5 * T; owls(M);
     },
-    start: function (M) { var g = F.B.gold(); if (g) { g.y = 9999; } },
+    start: function (M) { var g = F.B.gold(), S = M.s; if (g) { g.y = 9999; } SHY.forEach(function (q) { F.B.candles.forEach(function (c) { if (Math.floor((c.x + 4) / T) === q[0] && Math.floor((c.y + 4) / T) === q[1]) { S.shy.push({ c: c, y: c.y }); c.y = 9999; } }); }); },
     pre: function (M) {
       var S = M.s, B = F.B, P = B.P, X = (P.x + 5) / T, Y = (P.y + P.h) / T, Q = M.same, d; S.t++;
       S.ped.forEach(function (o) { if (o.t > 0) o.t--; });
@@ -85,26 +87,35 @@
         if (S.toss > 0) { S.toss--; P.x += 3.1; P.vx = 0; }
       }
       /* Same's big jump from the mat, and back */
-      if (S.hop) { var J = S.hop, u = ++J.t / 44; if (!J.back) { J.x1 = K.x - 12; J.f1 = K.y; } if (u >= 1) { S.hop = null; Q.x = J.x1; Q.f = J.f1; Q.g = 1; Q.sq = 8; if (!J.back) { Q.on = K.m; Q.ox = 14; Q.stay = 1; Q.q = []; Q.echo = []; K.dip = 5; F.say(Q.x, Q.f - 36, 'SAME!', '#8fe8ff', 44); } } else { Q.x = J.x0 + (J.x1 - J.x0) * u; Q.f = J.f0 + (J.f1 - J.f0) * u - Math.sin(u * 3.1416) * 62; Q.g = 0; } }
+      if (S.hop) { var J = S.hop, u = ++J.t / 44; if (!J.back) { J.x1 = K.x - 12; J.f1 = K.y; } if (u >= 1) { S.hop = null; Q.x = J.x1; Q.f = J.f1; Q.g = 1; Q.sq = 8; if (!J.back) { Q.on = K.m; Q.ox = 15; Q.stay = 1; Q.q = []; Q.echo = []; K.dip = 5; F.say(Q.x, Q.f - 36, 'SAME!', '#8fe8ff', 44); } } else { Q.x = J.x0 + (J.x1 - J.x0) * u; Q.f = J.f0 + (J.f1 - J.f0) * u - Math.sin(u * 3.1416) * 62; Q.g = 0; } }
       /* F: over the town */
       if (K.st === 1 && ++K.t > 40) {
-        K.v = Math.min(B.easy ? 2 : 2.5, (K.v || 0) + 0.03); if (K.x > 184 * T) K.v = Math.max(0.5, (187 * T - K.x) / 20); var x0 = K.x, y0 = K.y; K.x += K.v; var q = (K.x - 98.5 * T) / T; K.y = 3 * T - Math.sin(Math.min(1, q / 30) * 1.57) * 5 * T + Math.sin(q / 9) * 26 * Math.min(1, q / 20) + F.clamp((q - 62) / 24, 0, 1) * 10 * T; if (!P.onGround && !M.lift && Math.abs(P.x - K.x) < 60) { P.x += K.x - x0; if (P.x + 5 < K.x - 21) P.x += 1.5; if (P.x + 5 > K.x + 21) P.x -= 1.5; }
-        else if (P.rideM === K.m) P.x = F.clamp(P.x, K.x - 23, K.x + 13);
+        K.v = Math.min(B.easy ? 2 : 2.5, (K.v || 0) + 0.03); if (K.x > 184 * T) K.v = Math.max(0.5, (187 * T - K.x) / 20); 
+        /* whatever sleeps or lies on the line holds the basket up */
+        var ob = S.obs.find(function (o) { return !o.done; }), gap = ob ? ob.x - (ob.snow ? 8 : 40) - K.x : 999; if (gap < 70) K.v = Math.min(K.v, Math.max(0, gap * 0.05)); S.held = gap < 3 ? (S.held || 0) + 1 : 0; if (S.held === 1) { K.dip = 4; F.tone(150, 0.15, 'triangle', 0.08, 110); F.say(ob.x, lineY(ob.x) - 34, ob.snow ? 'creeeak' : 'zzz', '#cfe0ff', 50, 11); }
+        var x0 = K.x, y0 = K.y; K.x += K.v; K.y = lineY(K.x) + 46; if (!P.onGround && !M.lift && Math.abs(P.x - K.x) < 60) { P.x += K.x - x0; if (P.x + 5 < K.x - 21) P.x += 1.5; if (P.x + 5 > K.x + 21) P.x -= 1.5; }
+        else if (P.rideM === K.m) P.x = F.clamp(P.x, K.x - 25, K.x - 6);
         if (K.x > 186.2 * T) { K.st = 2; K.t = 0; K.m.home = 0; Q.on = null; Q.stay = 0; Q.q = []; Q.echo = []; Q.up = 0; Q.x = K.x + 20; if (P.rideM === K.m || Math.abs(P.x - K.x) < 40) { P.vy = -7; P.onGround = false; P.rideM = null; P.springy = true; S.out = 26; } Q.loose = 1; F.ring(M, K.x + 40, 8 * T, { max: 17 * T, v: 4.4, c: '255,240,200' }); F.say(K.x, K.y - 50, 'DING!', '#ffe27a', 50, 16); F.tone(1047, 0.8, 'sine', 0.1); B.dust(K.x + 30, 6 * T, 14, 'rgba(240,248,255,.95)'); }
         var gi = Math.floor((K.x + 14 - 86 * T) / 8); if (gi % 9 === 4 && !S.gone[gi]) { S.gone[gi] = 1; S.fall.push({ x: 86 * T + gi * 8, y: lineY(86 * T + gi * 8), i: gi / 9 | 0, t: 0 }); F.tone(700 + gi % 5 * 80, 0.08, 'triangle', 0.04, 1100); }
-        S.owl.forEach(function (o) { var e = o.x - K.x; if (e < 60 && e > -40) { o.y = o.y0 - Math.max(0, Math.sin((60 - e) / 100 * 3.14)) * 62; if (!o.sh && e < 20) { o.sh = 1; o.t = 0; F.say(o.x, o.y - 30, 'SHHH!', '#ffc890', 40); } } else o.y = o.y0; });
       }
       S.fall.forEach(function (o) { o.t++; o.y += o.t < 14 ? -1.6 : 0.7; o.x += Math.sin(o.t / 14) * 1.3; }); S.fall = S.fall.filter(function (o) { return o.t < 260; });
       if (S.out > 0) { S.out--; P.x += 1.9; }
-      if (S.owl) S.owl.forEach(function (o) { if (K.st !== 1) o.y = o.y0; });
+      S.obs.forEach(function (o) { if (o.wait > 0 && --o.wait === 0) { o.done = 1; o.t = 0; if (o.snow) { S.tw = 70; F.say(o.x, lineY(o.x) - 40, 'TWANG!', '#ffe27a', 60, 17); F.tone(110, 0.7, 'sawtooth', 0.06, 440); B.haptic(16); for (var i = 0; i < 8; i++) S.lumps.push({ x: o.x + (i - 3.5) * 8, y: lineY(o.x) - 4, v: -1.5 - i % 3, vx: (i - 3.5) * 0.4, t: 0, r: 6 + i % 3 * 2 }); if (Math.abs(o.x - K.x) < 46) { K.v = 3.4; if (P.rideM === K.m) { P.vy = -8.4; P.slam = null; P.onGround = false; P.rideM = null; P.springy = true; P.cuttable = false; P.stretch = 8; P.coyote = 0; } } } else { o.owls.forEach(function (w) { w.pose = 'wide'; }); F.say(o.x, lineY(o.x) - 40, o.owls.length > 1 ? 'EEP! EEP!' : 'EEP!', '#ffc890', 50, 13); F.tone(1200, 0.12, 'square', 0.03, 1700); } }
+        if (o.done && !o.snow && o.t < 200) { o.t++; o.owls.forEach(function (w, i) { if (o.t > 12 + i * 6) { w.pose = (o.t >> 2) % 2 ? 'fly0' : 'fly1'; w.x += 1.1 + i * 0.5; w.y -= 1.7 - i * 0.3; if (o.t > 190) w.x = -999; } else w.hopY = Math.sin(o.t / 12 * 3.14) * 8; }); } });
+      if (S.tw > 0) { S.tw--; SAG.a = -22 * Math.sin((70 - S.tw) * 0.34 + 0.6) * S.tw / 70; }
+      S.lumps.forEach(function (o) { o.t++; o.v += 0.2; o.x += o.vx; o.y += o.v; }); S.lumps = S.lumps.filter(function (o) { return o.t < 120; });
+      S.shy.forEach(function (o) { if (o.c.y > 9000 && !o.c.got && F.lit(o.c.x + 4, o.y + 6)) { o.c.y = o.y; B.dust(o.c.x + 4, o.y + 10, 3, 'rgba(255,220,140,.9)'); } });
+      /* the pedal and the mat: a small light on each until he has used it */
+      M.lamps = []; if (!S.p1.n) M.lamps.push({ x: S.p1.x, y: S.p1.y - 8, r: 30, a: 0.85 }); if (S.sign && K.st === 0 && !Q.on) M.lamps.push({ x: S.mat, y: 2 * T - 8, r: 36, a: 0.95 }); if (K.st === 1) S.obs.forEach(function (o) { if (!o.done && Math.abs(o.x - K.x) < 300) M.lamps.push({ x: o.x + 4, y: lineY(o.x) - 12, r: 40, a: 0.8 }); });
+      if (S.roll) { var dx = S.mat - Q.x; Q.face = dx < 0 ? -1 : 1; Q.x += F.clamp(dx, -2.2, 2.2); if (S.t % 6 === 0) { B.dust(Q.x, Q.f, 1, 'rgba(230,242,255,.8)'); F.tone(320, 0.03, 'square', 0.012); } if (Math.abs(dx) < 1 || !Q.stay) { S.roll = 0; Q.face = 1; if (Q.stay) { Q.sq = 8; F.tone(523, 0.1, 'square', 0.03, 780); } } }
       /* G: the scarf */
       if (K.st === 2 && Q.loose && F.beside(M) && P.onGround && X > 189 && !S.sc) { S.sc = 1; }
-      if (S.sc === 2) S.sct++; if (!S.pic && P.onGround && !B.L.cleared && (S.sc === 2 ? S.sct > 120 && !M.cq.length && !B.line() : K.st === 2 && X > 199)) { S.pic = 1; F.picture(M, 2.4); }
+      if (S.sc === 2) S.sct++; if (!S.pic && P.onGround && !B.L.cleared && (S.sc === 2 ? S.sct > 120 && !M.cq.length && !B.line() : K.st === 2 && X > 199)) { S.pic = 1; F.picture(M, 1.6, { fly: 150 }); }
       /* gold: "stay" at the edge, and what his stamp shows down there */
       if (S.gold && !S.gold.got) { S.gt++; d = Math.min(1, S.gt / 60); S.gold.x = 29.6 * T; S.gold.y = (16 - 7.4 * d) * T + Math.sin(S.gt / 14) * 2; }
     },
     /* on the pedal he sits right in the middle */
-    stay: function (M, Q) { var S = M.s; S.ped.forEach(function (o) { if (Math.abs(o.x - Q.x) < 40 && Math.abs(o.y - Q.f) < 10) Q.x = o.x; }); if (Math.abs(Q.x - S.mat) < 44 && Math.abs(Q.f - 2 * T) < 6) Q.x = S.mat; if (!M.said[1]) F.soon(1, 2, 3); },
+    stay: function (M, Q) { var S = M.s; S.ped.forEach(function (o) { if (Math.abs(o.x - Q.x) < 40 && Math.abs(o.y - Q.f) < 10) Q.x = o.x; }); if (Math.abs(Q.x - S.mat) < 6.2 * T && Math.abs(Q.f - 2 * T) < 6) S.roll = 1;   /* anywhere near the mat: he rolls onto it by himself */ if (!M.said[1]) F.soon(1, 2, 3); },
     come: function (M, Q) {
       var S = M.s, P = F.B.P, X = (P.x + 5) / T; if (S.hop || Q.on) return true;
       if (S.bk.st === 0 && Math.abs(Q.x - S.mat) < 30 && X > 90 && Q.f < 4 * T) { S.hop = { t: 0, x0: Q.x, f0: Q.f }; F.say(P.x + 5, P.y - 16, 'COME!', '#fffbe0', 40); F.tone(440, 0.1, 'triangle', 0.06, 720); return true; }
@@ -120,10 +131,11 @@
     },
     ring: function (M, q) {
       var S = M.s; S.ped.forEach(function (o) { if (Math.abs(q.x - o.x) < 22 && Math.abs(q.y + 4 - o.y) < 12) { o.t = 12; o.n = (o.n || 0) + 1; F.tone(180, 0.15, 'square', 0.05, 90); o.pull(); } });
+      if (S.bk.st === 1) S.obs.forEach(function (o) { if (!o.done && !o.wait && Math.abs(q.x - o.x) < 9 * T) o.wait = 9 + Math.round(Math.abs(q.x - o.x) / 6.4); });
       if (q.who === 'same' && !S.gold && M.same.stay && q.x > 26.5 * T && q.x < 29.5 * T && q.y > 170 && q.y < 200 && (S.gold = F.B.gold())) { S.gt = 0; F.B.confetti(); F.tone(660, 0.5, 'triangle', 0.09, 1320); }
     },
-    cam: function (M) { var K = M.s.bk; return K.st === 1 ? Math.max(-28 * T, K.y - 118) : null; },
-    lead: function (M) { return M.s.bk.st === 1 ? 60 : 0; },
+    cam: function (M) { var K = M.s.bk; return K.st === 1 ? Math.max(-28 * T, Math.min(K.y - 118, F.B.P.y - 58)) : null; },
+    hall: function (M) { var K = M.s.bk, W = F.B.W; return K.st === 1 ? Math.round(K.x - W / 2 + Math.min(64, W * 0.15) + (K.v || 0) * 7) : null; },
     front: function (M, g, ox, dark) {
       var S = M.s, R = F.R, x, y, i, H = S.ham, K = S.bk;
       S.ped.forEach(function (o) { if (F.seen(o.x - 30, 60)) drawPedal(g, o, ox, dark); });
@@ -135,20 +147,26 @@
       if (H.fly > 0) { var f = H.fly / 80; g.drawImage(F.pic('bucket0', 14, 14, function (q) { F.FIND.bucket.art(q); }), x + 24, Math.round(H.y - 20 - Math.sin(f * 3.14) * 120)); }
       /* the mat: here somebody takes a run */
       x = Math.round(S.mat - ox); if (F.seen(S.mat - 40, 80)) { R(g, dark ? '#141e44' : '#3f78c8', x - 22, 2 * T - 4, 44, 5); R(g, dark ? '#2a3b74' : '#8fe8ff', x - 22, 2 * T - 4, 44, 1); for (i = 0; i < 3; i++) F.poly(g, dark ? '#24346a' : '#fff4dc', [[x - 14 + i * 11, 2 * T - 4], [x - 9 + i * 11, 2 * T - 2], [x - 14 + i * 11, 2 * T]]); }
+      var sn = S.obs.find(function (o) { return o.snow; }); if (sn && !sn.done && F.seen(sn.x - 40, 80)) { x = sn.x - ox; y = lineY(sn.x); [[-22, 10, 7], [21, 10, 6], [-9, 13, 10], [10, 13, 11], [0, 15, 13]].forEach(function (q) { F.oval(g, dark ? '#2a3a70' : '#ffffff', x + q[0], y - q[2] * 0.55, q[1], q[2] * 0.75); }); [[-22, 9, 6], [21, 9, 5], [-9, 12, 9], [10, 12, 10], [0, 14, 12]].forEach(function (q) { F.oval(g, dark ? '#0d1430' : F.SNOW[1], x + q[0] + 1, y - q[2] * 0.55 + 2, q[1], q[2] * 0.75); }); R(g, dark ? '#0d1430' : F.SNOW[3], x - 28, y - 1, 56, 3); }
       /* the long line of the basket */
       if (F.seen(86 * T, 104 * T)) for (i = Math.max(0, Math.floor((ox - 86 * T) / 8)); i < Math.min(104 * 2, (ox + F.B.W - 86 * T) / 8 + 1); i++) { x = 86 * T + i * 8; R(g, dark ? '#1c2a58' : '#c4d0ec', x - ox, lineY(x), 8, 1); if (i % 9 === 4 && !M.s.gone[i]) { if (dark) R(g, '#141e44', x - ox, lineY(x) + 1, 5, 6); else g.drawImage(F.garment(i / 9 | 0), 0, 0, 18, 18, Math.round(x - ox), Math.round(lineY(x)), 11, 11); } }
     },
     mid: function (M, g, ox) {
       var S = M.s, K = S.bk, R = F.R, x = Math.round(K.x - ox), y = Math.round(K.y + (K.dip || 0)), i, k; if (!S.gold && F.B.P.x > 22 * T && F.seen(29 * T, 40) && (F.B.frame >> 4) % 6 === 0) { R(g, '#ffe27a', 30 * T - ox, 14 * T + 4, 1, 5); R(g, '#ffe27a', 30 * T - 2 - ox, 14 * T + 6, 5, 1); }   /* something glints down there */
+      if (!S.p1.n && F.B.P.x > 13 * T) { k = (F.B.frame % 130) / 90; if (k < 1) { var u1 = k < 0.55 ? k / 0.55 : (k - 0.55) / 0.45, a0 = k < 0.55 ? [29 * T, 12 * T - 20] : [17 * T, 9 * T - 14], a1 = k < 0.55 ? [17 * T, 9 * T - 14] : [S.p1.x + 22, 12 * T - 3], sx = Math.round(a0[0] + (a1[0] - a0[0]) * u1 - ox), sy = Math.round(a0[1] + (a1[1] - a0[1]) * u1); R(g, '#ffe27a', sx - 2, sy, 5, 1); R(g, '#ffe27a', sx, sy - 2, 1, 5); R(g, '#ffffff', sx, sy, 1, 1); } }   /* a spark runs along the line, from the blanket back to its pedal */
+      if (S.sign && K.st === 0 && !M.same.on && !S.hop && F.seen(S.mat - 30, 60) && Math.abs(M.same.x - S.mat) > 14) { g.globalAlpha = 0.28 + 0.2 * Math.sin(S.t / 9); F.sameDraw(g, S.mat - ox, 2 * T - 4, { sq: 0, face: 1, up: 0, g: 1, t: 0, stay: 1 }); g.globalAlpha = 1; }   /* here somebody is missing */
+      S.lumps.forEach(function (o) { F.oval(g, F.SNOW[2], o.x - ox, o.y + 1, o.r, o.r * 0.8); F.oval(g, F.SNOW[0], o.x - ox - 1, o.y - 1, o.r * 0.8, o.r * 0.6); });
+      S.obs.forEach(function (o) { if (!o.done && !o.snow && F.seen(o.x - 30, 60)) o.owls.forEach(function (w, j) { var z = (F.B.frame + j * 40) % 100; if (z < 70) { g.globalAlpha = 1 - z / 70; F.text(g, z < 35 ? 'z' : 'Z', w.x + 14 + z / 8 - ox, w.y - 24 - z / 4, '#dceaff', 9 + (z >> 5), false); g.globalAlpha = 1; } }); });
       S.fall.forEach(function (o) { g.save(); g.translate(Math.round(o.x - ox), Math.round(o.y)); g.rotate(Math.sin(o.t / 12) * 0.6); g.drawImage(F.garment(o.i), -8, -8, 15, 15); g.restore(); }); if (!F.seen(K.x - 60, 120)) return;
-      F.line(g, '#c4d0ec', x - 24, y - 2, x, lineY(K.x), 1); F.line(g, '#c4d0ec', x + 24, y - 2, x, lineY(K.x), 1); F.disc(g, '#e8b050', x, lineY(K.x), 4); F.disc(g, F.O, x, lineY(K.x), 1.5);
-      if (K.st === 0) { R(g, F.O, x - 37, y + 24, 74, 14); R(g, '#fff3dc', x - 36, y + 25, 72, 12); F.text(g, 'TWO AT A TIME', x, y + 32, '#5a2c3a', 9, false); if (K.tip > 0) for (i = 0; i < 2; i++) { k = i === 0 ? M.same.on === K.m : K.in; F.disc(g, F.O, x - 8 + i * 16, y - 40, 5); F.disc(g, k ? '#7af0b0' : (F.B.frame >> 3) % 2 ? '#ffd23c' : '#33407a', x - 8 + i * 16, y - 40, 3.6); } }
+      F.line(g, '#c4d0ec', x - 27, y + 6, x, lineY(K.x), 1); F.line(g, '#c4d0ec', x + 27, y + 6, x, lineY(K.x), 1); F.disc(g, '#e8b050', x, lineY(K.x), 4); F.disc(g, F.O, x, lineY(K.x), 1.5);
+      if (K.st === 0) { R(g, F.O, x - 37, y + 32, 74, 14); R(g, '#fff3dc', x - 36, y + 33, 72, 12); F.text(g, 'TWO AT A TIME', x, y + 40, '#5a2c3a', 9, false); if (K.tip > 0) for (i = 0; i < 2; i++) { k = i === 0 ? M.same.on === K.m : K.in; F.disc(g, F.O, x - 8 + i * 16, y - 40, 5); F.disc(g, k ? '#7af0b0' : (F.B.frame >> 3) % 2 ? '#ffd23c' : '#33407a', x - 8 + i * 16, y - 40, 3.6); } }
     },
     over: function (M, g, ox) {
-      var S = M.s, K = S.bk, R = F.R, x = Math.round(K.x - ox), y = Math.round(K.y + (K.dip || 0)), i, j; if (F.seen(K.x - 60, 120)) { g.save(); g.translate(x, y); if (K.st === 0 && K.tip > 40) g.rotate(Math.sin(S.t * 0.6) * 0.05); g.drawImage(basketPic(), -32, -13); g.restore(); }
+      var S = M.s, K = S.bk, R = F.R, x = Math.round(K.x - ox), y = Math.round(K.y + (K.dip || 0)), i, j; if (F.seen(K.x - 60, 120)) { g.save(); g.translate(x, y); if (K.st === 0 && K.tip > 40) g.rotate(Math.sin(S.t * 0.6) * 0.05); g.drawImage(basketPic(), -32, -5); g.restore(); }
+      if (S.held > 40 && F.B.P.onGround) F.keyTag(g, F.B.P.x + 5 - ox, F.B.P.y - 40, 'then ▼', 'JUMP');
       if (S.sc === 1 && F.beside(M) && F.B.P.onGround) F.keyTag(g, M.same.x + M.same.shx - ox, M.same.f - 42, 'SCARF');
     },
-    look: function (M) { var S = M.s; return { s: { b1: S.b1.a, hold: S.b1.hold, peg: S.peg, back: S.back, flung: S.flung, top: S.top, bk: S.bk.st, bx: Math.round(S.bk.x / T), by: S.bk.y, sc: S.sc, tip: S.bk.tip, hop: !!S.hop, gold: S.gold ? [S.gold.x, S.gold.y] : 0 } }; }
+    look: function (M) { var S = M.s; return { s: { b1: S.b1.a, hold: S.b1.hold, peg: S.peg, back: S.back, flung: S.flung, top: S.top, bk: S.bk.st, bx: Math.round(S.bk.x / T), by: S.bk.y, sc: S.sc, tip: S.bk.tip, hop: !!S.hop, held: S.held || 0, obs: S.obs.map(function (o) { return o.done ? 1 : 0; }).join(''), gold: S.gold ? [S.gold.x, S.gold.y] : 0 } }; }
   });
   /* a laundry basket: woven, with a checked cloth in it that hangs over the edge */
   function basketPic() {
@@ -158,10 +176,11 @@
     });
   }
   function P0(M) { return F.B.P.rideM === M.s.ham.m; }
-  /* the height of the long line over column x */
-  function lineY(x) { var q = x / T - 98.5; return 3 * T - Math.sin(F.clamp(q / 30, 0, 1) * 1.57) * 5 * T + Math.sin(q / 9) * 26 * F.clamp(q / 20, 0, 1) + F.clamp((q - 62) / 24, 0, 1) * 10 * T - 46; }
+  /* the height of the long line over column x. The snow on it pulls it down; without it it swings */
+  function lineY(x) { return bare(x) + SAG.a * Math.exp(-(x - SAG.x) * (x - SAG.x) / 5200); }
+  function bare(x) { var q = x / T - 98.5; return 3 * T - Math.sin(F.clamp(q / 30, 0, 1) * 1.57) * 5 * T + Math.sin(q / 9) * 26 * F.clamp(q / 20, 0, 1) + F.clamp((q - 62) / 24, 0, 1) * 10 * T - 46; }
   /* candles along the line: some to jump for */
-  for (c = 104; c < 186; c += 3) { var up = (c / 3 | 0) % 4 === 0 ? 5 : 3; C.push([c, Math.round((lineY(c * T) + 46) / T) - up + 1]); }
+  var SHY = []; [[104, 3], [107, 3], [110, 3], [122, 3], [124, 4], [126, 5], [128, 4], [130, 3], [143, 6], [145, 7], [147, 7], [149, 6], [151, 4], [153, 3], [170, 3], [172, 4], [174, 5], [176, 5], [178, 4], [180, 3]].forEach(function (q) { var r = [q[0], Math.round((bare(q[0] * T) + 46) / T) - q[1] + 1]; C.push(r); if (q[0] > 112) SHY.push(r); });
   KinanLevels.register({
     id: 'lab-w20-2', world: 0, name: 'STAY', theme: 500, up: 28, song: 'space',
     spawn: { col: 3, row: 11 },
@@ -184,6 +203,6 @@
       goal: { col: 201, row: 7 }
     }]
   });
-  /* the owls who sit on the long line */
-  function owls(M) { M.s.owl = [116, 131, 146, 161].map(function (q, i) { var y = Math.round(lineY(q * T)), o = F.thing(M, 'owl', q * T, y, { v: i, mute: 1 }); o.y0 = y; return o; }); }
+  /* who sleeps on the long line, and what lies on it */
+  function owls(M) { var o = function (q, v) { return F.thing(M, 'owl', q * T, Math.round(bare(q * T)), { v: v, mute: 1, pose: 'shut' }); }; M.s.obs = [{ x: 117 * T, owls: [o(117, 0)] }, { x: SAG.x, snow: 1 }, { x: 163 * T, owls: [o(163, 1), o(165.3, 2)] }]; }
 })();
