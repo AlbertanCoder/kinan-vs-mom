@@ -266,3 +266,17 @@ test('in the push nobody walks in past the camera, and a computer is always told
     return [[...said], close]; });
   for (const t of r[0] as string[]) expect(t).toBe('PRESS SPACE TO PUSH!'); expect(r[1] as number).toBeGreaterThan(38);
 });
+
+/* a second look at the Inspector's list, 2026-12-29 */
+test('a name on the road is whole or not there, and Dad climbs in from behind', async ({ page }) => {
+  await garage(page, { ...CH3, seen: { ...CH3.seen, four: 1 }, race: { ...WON10, 11: WON } }); await hush(page);
+  const r = await page.evaluate(() => {
+    const g = (window as any).__k11, C = CanvasRenderingContext2D.prototype as any, kept: any = {}; for (const k of ['drawImage', 'fill', 'stroke', 'fillRect', 'fillText', 'strokeText']) { kept[k] = C[k]; C[k] = () => {}; }
+    try { g.freeze(true); (window as any).M.go(12); (window as any).__kartAuto = true; g.step(260, {}); let K = g.kart.raw(); const len = K.path.len; let names = 0, cut = 0, late = 0;
+      for (let i = 0; i < 260; i++) { g.step(5, {}); g.kart.frameMs(1); K = g.kart.raw(); if (!K || K.quit) break; const tags = K.tagAt || []; if (K.raceT > 440) late = Math.max(late, tags.length); for (const q of tags) { names++; if (q[0] < 0 || (K.taken || []).some((t: number[]) => q[0] < t[2] && q[2] > t[0] && q[1] < t[3] && q[3] > t[1])) cut++; } }
+      const cards = K.taken?.length || 0; for (const k of K.karts) { k.lap = 3; k.prog += len * 2; }
+      let walk = 0, front = -1e9; for (let i = 0; i < 9000; i++) { g.step(1, {}); K = g.kart.raw(); if (!K) break; const d = K.quit?.fig?.find((f: any) => f?.on && f.id === 'dad'); if (d) { walk++; front = Math.max(front, d.al); } }
+      return { names, cut, late, cards, walk, front }; } finally { Object.assign(C, kept); g.freeze(false); }
+  });
+  expect(r.names).toBeGreaterThan(10); expect(r.cards).toBeGreaterThan(2); expect(r.cut).toBe(0); expect(r.late, 'only whoever is right ahead').toBeLessThan(2); expect(r.walk).toBeGreaterThan(30); expect(r.front, 'never between the camera and him').toBeLessThan(-3);
+});
