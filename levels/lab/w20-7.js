@@ -34,7 +34,8 @@
     ['KINAN', 'Round ones. No toes.', 1.8],
     ['KINAN', 'He\'s holding her hand.', 2.4],
     ['KINAN', 'That one only goes ROUND.', 1.5],
-    ['KINAN', 'It fits.', 1.2]
+    ['KINAN', 'It fits.', 1.2],
+    ['KINAN', 'One and two, and hold the rope. One and two, and...', 2.4]
   ]);
   var COL = { main: ['#8ff4e0', '#2fa89c'], old: ['#9ab4ff', '#4860d8'], mid: ['#8ff4c8', '#28a880'], neu: ['#ffe680', '#e89a28'], big: ['#ffcfa0', '#e07838'], round: ['#e4b8ff', '#9a50e0'] };
 
@@ -86,7 +87,7 @@ SOLE[w > 11 ? 12 : w > 8 ? 10 : 7].forEach(function (row, y, A) { y = fl ? A.len
   function paw(on) { return F.pic('paw' + on, 11, 8, function (g) { F.oval(g, on ? '#2c1c5c' : '#0c1228', 5, 4, 5, 4); F.oval(g, on ? COL.round[1] : '#24346a', 5, 4, 4, 3); F.oval(g, on ? COL.round[0] : '#3a4e90', 5, 5, 3, 1); }, true); }
   function drawPrint(g, tr, q, ox, near, glow) {
     var on = q.lit > 0, a = on ? 1 : near, col = tr.col || tr.id, x = Math.round(q.x - ox), y = Math.round(q.y + (tr.off || 0)), d = q.d < 0 ? -1 : 1, k, pop = on && F.B.frame >= q.lit ? Math.max(0, 8 - (F.B.frame - q.lit)) : 0, one = function (dx, dy, fl) { var c = tr.id === 'round' ? paw(on ? 1 : 0) : boot(tr.w, col, on, fl == null ? q.i % 2 : fl); if (d < 0) F.flip(g, x - dx, y + dy, -1, function (g) { g.drawImage(c, -(c.width >> 1), 0); }); else g.drawImage(c, Math.round(x + dx - c.width / 2), y + dy - (pop >> 1)); };
-    if (a <= .02) return; if (glow) { if (!on || F.B.lite && !pop || q.i % 2 && !pop) return; F.B.glowDisc(x, y + 4, tr.big ? 44 : 15 + pop, tr.id === 'round' ? 'rgba(190,120,255,.7)' : tr.id === 'old' ? 'rgba(120,150,255,.6)' : col === 'neu' ? 'rgba(255,220,110,.6)' : tr.big ? 'rgba(255,170,100,.6)' : 'rgba(120,250,220,.5)', .5 + pop / 16); return; } g.globalAlpha = a;
+    if (a <= .02) return; if (glow) { if (!on || F.B.lite && !pop || q.i % 4 && !pop) return; F.B.glowDisc(x, y + 4, tr.big ? 44 : 15 + pop, tr.id === 'round' ? 'rgba(190,120,255,.7)' : tr.id === 'old' ? 'rgba(120,150,255,.6)' : col === 'neu' ? 'rgba(255,220,110,.6)' : tr.big ? 'rgba(255,170,100,.6)' : 'rgba(120,250,220,.5)', .5 + pop / 16); return; } g.globalAlpha = a;
     if (tr.big) one(0, 0);
     else if (q.a) { g.save(); g.translate(x - 5, y); g.rotate(-1.57); g.drawImage(boot(tr.w, col, on), -6, q.i % 2 ? -6 : 2); g.restore(); }
     else if (tr.rows === 2) { if (q.two) { one(0, -1, 1); one(1, 4, 0); one(0, 10, 0); } else { one(-3, q.i % 2 * 3); one(5, 9 + q.i % 2 * 2); } }
@@ -109,13 +110,13 @@ SOLE[w > 11 ? 12 : w > 8 ? 10 : 7].forEach(function (row, y, A) { y = fl ? A.len
   function light(M, tr, i) {
     var q = tr.p[i], S = M.s; if (!q || q.lit) return 0; q.lit = F.B.frame; if (i % 3 === 0 || q.two || tr.big) F.paint(M, q.x, q.y - 12, tr.big ? 70 : 46);
     M.finds.forEach(function (o) { if (!o.lit && Math.abs(o.x - q.x) < 46 && Math.abs(o.y - 12 - q.y) < 60) F.found(M, o, null); });
-    CLUE.forEach(function (k) { if (k[0] === tr.id && !k.on && Math.abs(k[1] * T - q.x) < 9) { k.on = F.B.frame; F.say(k[1] * T, q.y - 44 - (k[3] === 'seats' ? 14 : 0), k[2], '#fff3d0', 130, 10); } }); return 1;
+    CLUE.forEach(function (k) { if (k[0] === tr.id && !k.on && Math.abs(k[1] * T - q.x) < 9) { k.on = F.B.frame; k.y = q.y - 44; } }); return 1;
   }
   var TUNE = [67, 64, 67, 64, 69, 67, 64, 65, 62, 65, 62, 67, 65, 62, 67, 64];
   function tok(M, tr, i) { var S = M.s, n = S.tok++; if (tr.big) { F.tone(65, .5, 'sine', .2, 40); F.tone(130, .3, 'triangle', .1, 70); F.B.shake(2); return; } if (n % 2 === 0) F.chime(TUNE[(n >> 1) % 16] + (tr.id === 'old' ? -12 : tr.id === 'neu' ? 12 : 0), .6); F.tone(420, .03, 'square', .018, 200); }
   /* a stamp on a print: the light runs along, both ways, but far only onwards */
   function runs(M, x, y, much) {
-    var S = M.s, any = 0; Object.keys(S.tr).forEach(function (id) { var tr = S.tr[id], b = -1, d = 15; if (id === 'round' || !tr.reach) return; tr.p.forEach(function (q, i) { var e = Math.hypot(q.x - x, (q.y - y) * 1.6); if (e < (tr.big ? 30 : d)) { d = e; b = i; } }); if (b < 0 && id === 'big' && x > 71 * T && x < 75 * T && y < -40 && S.tr.main.p[S.tr.main.p.length - 1].lit) { S.wantBig = 1; } if (b < 0 || id === 'neu' && S.race) return; any++; var step = tr.step || 17, n = Math.round(tr.reach * T * (much || 1) * (F.B.easy ? 1.3 : 1) / step); S.go.push({ tr: tr, i: b, to: Math.min(tr.p.length - 1, b + n), d: 1, w: 0 }); S.go.push({ tr: tr, i: b, to: Math.max(0, b - Math.round(6 * T / step)), d: -1, w: 0, mute: 1 }); }); return any;
+    var S = M.s, any = 0; Object.keys(S.tr).forEach(function (id) { var tr = S.tr[id], b = -1, d = 15; if (id === 'round' || !tr.reach) return; tr.p.forEach(function (q, i) { var e = Math.hypot(q.x - x, (q.y - y) * 1.6); if (e < (tr.big ? 30 : d)) { d = e; b = i; } }); if (b < 0 && id === 'big' && x > 71 * T && x < 75 * T && y < -40 && S.tr.main.p[S.tr.main.p.length - 1].lit) { S.wantBig = 1; } if (b < 0 || id === 'neu' && S.race) return; any++; var step = tr.step || 17, n = Math.round(tr.reach * T * (much || 1) * (F.B.easy ? 1.3 : 1) / step); var last = tr.p.length - 1; if (id === 'neu') while (last > b && tr.p[last].x > 149.7 * T) last--; S.go.push({ tr: tr, i: b, to: Math.min(last, b + n), d: 1, w: 0 }); S.go.push({ tr: tr, i: b, to: Math.max(0, b - Math.round(6 * T / step)), d: -1, w: 0, mute: 1 }); }); return any;
   }
   function goTick(M) {
     var S = M.s; S.go.forEach(function (r) {
@@ -127,20 +128,21 @@ SOLE[w > 11 ? 12 : w > 8 ? 10 : 7].forEach(function (row, y, A) { y = fl ? A.len
 
   F.level('20-7', {
     init: function (M) {
-      CLUE.forEach(function (k) { k.on = 0; }); var S = M.s = { t: 0, tr: tracks(), go: [], arc: [], tok: 0, hole: [], tub: [], chunk: [], loop: 0, seen: {} };
+      CLUE.forEach(function (k) { k.on = 0; k.said = 0; }); var S = M.s = { t: 0, tr: tracks(), go: [], arc: [], tok: 0, hole: [], tub: [], chunk: [], loop: 0, seen: {} };
       CLUE.forEach(function (k) { if (k[3]) S.tr[k[0]].p.forEach(function (q) { if (Math.abs(q.x - k[1] * T) < (k[3] === 'soup' ? 42 : k[3] === 'heap' ? 26 : 17)) q.hid = 1; }); }); CLUE.forEach(function (k) { if (k[3]) S.tr[k[0]].p.forEach(function (q) { if (Math.abs(q.x - k[1] * T) < (k[3] === 'soup' ? 42 : k[3] === 'heap' ? 26 : 17)) q.hid = 1; }); }); S.tr.big.p.forEach(function (q, i) { var o = { x: q.x, y: q.y + 5, lit: 0, dip: 0 }; o.m = F.pad(M, q.x - 26, q.y + 5, 52, function (m) { m.y = o.y + o.dip; }, { home: 1, tub: i }); S.tub.push(o); });
     },
     start: function (M) { var g = F.B.gold(); if (g) { g.x = 98.2 * T; g.y = -10.4 * T; } M.s.g = g; },
     pre: function (M) {
       var S = M.s, B = F.B, P = B.P, x = P.x + 5, f = P.y + P.h, X = x / T, i, k, q; S.t++; goTick(M);
       /* the lid of snow: he goes right through, and leaves a hole of his own shape */
-      k = lidAt(x, f); if (k >= 0 && !P.onGround && P.vy >= 0 && !M.lift && !S.ride && !(P.rideM)) { if (!S.hole.some(function (o) { return Math.abs(o.x - x) < 12 && o.k === k; })) { S.hole.push({ x: x, y: LID[k][1] * T, k: k }); F.say(x, f - 34, 'POOF!', '#e6f2ff', 44, 14); F.tone(160, .25, 'sine', .1, 60); for (i = 0; i < 16; i++) S.chunk.push({ x: x + (F.hash(i, S.t) % 24) - 12, y: LID[k][1] * T + 4, vx: (F.hash(i, 3) % 20 - 10) / 8, vy: -1.5 - F.hash(i, 9) % 10 / 6, r: 1 + i % 3, t: 0 }); if (!M.said[1] && k !== 1) F.soon(1); } }
+      k = lidAt(x, f); if (k >= 0 && !P.onGround && P.vy >= 0 && !M.lift && !S.ride && !P.rideM && !(k === 1 && S.tub.some(function (o) { return Math.abs(o.x - x) < 34; }))) { if (!S.hole.some(function (o) { return Math.abs(o.x - x) < 12 && o.k === k; })) { S.hole.push({ x: x, y: LID[k][1] * T, k: k }); F.say(x, f - 34, 'POOF!', '#e6f2ff', 44, 14); F.tone(160, .25, 'sine', .1, 60); for (i = 0; i < 16; i++) S.chunk.push({ x: x + (F.hash(i, S.t) % 24) - 12, y: LID[k][1] * T + 4, vx: (F.hash(i, 3) % 20 - 10) / 8, vy: -1.5 - F.hash(i, 9) % 10 / 6, r: 1 + i % 3, t: 0 }); if (!M.said[1] && k !== 1) F.soon(1); } }
       S.chunk.forEach(function (o) { o.t++; o.vy += .2; o.x += o.vx; o.y += o.vy; }); S.chunk = S.chunk.filter(function (o) { return o.t < 60; });
       S.tub.forEach(function (o) { var on = P.rideM === o.m && P.onGround; if (on && !o.on) { o.dip = 4; F.tone(110, .3, 'triangle', .1, 70); if (!o.lit) { S.go.push({ tr: S.tr.big, i: S.tub.indexOf(o), to: S.tub.indexOf(o), d: 1, w: 0 }); } } o.on = on; o.dip *= .85; });
       if (S.wantBig === 2 && !M.said[2] && S.tr.big.p[2].lit) F.soon(2);
       if (!M.said[0] && S.tr.main.p[8].lit) F.soon(0);
       if (S.all && X > 104 && X < 124 && P.onGround && f < 0 && !S.ride) { F.soon(3); if (M.said[3]) F.soon(4); }
       if (X > 104.4 && X < 109 && P.onGround && f < 0) { F.soon(5, 6); S.list = 1; }
+      CLUE.forEach(function (k) { var X0 = k[1] * T; if (k.on && !k.said && B.frame - k.on > 8 && X0 > B.camX + 50 && X0 < B.camX + B.W - 70 && Math.abs(X0 - x) < 13 * T) { k.said = 1; F.say(X0, k.y, k[2], '#fff3d0', 130, 10); } });
       /* the yellow ring lights all three */
       if (M.yel.on && !S.all) { ['old', 'mid', 'neu', 'hub'].forEach(function (id) { S.tr[id].p.forEach(function (q, i) { if (q.x < M.yel.f - 60 && q.x < 133 * T && !q.lit) light(M, S.tr[id], i); }); }); if (M.yel.done) S.all = 1; }
       ride(M, S, P, x, f, X);
@@ -149,7 +151,7 @@ SOLE[w > 11 ? 12 : w > 8 ? 10 : 7].forEach(function (row, y, A) { y = fl ? A.len
       if (X > 129 && X < 135 && P.onGround && f < -100) F.soon(9);
       race(M, S, P, x, f, X);
       /* the wheel */
-      if (S.race === 3 && X > 276 && M.same && P.onGround) { if (!S.fit) { S.fit = 1; S.ft = 0; } } if (S.fit && S.ft < 200) { S.ft++; if (S.ft === 80) { ['neu', 'round'].forEach(function (id) { S.tr[id].p.forEach(function (q) { if (q.lit && q.x > 246 * T) q.lit = B.frame + Math.round((q.x - 246 * T) / 9); }); }); for (i = 0; i < 9; i++) M.notes.push([67, 71, 74, 79, 74, 79, 83, 86, 91][i]); F.say(M.same.x, M.same.f - 36, 'SAME.', '#8fe8ff', 60); F.tone(880, .2, 'square', .03); M.same.heart = 60; F.soon(13); } }
+      if (S.race === 3 && X > 276 && M.same && P.onGround) { if (!S.fit) { S.fit = 1; S.ft = 0; } } if (S.fit && S.ft < 200) { S.ft++; M.same.up = S.ft > 45 && S.ft < 195 ? -Math.min(7, S.ft - 45, 195 - S.ft) : 0; if (S.ft === 80) { ['neu', 'round'].forEach(function (id) { S.tr[id].p.forEach(function (q) { if (q.lit && q.x > 246 * T) q.lit = B.frame + Math.round((q.x - 246 * T) / 9); }); }); for (i = 0; i < 9; i++) M.notes.push([67, 71, 74, 79, 74, 79, 83, 86, 91][i]); F.say(M.same.x, M.same.f - 36, 'SAME.', '#8fe8ff', 60); F.tone(880, .2, 'square', .03); M.same.heart = 60; F.soon(13); } }
     },
     slam: function (M, x, y) {
       var S = M.s, n = runs(M, x, y), k; if (n) { M.stamp = 1; F.ring(M, x, y, { max: 3 * T, v: 4, c: '210,255,240' }); F.tone(98, .4, 'sine', .14, 49); F.tone(523, .12, 'triangle', .06, 700); F.B.haptic(12); S.n = (S.n || 0) + 1; return true; }
@@ -158,7 +160,7 @@ SOLE[w > 11 ? 12 : w > 8 ? 10 : 7].forEach(function (row, y, A) { y = fl ? A.len
     },
     ring: function (M, q) { if (q.who === 'same') { q.max = 2.5 * T; runs(M, q.x, q.y + 4, .6); } },
     again: function () { }, fell: function (M) { M.s.tap = 0; },
-    cam: function (M) { var S = M.s; return S.ride ? Math.max(-UPS * T, S.ry - 130) : null; },
+    cam: function (M) { var S = M.s, P = F.B.P; return S.ride ? Math.max(-UPS * T, S.ry - 130) : S.race === 2 && P.x > 188 * T && P.x < 216 * T ? Math.max(-UPS * T, P.y - 78) : null; },
     lead: function (M) { var S = M.s; return S.ride ? 40 * Math.cos(S.ra) : S.race === 2 ? 58 : S.race === 3 ? 24 : 0; },
     back: function (M, g, ox, dark) { far(M, g, ox, dark); },
     front: function (M, g, ox, dark) { ground(M, g, ox, dark); },
@@ -166,7 +168,7 @@ SOLE[w > 11 ? 12 : w > 8 ? 10 : 7].forEach(function (row, y, A) { y = fl ? A.len
       var S = M.s, P = F.B.P, px = P.x + 5, pf = P.y + P.h;
       Object.keys(S.tr).forEach(function (id) { var tr = S.tr[id]; if (id !== 'big') tr.p.forEach(function (q) { if (q.lit && !q.hid && F.seen(q.x - 8, 16)) drawPrint(g, tr, q, ox, 1, 1); }); });
       Object.keys(S.tr).forEach(function (id) { var tr = S.tr[id]; if (id === 'big') return; tr.p.forEach(function (q) { if (!F.seen(q.x - 8, 16)) return; if (q.lit) { if (!q.hid) drawPrint(g, tr, q, ox, 1); return; } if (id === 'round' || S.race === 2 && id === 'neu' && q.i > S.r.i) return; var d = Math.hypot(q.x - px, (q.y - pf) * 1.4); if (d < 52 && !q.hid) drawPrint(g, tr, q, ox, .9 * (1 - d / 52)); }); });
-      CLUE.forEach(function (k) { if (k.on && k[3] && F.seen(k[1] * T - 40, 80)) { var tr = S.tr[k[0]], y = tr.p.reduce(function (a, q) { return Math.abs(q.x - k[1] * T) < Math.abs(a.x - k[1] * T) ? q : a; }).y; pics[k[3]](g, Math.round(k[1] * T - ox), y); } });
+      CLUE.forEach(function (k) { if (k.on && k[3] && F.seen(k[1] * T - 40, 80)) { var tr = S.tr[k[0]], y = tr.p.reduce(function (a, q) { return Math.abs(q.x - k[1] * T) < Math.abs(a.x - k[1] * T) ? q : a; }).y; g.drawImage(F.pic('clue' + k[3], 120, 40, function (g) { pics[k[3]](g, 60, 16); }, true), Math.round(k[1] * T - ox) - 60, y - 16); } });
       S.arc.forEach(function (a) { arcDraw(M, g, a, ox); });
       S.go.forEach(function (r) { if (r.mute || r.tr.big || r.w > 4) return; var q = r.tr.p[r.i]; if (F.seen(q.x, 1)) { F.B.glowDisc(q.x - ox, q.y, 20, 'rgba(255,255,230,.9)', .9); F.R(g, '#ffffff', q.x - ox - 2, q.y - 3, 5, 5); } });
       S.chunk.forEach(function (o) { F.disc(g, o.t % 2 ? '#ffffff' : '#bcd6f8', o.x - ox, o.y, o.r); });
@@ -176,7 +178,7 @@ SOLE[w > 11 ? 12 : w > 8 ? 10 : 7].forEach(function (row, y, A) { y = fl ? A.len
       var S = M.s, P = F.B.P, X = (P.x + 5) / T, sn = F.B.seen || [0, F.B.W], cy = Math.round(F.B.camY), i;
       if (S.ride) { sled(g, S, ox); }
       if (!S.n && (S.fff || X > 9) && X > 9.5 && P.onGround && M.idle > 30) F.keyTag(g, P.x + 5 - ox, P.y - 26, 'then ▼', 'JUMP');
-      if (S.list && X > 103.5 && X < 109 && P.y < 0 && !S.ride) { S.lt = Math.min(12, (S.lt || 0) + 1); } else S.lt = Math.max(0, (S.lt || 0) - 1);
+      if (S.list && (!M.said[3] || M.idle > 25) && X > 103.5 && X < 109 && P.y < 0 && !S.ride) { S.lt = Math.min(12, (S.lt || 0) + 1); } else S.lt = Math.max(0, (S.lt || 0) - 1);
       if (S.lt) { var w = Math.min(268, sn[1] - sn[0] - 12), x = Math.round((sn[0] + sn[1]) / 2 - w / 2), y = cy + 44 - (12 - S.lt) * 6 - Math.round(F.B.VT * .12), small = w < 250, L = ['1. STAY WHERE YOU ARE.', '2. WHEN YOU SEE THE LIGHT, PUT YOUR HAND UP.', '3. THEN IT GOES DING, AND WE COME AND GET YOU.']; if (small) L = ['1. STAY WHERE YOU ARE.', '2. WHEN YOU SEE THE LIGHT,', '    PUT YOUR HAND UP.', '3. THEN IT GOES DING,', '    AND WE COME AND GET YOU.']; var H = L.length * 13 + 9; F.R(g, F.O, x - 2, y - 2, w + 4, H + 4); F.R(g, '#fff6e0', x, y, w, H); F.R(g, '#ff9a3c', x, y, w, 3); F.R(g, 'rgba(180,220,255,.35)', x + w - 40, y, 18, H); g.save(); g.font = "700 9px 'Pixelify Sans', monospace"; g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = '#3a2440'; for (i = 0; i < L.length; i++) g.fillText(L[i], x + 8, y + 12 + i * 13); g.restore(); }
     },
     look: function (M) { var S = M.s; return { s: { n: S.n || 0, fff: S.fff || 0, ride: S.ride ? 1 : 0, rs: Math.round(S.rs || 0), loop: S.loop, race: S.race || 0, rx: S.r ? +(S.r.x / T).toFixed(1) : 0, big: S.tr.big.p.map(function (q) { return q.lit ? 1 : 0; }).join(''), holes: S.hole.length, lit: Object.keys(S.tr).map(function (k) { return k + S.tr[k].p.filter(function (q) { return q.lit; }).length + '/' + S.tr[k].p.length; }).join(' '), gold: S.g ? [S.g.x, S.g.y, S.g.got] : 0 } }; }
@@ -203,7 +205,7 @@ SOLE[w > 11 ? 12 : w > 8 ? 10 : 7].forEach(function (row, y, A) { y = fl ? A.len
     var n = tr.p[r.i + 1]; if (!n) return; if (n.jump) { if (!r.u) { F.tone(480, .12, 'triangle', .035, 820); if (!calm && r.i % 3 === 0) F.say(r.x, r.y - 20, 'hup!', '#ffe680', 26, 9); } r.u += v / 3 / n.jump; if (r.u < 1) { var u = r.u; r.x = n.fx + (n.x - n.fx) * u; r.y = n.fy + (n.y - n.fy) * u; r.up = Math.sin(u * 3.14) * (n.y > n.fy + 30 ? 30 : 40); return; } r.u = 0; r.up = 0; F.tone(200, .1, 'triangle', .06, 110); B.dust(n.x, n.y, 7, 'rgba(255,255,255,.95)'); for (i = 0; i < 7; i++) S.chunk.push({ x: n.x + i * 4 - 12, y: n.y, vx: (i - 3) / 5, vy: -1.2, r: 1 + i % 2, t: 20 }); F.paint(M, n.x, n.y - 6, 60); }
     else { r.x += v; r.y = n.y; if (r.x < n.x) return; }
     r.i++; r.x = n.x; r.y = n.y; light(M, tr, r.i); if (!r.trip && r.x > 182.4 * T) { r.trip = 42; F.tone(300, .3, 'triangle', .07, 120); B.dust(r.x, r.y, 14, 'rgba(255,255,255,.95)'); } F.paint(M, n.x, n.y - 12, 50); tok(M, tr, r.i);
-    if (S.race === 2 && r.x > 247 * T) { S.race = 3; F.chime(84, 1); }
+    if (S.race === 2 && r.x > 247 * T) { S.race = 3; F.chime(84, 1); F.soon(14); }
     if (S.race === 3) { q = S.tr.round.p; for (i = 0; i < q.length; i++) if (!q[i].lit && q[i].x <= r.x + 4) { light(M, S.tr.round, i); if (i === 0) { F.chime(72, 1); F.chime(79, 1); F.say(q[0].x, q[0].y - 22, 'tup.', '#e4b8ff', 60, 11); B.haptic(10); F.soon(10); } } if (r.x > 265 * T) F.soon(11); }
   }
   /* nobody is there: only where she sets her feet. A small light, and the snow that jumps */
@@ -212,29 +214,39 @@ SOLE[w > 11 ? 12 : w > 8 ? 10 : 7].forEach(function (row, y, A) { y = fl ? A.len
 
   /* ---- THE SNOW: lids with nothing under them, bathtubs, and the run of ice ---- */
   function ground(M, g, ox, dark) {
-    var S = M.s, R = F.R, i, x, y, q, k;
-    LID.forEach(function (L, n) {
-      var x0 = Math.max(L[0] * T, Math.floor(ox) - 4), x1 = Math.min((L[2] + 1) * T, ox + F.B.W + 4), y0 = L[1] * T; for (x = x0; x < x1; x++) {
-        var hole = S.hole.some(function (o) { return o.k === n && Math.abs(o.x - x) < 9 - (F.hash(x, 3) % 3); }); if (hole) continue; var u = (x - L[0] * T) / ((L[2] + 1 - L[0]) * T), w = Math.sin(x * .11) > .3 ? 2 : 1, th = Math.round(9 + 3 * Math.sin(x * .31) + 2 * Math.sin(x * .73) - (n === 1 ? -3 : 3 * Math.sin(u * 3.14)));
-        if (dark) { R(g, '#0b1024', x - ox, y0 - w, 1, 40); R(g, '#1c2852', x - ox, y0 - w, 1, 1); R(g, '#0f1732', x - ox, y0 - w + 1, 1, 2); continue; }
-        var t = S.tub.some(function (o) { return n === 1 && Math.abs(o.x - x) < 29; }); if (t) continue; R(g, '#8cb0e6', x - ox, y0 - w, 1, th + 1); R(g, '#c8dcfa', x - ox, y0 - w, 1, th - 2); R(g, '#eef6ff', x - ox, y0 - w, 1, Math.max(1, th - 6)); if (x % 7 === 0 && th > 9) R(g, '#dcecff', x - ox, y0 + th, 1, 3);
-      }
-    });
+    var S = M.s, R = F.R, i, x, y;
+    LID.forEach(function (L, n) { var W = (L[2] + 1 - L[0]) * T, x0 = L[0] * T; if (!F.seen(x0, W)) return; var H = S.hole.filter(function (o) { return o.k === n; }); g.drawImage(lidPic(S, L, n, dark, H, W), Math.round(x0 - ox), L[1] * T - 4); });
     S.tub.forEach(function (o) { if (!F.seen(o.x - 34, 68)) return; x = Math.round(o.x - ox); y = Math.round(o.y + o.dip); if (dark) return; R(g, '#5f82c4', x - 29, y - 5, 58, 16); R(g, '#8cb0e6', x - 29, y - 6, 58, 13); F.oval(g, '#e6f2ff', x, y - 3, 30, 4); F.oval(g, '#bcd6f8', x, y - 2, 27, 3); for (i = 0; i < 6; i++) R(g, '#dcecff', x - 24 + i * 9, y + 9, 2, 3 + i * 3 % 5); if (o.lit) g.drawImage(boot(52, 'big', 1), x - 27, y - 11); });
-    /* the run round the house */
-    var k0 = 0; for (i = 0; i < PATH.length; i += 1) { q = PATH[i]; if (!F.seen(q[0] - 10, 20)) continue; x = Math.round(q[0] - ox); y = Math.round(q[1]); R(g, dark ? '#0e1632' : '#5f82c4', x - 3, y - 2, 7, 11); }
-    for (i = 0; i < PATH.length; i += 1) { q = PATH[i]; if (!F.seen(q[0] - 10, 20)) continue; x = Math.round(q[0] - ox); y = Math.round(q[1]); R(g, dark ? '#18244c' : '#bcd6f8', x - 3, y - 2, 6, 5); } for (i = 0; i < PATH.length; i += 1) { q = PATH[i]; if (!F.seen(q[0] - 10, 20)) continue; x = Math.round(q[0] - ox); y = Math.round(q[1]); R(g, dark ? '#24346a' : '#f4faff', x - 2, y - 2, 5, 2); if (!dark && i % 3 === 0) R(g, (i / 3 | 0) % 2 ? '#6c88f0' : '#4860d8', x - 1, y + ((i / 3 | 0) % 2 ? 3 : 1), 4, 2); if (!dark && i % 26 === 0) { R(g, '#6a4a3c', x - 1, y + 8, 3, 7); } }
-    /* the packed snow of the tracks: a band, and at the hub a thick one with all three in it */
-    if (!dark) BAND.forEach(function (b) { band(g, ox, b[0], b[1], b[2], b[3] || 17); });
+    if (F.seen(88 * T, 56 * T)) g.drawImage(runPic(dark), Math.round(88 * T - ox), -9 * T);
+    if (!dark) BAND.forEach(function (b, n) { if (F.seen(b[0] * T, (b[1] - b[0]) * T)) g.drawImage(bandPic(b, n), Math.round(b[0] * T) - Math.round(ox), b[2] * T - 3); });
+  }
+  /* (painted once; the snow lids again when somebody has gone through) */
+  function lidPic(S, L, n, dark, H, W) {
+    return F.pic('lid' + n + (dark ? 'd' : '') + H.map(function (o) { return Math.round(o.x); }).join('.'), W, 48, function (g) {
+      for (var X = 0; X < W; X++) {
+        var x = L[0] * T + X, R = F.R, y0 = 4; if (H.some(function (o) { return Math.abs(o.x - x) < 9 - (F.hash(x, 3) % 3); })) continue; var u = X / W, w = Math.sin(x * .11) > .3 ? 2 : 1, th = Math.round(9 + 3 * Math.sin(x * .31) + 2 * Math.sin(x * .73) - (n === 1 ? -3 : 3 * Math.sin(u * 3.14)));
+        if (dark) { R(g, '#0b1024', X, y0 - w, 1, 40); R(g, '#1c2852', X, y0 - w, 1, 1); R(g, '#0f1732', X, y0 - w + 1, 1, 2); continue; }
+        if (n === 1 && S.tub.some(function (o) { return Math.abs(o.x - x) < 29; })) continue; R(g, '#8cb0e6', X, y0 - w, 1, th + 1); R(g, '#c8dcfa', X, y0 - w, 1, th - 2); R(g, '#eef6ff', X, y0 - w, 1, Math.max(1, th - 6)); if (x % 7 === 0 && th > 9) R(g, '#dcecff', X, y0 + th, 1, 3);
+      }
+    }, true);
+  }
+  function runPic(dark) {
+    return F.pic('oldrun' + (dark ? 1 : 0), 56 * T, 24 * T, function (g) {
+      var R = F.R, i, k, pass; for (pass = 0; pass < 3; pass++) for (i = 0; i < PATH.length; i++) { var x = Math.round(PATH[i][0] - 88 * T), y = Math.round(PATH[i][1] + 9 * T); if (pass === 0) R(g, dark ? '#0e1632' : '#5f82c4', x - 3, y - 2, 7, 11); else if (pass === 1) R(g, dark ? '#18244c' : '#bcd6f8', x - 3, y - 2, 6, 5); else { R(g, dark ? '#24346a' : '#f4faff', x - 2, y - 2, 5, 2); if (!dark && i % 3 === 0) { k = i / 3 % 2; R(g, k ? '#6c88f0' : '#4860d8', x - 1, y + (k ? 3 : 1), 4, 2); } if (!dark && i % 26 === 0) R(g, '#6a4a3c', x - 1, y + 8, 3, 7); } }
+    }, true);
   }
   var BAND = [[9.4, 23.9, 12], [28.1, 36.9, 12], [37, 39, 9], [39.1, 44.9, 12], [47, 51, 10], [53, 57, 8], [59, 65, 6], [46, 50, 3], [51, 53, 5], [65.1, 74.9, -3], [99.1, 103.6, -3], [103.6, 124.9, -3, 27], [112, 115, -6], [107, 111, -9], [100, 105, -10], [116, 120, -6], [122, 126, -8], [128.1, 135.9, -9], [140.1, 150.9, -9], [155.1, 159.9, -8], [160, 162, -11], [162.1, 165.9, -8], [168, 171, -10], [173, 176, -12], [178.1, 187.9, -13], [217.1, 221.9, -1], [226.1, 233.9, -1], [236, 239, -3], [241, 244, -5], [246.1, 285.9, -6]];
-  function band(g, ox, c0, c1, r, th) { var a = Math.round(c0 * T), b = Math.round(c1 * T), y = r * T; for (var x = Math.max(a, Math.floor(ox) - 2); x < Math.min(b, ox + F.B.W + 2); x++) { var e = Math.min(x - a, b - 1 - x), h = th + Math.round(1.6 * Math.sin(x * .19) + 1.2 * Math.sin(x * .47)) - (e < 3 ? 6 - e * 2 : 0), X = x - ox; F.R(g, '#7c9cd8', X, y - 1, 1, h + 2); F.R(g, '#c0d4f6', X, y - 1, 1, h); F.R(g, '#dbe8fc', X, y - 1, 1, Math.min(h - 2, 9)); if (th > 20) { F.R(g, '#a4bce8', X, y + 17, 1, h - 18); F.R(g, '#8cacdf', X, y + 8 + (x >> 4) % 2, 1, 1); F.R(g, '#7c9cd8', X, y + 17, 1, 1); } F.R(g, '#ffffff', X, y - 2 + (Math.sin(x * .11) > .3 ? 0 : 1), 1, 2); } }
+  function bandPic(b, n) {
+    var a = Math.round(b[0] * T), W = Math.round(b[1] * T) - a, th = b[3] || 17; return F.pic('band' + n, W, th + 10, function (g) {
+      for (var X = 0; X < W; X++) { var x = a + X, y = 3, e = Math.min(X, W - 1 - X), h = th + Math.round(1.6 * Math.sin(x * .19) + 1.2 * Math.sin(x * .47)) - (e < 3 ? 6 - e * 2 : 0), R = F.R; R(g, '#7c9cd8', X, y - 1, 1, h + 2); R(g, '#c0d4f6', X, y - 1, 1, h); R(g, '#dbe8fc', X, y - 1, 1, Math.min(h - 2, 9)); if (th > 20) { R(g, '#a4bce8', X, y + 17, 1, h - 18); R(g, '#8cacdf', X, y + 8 + (x >> 4) % 2, 1, 1); R(g, '#7c9cd8', X, y + 17, 1, 1); } R(g, '#ffffff', X, y - 2 + (Math.sin(x * .11) > .3 ? 0 : 1), 1, 2); }
+    }, true);
+  }
   /* far behind: a white hill as big as a town, and somebody has gone round and round it. The lights on it come on the further he follows */
   var HILL = []; (function () { for (var i = 0; i < 150; i++) { var u = i / 149, a = u * 6.283 * 4.5, w = 118 * (1 - u) + 10; if (Math.sin(a) > -.25) HILL.push([Math.cos(a) * w, -u * 112 + Math.sin(a) * w * .1 + 14, u]); } })();
   function far(M, g, ox, dark) {
     var x = Math.round(330 - ox * .045), cy = Math.round(F.B.camY), y = cy + 168 - Math.round(cy * .14), k = F.clamp(M.glow * 1.1, 0, 1); x = ((x + 200) % 760 + 760) % 760 - 200;
-    g.drawImage(F.pic('hill' + (dark ? 1 : 0), 320, 170, function (g) { var i, w, u, s; for (i = 0; i < 170; i++) { u = i / 170; w = Math.round(16 + 144 * Math.pow(u, .8) + 3 * Math.sin(i * .2)); if (dark) { F.R(g, '#0a1026', 160 - w, i, w * 2, 1); F.R(g, '#1a2650', 160 - w, i, 2, 1); continue; } F.R(g, F.mix('#d4e8f8', '#4c90ac', .25 + u * .6), 160 - w, i, w * 2, 1); F.R(g, F.mix('#3c7898', '#2c6484', u), 160 + w * .25 + 6 * Math.sin(i * .13), i, w * .75, 1); F.R(g, F.mix('#ffffff', '#6cb0c4', u), 160 - w, i, 5, 1); } if (!dark) for (s = 0; s < 5; s++) for (i = -100; i < 100; i++) { u = i / 100; w = 26 + s * 27; F.R(g, 'rgba(24,72,110,.5)', 160 + u * w, 30 + s * 28 + Math.sqrt(1 - u * u) * 9, 1, 2); } }, true), x - 160, y - 128);
-    HILL.forEach(function (q, i) { if (q[2] > k || i % 2) return; F.R(g, i % 4 ? '#ffe680' : '#fffbe0', x + q[0], y + q[1] - 4, 2, 1); });
+    g.drawImage(F.pic('hill' + (dark ? 1 : 0), 460, 460, function (g) { var i, w, u, s; for (i = 0; i < 460; i++) { u = Math.min(1, i / 170); w = Math.round(16 + 144 * Math.pow(i / 170, i < 170 ? .8 : .45) + 3 * Math.sin(i * .2)); if (dark) { F.R(g, '#0a1026', 230 - w, i, w * 2, 1); F.R(g, '#1a2650', 230 - w, i, 2, 1); continue; } F.R(g, F.mix('#d4e8f8', '#4c90ac', .25 + u * .6), 230 - w, i, w * 2, 1); F.R(g, F.mix('#3c7898', '#2c6484', u), 230 + w * .25 + 6 * Math.sin(i * .13), i, w * .75, 1); F.R(g, F.mix('#ffffff', '#6cb0c4', u), 230 - w, i, 5, 1); } if (!dark) for (s = 0; s < 5; s++) for (i = -100; i < 100; i++) { u = i / 100; w = 26 + s * 27; F.R(g, 'rgba(24,72,110,.5)', 230 + u * w, 30 + s * 28 + Math.sqrt(1 - u * u) * 9, 1, 2); } }, true), x - 230, y - 128);
+    HILL.forEach(function (q, i) { if (q[2] > k || i % 3) return; F.R(g, i % 4 ? '#ffe680' : '#fffbe0', x + q[0], y + q[1] - 4, 2, 1); });
   }
 
   F.find('listpost', { w: 24, h: 34, art: function (g) { var R = F.R; R(g, '#4a5a8c', 10, 14, 4, 20); R(g, '#8ca4d8', 10, 14, 1, 20); R(g, '#6a7ab0', 1, 2, 22, 17); R(g, '#fff6e0', 2, 3, 20, 15); R(g, '#ff9a3c', 2, 3, 20, 2); for (var i = 0; i < 3; i++) R(g, '#6a4a5c', 5, 7 + i * 4, 14 - i * 2, 1); R(g, 'rgba(180,220,255,.5)', 15, 3, 4, 15); F.oval(g, F.SNOW[0], 12, 2, 11, 2); } });
