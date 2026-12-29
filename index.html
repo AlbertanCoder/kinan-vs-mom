@@ -40393,7 +40393,9 @@ function spGo(d) {
   if (d > 0 && !spWorldOpen(o)) { spNote('BEAT THE CASTLE TO GO ON', 2200); return; }
   spView.world(o, d > 0 ? 0 : 10);
 }
-function spGoPlay() { if (!spView || !spView.ready || spView.walking || !menuEl.hidden) return; const n = spView.n, i = spView.at; const w = SPACE[n - SP_FIRST], id = w.l[i][0]; if (spState(n, i) === 'locked') { spNote(spLater(id) ? 'THIS ONE IS STILL BEING BUILT' : 'LOCKED: BEAT THE YELLOW DOT FIRST', 1800); return; }
+let spPend = 0;
+function spGoPlay() { if (!spView || !spView.ready || !menuEl.hidden) return; if (spView.walking) { const t = spTok; clearTimeout(spPend); spPend = setTimeout(() => { if (spOn && t === spTok) spGoPlay(); }, 90); return; }   /* (pressed while he still walks to the next stop: PLAY as soon as he's there) */
+  const n = spView.n, i = spView.at; const w = SPACE[n - SP_FIRST], id = w.l[i][0]; if (spState(n, i) === 'locked') { spNote(spLater(id) ? 'THIS ONE IS STILL BEING BUILT' : 'LOCKED: BEAT THE YELLOW DOT FIRST', 1800); return; }
   SFX.click(); spacePlay(i === 10 && spScene(w) || (i === 0 && w.start && !spWon(w.start) && !spLater(w.start) ? w.start : id)); }
 /* SKIP, over the film before a world's first level (playLevel and showScreen call this: it is there only for that film). html.spfilm: no hearts, no buttons but SKIP, the whole picture;
    html.sppress: the film waits for one press, so the buttons are back */

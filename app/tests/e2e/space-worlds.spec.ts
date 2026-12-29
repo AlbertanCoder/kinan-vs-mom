@@ -37,7 +37,7 @@ test('five worlds of eleven levels; what has a file is in the offline copy, and 
   expect(q.worlds.map((w: Any) => w.w)).toEqual([16, 17, 18, 19, 20]); expect(q.count).toBe(55);
   for (const w of q.worlds) expect(w.l).toEqual(STOPS.map((k) => `${w.w}-${k}`));
   expect(q.worlds.map((w: Any) => [w.start, w.turn])).toEqual([[null, []], [null, ['17-turn']], [null, ['18-turn']], ['19-start', []], ['20-start', ['20-hello', '20-wait', '20-road', '20-twenty', '20-turn']]]);
-  const all: string[] = q.worlds.flatMap((w: Any) => [...(w.start ? [w.start] : []), ...w.l, ...w.turn]); expect(all.length).toBe(61); expect([...q.list, ...q.later].sort()).toEqual([...all].sort());
+  const all: string[] = q.worlds.flatMap((w: Any) => [...(w.start ? [w.start] : []), ...w.l, ...w.turn]); expect(all.length).toBe(64); expect([...q.list, ...q.later].sort()).toEqual([...all].sort());
   const sw = file('sw.js'), src = sw.slice(sw.indexOf('const SPACE_FILES'), sw.indexOf('const ASSETS')), offline: string[] = new Function(src + ';return SPACE_FILES')();
   for (const k of all) { const there = (await page.request.get(`${ORIGIN}/levels/lab/w${k}.js`)).ok(); expect(`${k} ${there}`).toBe(`${k} ${!q.later.includes(k)}`); expect(`${k} ${offline.includes(`./levels/lab/w${k}.js`)}`).toBe(`${k} ${there}`); }
   for (const f of offline) expect((await page.request.get(`${ORIGIN}/${f.slice(2)}`)).ok()).toBe(true);
@@ -45,7 +45,7 @@ test('five worlds of eleven levels; what has a file is in the offline copy, and 
 });
 test('all the levels that are there load, each with its own engine piece, and step without an error', async ({ page }) => {
   test.setTimeout(420_000); const errors: string[] = []; page.on('pageerror', (e) => errors.push(String(e))); await boot(page, true);
-  const [ids, later]: [string[], string[]] = await page.evaluate(() => [(window as Any).__k11.space.list(), (window as Any).__k11.space.later()] as Any); expect(ids.length + later.length).toBe(61); expect(ids.length).toBeGreaterThanOrEqual(37);
+  const [ids, later]: [string[], string[]] = await page.evaluate(() => [(window as Any).__k11.space.list(), (window as Any).__k11.space.later()] as Any); expect(ids.length + later.length).toBe(64); expect(ids.length).toBeGreaterThanOrEqual(37);
   for (const id of ids) {
     await page.evaluate((k) => (window as Any).__k11.space.play(k), id); await inLevel(page, id);
     expect(await page.evaluate(() => (window as Any).__k11.space.engine())).toBe(id === '16-1' ? 'g' : id === '16-6' ? 'b' : id === '16-7' ? 'c' : id === '16-secret' ? 'h' : id === '16-8' ? 'd' : id === '16-castle' ? 'f' : id < '17' ? 'a' : id < '19' ? 'z' : id < '20' ? 'n' : 'q');
