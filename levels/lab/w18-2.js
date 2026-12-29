@@ -9,14 +9,14 @@
      F  the drum line    moons that throw him to the next one, low and high by turns, on the beat
    ============================================================================ */
 (function () {
-  var W = 380, h = [], c; for (c = 0; c < W; c++) h.push(null);
+  var W = 1110, h = [], c; for (c = 0; c < W; c++) h.push(null);
   KinanLevels.register({
     id: 'lab-w18-2', world: 0, name: 'LITTLE MOONS', theme: 500, up: 20, song: 'space',
     spawn: { col: 5, row: 7 },
     areas: [{
       id: 'moon', name: 'LITTLE MOONS', cols: W, heights: h, solid: [], s2checkpoints: [], candles: [[244, 5], [246, 5], [248, 5]], tiles: {}, goldenCandle: { col: 58, row: -6 },
       moon: {
-        party: true, ring: false, same: { cues: 240, at: [-30, 7], len: 60 },
+        party: true, ring: false, same: { cues: 1010, at: [-30, 7], len: 60 },
         orbs: {
           decks: [[-20, 176, 128], [3758, 4312, 112]], sign: [170, 16, 4], sign2: [3164, 0, 4], gold: 8,
           moons: [
@@ -35,17 +35,17 @@
       },
       talk: [
         [6, 'ANNIE', 'Little moons. They pull you in. Just jump!', 2],
-        [240, 'KINAN', 'I\'m upside down!', 1.4, 'now'],
-        [244, 'ANNIE', 'No, you\'re not. WE are!', 1.6, 'now'],
-        [248, 'DAD', 'Grandpa says the Moon never finishes its supper. It\'s FULL!', 2.4, 'now'],
-        [252, 'KINAN', 'Grandpa didn\'t SAY that.', 1.6, 'now'],
-        [256, 'SABUMNIM', '... Kinan! On Mars you will want to shout. FIRST, BREATHE.', 2.6, 'now'],
-        [260, 'KINAN', '...That\'s a bit late, Sabumnim.', 1.8, 'now'],
-        [264, 'ANNIE', 'Listen for the click. Then jump at where it\'s GOING to be.', 2.6, 'now'],
-        [272, 'ANNIE', 'Off you jump, straight up from your feet!', 2, 'now'],
-        [276, 'KINAN', 'AGAIN! Can we?', 0.9, 'now'],
-        [284, 'ANNIE', 'That one\'s right UNDER you! So go stand on the bottom!', 2, 'now'],
-        [280, 'ANNIE', 'The sign says four more times!', 1.8, 'now']
+        [1010, 'KINAN', 'I\'m upside down!', 1.4, 'now'],
+        [1014, 'ANNIE', 'No, you\'re not. WE are!', 1.6, 'now'],
+        [1018, 'DAD', 'Grandpa says the Moon never finishes its supper. It\'s FULL!', 2.4, 'now'],
+        [1022, 'KINAN', 'Grandpa didn\'t SAY that.', 1.6, 'now'],
+        [1026, 'SABUMNIM', '... Kinan! On Mars you will want to shout. FIRST, BREATHE.', 2.6, 'now'],
+        [1030, 'KINAN', '...That\'s a bit late, Sabumnim.', 1.8, 'now'],
+        [1034, 'ANNIE', 'Listen for the click. Then jump at where it\'s GOING to be.', 2.6, 'now'],
+        [1042, 'ANNIE', 'Off you jump, straight up from your feet!', 2, 'now'],
+        [1046, 'KINAN', 'AGAIN! Can we?', 0.9, 'now'],
+        [1054, 'ANNIE', 'That one\'s right UNDER you! So go stand on the bottom!', 2, 'now'],
+        [1050, 'ANNIE', 'The sign says four more times!', 1.8, 'now']
       ],
       goal: { col: 261, row: 6 }
     }]
