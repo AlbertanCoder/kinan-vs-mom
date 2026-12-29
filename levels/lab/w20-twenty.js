@@ -462,7 +462,7 @@
         if (S.dim > 0.01 && !home) { var f = S.focus, r = Math.max(30, f[2] * z), q = g.createRadialGradient(X(f[0]), Y(f[1]), r * 0.55, X(f[0]), Y(f[1]), r * 2.1); q.addColorStop(0, 'rgba(6,10,38,0)'); q.addColorStop(1, 'rgba(6,10,38,' + (S.dim * 1.5).toFixed(2) + ')'); g.fillStyle = q; g.fillRect(x0 - 2, y0 - 10, W + 4, H + 20); }
         for (var w of S.words) { var wx = clamp(X(w.x), x0 + w.w.length * w.z * 0.32 + 6, x0 + W - sx - w.w.length * w.z * 0.32 - 6), wy = clamp(Y(w.y) - Math.min(14, w.t * 0.7), y0 + 30, y1 - 30); g.globalAlpha = Math.min(1, (w.n - w.t) / 14); F.text(g, w.w, wx, wy, w.c, Math.round(w.z * (w.t < 5 ? 0.6 + w.t * 0.08 : 1) * (z > 2.4 ? 1.35 : z > 1.4 ? 1.15 : 1))); g.globalAlpha = 1; }
         if (S.ask && s[0] === 'WALK') F.keyTag(g, X(S.gl.x) - 34, Y(-34), 'WALK HER', '◀'); if (S.ask && s[0] === 'ASK' && S.k > 12) F.keyTag(g, X(s[2].at[0]), Y(s[2].at[1]), s[2].tag); if (S.ask && s[0] === 'HAND') F.keyTag(g, X(S.wa.x - 17) - 70, Y(S.wa.jy) - 30, 'HAND UP'); if (s[0] === 'WALK' && S.walk && S.walk.halt > 10) { for (var i = 0; i < 3; i++) D(g, '#e0e8ff', X(S.pim.x) - 5 + i * 5, Y(-26) - (Math.floor(S.t / 9) % 3 === i ? 2 : 0), 1.5); if (S.walk.pull && S.walk.halt > 40) F.text(g, 'let her take her time', X(S.pim.x), Y(-34), '#d8e4ff', 10); }
-        if (home) sung(g, home, W / 2, y0 + (H > 300 ? H * 0.2 : S.high && B.line() ? 62 : 24));
+        if (home) sung(g, home, W / 2, y0 + (H > 300 ? H * 0.2 : S.high && B.line() ? 58 : 15));
         if (home && S.home.t > 80 && S.home.t < 420) F.keyTag(g, X(B.P.x + 5), Y(B.P.y + B.P.h - FY) - 48 * z - 10, S.home.t < 250 ? 'HOP' : 'SAY HI', S.home.t < 250 ? 'JUMP ▼' : 'KICK');
       }
       /* it snows, softly; more, when a teacher sits down */
