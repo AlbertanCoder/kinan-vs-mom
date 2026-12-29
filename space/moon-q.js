@@ -147,7 +147,7 @@
     for (let y = -M.up; y < ROWS + LOW; y++) for (let x = n * CW - 1; x <= (n + 1) * CW; x++) if (x >= 0 && x < M.w) tileArt(g, M, x, y, (x - n * CW) * T, y * T, dark);
     if (dark) {
       g.globalCompositeOperation = 'source-atop'; R(g, 'rgba(7,10,28,.945)', 0, -M.up * T, c.width, c.height); g.globalCompositeOperation = 'source-over';
-      for (let y = -M.up; y < ROWS + LOW; y++) for (let x = Math.max(0, n * CW); x < Math.min(M.w, (n + 1) * CW); x++) { const t = tileAt(M, x, y), X = (x - n * CW) * T, on = t && !M.hid.has(cell(M, x, y)); if (!on || t === 1 && full(M, x, y - 1, true)) continue; for (let q = 0; q < T; q++) { const s = Math.sin((x * T + q) * 0.11) > 0.3 ? 2 : 1; R(g, '#1c2852', X + q, y * T - s, 1, 1); R(g, '#0f1732', X + q, y * T - s + 1, 1, 2); } if (t === 1) { if (!full(M, x - 1, y)) R(g, '#121a38', X, y * T, 1, T); if (!full(M, x + 1, y)) R(g, '#0d1430', X + 15, y * T, 1, T); } }
+      for (let y = -M.up; y < ROWS + LOW; y++) for (let x = Math.max(0, n * CW); x < Math.min(M.w, (n + 1) * CW); x++) { const t = tileAt(M, x, y), X = (x - n * CW) * T, on = t && !M.hid.has(cell(M, x, y)); if (!on || t === 1 && full(M, x, y - 1, true) || M.run.rough && M.run.rough(M, x, y)) continue; for (let q = 0; q < T; q++) { const s = Math.sin((x * T + q) * 0.11) > 0.3 ? 2 : 1; R(g, '#1c2852', X + q, y * T - s, 1, 1); R(g, '#0f1732', X + q, y * T - s + 1, 1, 2); } if (t === 1) { if (!full(M, x - 1, y)) R(g, '#121a38', X, y * T, 1, T); if (!full(M, x + 1, y)) R(g, '#0d1430', X + 15, y * T, 1, T); } }
     }
     M.pieces.set(id, { c: c, at: M.t }); if (M.pieces.size > 18) { let o = null; for (const [k, v] of M.pieces) if (!o || v.at < o[1].at) o = [k, v]; M.pieces.delete(o[0]); }
     return c;
