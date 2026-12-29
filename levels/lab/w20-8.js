@@ -41,11 +41,11 @@
   const BOX = [[50, 53, 40], [67, 71, 70]];
   /* scarves over the glass: [column, how it goes with the breath] */
   const SCARF = [[75.6, 1], [80.6, -1], [85.6, 1], [90.6, -1], [95.6, 1]];
-  const CANS = [115, 122, 129], CANS2 = [200, 212];
+  const CANS = [115, 122, 129], CANS2 = [200, 211, 222];
   const C = [], put = (...a) => { for (const q of a) C.push(q); };
   put([9, 9], [11, 9]); for (const c of [47, 48]) put([c, 8]); put([51, 5]); put([57, 7], [60, 7], [63, 6]); put([68, 2], [70, 2]);
   SCARF.forEach((q) => put([Math.round(q[0] + 1), Math.round(t0[Math.round((q[0] + 1) * T)] / T) - 5])); CANS.concat(CANS2).forEach((c) => { for (const d of [-1, 0, 1]) put([c + d, Math.round(t0[c * T] / T) - (d ? 4 : 5)]); });
-  put([139, 5], [150, 4], [154, 3], [158, 2], [165, -1], [170, -3], [177, -1], [181, -1], [193, -4], [206, -3], [218, -1], [246, 1], [246, -2], [256, -13], [259, -14], [267, -14], [270, -13]);
+  put([139, 5], [150, 4], [154, 3], [158, 2], [165, -1], [170, -3], [177, -1], [181, -1], [193, -4], [206, -3], [246, 1], [246, -2], [256, -13], [259, -14], [267, -14], [270, -13]);
 
   const talk = F.AT(CUES, [
     ['KINAN', 'It\'s a very big IT.', 1.5],
@@ -145,7 +145,7 @@
     back(M, g, ox, dark) { if (dark) lamps(M, M.s); rope(M, g, ox, dark); ground(M, g, ox, dark); },
     front(M, g, ox, dark) { things(M, g, ox, dark); },
     mid(M, g, ox) { always(M, g, ox); },
-    over(M, g, ox) { top(M, g, ox); },
+    over(M, g, ox) { top(M, g, ox); ahead(M.s); },
     look(M) { const S = M.s, P = B().P; return { s: { b: +S.b.toFixed(2), ph: S.ph, hush: S.hush, wakes: S.wakes, st: S.st, turn: S.turn, tt: S.tt | 0, bags: S.bags.map((o) => [+(o.x / T).toFixed(1), +o.v.toFixed(1)]), on: P.rideM ? (P.rideM.bag ? 'bag' : P.rideM.scarf ? 'scarf' : P.rideM.box ? 'box' : P.rideM.hand ? 'hand' : 'g' + P.rideM.seg) : '', boot: +(S.boot.x / T).toFixed(1), bv: +S.boot.v.toFixed(2), hand: [+(S.hand.x / T).toFixed(1), Math.round(S.hand.y), S.hand.lift ? 1 : 0], ty: Math.round(topAt(S, P.x + 5)), pan: S.pan ? S.pan.t : 0 } }; }
   });
 
@@ -197,7 +197,7 @@
   }
   /* DONG */
   function bell(M) {
-    const S = M.s; if (S.st !== 4 || S.hush) return; const P = B().P, x = 179 * T, y = topAt(S, x) - 60; S.st = 4.5; S.ring = 1; S.rt = 0; for (const [f, v] of [[196, 0.16], [392, 0.1], [494, 0.06], [587, 0.05], [784, 0.04]]) F.tone(f, 3.2, 'sine', v); F.say(x, y - 34, 'DONNNNG', '#ffe27a', 110, 22); F.ring(M, x, y, { max: 26 * T, v: 5, c: '255,226,122' }); B().shake(5); B().freeze(6); M.cq = []; M.said[4] = M.said[6] = 1;
+    const S = M.s; if (S.st !== 4 || S.hush) return; const P = B().P, x = 179 * T, y = topAt(S, x) - 60; S.st = 4.5; S.ring = 1; S.rt = 0; for (const [f, v] of [[196, 0.16], [392, 0.1], [494, 0.06], [587, 0.05], [784, 0.04]]) F.tone(f, 3.2, 'sine', v); F.say(x, y - 34, 'DONNNNG', '#ffe27a', 110, 22); F.ring(M, x, y, { max: 26 * T, v: 5, c: '255,226,122' }); B().shake(5); B().freeze(6); M.cq = []; M.said[4] = M.said[6] = 1; F.soon(7);
     S.hush = 0; hush(M, x, y, true); S.g3.v = 0;
   }
   /* IT TURNS OVER */
@@ -290,17 +290,24 @@
   }
   const PCS = new Map(); let tick = 0;
   const WORDS = 'SMALL HANDS ON BOARD', smooth = (x) => { let s = 0; for (let i = -6; i <= 6; i++) s += t0[clamp(Math.round(x + i * 18), WAIST * T + 60, 226 * T)]; return s / 13; };
-  function piece(n, front, dark) {
-    const id = n * 4 + (front ? 2 : 0) + (dark ? 1 : 0), h = PCS.get(id); if (h) { h.at = ++tick; return h.c; }
-    const [c, g] = F.canvas(256, HT), X0 = n * 256;
-    if (dark) {
-      g.drawImage(piece(n, front, false), 0, 0); g.globalCompositeOperation = 'source-atop'; R(g, 'rgba(7,10,28,.93)', 0, 0, 256, HT); g.globalCompositeOperation = 'source-over';
-      for (let q = 0; q < 256; q++) { const x = X0 + q; if (x >= N || sg[x] < 0) continue; const y = Math.round(t0[x]) - TOP, s = SEG[sg[x]], hard = !front && loudAt({ turned: 0 }, x), warm = SOFT.some((v) => x >= v[0] * T && x < v[1] * T) || s[2] === 'crack' || s[2] === 'wool'; R(g, hard ? (x % 12 < 3 ? '#7f9be0' : '#34477e') : warm ? '#6a5470' : '#222f60', q, y, 1, 1); R(g, hard ? '#1a2650' : warm ? '#3c3252' : '#121b3a', q, y + 1, 1, warm ? 3 : 2); }
-    } else {
-      const im = g.createImageData(256, HT), D = im.data; for (let q = 0; q < 256; q++) { const x = X0 + q; if (x >= N || sg[x] < 0) continue; for (let y = Math.max(0, Math.round(t0[x]) - TOP - 1); y < HT; y++) { const a = shade(x, y + TOP, front && x >= WAIST * T); if (!a) continue; const i = (y * 256 + q) * 4; D[i] = a[0]; D[i + 1] = a[1]; D[i + 2] = a[2]; D[i + 3] = 255; } } g.putImageData(im, 0, 0);
-      g.save(); g.translate(-X0, -TOP); if (!front) { for (let i = 0; i < WORDS.length; i++) { const x = (145.6 + i * 4) * T + 30; if (WORDS[i] !== ' ' && x > X0 - 50 && x < X0 + 306) letter(g, WORDS[i], x, Math.round(smooth(x)) + 84); } } else if (X0 + 256 > WAIST * T) details(g, X0); g.restore();
+  /* one piece takes a while to paint, so the next ones are begun early, a few columns in every picture (ahead) */
+  const JOBS = new Map();
+  function work(n, front, cols) {
+    const id = n * 2 + (front ? 1 : 0), X0 = n * 256; let J = JOBS.get(id); if (!J) { const [c, g] = F.canvas(256, HT); JOBS.set(id, J = { c: c, g: g, im: g.createImageData(256, HT), q: 0 }); }
+    const D = J.im.data, end = Math.min(256, J.q + cols); for (; J.q < end; J.q += 2) for (let k = 0; k < 2; k++) {
+      const q = J.q + k, x = X0 + q; if (x >= N || sg[x] < 0) continue; const fr = front && x >= WAIST * T, s0 = Math.round(t0[x]), fine = x >= 249 * T ? 1e9 : s0 + 130; let y = Math.max(TOP, s0 - 1);
+      for (; y < TOP + HT && y < fine; y++) { const a = shade(x, y, fr); if (!a) continue; const i = ((y - TOP) * 256 + q) * 4; D[i] = a[0]; D[i + 1] = a[1]; D[i + 2] = a[2]; D[i + 3] = 255; }
+      if (k) continue; y = (y + 1) & ~1; for (y -= 2; y < TOP + HT; y += 2) { const a = shade(x, y, fr); if (!a) continue; for (let v = 0; v < 2; v++) for (let u = 0; u < 2; u++) { if (y + v >= TOP + HT || q + u > 255 || X0 + q + u >= N || y + v < Math.round(t0[X0 + q + u]) + 130 || sg[X0 + q + u] < 0) continue; const i = ((y + v - TOP) * 256 + q + u) * 4; D[i] = a[0]; D[i + 1] = a[1]; D[i + 2] = a[2]; D[i + 3] = 255; } }
     }
-    PCS.set(id, { c: c, at: ++tick }); if (PCS.size > 22) { let o = null; for (const [k, v] of PCS) if (!o || v.at < o[1].at) o = [k, v]; PCS.delete(o[0]); } return c;
+    if (J.q < 256) return null; const g = J.g; g.putImageData(J.im, 0, 0); g.save(); g.translate(-X0, -TOP); if (!front) { for (let i = 0; i < WORDS.length; i++) { const x = (145.6 + i * 4) * T + 30; if (WORDS[i] !== ' ' && x > X0 - 50 && x < X0 + 306) letter(g, WORDS[i], x, Math.round(smooth(x)) + 84); } } else if (X0 + 256 > WAIST * T) details(g, X0); g.restore(); JOBS.delete(id); return J.c;
+  }
+  function ahead(S) { const n0 = B().camX >> 8, front = S.turned ? 1 : 0; for (let n = n0; n <= n0 + 3 && n < N / 256; n++) for (const fr of S.st >= 4 && !S.turned ? [0, 1] : [front]) { if (fr && n * 256 + 256 <= WAIST * T) continue; for (const dk of [0, 1]) if (!PCS.has(n * 4 + fr * 2 + dk)) { if (dk) piece(n, fr, true); else { const c = work(n, fr, 22); if (c) keep(n * 4 + fr * 2, c); } return; } } }
+  function keep(id, c) { PCS.set(id, { c: c, at: ++tick }); if (PCS.size > 24) { let o = null; for (const [k, v] of PCS) if (!o || v.at < o[1].at) o = [k, v]; PCS.delete(o[0]); } return c; }
+  function piece(n, front, dark) {
+    const id = n * 4 + (front ? 2 : 0) + (dark ? 1 : 0), h = PCS.get(id); if (h) { h.at = ++tick; return h.c; } if (!dark) return keep(id, work(n, front, 256));
+    const [c, g] = F.canvas(256, HT), X0 = n * 256; g.drawImage(piece(n, front, false), 0, 0); g.globalCompositeOperation = 'source-atop'; R(g, 'rgba(7,10,28,.93)', 0, 0, 256, HT); g.globalCompositeOperation = 'source-over';
+    for (let q = 0; q < 256; q++) { const x = X0 + q; if (x >= N || sg[x] < 0) continue; const y = Math.round(t0[x]) - TOP, s = SEG[sg[x]], hard = !front && loudAt({ turned: 0 }, x), warm = SOFT.some((v) => x >= v[0] * T && x < v[1] * T) || s[2] === 'crack' || s[2] === 'wool'; R(g, hard ? (x % 12 < 3 ? '#7f9be0' : '#34477e') : warm ? '#6a5470' : '#222f60', q, y, 1, 1); R(g, hard ? '#1a2650' : warm ? '#3c3252' : '#121b3a', q, y + 1, 1, warm ? 3 : 2); }
+    return keep(id, c);
   }
   /* big letters, sewn on: silver, as on a real one */
   function letter(g, s, x, y) { g.save(); g.font = "700 88px 'Pixelify Sans', monospace"; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#5a2430'; for (const [a, b] of [[-3, 0], [3, 0], [0, -3], [0, 4], [4, 5], [-2, -2], [2, 2]]) g.fillText(s, x + a, y + b); g.fillStyle = '#eef4ff'; g.fillText(s, x, y); g.restore(); }
