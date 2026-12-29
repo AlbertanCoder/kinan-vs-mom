@@ -45,7 +45,7 @@ function listHtml() {
   const a = worlds();
   const make = '<div class="bnew' + (a.length ? ' bnewt' : '') + '">' + (a.length < MAXW ? '<button class="btn go" type="button" id="kwNew">+ New world</button>' : '<span class="tiny">' + MAXW + ' worlds is the most.</span>') + '<button class="btn" type="button" id="kwCode">📥 Enter a code</button></div>';   /* above the list, so it is always on the first page */
   return a.length ? make + '<ul class="buildgrid">' + a.map((w) => '<li class="bcard"><canvas width="180" height="90" data-wpic="' + w.id + '" aria-hidden="true"></canvas><b class="kwname">' + escAttr(w.name) + '</b><span class="tiny">' + w.lv.length + (w.lv.length === 1 ? ' level' : ' levels') + (w.castle ? ' · 🏰 castle' : '') + (w.secret ? ' · ❓ secret' : '') + (w.won ? ' · <b class="bwon">★ beaten</b>' : '') + '</span><span class="bcardbtns"><button class="btn small go" type="button" data-wplay="' + w.id + '">▶ Play</button> <button class="btn small" type="button" data-wedit="' + w.id + '">🔨 Build</button> <button class="btn small" type="button" data-wshare="' + w.id + '">📤 Share</button> <button class="btn small ghost" type="button" data-wdel="' + w.id + '">Delete</button></span></li>').join('') + '</ul>'
-    : '<p class="lede mid bempty">' + uiImg('map') + 'Put your levels on a map of your own, with a castle at the end!</p>' + make;
+    : '<div class="bmake bnew bfirst"><h2>Your own world</h2><p class="bmk">Put your levels on a map, with a castle at the end.</p>' + make + '</div>';
 }
 function listBind(root, again) {
   $$('[data-wpic]', root).forEach((c) => paintMap(c, world(c.dataset.wpic), true)); const on = (s, f) => $$(s, root).forEach((x) => x.addEventListener('click', () => { SFX.click(); f(x); }));
@@ -213,7 +213,7 @@ function send(name, what, made, heavy, home) {   /* home: where ◀ Back goes wh
 
 /* ============================================================ A CODE FROM SOMEBODY */
 function enter(text, tab, back) {
-  view = null; show(scrHead('kwBack', 'Enter a code') + '<p class="tiny">Did somebody send you a level, a world, a stage or a track? Paste the code here.</p><textarea id="kwIn" class="kwin" rows="4" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="The code"></textarea><p class="wrapnote" id="kwMsg" role="status"></p><div class="btnrow"><button class="btn go" type="button" id="kwOpen">Open it</button></div>');
+  view = null; show(scrHead('kwBack', 'Enter a code') + '<div class="kkbox codebox"><p>Did somebody send you a code? Paste it here.</p><textarea id="kwIn" class="kwin" rows="4" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="The code"></textarea><p class="wrapnote" id="kwMsg" role="status"></p><div class="btnrow"><button class="btn go" type="button" id="kwOpen">Open it</button></div></div>');
   const t = $('#kwIn'); t.addEventListener('keydown', (e) => e.stopPropagation()); $('#kwBack').addEventListener('click', () => { SFX.click(); if (back) back(); else X.menu(tab || 'worlds'); });
   const go = async () => { const r = await read(t.value); if ($('#kwIn') !== t) return; if (r.bad) { SFX.pop(); $('#kwMsg').textContent = r.bad; return; } mail(r); }; $('#kwOpen').addEventListener('click', () => { SFX.click(); go(); }); if (text) { t.value = text; return go(); } return null;
 }
