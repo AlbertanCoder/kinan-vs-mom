@@ -3,7 +3,7 @@
    Books flap like birds. An open one carries him, four beats long. Then it breathes in, and shuts for two.
      A  two books beside a tall case        a floor under them, nothing can happen
      B  three over a hole                   one opens when the last one shuts
-     C  two old atlases                     they fall shut at once, but not with a bookmark in them (KICK)
+     C  two old atlases                     they fall shut at once, but not with a bookmark in them (KICK). There are three bookmarks. Where's the third atlas? Up, and back to the left
      D  the one about the horse             it gallops, and it never shuts: you can't put it down. JUMP, and it jumps
      E  the pipe                            he knocks, and a whole shelf takes off with him: up, along, the end of the chapter, out through the skylight
      F  a ledge under the sky               the index card
@@ -44,7 +44,7 @@
     var on = P.rideM === b.pad && P.onGround; if (on && !b.was) { b.dv = 1.6; noise(0.06, 1600, 0.05); F.B.dust(P.x + 5, b.y, 3, 'rgba(255,246,220,.8)'); } b.was = on; b.dv = b.dv * 0.82 + ((on ? 3 : 0) - b.dip) * 0.12; b.dip += b.dv;
   }
   function puff(M, x, y, n) { var S = M.s; for (var i = 0; i < n; i++) S.pages.push({ x: x + (Math.random() - 0.5) * 30, y: y, vx: (Math.random() - 0.5) * 2.4, vy: -1 - Math.random() * 1.4, a: Math.random() * 6, a0: Math.random() < 0.3, va: (Math.random() - 0.5) * 0.3, t: 0, len: 90 + Math.random() * 60 }); if (S.pages.length > 110) S.pages.splice(0, S.pages.length - 110); }
-  function pages(g, S, ox, front) { S.pages.forEach(function (q, i) { if ((q.a0 ? 1 : 0) !== front || !F.seen(q.x, 8)) return; g.save(); g.globalAlpha = Math.min(1, (q.len - q.t) / 20); g.translate(Math.round(q.x - ox), Math.round(q.y)); g.rotate(q.a); R(g, '#c8b48c', -4, -3, 9, 7); R(g, '#fbf3dc', -4, -3, 8, 6); R(g, '#b8a888', -2, -1, 5, 1); R(g, '#b8a888', -2, 1, 4, 1); g.restore(); }); }
+  function pages(g, S, ox, front) { S.pages.forEach(function (q, i) { if ((q.a0 && !S.fly ? 1 : 0) !== front || !F.seen(q.x, 8)) return; g.save(); g.globalAlpha = Math.min(1, (q.len - q.t) / 20) * (S.fly ? 0.45 : 1); g.translate(Math.round(q.x - ox), Math.round(q.y)); g.rotate(q.a); R(g, '#c8b48c', -4, -3, 9, 7); R(g, '#fbf3dc', -4, -3, 8, 6); R(g, '#b8a888', -2, -1, 5, 1); R(g, '#b8a888', -2, 1, 4, 1); g.restore(); }); }
   function bookDraw(g, S, b, ox) { if (!b.vis || !F.seen(b.x - 40, 80)) return; var x = Math.round(b.x - ox), y = Math.round(b.y + b.dip), im;
     if (b.st === 'shut') { im = shutPic(b.w, b.hu); g.drawImage(im, x - 9, y - 6 + (b.pop > 4 ? 3 : 0)); return; }
     var br = b.st === 'breath', k = br ? 3 : Math.floor((S.t + b.x0) / 6) % 4; if (!br && k === 3) k = 1; im = openPic(b.w, b.hu, k, br); g.drawImage(im, x - Math.round(im.width / 2), y - 15 - (br && S.t % 4 < 2 ? 1 : 0));
@@ -113,7 +113,7 @@
     else if (!P.dead && P.y > c[1] + 120 && P.vy > 0 && t > 70 && (S.nets < 3 || B.easy)) { S.nets++; S.nt = 1; S.nx = P.x + 5; S.ny = P.y + P.h + 9; S.net.x = S.nx; S.net.y = S.ny; S.net.vis = 1; S.net.soft = 0; F.say(P.x, P.y - 6, ['GOTCHA!', 'CAREFUL!', 'MY SPINE!'][S.nets % 3], '#ffe27a', 50); tone(260, 0.2, 'triangle', 0.1, 520); }
     /* out */
     if (!S.out && c[1] < RY + 40) { S.out = 1; S.flash = 12; B.shake(8); B.haptic(40); puff(M, SKY, RY, 46); tone(523, 0.6, 'triangle', 0.12, 1046); tone(784, 0.8, 'triangle', 0.1, 1568); noise(0.5, 3000, 0.16, 'highpass'); F.say(SKY, RY - 30, 'WHOOOSH!', '#ffffff', 50, 24); }
-    if (t % 5 < 1) puff(M, c[0] + (Math.random() - 0.5) * 160, c[1] + 10, 1);
+    if (t % 13 < 1) puff(M, c[0] + (Math.random() - 0.5) * 160, c[1] + 10, 1);
     var sm = M.same; if (sm) { sm.stay = 1; var sb = t > 900 ? S.big : S.fl[0]; sm.x = sb.x - (t > 900 ? 22 : 0); sm.f = sb.y + (sb.st === 'shut' ? 0 : 1); sm.g = 1; sm.face = 1; sm.shx = 0; }
     if (t >= 1540) { S.fly = 0; S.down = 1; if (sm) { sm.stay = 0; sm.q = []; } S.big.rule = null; S.big.stay = 1; }
   }
@@ -134,8 +134,22 @@
     if (k.st === 'shoe') { if (S.down && P.onGround) { if (Math.abs(P.vx) > 0.5 && S.t % 12 === 0) noise(0.04, 2200, 0.07); k.w = (k.w || 0) + 1; if (kick && k.w > 10 || P.x > 201 * T || k.w > 260) { k.st = 'show'; k.t = 0; k.side = 0; k.n = 0; k.flip = 0; noise(0.1, 2600, 0.08); } } return; }
     k.t++; P.vx = 0; B.input.left = B.input.right = B.input.jump = false; B.input.jumpBuf = 0; if (k.flip > 0) { if (++k.flip === 12) { k.side = 1; k.n = 0; } if (k.flip >= 24) k.flip = 0; return; }
     if (k.out) { if (++k.out > 26) { k.st = 'done'; tone(660, 0.12, 'triangle', 0.06); F.soon(7, 8, 9, 10, 11); } return; }
-    var full = TAL[k.side].length, st = k.side ? 0 : 134; if (k.t > st && k.n < full) { k.n += k.side ? 1 + k.n / 60 : 1 + k.n / 40; if (S.t % 4 === 0) noise(0.03, 3200, 0.05, 'highpass'); if (k.n >= full) { k.n = full; k.wait = 1; k.wt = 0; } }
+    var full = TAL[k.side].length, st = k.side ? 0 : 134; if (k.t > st && k.n < full) { k.n += k.side ? 1 + k.n / 60 : 1 + k.n / 40; if (S.t % 4 === 0) noise(0.03, 3200, 0.05, 'highpass'); if (k.n >= full) { k.n = full; k.wait = 1; k.wt = 0; if (k.side) F.soon(14); } }
     if (k.wait) { k.wt++; if (kick && k.wt > 12 || k.wt > (k.side ? 230 : 170)) { k.wait = 0; if (!k.side) { k.flip = 1; noise(0.14, 1800, 0.08); } else k.out = 1; } }
+  }
+
+  /* ---- he has read it over Kinan's shoulder. He comes, and holds the card for as long as it takes to say it ---- */
+  function shadComes(M) {
+    var S = M.s, P = F.B.P, k = S.card, f = M.fam.find(function (f) { return f.who === 'shad'; }), to; if (!f || k.st !== 'done') return; if (!S.sh) S.sh = { t: 0, u: 0, home: f.x, there: 0 }; var q = S.sh; q.t++;
+    var talking = !M.said[11] || /That's Glitchy|GLITCHY/.test(F.B.line()); if (talking) { q.side = q.side || (f.x > P.x + 5 ? 1 : -1); to = P.x + 5 + q.side * 19; } else to = q.home;
+    var d = to - f.x; if (Math.abs(d) > (q.go ? 2 : 9)) { q.go = 1; f.x += clamp(d, -1.25, 1.25); f.hop = Math.abs(Math.sin(q.t / 5)) * 2; f.vy = 0; f.face = d > 0 ? 1 : -1; } else { if (q.go) { f.hop = 0; f.vy = 0; if (talking) q.there = 1; } q.go = 0; f.face = talking ? (P.x + 5 > f.x ? 1 : -1) : 0; }
+    /* the card goes over to him, and comes back */
+    var his = q.there && !M.said[11]; q.u = clamp(q.u + (his ? 0.035 : -0.035), 0, 1); if (his && q.u > 0.03 && !q.a) { q.a = 1; noise(0.08, 2600, 0.06); } if (!his && q.a === 1 && q.there) { q.a = 2; noise(0.08, 2600, 0.06); }
+    if (M.said[11] && q.u <= 0) q.end = (q.end || 0) + 1;
+  }
+  function smallCard(M, g, ox) {
+    var S = M.s, q = S.sh, P = F.B.P, f = M.fam.find(function (f) { return f.who === 'shad'; }); if (!q || !f || q.end > 40) return; var d = f.x > P.x + 5 ? 1 : -1, x0 = P.x + 5 + d * 5, y0 = P.y + 9, x1 = f.x - d * 6, y1 = f.y - 14, u = q.u * q.u * (3 - 2 * q.u), x = Math.round(x0 + (x1 - x0) * u - ox), y = Math.round(y0 + (y1 - y0) * u - Math.sin(u * 3.14) * 5 + (q.end || 0) * 0.12); if (q.end) g.globalAlpha = Math.max(0, 1 - q.end / 40);
+    F.B.glowDisc(x, y, 13, 'rgba(255,246,200,.8)', 0.35); R(g, O, x - 6, y - 4, 12, 9); R(g, '#f8ecc8', x - 5, y - 3, 10, 7); R(g, '#e8a0a0', x - 5, y - 2, 10, 1); R(g, '#7c3cb8', x - 3, y, 6, 1); R(g, '#8a88a0', x - 4, y + 2, 8, 1); g.globalAlpha = 1;
   }
 
   F.level('19-5', {
@@ -146,7 +160,7 @@
       /* B */
       for (i = 0; i < 3; i++) book(M, (32.2 + i * 4.8) * T, 82 - (i % 2) * 10, { hu: 2 + i, ph: Math.round(P6 - i * P6 / 3.2) % P6 });
       /* C */
-      S.at1 = atlas(M, 59.5 * T, 82); S.at2 = atlas(M, 64.2 * T, 26);
+      S.at1 = atlas(M, 59.5 * T, 82); S.at2 = atlas(M, 64.2 * T, 26, 'WHERE WAS I?'); S.at3 = atlas(M, 59.8 * T, -32, 'OH! A READER!');
       /* D */
       S.h = { x: 78.6 * T, y: 18, x0: 78.6 * T, y0: 18, vy: 0, j: 0, st: 'wait', k: 0, back: 0 }; S.h.pad = { kind: 'pad', ride: 'moon', own: true, x: 0, y: 0, w: 58, h: 6, dx: 0, dy: 0, off: false, f: function (m) { m.x = S.h.x - 32; m.y = S.h.y - S.h.j; } }; M.tw.movers.push(S.h.pad);
       [86.5, 95.5, 103, 112].forEach(function (c, i) { S.fence.push({ x: c * T, h: [22, 30, 30, 38][i] }); });
@@ -165,7 +179,7 @@
       S.books.forEach(function (b) { bookTick(M, b); });
       horse(M); if (P.x > 73 * T && M.things.length && !S.pack) { S.pack = 1; M.things.forEach(function (t) { t.st = 'gone'; }); M.held = []; M.piles.forEach(function (p) { p.n = 0; }); }
       if (S.quake > 0) { S.quake--; if (S.quake % 6 === 0) { B.shake(2); puff(M, 2130, -10 + Math.random() * 40, 2); tone(90 + Math.random() * 60, 0.08, 'square', 0.05, 60); } if (S.quake === 0) { S.fly = 1; S.ft = 0; M.pipe.dead = 1; } }
-      flying(M); cardTick(M);
+      flying(M); cardTick(M); shadComes(M);
       S.pages.forEach(function (q) { q.t++; q.vy = Math.min(0.9, q.vy + 0.03); q.vx = q.vx * 0.98 + Math.sin(q.t / 14 + q.a) * 0.05; q.x += q.vx; q.y += q.vy; q.a += q.va; }); S.pages = S.pages.filter(function (q) { return q.t < q.len; });
       /* good night: he only has to begin */
       var Z = M.pipe; if (Z && S.down && Z.times.length && Z.times[Z.times.length - 1] === M.t && !S.gn && P.x > 205 * T) S.early = 1;
@@ -204,14 +218,14 @@
       if (F.seen(217 * T, 60) && B.camY < RY && !(S.gate >= 40)) { var x = 218 * T - ox, k = S.gate ? Math.min(1, S.gate / 40) : 0; g.save(); g.beginPath(); g.rect(x - 2, RY - 96, 36, 96); g.clip(); g.translate(0, -96 * k * k); R(g, O, x - 1, RY - 96, 34, 97); R(g, '#7a4a30', x, RY - 95, 32, 95); for (var i = 0; i < 4; i++) { R(g, '#1a0e14', x + 3, RY - 92 + i * 23, 26, 19); spines(g, x + 4, RY - 92 + i * 23, 25, 19, 70 + i, 0, '#000000'); } g.restore(); }
       if (S.card.st === 'shoe' && S.down && P.onGround) F.keyTag(g, Math.round(P.x + 5 - ox), P.y - 26, 'LOOK');
       if (S.flash > 0) { g.fillStyle = 'rgba(255,250,230,' + S.flash / 13 + ')'; g.fillRect(0, B.camY - B.VT - 4, B.W, B.H + B.VT + 200); }
-      cardDraw(M, g);
+      smallCard(M, g, ox); cardDraw(M, g);
     },
     tile: function (M, t, tx, ty, sx, sy) { if (t !== 1) return false; if (tx >= 218 && tx < 220 && ty < ROOF && ty > ROOF - 7) return true; tileDraw(tx, ty, sx, sy); return true; },
     below: function (M, y, h) { var B = F.B, g = B.ctx, ox = Math.round(B.camX); var k = g.createLinearGradient(0, y - 30, 0, y + 260); k.addColorStop(0, 'rgba(5,12,20,0)'); k.addColorStop(1, 'rgba(5,12,20,.85)'); g.fillStyle = k; g.fillRect(0, y, B.W, h); for (var c = Math.floor(ox / T); c <= Math.floor((ox + B.W) / T); c++) if (B.solid(c, B.ROWS - 1)) for (var r = 0; r * T < h; r++) tileDraw(c, B.ROWS + r, c * T - ox, y + r * T); return true; },
     look: function (M) { var S = M.s, P = F.B.P; return { prog: P.x / 16, lib: { fly: S.fly | 0, ft: S.ft, nets: S.nets, nt: S.nt, down: S.down | 0, card: S.card.st + (S.card.side || 0), gn: S.gn | 0, h: { x: S.h.x, st: S.h.st, j: S.h.j }, hold: S.hold | 0 }, books: S.books.filter(function (b) { return b.vis; }).map(function (b) { return [Math.round(b.x), Math.round(b.y), b.st, b.w, b.mark ? 1 : 0, b.soft ? 1 : 0, b.mark || b.rule ? 99 : Math.round(b.left)]; }), fence: S.fence.map(function (q) { return q.x; }) }; }
   });
-  function atlas(M, x, y) { var S = M.s, b = book(M, x, y, { w: 58, hu: 7, op: Math.round(S.OP * 0.36), sh: Math.round(S.OP * 1.1) }); b.takes = 1;
-    M.targets.push({ kinds: ['bookmark'], get off() { return !!b.mark; }, x: x - 26, y: y - 24, w: 52, h: 36, carry: b.pad, hit: function (t, e) { b.mark = t; b.st = 'open'; t.noPad = 1; b.pop = 10; F.say(b.x, b.y - 22, 'AH. PAGE 212.', '#ffe27a', 60, 12); tone(520, 0.2, 'triangle', 0.09, 780); puff(M, b.x, b.y, 3); return { x: b.x + 10, y: b.y + 4 }; } }); return b; }
+  function atlas(M, x, y, w) { var S = M.s, b = book(M, x, y, { w: 58, hu: 7, op: Math.round(S.OP * 0.36), sh: Math.round(S.OP * 1.1) }); b.takes = 1;
+    M.targets.push({ kinds: ['bookmark'], get off() { return !!b.mark; }, x: x - 26, y: y - 24, w: 52, h: 36, carry: b.pad, hit: function (t, e) { b.mark = t; b.st = 'open'; t.noPad = 1; b.pop = 10; F.say(b.x, b.y - 22, w || 'AH. PAGE 212.', '#ffe27a', 60, 12); tone(520, 0.2, 'triangle', 0.09, 780); puff(M, b.x, b.y, 3); return { x: b.x + 10, y: b.y + 4 }; } }); return b; }
   /* the horse runs, and jumps when he jumps */
   function horse(M) { var S = M.s, B = F.B, P = B.P, H = S.h, on = P.rideM === H.pad && P.onGround && !P.dead, last = 121.2 * T;
     if (H.st === 'wait') { H.y = H.y0 + Math.sin(S.t / 18) * 1.5; if (on) { H.st = 'run'; H.v = 0; H.t0 = S.t; F.soon(4); S.pink = 1; F.say(H.x + 30, H.y - 40, 'NEIGH!', '#ffa6c6', 40); tone(700, 0.4, 'sawtooth', 0.05, 380); } return; }
@@ -235,7 +249,7 @@
   }
 
   var C = [], row = function (a, b, r, s) { for (var k = a; k <= b; k += s || 2) C.push([k, r]); };
-  C.push([14, 6], [17, 4], [18, 3]); row(22, 27, 3); C.push([32, 2], [36, 2], [41, 2], [59, 3], [61, 2], [64, -1], [66, -2]); 
+  C.push([14, 6], [17, 4], [18, 3]); row(22, 27, 3); C.push([32, 2], [36, 2], [41, 2], [59, 3], [61, 2], [64, -1], [66, -2], [57, -5], [58, -6], [59, -6], [60, -6], [61, -6], [62, -5]); 
   [86.5, 95.5, 103, 112].forEach(function (q) { C.push([Math.round(q) - 2, -3], [Math.round(q), -4], [Math.round(q) + 2, -3]); }); row(196, 200, ROOF - 2); row(207, 212, ROOF - 2);
   for (c = 0; c < 6; c++) C.push([126, -4 - c * 3]); for (c = 0; c < 8; c++) C.push([138 + c * 3, -24 + (c % 2)]);
   var talk = F.AT(CUES, [
@@ -252,7 +266,8 @@
     ['KINAN', 'That\'s GLITCHY?', 1.5],
     ['SHAD', 'That\'s Glitchy.', 1.8],
     ['KINAN', 'That was FAST. He was sitting right THERE.', 2.2],
-    ['ANNIE', 'Those two never stay open. Try a BOOKMARK!', 2.2]
+    ['ANNIE', 'Those two never stay open. Try a BOOKMARK!', 2.2],
+    ['KINAN', 'Somebody counted the nights.', 2]
   ]);
   KinanLevels.register({
     id: 'lab-w19-5', world: 0, name: 'THE LIBRARY OF LATE BOOKS', theme: 500, up: 48, song: 'space',
@@ -263,8 +278,8 @@
       s2checkpoints: [[46, 4], [70, 0], [125, 1], [195, ROOF - 1]],
       candles: C, tiles: {}, goldenCandle: { col: 60, row: 14 },
       moon: {
-        cues: CUES, len: 222, cap: 2, far: [0.24, 0.3], hue: 'green',
-        piles: [[49, 4, 'bookmark', 2, 0]],
+        cues: CUES, len: 222, cap: 3, far: [0.24, 0.3], hue: 'green',
+        piles: [[49, 4, 'bookmark', 3, 0]],
         pipe: { row: -41, c0: 116, c1: 232, spots: [[127, 0], [210, ROOF - 2]], show: 1 },
         fam: [['chenoa', 7, 11], ['dad', 9, 11], ['mom', 72, 0], ['annie', 47, 4], ['shad', 206, ROOF - 1], ['mom', 224, ROOF - 1], ['dad', 226, ROOF - 1], ['chenoa', 228, ROOF - 1], ['annie', 230, ROOF - 1]],
         signs: [[2, 11, 'QUIET,|PLEASE'], [132, 1, 'LATE|BOOKS']],
