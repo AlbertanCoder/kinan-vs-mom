@@ -36,7 +36,7 @@ test('five worlds of eleven levels; what has a file is in the offline copy, and 
   const q = await page.evaluate(() => { const s = (window as Any).__k11.space; return { worlds: s.worlds(), list: s.list(), later: s.later(), count: s.count }; });
   expect(q.worlds.map((w: Any) => w.w)).toEqual([16, 17, 18, 19, 20]); expect(q.count).toBe(55);
   for (const w of q.worlds) expect(w.l).toEqual(STOPS.map((k) => `${w.w}-${k}`));
-  expect(q.worlds.map((w: Any) => [w.start, w.turn])).toEqual([[null, []], [null, ['17-turn']], [null, ['18-turn']], ['19-start', []], ['20-start', ['20-road', '20-turn']]]);
+  expect(q.worlds.map((w: Any) => [w.start, w.turn])).toEqual([[null, []], [null, ['17-turn']], [null, ['18-turn']], ['19-start', []], ['20-start', ['20-hello', '20-wait', '20-road', '20-twenty', '20-turn']]]);
   const all: string[] = q.worlds.flatMap((w: Any) => [...(w.start ? [w.start] : []), ...w.l, ...w.turn]); expect(all.length).toBe(61); expect([...q.list, ...q.later].sort()).toEqual([...all].sort());
   const sw = file('sw.js'), src = sw.slice(sw.indexOf('const SPACE_FILES'), sw.indexOf('const ASSETS')), offline: string[] = new Function(src + ';return SPACE_FILES')();
   for (const k of all) { const there = (await page.request.get(`${ORIGIN}/levels/lab/w${k}.js`)).ok(); expect(`${k} ${there}`).toBe(`${k} ${!q.later.includes(k)}`); expect(`${k} ${offline.includes(`./levels/lab/w${k}.js`)}`).toBe(`${k} ${there}`); }
@@ -88,10 +88,10 @@ test('after the castle of World 20 the road level and the last scene follow at o
   const stand = file('levels/lab/w19-1.js'), kit = file('space/moon-n.js');
   await page.route(/levels\/lab\/w20-[a-z0-9]+\.js/, (r) => { const id = /w(20-[a-z0-9]+)\.js/.exec(r.request().url())![1]; return r.fulfill({ contentType: 'text/javascript', body: stand.replace("F.level('19-1'", `F.level('${id}'`).replace("id: 'lab-w19-1'", `id: 'lab-w${id}'`) }); });
   await page.route(/space\/moon-q\.js/, (r) => r.fulfill({ contentType: 'text/javascript', body: kit }));
-  await boot(page, true, { space: trip(20, ['20-castle', '20-start', '20-road', '20-turn'], { at: '20-castle' }) }); await page.evaluate(() => (window as Any).__k11.space.later([]));
+  await boot(page, true, { space: trip(20, ['20-castle', '20-start', '20-hello', '20-wait', '20-road', '20-twenty', '20-turn'], { at: '20-castle' }) }); await page.evaluate(() => (window as Any).__k11.space.later([]));
   await openMap(page, 20); expect(await at(page)).toBe(10); await page.locator('#spPlay').click();
-  for (const id of ['20-castle', '20-road', '20-turn']) { await inLevel(page, id); await page.evaluate(() => { (window as Any).__k11.winLevel(); }); }
-  await map(page, 20); await expect(page.locator('#spNote')).toHaveText('THE WHOLE TRIP IS DONE!'); const s = await space(page); for (const k of ['20-castle', '20-road', '20-turn']) expect(s[k]).toBe(1); expect(s.at).toBe('20-castle');
+  for (const id of ['20-castle', '20-hello', '20-wait', '20-road', '20-twenty', '20-turn']) { await inLevel(page, id); await page.evaluate(() => { (window as Any).__k11.winLevel(); }); }
+  await map(page, 20); await expect(page.locator('#spNote')).toHaveText('THE WHOLE TRIP IS DONE!'); const s = await space(page); for (const k of ['20-castle', '20-hello', '20-wait', '20-road', '20-twenty', '20-turn']) expect(s[k]).toBe(1); expect(s.at).toBe('20-castle');
   /* and the film before a world's first level, for World 20 too */
   await page.evaluate(() => (window as Any).__k11.space.view().jump(0)); await page.locator('#spPlay').click(); await inLevel(page, '20-start'); expect(errors).toEqual([]);
 });
