@@ -143,7 +143,7 @@
   /* ---- THE TUNE ---- */
   var T0 = 181, TS = 5, TY = function (i) { return -16 - i * 0.36 - (NOTE[TUNE[i]][0] - 62) * 0.32; };
   function play(M, a) {
-    var S = M.s, P = F.B.P, i = a.k, gap = S.t - (S.last || 0), want = i === 7 ? 31 : 28, inTime = i > 0 && Math.abs(gap - want) <= (F.B.easy ? 6 : 3), slack = (i === 7 ? 5 : 2.5) * BEAT * (F.B.easy ? 1.5 : 1); if (i === 0) { S.tune = { n: 0, ok: 0, at: -1, bad: 0, it: 0 }; S.tu.forEach(function (o) { o.star = 0; }); S.an.forEach(function (o) { if (o.k != null) o.good = 0; }); S.pil = []; S.show = 0; }
+    var S = M.s, P = F.B.P, i = a.k, gap = S.t - (S.last || 0), want = i === 7 ? 31 : 28, inTime = i > 0 && Math.abs(gap - want) <= (F.B.easy ? 7 : 5), slack = (i === 7 ? 5 : 2.5) * BEAT * (F.B.easy ? 1.5 : 1); if (i === 0) { S.tune = { n: 0, ok: 0, at: -1, bad: 0, it: 0 }; S.tu.forEach(function (o) { o.star = 0; }); S.an.forEach(function (o) { if (o.k != null) o.good = 0; }); S.pil = []; S.show = 0; }
     var U = S.tune; if (!U) U = S.tune = { n: 0, ok: 0, at: i - 1, bad: 1, it: 0 }; var ok = i === U.at + 1 && (i === 0 || gap < slack); if (i === U.at) { ok = 0; if (a.good) { a.good = 0; U.ok--; } } S.last = S.t;
     if (!ok) { U.bad++; wrong(M, a); F.say(tipX(a), a.y - 30, ['BWONK.', 'BLORP.', 'MEEP?', 'BOINK.'][U.bad % 4], '#c8d8dc', 46, 13); if (i > U.at) { for (var j = U.at + 1; j < i; j++) U.bad++; } U.at = Math.max(U.at, i); S.laugh = 34; a.good = 0; if (U.bad === 3 && !M.said[9]) F.soon(9); }
     else {
@@ -213,7 +213,7 @@
       if (X > 7 && !S.sn) { S.sn = 1; F.soon(0); } if (S.tv1.on && X > 59 && P.onGround && !S.ho) { S.ho = 1; F.soon(2, 3, 4); }
       if (S.greeted && !S.bw) { S.bw = 1; F.soon(5); } if (S.bow[2].on && S.bow[2].st > 36) F.soon(6);
       /* E: the sketchbook */
-      if (X > 169 && X < 180 && P.onGround && !S.bk) { S.bk = 1; S.bt = 0; S.bp = 0; F.soon(7, 8); } if (S.bk === 1) { S.bt++; if (S.b2 || B_line().indexOf('last page') >= 0 || S.bt > 560) S.b2 = (S.b2 || 0) + 1; var pg = S.b2 ? 2 : S.bt > 84 ? 1 : 0; if (pg !== S.bp) { S.bp = pg; S.bf = 9; F.tone(2600, 0.07, 'sawtooth', 0.012, 900); } if (S.bf > 0) S.bf--; if (S.b2 > 100 && !B.line() || S.b2 > 260 || X > 184) S.bk = 2; }
+      if (X > 169 && X < 180 && P.onGround && !S.bk) { S.bk = 1; S.bt = 0; S.bp = 0; F.soon(7, 8); } if (S.bk === 1) { S.bt++; if (S.b2 || B_line().indexOf('last page') >= 0 || S.bt > 560) S.b2 = (S.b2 || 0) + 1; var pg = S.b2 ? 2 : S.bt > 84 ? 1 : 0; if (pg !== S.bp) { S.bp = pg; S.bf = 9; F.tone(2600, 0.07, 'sawtooth', 0.012, 900); } if (S.bf > 0) S.bf--; if (S.b2 > 100 && !B.line() || S.b2 > 260 || X > 184) { S.bk = 2; if (!S.tv2.on) tune(M, S.tv2); } }
       if (S.bk === 2 && M.yel.x > 1e8) M.yel.x = S.yx;
       if (M.yel && M.yel.on && M.yel.t > 60 && !S.tv2.on) tune(M, S.tv2); if (S.tune && S.tune.at === 6 && !M.said[10]) F.soon(10); if (S.hit && ++S.hit.t > 24) S.hit = null; if (S.tune && !S.tune.end && S.t - S.last === (S.tune.at === 6 ? 31 : 28)) F.tone(5200, 0.025, 'square', 0.012);
       if (S.t - (S.last || 0) > 170 && S.tune && !S.tune.end && S.tune.at >= 0) S.tune.bad = Math.max(1, S.tune.bad);
@@ -242,7 +242,7 @@
       { var mx = S.pal.x, my = S.pal.y - 43, dx = P.x + 5 - mx, fy = P.y + P.h; if (Math.abs(dx) < 52 && fy > my - 44 && P.rideM !== S.pmo) { var need = Math.sqrt(45 * 45 - Math.pow(Math.max(0, my - fy), 2)) + 4; if (Math.abs(dx) < need) { var sd = dx < 0 ? -1 : 1, by = Math.min(4, need - Math.abs(dx)); P.x += sd * by; if (P.vx * sd < 0) P.vx = 0; } } }
       if (S.g >= 4 && !S.pic && S.pin == null && M.said[17] && X > 285 && P.onGround && !P.rideM && !B.L.cleared) { S.pic = 1; M.picY = -90; F.picture(M, 2.4); }
       /* once more? */
-      S.mo = S.tune && S.tune.end && (S.tune.bad || S.tune.it < 14 && M.idle > 40) && X > 256 && X < 260.6 && P.onGround;
+      S.mo = S.tune && S.tune.end && (S.tune.bad || S.tune.it < 14 && M.idle > 40 && (!S.gold || S.gold.got)) && X > 256 && X < 260.6 && P.onGround;
       /* while he plays, nobody else does */
       if (S.t % 20 === 1 && X > 171 && X < 268 && !(S.tune && S.tune.end && S.t - S.last > 260)) F.music(0);
     },
@@ -255,6 +255,8 @@
     again: function (M) { var S = M.s; S.an.forEach(function (a) { a.slip = 0; a.go = 0; }); S.fl = null; if (S.duo) { S.duo = 0; M.same.hide = 0; } },
     photo: function (M, g, x0) { M.s.pil.forEach(function (q) { if (q.x > x0 - 60 && q.x < x0 + 320) for (var i = 0; i < 2; i++) g.drawImage(pillar(q.c), Math.round(q.x - x0 - 40), Math.round(q.y - 236), 80, 256); }); },
     sky: sky, tile: tileCut,
+    /* down the staircase of those who bow one has to see the next one before one jumps */
+    cam: function (M) { var P = F.B.P, X = P.x / T; return X > 118 && X < 147 && M.gy != null && !M.lift && P.y + P.h < M.gy + 80 ? Math.max(-28 * T, Math.min(40, M.gy - 122)) : null; },
     /* what he looks at is in the picture, too: the TV, or the roof that he'll be thrown to */
     hall: function (M) { var S = M.s, P = F.B.P, n = F.B.seen || [0, F.B.W], to = S.a1.on && !S.tv1.on ? S.tv1.x + 38 : S.w3.on ? 105 * T : 0; return to ? Math.round(Math.max(F.B.camX - 60, Math.min(P.x - 34 - n[0], Math.max(to - n[1], P.x - 180 - n[0])))) : null; },
     front: function (M, g, ox, dark) {
