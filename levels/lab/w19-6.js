@@ -112,7 +112,7 @@
       /* pucks on their way */
       for (i = 0; i < M.things.length; i++) {
         t = M.things[i]; if (t.st === 'back' && t.by) t.st = 'gone'; if (t.st !== 'go') continue; e = glide(M, t);
-        if (!e) { if (t.by && Math.abs(t.vy) < 1 && !P.dead && P.onGround && t.t > 3 && Math.abs(t.x - P.x - 5) < 9 && P.y + P.h > t.y - 3 && P.y < t.y) { t.st = 'gone'; F.say(P.x + 5, P.y - 18, 'BONK!', '#8fe8ff', 36, 14); P.vy = -3.4; P.onGround = false; F.tone(240, 0.12, 'triangle', 0.08, 120); S.inway = (S.inway || 0) + 1; if (S.inway === 2) F.soon(14); } continue; }
+        if (!e) { if (t.by && Math.abs(t.vy) < 1 && !P.dead && P.onGround && t.t > 0 && Math.abs(t.x - P.x - 5) < 9 && P.y + P.h > t.y - 3 && P.y < t.y) { t.st = 'gone'; F.say(P.x + 5, P.y - 18, 'BONK!', '#8fe8ff', 36, 14); P.vy = -3.4; P.onGround = false; F.tone(240, 0.12, 'triangle', 0.08, 120); S.inway = (S.inway || 0) + 1; if (S.inway === 1 || S.inway === 4) F.soon(14); } continue; }
         if (e === 'lost') { if (!t.by && P.x > X(45) && P.x < X(92)) { if (++S.miss === 2) F.soon(5); } gone(M, t); }
         else if (e.net) { goal(M, e.net, t); if (t.st === 'go') gone(M, t); }
         else if (e.dad) dadHit(M, t);
@@ -121,7 +121,7 @@
         else if (e.snow) { t.st = 'sit'; t.t = 0; t.y = FL - 6; F.say(t.x, t.y - 22, 'FLUMP.', '#d8f0ff', 50, 13); F.tone(160, 0.2, 'triangle', 0.06, 70); spray(M, t.x, t.y, -1, 8); spray(M, t.x, t.y, 1, 8); }
       }
       M.things.forEach(function (t) { if (t.st === 'sit' && (t.dies && t.t > 40 || t.by && t.t > 200)) t.st = 'gone'; if (t.st === 'sit' && !t.by && Math.abs(t.x - P.x) > 26 * T) gone(M, t); });
-      if (S.shots.length && M.t >= S.shots[0].at) { var sh = S.shots.shift(); if (!P.dead) { var nt = { k: 'puck', by: 1, a: 0, sq: 0, c: 1, pad: { off: true } }; M.things.push(nt); shoot(M, nt, sh.q); if (M.same) { M.same.sq = 7; F.say(M.same.x, M.same.f - 34, 'SAME!', '#8fe8ff', 30, 11); } } }
+      if (S.shots.length && M.t >= S.shots[0].at) { var sh = S.shots.shift(); if (!P.dead) { var nt = { k: 'puck', by: 1, a: 0, sq: 0, c: 1, pad: { off: true } }; M.things.push(nt); if (sh.q.x > X(71)) sh.q.x -= sh.q.vx > 0 ? 34 : -34; shoot(M, nt, sh.q); if (M.same) { M.same.sq = 7; F.say(M.same.x, M.same.f - 34, 'SAME!', '#8fe8ff', 30, 11); } } }
       /* he lost his only one down a hole, or came back without: there's one more on the pile */
       if (S.lack) { S.lack = 0; M.piles.forEach(function (p) { if (Math.abs(p.x - P.x) < 40 * T) p.n = 1; }); }
       /* Same's shin was in the way: the net gives the first one back, and so does the snow */
