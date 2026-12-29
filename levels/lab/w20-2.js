@@ -1,0 +1,179 @@
+/* ============================================================================
+   WORLD 20, THE QUIET, LEVEL 2: STAY
+   Stamp it bright (space/moon-q.js), and here Same stays where he is, and does his stamping from over there.
+   A pedal in the roof pulls a washing line: whoever stamps on it pulls the blanket out over the gap, and then it goes back.
+     A  the pedal                          the blanket is gone again before he gets there. So somebody has to stay
+     B  a loop                             over the blanket and up, the yellow ring goes over Same, and down over the awnings: right where he left him
+     C  the hammock                        stamp, hop in, wait for it: WHUMP
+     D  he can call him, too               up here, over the chimneys
+     E  TWO AT A TIME                      a laundry basket in the middle of nothing: Same from the left, Kinan from the right
+     F  the washing line                   in the basket, over the whole dark town, and every stamp lights a street
+     G  the scarf                          it isn't undone
+   The golden candle: say "stay" at the edge of the first roof, and look down.
+   ============================================================================ */
+(function () {
+  var F = window.KV_DARK, T = 16, W = 268, CUES = 206, h = [], c;
+  for (c = 0; c < W; c++) h.push(c < 29 ? 192 : null);
+  var C = [], put = function () { for (var i = 0; i < arguments.length; i++) C.push(arguments[i]); }, arc = function (c0, r0, c1, r1, up, n) { for (var i = 0; i <= n; i++) { var u = i / n; C.push([Math.round(c0 + (c1 - c0) * u), Math.round(r0 + (r1 - r0) * u - Math.sin(u * 3.14) * up)]); } };
+  put([5, 10], [6, 10], [17, 7], [18, 7]); arc(30, 10, 36, 10, 0, 3); put([40, 7], [45, 4], [40, 1]); put([37, 3]); arc(32, 2, 26, 3, 1, 2); arc(20, 3, 15, 6, 1, 2);
+  put([61, 7], [61, 4], [61, 1], [61, -1], [64, -1]); put([77, -4], [78, -4], [82, -7], [87, -8], [88, -8], [93, -7]);
+  var talk = F.AT(CUES, [
+      ['KINAN', 'It lets go again. Somebody\'d have to stay here.', 2],
+      ['KINAN', 'Stay.', 0.7],
+      ['SAME', 'SAME?', 0.7],
+      ['KINAN', 'No. STAY. You stay there, and I\'ll come and get you.', 2.4],
+      ['KINAN', 'See? You were right where I left you.', 1.9],
+      ['SAME', 'SAME.', 0.8],
+      ['KINAN', '"What if you did it from both sides, bud?"', 1.9],
+      ['KINAN', 'He can hear me from up here. I could just CALL him.', 2],
+      ['KINAN', 'TWO AT A TIME. One from each side.', 1.8],
+      ['KINAN', 'Who TAUGHT you that? You\'re better at it than me.', 2.2],
+      ['KINAN', 'Hold still. Your scarf.', 1.4],
+      ['SAME', 'SAME?', 0.7],
+      ['KINAN', 'I know. It isn\'t undone.', 1.8],
+      ['KINAN', 'Stamp, hop in, and wait for it...', 1.6]
+  ]);
+  var QUILT = ['#e8605a', '#f4ecdc', '#5a90e8', '#f0b040', '#4cb884', '#f088b4'], HOLD = 92;
+  /* a pedal: a plate in the roof with a boot on it */
+  function pedal(M, col, row, pull) { var o = { x: col * T + 8, y: row * T, t: 0, pull: pull }; M.s.ped.push(o); return o; }
+  function drawPedal(g, o, ox, dark) { var R = F.R, x = Math.round(o.x - ox), y = o.y, d = o.t > 0 ? 3 : 0; R(g, F.O, x - 21, y - 7 + d, 42, 8 - d); R(g, dark ? '#101a3c' : '#d8504a', x - 20, y - 6 + d, 40, 4); R(g, dark ? '#24356c' : '#ff9080', x - 20, y - 6 + d, 40, 1); R(g, dark ? '#0c1430' : '#8a2c3c', x - 20, y - 2 + d, 40, Math.max(0, 3 - d)); R(g, dark ? '#1c2a58' : '#fff4dc', x - 4, y - 5 + d, 4, 2); R(g, dark ? '#1c2a58' : '#fff4dc', x + 1, y - 5 + d, 5, 2); }
+  /* a blanket on a line: a = 0 it is bunched up at its pole, a = 1 it is out, and holds him */
+  function blanket(M, c0, c1, row, dir) { var o = { x0: c0 * T, x1: (c1 + 1) * T, y: row * T, a: 0, hold: 0, dir: dir || 1 }; o.m = F.pad(M, o.x0, o.y, o.x1 - o.x0, null, { off: true, blanket: o }); M.s.bl.push(o); return o; }
+  function out(o) { if (!o.hold) { F.tone(300, 0.25, 'triangle', 0.07, 700); F.B.SFX.whoosh && F.B.SFX.whoosh(); } o.hold = Math.max(o.hold, o.clip ? 9e9 : HOLD * (F.B.easy ? 1.5 : 1)); }
+  function drawBlanket(M, g, o, ox, dark) {
+    var R = F.R, x0 = Math.round(o.x0 - ox), w = o.x1 - o.x0, L = Math.max(12, Math.round(w * o.a)), t = F.B.frame, late = o.hold > 0 && o.hold < 26, i, x, y, c, on;
+    for (i = 0; i < 2; i++) { x = i ? x0 + w : x0 - 3; R(g, dark ? '#141e44' : '#6c5a7c', x, o.y - 26, 4, 60); R(g, dark ? '#24346a' : '#b0a0cc', x, o.y - 26, 1, 60); }
+    F.line(g, dark ? '#1c2a58' : '#c4d0ec', x0, o.y - 20, x0 + w, o.y - 20, 1);
+    for (i = 0; i < w; i += 2) { on = i < L; if (!on) break; x = o.dir > 0 ? x0 + i : x0 + w - i - 2; y = o.y - 1 + (o.a > 0.9 ? Math.round(Math.sin(i / 14 + t / (late ? 1.5 : 7)) * (late ? 2 : 0.8)) : Math.round(Math.sin(i / 5 + t / 4) * 3)); c = QUILT[((i >> 4) + o.x0 / T) % 6]; var H = o.a < 0.2 ? 26 : 9; R(g, dark ? '#101a3c' : c, x, y, 2, H); R(g, dark ? '#2a3b74' : '#ffffff', x, y, 2, 1); R(g, dark ? '#0a1028' : F.mix(c, '#30204a', 0.45), x, y + H - 2, 2, 2); if (!dark && i % 16 < 2) R(g, 'rgba(60,30,80,.35)', x, y + 1, 1, H - 2); }
+  }
+  F.level('20-2', {
+    init: function (M) {
+      M.s = { ped: [], bl: [], t: 0, st: 0 }; var S = M.s;
+      S.b1 = blanket(M, 29, 37, 12); S.p1 = pedal(M, 9, 12, function () { out(S.b1); });
+      /* the hammock */
+      S.ham = { x0: 60 * T, w: 4 * T, y: 12 * T - 16, up: 0, fly: 0 }; S.ham.m = F.pad(M, S.ham.x0, S.ham.y, S.ham.w, function (m) { m.y = S.ham.y - S.ham.up; });
+      S.p2 = pedal(M, 47, 12, function () { S.ham.go = 14; });
+      /* the basket, and the mat where Same takes his run */
+      S.bk = { x: 98 * T + 8, y: 3 * T, tip: 0, st: 0, u: 0, n: 0 }; S.bk.m = F.pad(M, S.bk.x - 26, S.bk.y, 52, function (m) { var b = S.bk; m.x = b.x - 26; m.y = b.y + (b.dip || 0); }, { basket: 1 });
+      S.mat = 86.5 * T; owls(M);
+    },
+    start: function (M) { var g = F.B.gold(); if (g) { g.y = 9999; } },
+    pre: function (M) {
+      var S = M.s, B = F.B, P = B.P, X = (P.x + 5) / T, Y = (P.y + P.h) / T, Q = M.same, d; S.t++;
+      S.ped.forEach(function (o) { if (o.t > 0) o.t--; });
+      S.bl.forEach(function (o) { if (o.hold > 0) o.hold--; var to = o.hold > 0 ? 1 : 0; o.a = F.clamp(o.a + (to ? 0.11 : -0.06), 0, 1); o.m.off = o.a < 0.75; });
+      /* A: he stamps, it comes out, it goes back */
+      if (S.p1.n && !S.saw && !S.b1.hold && S.b1.a < 0.5) { S.saw = 1; if (!Q.stay) F.soon(0); }
+      if (S.saw && Q.stay && !S.told) { S.told = 1; }
+      /* B: up on the tower the peg ties the line for good */
+      if (!S.peg && P.onGround && Math.abs(X - 40.5) < 1.6 && Math.abs(Y - 3) < 0.2) { S.peg = 1; S.b1.clip = 1; out(S.b1); F.say(P.x + 5, P.y - 22, 'CLIP!', '#ffe27a', 50); F.tone(900, 0.06, 'square', 0.05); F.tone(1300, 0.3, 'sine', 0.06); }
+      if (S.peg && !S.back && Q.stay && F.beside(M)) { S.back = 1; F.soon(4, 5); Q.heart = 60; }
+      /* C: the hammock */
+      var H = S.ham; if (H.go > 0) { H.go--; H.up = -4; if (!H.go) { H.up = 14; H.snap = 16; var on = P.rideM === H.m && P.onGround; F.tone(140, 0.35, 'triangle', 0.12, on ? 900 : 420); if (on) { P.vy = -13.2; P.onGround = false; P.rideM = null; P.cuttable = false; P.springy = true; P.coyote = 0; P.stretch = 8; F.say(P.x + 5, P.y - 10, 'WHUMP!', '#ffe27a', 50, 16); B.shake(4); B.haptic(20); S.flung = 1; B.dust(P.x + 5, H.y, 10, 'rgba(240,248,255,.9)'); } else H.fly = 1; } }
+      if (H.snap > 0) { H.snap--; H.up = 14 * H.snap / 16 * Math.cos(H.snap * 0.9); } else if (!H.go) H.up = 0;
+      if (H.fly > 0 && ++H.fly > 80) H.fly = 0;
+      if (!S.hint && X > 56 && X < 60 && Y > 11 && P.onGround && M.idle > 60 && !S.flung) { S.hint = 1; F.soon(13); }
+      if (Y < 4 && X > 65 && P.onGround && Q.stay && !S.top) { S.top = 1; M.call = 1; F.soon(7); }
+      if (S.top && !Q.stay && X < 82) M.call = 0;
+      /* E: the basket. It needs one from each side */
+      var K = S.bk; K.dip = (K.dip || 0) * 0.86; if (X > 82 && Y < 4 && !S.sign && P.onGround) { S.sign = 1; F.soon(8); }
+      M.call = M.call || (X > 100 && Q.stay && K.st === 0) ? 1 : 0; if (K.st === 0) K.in = P.rideM === K.m && P.onGround;
+      if (K.st === 0) {
+        K.y = 3 * T + Math.sin(S.t / 40) * 2; if (K.in && !K.was) K.dip = 5; K.was = K.in; var sm = Q.on === K.m;
+        if (K.in && sm) { K.st = 1; K.t = 0; K.m.home = 1; F.say(K.x, K.y - 50, 'DING!', '#ffe27a', 60, 16); F.tone(1047, 0.8, 'sine', 0.1); F.tone(1568, 0.8, 'sine', 0.06); B.confetti(); M.canStay = false; F.soon(9); K.tip = 0; }
+        else if (K.in || sm) { K.tip += sm ? 0.6 : 1; if (K.tip > 100) { K.tip = 0; K.dump = 20; if (K.in) { P.vy = -9; P.onGround = false; P.rideM = null; P.springy = true; P.cuttable = false; S.toss = 34; F.say(K.x, K.y - 34, 'TWO!', '#ffc890', 40); F.tone(220, 0.3, 'triangle', 0.08, 500); S.miss = (S.miss || 0) + 1; if (S.miss === 2) F.soon(6); } if (sm) { Q.on = null; Q.stay = 1; S.hop = { t: 0, x0: Q.x, f0: Q.f, x1: S.mat, f1: 2 * T, back: 1 }; } } } else K.tip = Math.max(0, K.tip - 2);
+        if (S.toss > 0) { S.toss--; P.x += 3.1; P.vx = 0; }
+      }
+      /* Same's big jump from the mat, and back */
+      if (S.hop) { var J = S.hop, u = ++J.t / 44; if (!J.back) { J.x1 = K.x - 12; J.f1 = K.y; } if (u >= 1) { S.hop = null; Q.x = J.x1; Q.f = J.f1; Q.g = 1; Q.sq = 8; if (!J.back) { Q.on = K.m; Q.ox = 14; Q.stay = 1; Q.q = []; Q.echo = []; K.dip = 5; F.say(Q.x, Q.f - 36, 'SAME!', '#8fe8ff', 44); } } else { Q.x = J.x0 + (J.x1 - J.x0) * u; Q.f = J.f0 + (J.f1 - J.f0) * u - Math.sin(u * 3.1416) * 62; Q.g = 0; } }
+      /* F: over the town */
+      if (K.st === 1 && ++K.t > 40) {
+        K.v = Math.min(B.easy ? 2 : 2.5, (K.v || 0) + 0.03); if (K.x > 184 * T) K.v = Math.max(0.5, (187 * T - K.x) / 20); var x0 = K.x, y0 = K.y; K.x += K.v; var q = (K.x - 98.5 * T) / T; K.y = 3 * T - Math.sin(Math.min(1, q / 30) * 1.57) * 5 * T + Math.sin(q / 9) * 26 * Math.min(1, q / 20) + F.clamp((q - 62) / 24, 0, 1) * 10 * T; if (!P.onGround && !M.lift && Math.abs(P.x - K.x) < 60) { P.x += K.x - x0; if (P.x + 5 < K.x - 21) P.x += 1.5; if (P.x + 5 > K.x + 21) P.x -= 1.5; }
+        else if (P.rideM === K.m) P.x = F.clamp(P.x, K.x - 23, K.x + 13);
+        if (K.x > 186.2 * T) { K.st = 2; K.t = 0; K.m.home = 0; Q.on = null; Q.stay = 0; Q.q = []; Q.x = K.x + 20; if (P.rideM === K.m || Math.abs(P.x - K.x) < 40) { P.vy = -7; P.onGround = false; P.rideM = null; P.springy = true; S.out = 26; } Q.loose = 1; F.say(K.x, K.y - 50, 'DING!', '#ffe27a', 50, 16); F.tone(1047, 0.8, 'sine', 0.1); B.dust(K.x + 30, 6 * T, 14, 'rgba(240,248,255,.95)'); }
+        S.owl.forEach(function (o) { var e = o.x - K.x; if (e < 60 && e > -40) { o.y = o.y0 - Math.max(0, Math.sin((60 - e) / 100 * 3.14)) * 62; if (!o.sh && e < 20) { o.sh = 1; o.t = 0; F.say(o.x, o.y - 30, 'SHHH!', '#ffc890', 40); } } else o.y = o.y0; });
+      }
+      if (S.out > 0) { S.out--; P.x += 1.9; }
+      if (S.owl) S.owl.forEach(function (o) { if (K.st !== 1) o.y = o.y0; });
+      /* G: the scarf */
+      if (K.st === 2 && Q.loose && F.beside(M) && P.onGround && X > 189 && !S.sc) { S.sc = 1; }
+      if (S.sc === 2 && ++S.sct === 150) { F.picture(M, 2.4); }
+      /* gold: "stay" at the edge, and what his stamp shows down there */
+      if (S.gold && !S.gold.got) { S.gt++; d = Math.min(1, S.gt / 60); S.gold.x = 30.4 * T; S.gold.y = (16 - 7.2 * d) * T + Math.sin(S.gt / 14) * 2; }
+    },
+    /* on the pedal he sits right in the middle */
+    stay: function (M, Q) { var S = M.s; S.ped.forEach(function (o) { if (Math.abs(o.x - Q.x) < 40 && Math.abs(o.y - Q.f) < 10) Q.x = o.x; }); if (Math.abs(Q.x - S.mat) < 44 && Math.abs(Q.f - 2 * T) < 6) Q.x = S.mat; if (!M.said[1]) F.soon(1, 2, 3); },
+    come: function (M, Q) {
+      var S = M.s, P = F.B.P, X = (P.x + 5) / T; if (S.hop) return true;
+      if (S.bk.st === 0 && Math.abs(Q.x - S.mat) < 30 && X > 90 && Q.f < 4 * T) { S.hop = { t: 0, x0: Q.x, f0: Q.f }; F.say(P.x + 5, P.y - 16, 'COME!', '#fffbe0', 40); F.tone(440, 0.1, 'triangle', 0.06, 720); return true; }
+      if (!F.beside(M) && !S.top) { F.say(P.x + 5, P.y - 16, 'SAME?', '#8fe8ff', 40); F.tone(300, 0.1, 'square', 0.02); return true; }
+      return false;
+    },
+    kick: function (M) { var S = M.s; if (S.sc === 1 && F.beside(M)) { S.sc = 2; S.sct = 0; M.same.loose = 0; M.same.heart = 90; F.soon(10, 11, 12); F.tone(660, 0.1, 'triangle', 0.06, 880); return true; } return false; },
+    slam: function (M, x, y) {
+      var S = M.s, P = F.B.P, hit = null; if (P.rideM === S.ham.m || Math.abs(x - S.ham.x0 - 32) < 32 && Math.abs(y - S.ham.y) < 10) { F.say(x, y - 34, 'Fff.', '#a8bce4', 40); S.ham.up = -4; return true; }
+      S.bl.forEach(function (o) { if (P.rideM === o.m) hit = o; }); if (hit) { F.say(x, y - 30, 'Fff.', '#a8bce4', 40); return true; }
+      if (S.bk.st === 1) { S.bk.dip = 7; M.stamp = 1; F.ring(M, x, y, { max: 15 * T, v: 6.4 }); F.tone(98, 0.5, 'sine', 0.16, 49); F.tone(392, 0.9, 'triangle', 0.05, 784); return true; }
+      return false;
+    },
+    ring: function (M, q) {
+      var S = M.s; S.ped.forEach(function (o) { if (Math.abs(q.x - o.x) < 22 && Math.abs(q.y + 4 - o.y) < 12) { o.t = 12; o.n = (o.n || 0) + 1; F.tone(180, 0.15, 'square', 0.05, 90); o.pull(); } });
+      if (q.who === 'same' && !S.gold && M.same.stay && q.x > 26.5 * T && q.x < 29.5 * T && q.y > 170 && q.y < 200 && (S.gold = F.B.gold())) { S.gt = 0; F.B.confetti(); F.tone(660, 0.5, 'triangle', 0.09, 1320); }
+    },
+    cam: function (M) { var K = M.s.bk; return K.st === 1 ? Math.max(-28 * T, K.y - 118) : null; },
+    lead: function (M) { return M.s.bk.st === 1 ? 60 : 0; },
+    front: function (M, g, ox, dark) {
+      var S = M.s, R = F.R, x, y, i, H = S.ham, K = S.bk;
+      S.ped.forEach(function (o) { if (F.seen(o.x - 30, 60)) drawPedal(g, o, ox, dark); });
+      S.bl.forEach(function (o) { if (F.seen(o.x0 - 10, o.x1 - o.x0 + 20)) drawBlanket(M, g, o, ox, dark); });
+      /* the lines from the pedals */
+      F.line(g, dark ? '#18244e' : '#c4d0ec', S.p1.x + 22 - ox, 12 * T - 3, 17 * T + 2 - ox, 9 * T - 14, 1); F.line(g, dark ? '#18244e' : '#c4d0ec', 17 * T - ox, 9 * T - 14, 29 * T - ox, 12 * T - 20, 1); F.line(g, dark ? '#18244e' : '#c4d0ec', S.p2.x + 22 - ox, 12 * T - 3, H.x0 - ox, H.y + 8, 1);
+      /* the hammock */
+      x = Math.round(H.x0 - ox); for (i = 0; i < 2; i++) { R(g, dark ? '#141e44' : '#6c5a7c', i ? x + H.w - 2 : x - 2, H.y - 22, 4, 28); R(g, dark ? '#24346a' : '#b0a0cc', i ? x + H.w - 2 : x - 2, H.y - 22, 1, 28); } for (i = 0; i < H.w; i += 2) { var u = i / H.w, dip = Math.sin(u * 3.14) * (P0(M) ? 6 : 3), yy = H.y - 14 * (1 - Math.sin(u * 3.14)) - H.up + (Math.sin(u * 3.14) > 0.2 ? dip - 3 : 0), c = (i >> 3) % 2 ? '#f0b040' : '#e8605a'; R(g, dark ? '#101a3c' : c, x + i, yy, 2, 7); R(g, dark ? '#2a3b74' : '#ffe8b0', x + i, yy, 2, 1); }
+      if (H.fly > 0) { var f = H.fly / 80; g.drawImage(F.pic('bucket0', 14, 14, function (q) { F.FIND.bucket.art(q); }), x + 24, Math.round(H.y - 20 - Math.sin(f * 3.14) * 120)); }
+      /* the mat: here somebody takes a run */
+      x = Math.round(S.mat - ox); if (F.seen(S.mat - 40, 80)) { R(g, dark ? '#141e44' : '#3f78c8', x - 22, 2 * T - 4, 44, 5); R(g, dark ? '#2a3b74' : '#8fe8ff', x - 22, 2 * T - 4, 44, 1); for (i = 0; i < 3; i++) F.poly(g, dark ? '#24346a' : '#fff4dc', [[x - 14 + i * 11, 2 * T - 4], [x - 9 + i * 11, 2 * T - 2], [x - 14 + i * 11, 2 * T]]); }
+      /* the long line of the basket */
+      if (F.seen(86 * T, 104 * T)) for (i = Math.max(0, Math.floor((ox - 86 * T) / 8)); i < Math.min(104 * 2, (ox + F.B.W - 86 * T) / 8 + 1); i++) { x = 86 * T + i * 8; R(g, dark ? '#1c2a58' : '#c4d0ec', x - ox, lineY(x), 8, 1); if (i % 9 === 4) { if (dark) R(g, '#141e44', x - ox, lineY(x) + 1, 5, 6); else g.drawImage(F.garment(i / 9 | 0), 0, 0, 18, 18, Math.round(x - ox), Math.round(lineY(x)), 11, 11); } }
+    },
+    mid: function (M, g, ox) {
+      var S = M.s, K = S.bk, R = F.R, x = Math.round(K.x - ox), y = Math.round(K.y + (K.dip || 0)), i, k; if (!F.seen(K.x - 60, 120)) return;
+      F.line(g, '#c4d0ec', x - 24, y - 2, x, lineY(K.x), 1); F.line(g, '#c4d0ec', x + 24, y - 2, x, lineY(K.x), 1); F.disc(g, '#e8b050', x, lineY(K.x), 4); F.disc(g, F.O, x, lineY(K.x), 1.5);
+      if (K.st === 0) { R(g, F.O, x - 37, y + 24, 74, 14); R(g, '#fff3dc', x - 36, y + 25, 72, 12); F.text(g, 'TWO AT A TIME', x, y + 32, '#5a2c3a', 9, false); if (K.tip > 0) for (i = 0; i < 2; i++) { k = i === 0 ? M.same.on === K.m : K.in; F.disc(g, F.O, x - 8 + i * 16, y - 40, 5); F.disc(g, k ? '#7af0b0' : (F.B.frame >> 3) % 2 ? '#ffd23c' : '#33407a', x - 8 + i * 16, y - 40, 3.6); } }
+    },
+    over: function (M, g, ox) {
+      var S = M.s, K = S.bk, R = F.R, x = Math.round(K.x - ox), y = Math.round(K.y + (K.dip || 0)), i, j; if (F.seen(K.x - 60, 120)) { g.save(); g.translate(x, y); if (K.st === 0 && K.tip > 40) g.rotate(Math.sin(S.t * 0.6) * 0.05); F.poly(g, F.O, [[-29, -9], [29, -9], [24, 21], [-24, 21]]); for (i = 0; i < 5; i++) for (j = 0; j < 7; j++) { var w = 54 - i * 2.4; R(g, (i + j) % 2 ? '#c88a50' : '#e8b070', -w / 2 + j * w / 7, -7 + i * 5.4, w / 7, 5); R(g, '#8a5430', -w / 2 + j * w / 7, -3 + i * 5.4, w / 7, 1); } R(g, '#f4d090', -29, -9, 58, 3); R(g, '#a86c3c', -29, -6, 58, 1); g.restore(); }
+      if (S.sc === 1 && F.beside(M) && F.B.P.onGround) F.keyTag(g, M.same.x + M.same.shx - ox, M.same.f - 42, 'SCARF');
+    },
+    look: function (M) { var S = M.s; return { s: { b1: S.b1.a, hold: S.b1.hold, peg: S.peg, back: S.back, flung: S.flung, top: S.top, bk: S.bk.st, bx: Math.round(S.bk.x / T), by: S.bk.y, sc: S.sc, tip: S.bk.tip, hop: !!S.hop, gold: S.gold ? [S.gold.x, S.gold.y] : 0 } }; }
+  });
+  function P0(M) { return F.B.P.rideM === M.s.ham.m; }
+  /* the height of the long line over column x */
+  function lineY(x) { var q = x / T - 98.5; return 3 * T - Math.sin(F.clamp(q / 30, 0, 1) * 1.57) * 5 * T + Math.sin(q / 9) * 26 * F.clamp(q / 20, 0, 1) + F.clamp((q - 62) / 24, 0, 1) * 10 * T - 46; }
+  /* candles along the line: some to jump for */
+  for (c = 104; c < 186; c += 3) { var up = (c / 3 | 0) % 4 === 0 ? 5 : 3; C.push([c, Math.round((lineY(c * T) + 46) / T) - up + 1]); }
+  KinanLevels.register({
+    id: 'lab-w20-2', world: 0, name: 'STAY', theme: 500, up: 28, song: 'space',
+    spawn: { col: 3, row: 11 },
+    areas: [{
+      id: 'moon', name: 'STAY', cols: W, heights: h,
+      solid: [[38, 12, 69, 14], [66, 2, 89, 14], [103, 2, 112, 14], [186, 8, 203, 14]],
+      s2checkpoints: [[42, 11], [70, 1], [188, 7]],
+      candles: C, tiles: {}, goldenCandle: { col: 260, row: 5 },
+      moon: {
+        cues: CUES, len: 204, hue: 'violet', stay: true, same: 1,
+        chimneys: [[17, 9, 18, 11], [98, 7, 98], [120, 2, 122], [137, -1, 138], [152, 5, 154], [170, 7, 171]],
+        hidden: [[42, 9, 44, 'gutter'], [45, 6, 47, 'plank'], [76, -2, 79, 'plank'], [81, -5, 84, 'gutter'], [86, -6, 89, 'gutter'], [92, -5, 95, 'gutter'], [98, -4, 101, 'gutter']],
+        shelves: [[39, 3, 42, 'plank'], [32, 5, 37, 'awning'], [21, 6, 26, 'awning']],
+        facades: [[41, 5, 48], [75, -4, 80], [82, -8, 90], [92, -7, 101], [114, 6, 119], [124, 0, 131], [132, 5, 136], [140, 3, 147], [148, -2, 151], [156, 6, 163], [164, 1, 169], [173, 4, 180]],
+        finds: [['pots', 5, 11], ['wash', 23, 11, { cols: 6, v: 2 }], ['vane', 26, 11], ['snowman', 53, 11], ['dish', 56, 11], ['antenna', 67, 1], ['skylight', 72, 1], ['owl', 74, 1, { v: 1 }], ['birdhouse', 80, 1], ['lights', 107, 1, { cols: 7 }], ['bump', 192, 7, { v: 3 }], ['bump', 196, 7, { v: 5 }], ['boots', 199, 7], ['antenna', 138, -2], ['owl', 121, 1, { v: 2 }], ['owl', 153, 4, { v: 1 }], ['pots', 111, 1]],
+        yellow: { col: 39, row: 2, from: 0, to: 44, text: 'Knock knock. Who\'s there? Mitten. Mitten who? Mitten you a lot.' },
+        hints: [[28, 50, 0]]
+      },
+      talk: talk,
+      goal: { col: 201, row: 7 }
+    }]
+  });
+  /* the owls who sit on the long line */
+  function owls(M) { M.s.owl = [116, 131, 146, 161].map(function (q, i) { var y = Math.round(lineY(q * T)), o = F.thing(M, 'owl', q * T, y, { v: i, mute: 1 }); o.y0 = y; return o; }); }
+})();
