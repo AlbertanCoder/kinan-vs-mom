@@ -294,7 +294,7 @@
       if (t < 70) { S.f = t > 34 && t < 56 ? -1 : 1; S.vx *= 0.9; S.vy = 0; S.wa = -1.57; return; }
       /* round and round: at the bottom it flies to the right, and there the tin stands */
       S.wa -= sp; var x = S.cxx + Math.cos(-S.wa) * r * 1.35, y = cy + Math.sin(-S.wa) * r; x = S.cxx + Math.sin(S.wa + 1.57 + 3.1416) * -r * 1.35; y = cy - Math.cos(S.wa + 1.57) * r; var k = clamp((t - 70) / 30, 0, 1); S.vx = (x - S.x) * (0.1 + 0.5 * k); S.vy = (y - S.y) * (0.1 + 0.5 * k); if (Math.abs(S.vx) > 0.3) S.f = S.vx > 0 ? 1 : -1; S.lidTo = 0.2;
-      if (t % 3 === 0) glit(S, S.x - S.f * 50, S.y - 10, 1); if (t % 120 === 100) F.say(S.x, S.y - 40, ['Ooh.', 'Me.', 'Ooh, me.'][Math.floor(t / 120) % 3], '#fff0b8', 44, 11);
+      if (t % 3 === 0) glit(S, S.x - S.f * 50, S.y - 10, 1); if (t > 150 && t % 120 === 100) F.say(S.x, S.y - 40, ['Ooh.', 'Me.', 'Ooh, me.'][Math.floor(t / 120) % 3], '#fff0b8', 44, 11);
       if (L9.st === 'lit') { S.mode = 'fly'; S.tg = null; S.st = 0; }
     },
     noodle: function (M) {
