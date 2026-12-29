@@ -280,7 +280,7 @@
     pipeTick(M); thingsTick(M); if (M.run.pre) M.run.pre(M); sameTick(M);
     for (const w of M.words) w.t++; M.words = M.words.filter((w) => w.t < w.len);
     if (P.onGround && !P.dead) M.gy = P.y + P.h;
-    if (B.L.cleared) { if (P.onGround && !B.input.left && !B.input.right && B.frame % 42 === 0) { P.vy = -3.6; P.onGround = false; } if (!M.fin) { M.fin = 1; B.confetti(true); } for (const f of M.fam) if (!f.vy && f.hop === 0 && (B.frame + f.who.length * 17) % 46 === 0) f.vy = 1.7; }
+    if (B.L.cleared && !M.quiet) { if (P.onGround && !B.input.left && !B.input.right && B.frame % 42 === 0) { P.vy = -3.6; P.onGround = false; } if (!M.fin) { M.fin = 1; B.confetti(true); } for (const f of M.fam) if (!f.vy && f.hop === 0 && (B.frame + f.who.length * 17) % 46 === 0) f.vy = 1.7; }
     for (const f of M.fam) if (f.vy || f.hop > 0) { f.hop += f.vy; f.vy -= 0.13; if (f.hop <= 0) { f.hop = 0; f.vy = 0; } }
   }
   function again() { const M = cur(); if (!M) return; const P = B.P; for (const t of M.things) if (t.by) t.st = 'gone'; if (M.same) { M.same.q = []; if (M.same.met) { M.same.x = P.x - 14; M.same.f = P.y + P.h; } } for (const h of M.hints) if (M.lastX > h.a && M.lastX < h.b) { if (++h.n === 2) soon(h.k); } M.gy = P.y + P.h; if (M.run.again) M.run.again(M); }
