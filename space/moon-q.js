@@ -276,7 +276,7 @@
   function music(on) { const M = cur(), A = B.AudioSys; if (!A || !A.music || !A.ctx) return; const g = A.music.gain, t = A.ctx.currentTime; try { if (M.vol == null) M.vol = g.value; if (on ? M.loudNow : 0) return; g.cancelScheduledValues(t); g.setValueAtTime(0.0001, t); if (on) { M.loudNow = 1; g.linearRampToValueAtTime(M.vol, t + 4); } else g.setValueAtTime(M.vol, t + 1.2); } catch (e) { } }
   function say(x, y, w, c, t, z) { const M = cur(); if (M.words.length > 8) M.words.shift(); M.words.push({ x: x, y: y, w: w, c: c || '#fffbe0', t: 0, len: t || 60, z: z || 12 }); }
   /* cue(k): talk row k of this level now; again: also if it was said before. soon(k): it waits until nobody else is talking */
-  function cue(k, again) { const M = cur(), t = B.L.talk && B.L.talk.find((q) => q.cue === k || Math.round(q.x / T) === M.cues + 4 * k); if (!t || M.said[k] && !again) return false; M.said[k] = 1; t.cue = k; t.x = B.P.x - 1; t.done = false; return true; }
+  function cue(k, again) { const M = cur(), t = B.L.talk && B.L.talk.find((q) => q.cue === k || Math.round(q.x / T) === M.cues + 4 * k); if (!t || M.said[k] && !again) return false; M.said[k] = 1; t.cue = k; t.x = B.P.x - 40; t.done = false; return true; }
   function soon() { const M = cur(); for (const k of arguments) if (!M.said[k] && !M.cq.includes(k)) M.cq.push(k); }
 
   /* ---- THE PAINT ---- */
@@ -296,7 +296,7 @@
   /* the yellow ring paints from top to bottom, with a loose edge where it began and where it ends */
   function paintBox(M, Y, x0, x1) {
     const g = M.mg, E = Y.e || (Y.e = []); g.fillStyle = '#fff'; for (let i = 0; i * 4 < M.mask.height; i++) { const y = i * 4 * Q - M.mu * T, d = clamp(Math.abs(y - B.camY - 110), 0, 225), v = hash(i, 9) % 36, l = E[i] == null ? Y.x0 + v : E[i], r = Math.min(Y.x1 - v, x1 - 230 + Math.sqrt(52900 - d * d)); if (r > l) { g.fillRect(l / Q - 1, i * 4, (r - l) / Q + 1, 4); E[i] = r; } }
-    unfresh(M, x0 - 99, -9999, x1 + 99, 9999); for (let c = Math.floor(x0 / T); c <= Math.floor((x1 - 1) / T); c++) for (let r = -M.up; r < ROWS + LOW; r++) mark(M, c, r); for (const o of M.finds) if (!o.lit && o.x < x1 && o.x > x0 - 60) found(M, o, null);
+    unfresh(M, x0 - 99, -9999, x1 + 99, 9999); for (let c = Math.floor(x0 / T); c <= Math.floor((Math.min(x1, Y.x1 - 36) - 1) / T); c++) for (let r = -M.up; r < ROWS + LOW; r++) mark(M, c, r); for (const o of M.finds) if (!o.lit && o.x < x1 && o.x > x0 - 60) found(M, o, null);
   }
   function found(M, o, q) { if (o.lit) return; o.lit = 1; o.t = 0; o.pop = 18; M.stats.found++; const K = FIND[o.k]; if (!K.still || K.on) { M.notes.push(SONG[M.note++ % SONG.length] + (q ? Math.min(12, (q.n++ >> 2) * 12) : 0)); if (M.note % SONG.length === 0) M.notes.push(0, 0, 0); } if (K.on) K.on(M, o); if (o.on) o.on(M, o, q); if (M.run.found) M.run.found(M, o, q); }
   /* the ground nearest to (x, y), or null */
@@ -407,7 +407,7 @@
   }
   function picture(M, secs) { if (M.pan) return; M.ph = null; const P = B.P; M.pan = { t: 0, hold: Math.round((secs || 2.6) * 60), x: P.x, y: P.y, z: 0, ph: 0 }; B.AudioSys && tone(262, 2.4, 'triangle', 0.05, 523); }
   function panTick(M) {
-    const F = M.pan, P = B.P; if (!F) return; P.x = F.x; P.y = F.y; P.vx = P.vy = 0; F.t++; if (!F.ok) { F.ok = photo(M); if (F.ok) F.t = 0; return; }
+    const F = M.pan, P = B.P; if (!F) return; P.x = F.x; P.y = F.y; P.vx = P.vy = 0; if (F.wait !== 0) { if (B.line && B.line() && (F.wait = (F.wait || 0) + 1) < 240) return; F.wait = 0; } /* the line he is saying ends before the picture */ F.t++; if (!F.ok) { F.ok = photo(M); if (F.ok) F.t = 0; return; }
     const I = B.input, press = I.jump || I.right || I.left; if (F.t > 150 && press && F.t < 100 + F.hold) F.t = 100 + F.hold; const a = clamp(F.t / 100, 0, 1), b = clamp((F.t - 100 - F.hold) / 46, 0, 1), e = (u) => u * u * (3 - 2 * u); F.z = e(a) * (1 - e(b)); if (b >= 1) { M.pan = null; M.ph = null; }
   }
   function panDraw(M, g) {
