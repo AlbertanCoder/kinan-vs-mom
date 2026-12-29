@@ -1601,7 +1601,7 @@ html .titlego .modebtn .mico{width:42px}.titlego .modebtn .uipic{width:36px;heig
 .shopcell{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:7px;min-width:0}.shopcell.solo{display:contents}.shopcell:not(.solo) .mitem.big{min-height:0;padding:6px 8px 8px}.shopcell:not(.solo) .mitem.big::before{min-height:24px}#roomBtn{min-height:44px;padding:3px 8px 5px;font-size:15px}#roomBtn.can{box-shadow:inset 0 0 0 2px var(--gold)}
 .roomsign{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;min-height:54px;padding:6px 14px 8px;text-align:left;font:inherit;color:var(--text);cursor:pointer;background:#a83a78;border:3px solid var(--ink);border-image:var(--px) 1 / 3px;background-clip:padding-box;box-shadow:inset 0 3px 0 rgba(255,255,255,.2),inset 0 -5px 0 rgba(0,0,0,.26);touch-action:manipulation}
 .roomsign:hover{filter:brightness(1.1)}.roomsign:focus-visible,.rspot:focus-visible,.nextup:focus-visible{outline:4px solid #fff3b0;outline-offset:2px}.roomsign b{display:block;font:400 20px/1.1 var(--display);letter-spacing:.03em}.roomsign small{display:block;font:700 14px/1.2 var(--read)}.roomsign em{font-style:normal}
-.screen .shopcard.can small{color:#241a05;background:var(--gold);padding:1px 9px 2px;border-radius:3px}.screen .shopcard.save{position:relative}.screen .shopcard.save::after{content:'';position:absolute;left:8%;bottom:4px;height:3px;width:84%;background:linear-gradient(90deg,var(--gold) var(--f),rgba(0,0,0,.35) var(--f))}
+.screen .shopcard.can small{color:#241a05;background:var(--gold);padding:1px 9px 2px;border-radius:3px}.screen .shopcard.save{position:relative}.screen .shopcard.save::after{content:'';position:absolute;left:8%;bottom:4px;height:3px;width:84%;background:linear-gradient(90deg,var(--gold) var(--pf),rgba(0,0,0,.35) var(--pf))}
 .roomscr .scrv{flex:1 1 0;min-height:0}.roomscr .scrc{display:flex;flex-direction:column;height:100%;gap:8px;padding:0}.roomscr .scrfoot{display:none}
 .roombox{position:relative;flex:1 1 0;min-height:0;overflow:hidden;border:3px solid var(--ink)}.roombox canvas{position:absolute;left:0;top:0;image-rendering:pixelated}.roomspots{position:absolute;inset:0}
 .rspot{position:absolute;padding:0;margin:0;background:none;border:0;cursor:pointer;touch-action:manipulation;color:#fff}
@@ -4110,6 +4110,24 @@ body:has(#dialog:not([hidden])) #toast.toast:not([hidden]){top:36%;bottom:auto}
 @media (orientation:portrait) and (max-width:430px){:root:root:not(.navon) .menu #menuMoves#menuMoves .mhead .mtitle{font-size:var(--w2)!important}}
 @media (min-width:641px) and (max-height:760px){:root:root .menu.menu #menuJump #jumpBody .jlevels.spots.spots{--sh:30px}:root:root .menu.menu #menuJump #jumpBody .jlevels.spots.spots .jlevel.jlevel{padding-bottom:7px!important}:root:root .menu.menu #menuJump #jumpBody .jlevels.spots.spots .jlevel>b{margin-top:5px}}
 @media (max-width:370px) and (min-height:721px){:root:root .menu.menu #menuJump #jumpBody .jlevels.spots.spots:not(.few){--sh:26px}}
+/* the locked tracks: each card says itself what opens it, so the shared line goes and all ten fit on one page */
+@media (min-width:375px) and (min-height:700px),(min-width:780px){
+:is(#pk_,.pk).pk.shutview.trk .phead.phead.phead{display:none!important}
+:is(#pk_,.pk).pk.shutview.trk .arenarow .arenabtn.picbtn.picbtn:disabled .plock.plock{white-space:normal;line-height:1.1!important}
+}
+@media (max-width:374px),(max-width:779px) and (max-height:699px){.plock .ph{display:none}}
+/* the menu of a pause wears its game's colours, as the pages before the race or fight do */
+:root:root[data-game=kart]:not([data-tab]) .menu{--page:#124f9e;--card:#2273cc;--deck:#0b2c66}
+:root:root[data-game=brawl]:not([data-tab]) .menu{--page:#82205f;--card:#b03480;--deck:#4b0f43}
+:root:root[data-game=xmas]:not([data-tab]) .menu{--page:#8a1b2c;--card:#b8323f;--deck:#520d20}
+/* a message in the shop and with the pets stands at the top: at the bottom it lay on the name and the price that were just tapped */
+:root:root:is([data-tab=navShop],[data-tab=navPets]) #toast#toast.toast:not([hidden]){top:calc(var(--nav) + var(--st,0px) + 6px)!important;bottom:auto!important;pointer-events:none}
+@media (orientation:portrait) and (max-width:640px){:root:root:is([data-tab=navShop],[data-tab=navPets]) #toast#toast.toast:not([hidden]){top:max(8px,var(--st,0px))!important}}
+/* narrow phones held sideways: two of the four rows had no room for their little picture, so none has one */
+@media (orientation:landscape) and (max-width:700px) and (max-height:499px){:root:root .menu.menu #menuSettings .mitem.pi.pi::before{display:none!important}}
+/* the pets fill a low page, so there the message goes to the half that was not tapped */
+@media (orientation:landscape) and (max-height:499px){:root:root[data-tab=navPets].taptop #toast#toast.toast:not([hidden]){top:auto!important;bottom:max(10px,var(--sb,0px))!important}}
+:is(#pk_,.screen) .overwrap .overlist.overlist li span[title][title]{font-size:inherit!important}
 /* the two lines under the yellow button */
 .hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
 @media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
@@ -14271,6 +14289,8 @@ const toastUp = () => !el.toast.hidden && el.toast.parentNode === el.stage && !e
 /* a spoken line that begins under a hint (R: so long the hint is still up): it stays so much longer, and in any case long enough to be seen for a second and a half when the hint has gone */
 const lineMore = (d, R) => clamp(Math.max(lineClip(d) ? Math.min(R, 1500) : R, R + 1500 - lineSecs(d) * 1000), 0, 4000);
 const readMs = (html) => clamp(1500 + String(html).replace(/<[^>]*>/g, ' ').trim().split(/\s+/).length * 300, 3400, 7000);
+/* which half of the screen was tapped last: a message in the menus goes to the other one */
+addEventListener('pointerdown', (e) => document.documentElement.classList.toggle('taptop', e.clientY < innerHeight * .55), true);
 function toast(html, ms, hold) {
   if (smash && smash.hush) return;
   /* Season 2 (Shad's audit, 2026-11-10: "are people talking over each other?"): in Worlds 12-15 a line someone SAYS
@@ -48243,7 +48263,7 @@ function backpackScreen(from) {
     const own = ownsItem(it.id), on = own && isEquipped(it);
     const label = on ? 'Wearing<i class="ck"> ✓</i>' : (own ? 'Wear it' : (shopConfirm === it.id ? shopWord() + it.price + ' <i class="candle-ico"></i>' : it.price + ' <i class="candle-ico"></i>'));
     const f = own ? 0 : Math.min(1, (progress.wallet || 0) / it.price);   /* a price in gold: he can pay it. Else a thin line that fills up */
-    return '<button type="button" class="shopcard' + (on ? ' on' : '') + (own ? ' own' : f >= 1 ? ' can' : ' save') + (!own && shopConfirm === it.id ? ' ask' : '') + '" data-item="' + it.id + '"' + (own || f >= 1 ? '' : ' style="--f:' + Math.round(f * 100) + '%"') + '>' + shopPreview(it) + '<b>' + it.name + '</b><small>' + label + '</small></button>';
+    return '<button type="button" class="shopcard' + (on ? ' on' : '') + (own ? ' own' : f >= 1 ? ' can' : ' save') + (!own && shopConfirm === it.id ? ' ask' : '') + '" data-item="' + it.id + '"' + (own || f >= 1 ? '' : ' style="--pf:' + Math.round(f * 100) + '%"') + '>' + shopPreview(it) + '<b>' + it.name + '</b><small>' + label + '</small></button>';
   };
   const cats = [['outfit', 'Outfits'], ['hat', 'Hats'], ['trail', 'Sparkles'], shopPets ? ['pets', 'Pets'] : ['costume', 'Brawl']]; if (progress.friendsUnlocked.length) cats.push(['mine', 'Friends']); if (!cats.some((c) => c[0] === shopCat)) shopCat = 'outfit';
   const part = (id, html) => id === shopCat ? html : '<section class="shoppart" data-cat="' + id + '" hidden>' + html + '</section>';   /* (2026-12-28: one shelf at a time, with big pictures, like the tabs of How to play; it was two or three pages of small cards) */
@@ -54032,10 +54052,10 @@ function kartBestTag(id) {
 }
 const kMirrorSay = () => 'Mirror ' + (kartMirrorOn() ? 'ON' : 'OFF');
 function trackRowHTML(sel, own, cup) {   /* cup: the numbers of the cup's tracks, they get their place in it */
-  const all = KART_TRACKS.every((t, i) => trackUnlocked(i)), LOCK = { tag: '<small class="plock">🔒</small>' }, next = KART_TRACKS.filter((t, i) => trackUnlocked(i) && KART_TRACKS[i + 1] && !trackUnlocked(i + 1)).map((t) => t.name).concat(own && own !== 'room' && !cup ? rallyList().filter((n) => rallyOpen(n) && lapMod.RACES[n + 1] && !rallyOpen(n + 1)).map((n) => lapMod.RACES[n].name) : []);
+  const all = KART_TRACKS.every((t, i) => trackUnlocked(i)), LOCK = (n) => ({ tag: '<small class="plock">🔒' + (n ? '<span class="ph"> Finish ' + n + '</span>' : '') + '</small>' }), next = KART_TRACKS.filter((t, i) => trackUnlocked(i) && KART_TRACKS[i + 1] && !trackUnlocked(i + 1)).map((t) => t.name).concat(own && own !== 'room' && !cup ? rallyList().filter((n) => rallyOpen(n) && lapMod.RACES[n + 1] && !rallyOpen(n + 1)).map((n) => lapMod.RACES[n].name) : []);
   return '<div class="pgnew' + (own ? ' keep trk pk' : '') + (cup ? ' cuprow' : kartMirrorOn() ? ' kmirrored' : '') + '" data-tab="' + (cup ? 'Cup' : 'Track') + '" data-title="' + (cup ? 'Family Cup' : 'Pick a track') + '"><p class="tiny opt phead' + (all && !cup && own ? ' bare' : '') + '"><b>' + (cup ? 'The cup' : 'Track') + '</b>' + (cup ? ' <span>' + cup.length + ' races with points, every second one mirrored</span>' : (next.length ? ' <span>Finish ' + next.slice(0, 2).join(' or ') + ' to open more</span>' : '') + (own ? '' : ' <button type="button" class="arenabtn' + (kartMirrorOn() ? ' on' : '') + '" data-mirror title="The same road the other way round, as in a mirror">' + kMirrorSay() + '</button>')) + '</p>' + partyRowHTML('t', sel, KART_TRACKS.map((t, i) => {
-    const open = trackUnlocked(i); return [i, t.name, open, cup && cup.indexOf(i) >= 0 ? { tag: '<b class="cupno">' + (cup.indexOf(i) + 1) + '</b>' + (kartBestTag(i) || { tag: '' }).tag, cls: ' incup' } : open ? kartBestTag(i) : LOCK];
-  }).concat(own && own !== 'room' && !cup ? rallyList().map((n) => { const id = RALLY + n, open = rallyOpen(n); return [id, lapMod.RACES[n].name, open, open ? kartBestTag(id) : LOCK]; }) : []), own) + '</div>';
+    const open = trackUnlocked(i); return [i, t.name, open, cup && cup.indexOf(i) >= 0 ? { tag: '<b class="cupno">' + (cup.indexOf(i) + 1) + '</b>' + (kartBestTag(i) || { tag: '' }).tag, cls: ' incup' } : open ? kartBestTag(i) : LOCK((KART_TRACKS[i - 1] || {}).name)];
+  }).concat(own && own !== 'room' && !cup ? rallyList().map((n) => { const id = RALLY + n, open = rallyOpen(n); return [id, lapMod.RACES[n].name, open, open ? kartBestTag(id) : LOCK((lapMod.RACES[n - 1] || {}).name)]; }) : []), own) + '</div>';
 }
 /* a locked track or stage: a switched-off button hears nothing, so its row listens and says what opens it */
 function lockedSay(root, say) {

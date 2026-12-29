@@ -41,6 +41,8 @@ test('a message in the menus leaves the bar free on a phone', async ({ page }) =
   for (const [w, h] of [[844, 390], [390, 844]]) {
     await boot(page, w, h); await page.locator('#navPets').click(); await page.locator('.petcard.locked:visible').first().click(); await expect(page.locator('.toast')).toBeVisible();
     const over = await page.evaluate(() => { const t = document.querySelector('.toast')!.getBoundingClientRect(), n = document.querySelector('#navBar')!.getBoundingClientRect(); return !(t.bottom <= n.top || t.top >= n.bottom) || t.top < 0 || t.bottom > innerHeight || t.left < 0 || t.right > innerWidth; }); expect(over, `${w}x${h}`).toBe(false);
+    /* and it does not lie on the pet that was tapped, wherever that one stands */
+    for (const which of ['first', 'last'] as const) { const card = page.locator('.petcard:visible')[which](); await card.click(); await page.waitForTimeout(150); expect(await card.evaluate((e) => { const r = e.getBoundingClientRect(), t = document.querySelector('.toast')!.getBoundingClientRect(); return r.top < t.bottom && r.bottom > t.top && r.left < t.right && r.right > t.left; }), `${w}x${h} ${which}`).toBe(false); }
   }
 });
 

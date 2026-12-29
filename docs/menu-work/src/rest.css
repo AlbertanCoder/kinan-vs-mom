@@ -365,3 +365,21 @@ body:has(#dialog:not([hidden])) #toast.toast:not([hidden]){top:36%;bottom:auto}
 @media (orientation:portrait) and (max-width:430px){:root:root:not(.navon) .menu #menuMoves#menuMoves .mhead .mtitle{font-size:var(--w2)!important}}
 @media (min-width:641px) and (max-height:760px){:root:root .menu.menu #menuJump #jumpBody .jlevels.spots.spots{--sh:30px}:root:root .menu.menu #menuJump #jumpBody .jlevels.spots.spots .jlevel.jlevel{padding-bottom:7px!important}:root:root .menu.menu #menuJump #jumpBody .jlevels.spots.spots .jlevel>b{margin-top:5px}}
 @media (max-width:370px) and (min-height:721px){:root:root .menu.menu #menuJump #jumpBody .jlevels.spots.spots:not(.few){--sh:26px}}
+/* the locked tracks: each card says itself what opens it, so the shared line goes and all ten fit on one page */
+@media (min-width:375px) and (min-height:700px),(min-width:780px){
+:is(#pk_,.pk).pk.shutview.trk .phead.phead.phead{display:none!important}
+:is(#pk_,.pk).pk.shutview.trk .arenarow .arenabtn.picbtn.picbtn:disabled .plock.plock{white-space:normal;line-height:1.1!important}
+}
+@media (max-width:374px),(max-width:779px) and (max-height:699px){.plock .ph{display:none}}
+/* the menu of a pause wears its game's colours, as the pages before the race or fight do */
+:root:root[data-game=kart]:not([data-tab]) .menu{--page:#124f9e;--card:#2273cc;--deck:#0b2c66}
+:root:root[data-game=brawl]:not([data-tab]) .menu{--page:#82205f;--card:#b03480;--deck:#4b0f43}
+:root:root[data-game=xmas]:not([data-tab]) .menu{--page:#8a1b2c;--card:#b8323f;--deck:#520d20}
+/* a message in the shop and with the pets stands at the top: at the bottom it lay on the name and the price that were just tapped */
+:root:root:is([data-tab=navShop],[data-tab=navPets]) #toast#toast.toast:not([hidden]){top:calc(var(--nav) + var(--st,0px) + 6px)!important;bottom:auto!important;pointer-events:none}
+@media (orientation:portrait) and (max-width:640px){:root:root:is([data-tab=navShop],[data-tab=navPets]) #toast#toast.toast:not([hidden]){top:max(8px,var(--st,0px))!important}}
+/* narrow phones held sideways: two of the four rows had no room for their little picture, so none has one */
+@media (orientation:landscape) and (max-width:700px) and (max-height:499px){:root:root .menu.menu #menuSettings .mitem.pi.pi::before{display:none!important}}
+/* the pets fill a low page, so there the message goes to the half that was not tapped */
+@media (orientation:landscape) and (max-height:499px){:root:root[data-tab=navPets].taptop #toast#toast.toast:not([hidden]){top:auto!important;bottom:max(10px,var(--sb,0px))!important}}
+:is(#pk_,.screen) .overwrap .overlist.overlist li span[title][title]{font-size:inherit!important}

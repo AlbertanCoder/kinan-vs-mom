@@ -157,3 +157,43 @@ test('small phones held sideways: race rules under each other, a picked outfit w
   for (const [w, h] of [[568, 320], [667, 375]]) { await boot(page, w!, h!, NEW); if (!await page.locator('#xmasGo').isVisible()) await page.locator('#xmasBtn').click(); await page.locator('#xmasGo').click(); await page.locator('#owPlay').waitFor(); await page.waitForTimeout(1500);
     const o = await page.evaluate(() => { const s = document.querySelector<HTMLElement>('#storyLineMap')!, p = document.querySelector('#owPlay')!.getBoundingClientRect(), r = s.getBoundingClientRect(); return { on: r.width > 0, end: r.right, play: p.left }; }); if (o.on) expect(o.end, `${w}`).toBeLessThanOrEqual(o.play); }
 });
+
+test('a player without candles sees whole shop cards: a colour behind every name and price', async ({ page }) => {
+  test.setTimeout(150_000);
+  await boot(page, 390, 844, { ...NEW, wallet: 0, beaten: [], levelsBeaten: {} });
+  for (const [w, h] of [[390, 844], [360, 640], [844, 390], [820, 1180], [1366, 768]]) { await page.setViewportSize({ width: w!, height: h! });
+    for (const tab of ['outfit', 'hat', 'costume']) { await open(page, tab === 'outfit' ? ['#navShop'] : ['#navShop', `[data-shop="${tab}"]`]);
+      const clear = await page.evaluate(() => [...document.querySelectorAll('.shopcard')].filter((e) => { const m = getComputedStyle(e).backgroundColor.match(/[\d.]+/g)!.map(Number); return m.length > 3 && m[3]! < 0.9; }).length);
+      expect(await page.locator('.shopcard').count()).toBeGreaterThan(3); expect(clear, `${w}x${h} ${tab}`).toBe(0); } }
+  /* what is missing for a thing is said where it covers no card */
+  for (const [w, h] of [[667, 375], [844, 390], [390, 844], [820, 1180], [1366, 768]]) { await page.setViewportSize({ width: w!, height: h! }); await open(page, ['#navShop']); await page.locator('.shopcard.save:visible').last().click(); await expect(page.locator('#toast')).toContainText('more candles');
+    expect(await page.evaluate(() => { const t = document.querySelector('#toast')!.getBoundingClientRect(); return [...document.querySelectorAll('.shopcard')].filter((e) => { const r = e.getBoundingClientRect(); return r.top < t.bottom && r.bottom > t.top && r.left < t.right && r.right > t.left; }).length; }), `${w}x${h}`).toBe(0); }
+});
+
+test('locked tracks: all on one page, each says what opens it; on the smallest phones one line says it', async ({ page }) => {
+  for (const [w, h, own] of [[390, 844, true], [844, 390, true], [1180, 820, true], [820, 1180, true], [1366, 768, true], [360, 640, false], [568, 320, false]] as [number, number, boolean][]) {
+    await boot(page, w, h, { ...NEW, beaten: [], levelsBeaten: {} }); await open(page, ['#titleKart', '#kRace', '[data-ptab="2"]', '#partyShut']); await page.waitForTimeout(300);
+    const r = await page.evaluate(() => { const v = document.querySelector('.scrv')!.getBoundingClientRect(), B = [...document.querySelectorAll<HTMLElement>('.arenabtn:disabled')].filter((e) => e.getClientRects().length), line = document.querySelector<HTMLElement>('.pgnew.trk .phead');
+      return { n: B.length, out: B.filter((e) => e.getBoundingClientRect().bottom > v.bottom + 2).length, cut: B.filter((e) => e.scrollHeight > e.clientHeight + 2).length, said: B.filter((e) => /Finish \w+/.test(e.innerText)).length, line: !!line && line.getClientRects().length > 0 }; });
+    expect(r.n).toBeGreaterThan(6); expect(r.cut, `${w}x${h}`).toBe(0); expect(r.said, `${w}x${h}`).toBe(own ? r.n : 0); expect(r.line).toBe(!own); if (own) expect(r.out, `${w}x${h}`).toBe(0);
+  }
+});
+
+for (const [name, sizes] of [['on tablets and computers', [[1180, 820], [1366, 768], [1920, 1080], [1024, 768], [820, 1180]]], ['on phones', [[844, 390], [667, 375], [568, 320], [390, 844], [320, 568]]]] as [string, number[][]][]) test(`the map's name sign stands between the buttons, on nothing else, and leaves the road free, ${name}`, async ({ page }) => {
+  test.setTimeout(180_000);
+  for (const [w, h] of sizes) {
+    await boot(page, w!, h!, { ...OLD, s2JapanSeen: true, beltSeen: 15, wmap: { w: 1, at: 1 }, escapes: Object.fromEntries(Array.from({ length: 15 }, (_, i) => [i + 1, 1])) }); await page.evaluate(() => (window as Any).__k11.worldMap()); await page.locator('#owPlay').waitFor(); await page.waitForTimeout(900);
+    for (let i = 0; i < 4; i++) { if (i) { await page.locator('#owNext').click(); await page.waitForTimeout(1300); }
+      const r = await page.evaluate(() => { const s = (window as Any).__k11.mapState().sign as number[], a = document.querySelector('#owPrev')!.getBoundingClientRect(), box = { left: s[0]!, top: s[1]!, right: s[0]! + s[2]!, bottom: s[1]! + s[3]! };
+        const hit = [...document.querySelectorAll<HTMLElement>('#owHost .km-btn, #owHost .km-cap.on, #storyLineMap:not([hidden])')].filter((e) => { const q = e.getBoundingClientRect(); return q.width > 2 && q.left < box.right - 1 && q.right > box.left + 1 && q.top < box.bottom - 1 && q.bottom > box.top + 1; }).map((e) => e.id || e.className);
+        return { hit, row: Math.abs((box.top + box.bottom) / 2 - (a.top + a.bottom) / 2) < 18, in: box.left >= 0 && box.right <= innerWidth && box.bottom <= innerHeight }; });
+      expect(r.hit, `${w}x${h} stop ${i}`).toEqual([]); expect(r.in, `${w}x${h}`).toBe(true); if (w! > h!) expect(r.row, `${w}x${h} stop ${i}`).toBe(true); }
+  }
+});
+
+test('the menu of a pause wears the colours of its game', async ({ page }) => {
+  const seen = new Set<string>();
+  for (const g of ['Kart', 'Brawl']) { await boot(page, 844, 390, NEW); await open(page, ['#title' + g, g === 'Kart' ? '#kRace' : '#smCpu']); await page.locator('button:visible', { hasText: /^(race|fight)!$/i }).first().click(); await page.waitForTimeout(2500); await page.locator('#menuBtn').click();
+    await expect(page.locator('#menuMain')).toBeVisible(); seen.add(await page.evaluate(() => getComputedStyle(document.querySelector('.menubox')!).getPropertyValue('--card').trim())); }
+  expect([...seen].sort()).toEqual(['#2273cc', '#b03480']);
+});

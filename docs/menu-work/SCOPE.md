@@ -14,7 +14,7 @@ Usage: at 90% of the week start nothing new, commit, push, write down where thin
 | 2 | [Small phones: 568x320, 320x568, 360x640, 667x375](sections/2-small-phones.md) | done |  this one |
 | 3 | [World map, room, moves, editor and practice buttons](sections/3-map-room.md) | done |  this one |
 | 4 | [Whole check at ten sizes, and tests that keep it so](sections/4-check.md) | done | this one |
-| 5 | [Fresh blind review](sections/5-review.md) | open | |
+| 5 | [Fresh blind review](sections/5-review.md) | done: 8.0, 8.2 without the Builder; its faults fixed after it | this one |
 | 6 | [Join with the live game, full tests, report the commit](sections/6-join.md) | waits for the release before it | |
 | 7 | [Map list of Dec 26: small spots on the maps](sections/7-maps.md) | fixed on a local branch, waits | |
 

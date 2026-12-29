@@ -447,9 +447,9 @@ function pos(){const w=cur();if(cross)return along(cross.pts,Math.min(cross.d,cr
    past the end of the land if it must: edges() carries the land on there */
 let FILL=false,OB=[0,0,0,0],SF=[0,0];
 function camFor(w,p){if(!FILL)return [Math.max(0,Math.min(w.WW-VW,p[0]-VW/2)),Math.max(0,Math.min(w.WH-VH,p[1]-VH*0.55))];
-  let cx=Math.max(0,Math.min(w.WW-VW,p[0]-(OB[0]+VW-OB[2])/2)),cy=Math.max(0,Math.min(w.WH-VH,p[1]-OB[1]-(VH-OB[1]-OB[3])*0.55));
+  let cx=Math.max(0,Math.min(w.WW-VW,p[0]-(OB[0]+VW-OB[2])/2)),cy=Math.max(0,Math.min(w.WH-VH,p[1]-OB[1]-(VH-OB[1]-OB[3])*eye()));
   cx=Math.max(p[0]-(VW-OB[2]-26),Math.min(p[0]-OB[0]-26,cx));cy=Math.max(p[1]-(VH-OB[3]-40),Math.min(p[1]-OB[1]-58,cy));return [cx,cy];}
-const camCross=(p)=>[p[0]-VW/2,FILL?p[1]-OB[1]-(VH-OB[1]-OB[3])*0.55:p[1]-VH*0.55];
+const camCross=(p)=>[p[0]-VW/2,FILL?p[1]-OB[1]-(VH-OB[1]-OB[3])*eye():p[1]-VH*0.55];
 /* over the seam of two maps (the new look): the picture never shows what is beside them (a flat blue strip stood there). Near the seam it keeps to what
    both maps have, away from it to the map he is on; he himself always stays well inside */
 function camPair(p,w,o,off){const c=camCross(p);if(!w.lk||!o)return c;const S=[w.WW,w.WH],T=[o.WW,o.WH],V=[VW,VH],a=Math.abs(off[1])>Math.min(w.WH,o.WH)*0.8?1:0,b=1-a;   /* a: the way over the seam, b: across it */
@@ -726,11 +726,12 @@ function fit(){if(!scr||!root)return;const w0=cur(),de=document.documentElement,
   const r=bw/bh,up=fill?r<1.2:bh>bw*.8&&!(w0&&(is3D(w0)||kindOf(w0.stops[at]||w0.stops[0])==='bonus'));let nw=432,nh=240;
   if(fill){if(up){nw=r<.62?300:360;nh=Math.min(720,Math.round(nw/r));}else if(r>1.8)nw=Math.min(680,2*Math.round(120*r));else nh=Math.round(432/r);}
   else if(up){nw=300;nh=Math.min(400,Math.floor(300*bh/bw));}
-  const same=nw===VW&&nh===VH;OB=[0,0,0,0];SF=[0,0];padBoxes=[];
+  const same=nw===VW&&nh===VH;OB=[0,0,0,0];SF=[0,0];padBoxes=[];SG=null;sgKey='';{const c=root.querySelector('.km-cap');if(c)c.style.translate='';}
   if(fill){const q=e=>e&&e.getBoundingClientRect(),S=q(box),k=nw/(S.width||1),H=q(document.querySelector('.hud')),btn=e=>q([...root.querySelectorAll(e+' button')].find(b=>!b.hidden)),l=btn('.km-l'),R=btn('.km-r'),R2=q(root.querySelector('.km-play')),c=root.querySelector('.km-cap'),C=c.classList.contains('on')&&q(c);
     const beside=l.top<S.top+S.height*.6,sb=parseFloat(getComputedStyle(root).paddingBottom)||0;
     if(H&&H.width){OB[1]=Math.max(0,(H.bottom-S.top)*k);HT=Math.max(0,(H.top-S.top)*k);{const m=[...document.querySelectorAll('.hud .hud-r>*')].map(q).filter(r=>r.width>1);if(m.length)OB[1]=Math.max(OB[1],(Math.max(...m.map(r=>r.bottom))-S.top)*k+1);HS=OB[1]-HT;HR=m.length?Math.max(0,(S.right-Math.min(...m.map(r=>r.left)))*k-SF[1]):0;}document.documentElement.classList.toggle('mapowncount',!!(opts.cane||opts.treat));document.documentElement.classList.toggle('mapbare',!!opts.bare);SF=[Math.max(0,(H.left-S.left)*k-6),Math.max(0,(S.right-H.right)*k-6)];}
     if(beside){OB[0]=(l.right-S.left)*k;OB[2]=(S.right-Math.min(R.left,R2.left))*k;if(R.top<S.top+OB[1]/k+26/k)SF[1]=Math.max(SF[1],OB[2]-4);if(l.top<S.top+OB[1]/k+26/k)SF[0]=Math.max(SF[0],OB[0]-4);OB[3]=Math.max(0,sb*(S.width/bw)*k-6);}else OB[3]=(S.bottom-Math.min(l.top,C&&C.height?C.top:l.top))*k;
+    if(!beside&&!(C&&C.height&&C.top<l.top-4)){const l2=q([...root.querySelectorAll('.km-l button')].filter(b=>!b.hidden).pop()),RL=Math.min(...[...root.querySelectorAll('.km-r button')].map(b=>!b.hidden&&q(b)).filter(b=>b&&b.width&&b.bottom>l.top+4).map(b=>b.left),S.right-SF[1]/k);SG=[(l2.right-S.left)*k+6,(RL-l2.right)*k-12,((l.top+l.bottom)/2-S.top)*k,1/k];}
     padBoxes=[...root.querySelectorAll('button')].map(b=>!b.hidden&&q(b)).concat(H).filter(b=>b&&b.width).map(b=>[(b.left-S.left)*k,(b.top-S.top)*k,b.width*k,b.height*k]);
     scr.style.setProperty('--kmb',Math.round((OB[3]+30)*bw/nw)+'px');scr.style.setProperty('--kmw',Math.round(bw-2*Math.max(OB[0],OB[2])*bw/nw)+'px');}
   if(!same){VW=nw;VH=nh;cv.width=VW*SC;cv.height=VH*SC;scr.style.aspectRatio=fill?'auto':VW+'/'+VH;}
@@ -843,8 +844,17 @@ function kt(s,X,Y,c,sz,al,ol){   /* X, Y: where the line of letters stands; ol: 
 function kitBox(X,Y,w,h,f,hi,lo){const R=(c,a,b,d,e)=>{x.fillStyle=c;x.fillRect(a,b,d,e);};R('#120a24',X-1.5,Y,w+3,h);R('#120a24',X,Y-1.5,w,h+3);R(f,X,Y,w,h);R(hi,X,Y,w,1);R(lo,X,Y+h-2.5,w,2.5);}
 let hudBoxes=[],hudNext=[],padBoxes=[];   /* where hud() and plaque() drew their boxes last frame; and where the page's own buttons and top line lie over the picture (a place's name steps aside for them too) */
 function say(s){s=String(s);if(s!==s.toUpperCase())return s;return s.toLowerCase().replace(/(^|[.!?]\s+)([a-z\u00e0-\u00ff])/g,(m,a,b)=>a+b.toUpperCase()).replace(/\b(world|kinan|mom|dad|robin|shad|chenoa|annie|moon|space|play|enter|canada|christmas|santa|glitchy|hops|taz)\b/gi,w=>w[0].toUpperCase()+w.slice(1));}   /* a notice reads like a sentence */
-function plaque(name){name=nice(name);if(ktW(name,12)+30>VW)name=name.split('  -  ')[0];const sz=ktW(name,12)+30>VW?Math.max(8,Math.floor(12*(VW-30)/ktW(name,12))):12,w=Math.round(ktW(name,sz))+24,X=Math.round((VW-w)/2),Y=VH-29-Math.round(OB[3]);
-  hudNext.push([X-2,Y-2,w+4,25]);G=x;kitBox(X,Y,w,21,'#fff1cf','#ffffff','#dcb981');kt(name,X+w/2,Y+9.3+sz*.35,'#2b1a3d',sz,'c');}
+/* THE NAME SIGN stands in the row of the buttons where that row has room (2026-12-29, a blind reviewer: on a tablet it stood on the road and on the next stop).
+   SG: the free part of that row, in dots of the map [left, width, middle, dots to pixels]. The line with what kind of place it is stands beside the sign, or over it when both don't fit */
+/* where Kinan stands between the bar and the buttons: a little over the middle on a wide screen, so the road down to the next stop shows */
+const eye=()=>VW>VH?.44:.55;
+let signBox=null,SG=null,sgKey='',sgX=0;
+function signAt(name,w){const c=root&&root.querySelector('.km-cap'),fits=!!SG&&w+8<=SG[1],key=[name,c&&c.textContent,fits,SG].join();
+  if(key!==sgKey){sgKey=key;let X=fits?SG[0]+(SG[1]-w)/2:0;const k=scr.getBoundingClientRect().width/VW;if(c&&SG){c.style.translate='';const C=c.getBoundingClientRect(),cw=C.width/k;if(fits&&cw){const both=w+8+cw<=SG[1];if(both){X=SG[0]+(SG[1]-w-8-cw)/2;c.style.translate=Math.round((X+w+8)*k-(C.left-scr.getBoundingClientRect().left))+'px 0';}else c.style.translate='0 -'+Math.round(C.height+8)+'px';}}
+    sgX=Math.round(X);if(FILL)scr.style.setProperty('--kmb',Math.round(Math.max(OB[3]+(fits?5:30),fits?VH-Math.min(SG[2]-10.5,VH-23)+3:0)*k)+'px');}
+  return fits?[sgX,Math.round(Math.min(SG[2]-10.5,VH-23))]:null;}
+function plaque(name){name=nice(name);if(ktW(name,12)+30>VW)name=name.split('  -  ')[0];const sz=ktW(name,12)+30>VW?Math.max(8,Math.floor(12*(VW-30)/ktW(name,12))):12,w=Math.round(ktW(name,sz))+24,q=signAt(name,w),X=q?q[0]:Math.round((VW-w)/2),Y=q?q[1]:VH-29-Math.round(OB[3]);
+  signBox=[X,Y,w,21];hudNext.push([X-2,Y-2,w+4,25]);G=x;kitBox(X,Y,w,21,'#fff1cf','#ffffff','#dcb981');kt(name,X+w/2,Y+9.3+sz*.35,'#2b1a3d',sz,'c');}
 function crossLabel(o,d){return o.travel?o.hud:(d>0?'ON TO ':'BACK TO ')+wName(o)+'  '+o.hud;}
 let HT=0,HR=0,HS=0;   /* the page's own top line, in dots of the map: where it begins, how much of its right end is taken, and how tall it is */
 function hud(){if(!FILL)return hudIn();const v=VW,n=hudNext.length,top=opts.bare?OB[1]:HT;x.save();x.translate(SF[0],top);VW=v-SF[0]-SF[1];try{hudIn();}finally{VW=v;x.restore();}for(let i=n;i<hudNext.length;i++){hudNext[i][0]+=SF[0];hudNext[i][1]+=top;}}
@@ -950,7 +960,7 @@ const api={
   mount,unmount,ready,go,play,refresh:()=>{if(mounted)refresh();},
   /* what the map shows right now (the game's tests read this) */
   state:()=>{const w=cur(),k3=window.KINAN3D,k3on=!!(k3&&k3.active),ks=k3on&&k3.state?k3.state():null;
-    return {mounted,busy,world:w?w.n:null,bonus:!!(w&&w.bonus),at:k3on&&ks?ks.at:at,walking:!!walk||!!(ks&&ks.walking),crossing:!!cross,three:k3on,threeReady:!!(ks&&ks.ready),
+    return {mounted,busy,sign:mounted&&signBox&&scr?(S=>signBox.map((v,i)=>v*S.width/VW+(i===0?S.left:i===1?S.top:0)))(scr.getBoundingClientRect()):null,world:w?w.n:null,bonus:!!(w&&w.bonus),at:k3on&&ks?ks.at:at,walking:!!walk||!!(ks&&ks.walking),crossing:!!cross,three:k3on,threeReady:!!(ks&&ks.ready),
       banner:banner?banner.txt:(ks&&ks.banner?'3D':null),notice:notice?notice.txt:null,celebrate:celebrate?celebrate.k:null,
       gate:(()=>{const g=mounted&&!fly?gateAhead():null;return g?g.n:null;})(),
       gatePeek:(()=>{const g=mounted&&!fly?gateAhead():null;return !!(g&&g.peek);})(),   /* the sign is World 12's SNEAK PEEK (the way on is open) */

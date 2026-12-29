@@ -12,3 +12,9 @@ Faults seen on the version of commit 0863636
 6. The name fields of own worlds, stages and tracks (`#kwName`, `#kpName`) are 38 px high, and on small upright phones they cut the name ("My s...", "My trac...").
 7. Rules on upright phones up to 420 px: "Done" runs out of the panel.
 8. Boss and thing makers on big screens: small pictures, half of the page empty.
+
+Seen by a fresh reviewer on 173ccb0 (Dec 29), measured
+9. List, tabs "Finished", "My worlds", "Brawl + Kart" at 844x390 and 667x375: the title is centred, the sentence under it stands at the right edge (title 315-529, sentence 471-808); the icons there are the system's colour emoji, everywhere else drawn ones.
+10. Pieces at 1920x1080: "Checkpoint", "Skateboard street" and "Moving platform" run out of their cards while about 600 px beside them are free; milder at 1180x820 and 1366x768.
+11. New level at 820x1180: five lines spread over the whole height.
+12. Upright phones: the list's tabs wrap into two uneven rows; the list for copying is the system's plain one.

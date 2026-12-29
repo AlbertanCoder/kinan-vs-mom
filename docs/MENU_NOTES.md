@@ -105,3 +105,11 @@ What was done, as a rule for every page:
 - Every move on the Moves page shows a picture out of a real fight (`looks/moves.webp`, `tools/menu-pics/moves.cjs` + `movepack.py`: the game plays all fifty moves by itself).
 - Pets still to find are dark in their own colours instead of six times the same grey.
 - Faults found by looking at 99 pages at ten sizes, fixed: race rules on top of each other and a picked outfit cut (568 x 320), the family's words under Play on a low map, race buttons too tight (320 wide), the Moves title cut in the menu of a fight on an upright phone, level names too tall at 1280 x 720.
+
+## After the blind review of 173ccb0 (8.0 for the whole menu, 8.2 without the World Builder; 2026-12-29)
+- Shop: with few candles the cards had no colour at all (the progress to the price and the card's colour used the same variable `--f`; the progress is `--pf` now). Every new player saw white words on a pale floor.
+- Map: the name sign stands in the row of the buttons (`signAt` in `map/engine.js`), Kinan a little higher on wide screens; the road and the next stop stay free.
+- Locked tracks: each card says what opens it, all on one page; the smallest phones keep one line for all.
+- The menu of a pause wears its game's colours. Messages in the shop and with the pets don't lie on what was tapped.
+- Settings on narrow phones held sideways: no row has a picture instead of two of four. Times of drivers still on the road are as large as the others.
+- The Builder's faults of that review went to its owner's list (`docs/menu-work/sections/1-builder.md`).
