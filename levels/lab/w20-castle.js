@@ -137,7 +137,7 @@
   var fling = function (P, v) { P.vy = v; P.onGround = false; P.rideM = null; P.cuttable = false; P.springy = true; P.coyote = 0; P.stretch = 8; B.haptic(12); };
   /* 3: she thinks he is Teddy. She is heavy, and she is soft */
   function hug(q) {
-    var S = F.cur().s, P = B.P, X = (P.x + 5) / T, near; if (q.sit) return;
+    var S = F.cur().s, P = B.P, X = (P.x + 5) / T, near; if (q.sit || S.hug !== 1) S.ask3 = 0; if (q.sit) return;
     if (!S.hug && X > 45 && X < 60 && P.onGround) { S.hug = 1; glow(F.cur(), q); F.soon(2, 3); F.tone(520, 0.15, 'triangle', 0.06, 390); P.squash = 6; }
     if (S.hug === 1) { q.x += (P.x + 5 - (P.face || 1) * 7 - q.x) * 0.5; q.y = P.y + P.h; q.d = P.face || 1; if (P.vy < -4.6 && !P.springy) P.vy = -4.6; near = Math.abs(X - 61.5) < 2.2 && P.onGround; S.ask3 = near; if (near) S.act = function () { S.hug = 2; S.ask3 = 0; q.x = 61.5 * T; q.y = 192; q.d = 1; q.sq = 14; F.soon(4); F.tone(390, 0.3, 'triangle', 0.07, 780); B.dust(q.x, 190, 6, 'rgba(255,255,255,.9)'); }; }
   }

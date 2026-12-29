@@ -41,6 +41,7 @@
   const BOX = [[50, 53, 40], [67, 71, 70]];
   /* scarves over the glass: [column, how it goes with the breath] */
   const SCARF = [[75.6, 1], [80.6, -1], [85.6, 1], [90.6, -1], [95.6, 1]];
+  const GL = 273 * T - 13, GR = 273 * T + 19;   /* the two feet of the gate */
   const CANS = [115, 122, 129], CANS2 = [200, 211, 222];
   const C = [], put = (...a) => { for (const q of a) C.push(q); };
   put([9, 9], [11, 9]); for (const c of [47, 48]) put([c, 8]); put([51, 5]); put([57, 7], [60, 7], [63, 6]); put([68, 2], [70, 2]);
@@ -102,7 +103,7 @@
       if (S.hush > 0) {
         S.hush--; P.x = S.hx; P.y = S.hy; P.vx = P.vy = 0; b.input.jumpBuf = 0; P.s2crawl = true; if (S.hush % 27 === 20 && S.hush > 14) { F.tone(55, 0.12, 'sine', 0.16, 42); F.tone(52, 0.12, 'sine', 0.1, 40); S.beat = 10; } if (S.beat > 0) S.beat--;
         if (S.big && S.hush === 40) F.say(S.g3.x + 24, topAt(S, S.g3.x) - 70, 'Mmmh.', '#ffc890', 60, 14);
-        if (S.hush === 0) { P.s2crawl = false; S.ph = 'sigh'; S.pt = 0; S.b0 = S.br; if (S.big) { S.turn = 1; S.tt = 0; } if (!S.big && S.wakes === 1) F.soon(3); if (!S.big && (S.wakes === 2 || S.wakes === 6)) F.soon(4); }
+        if (S.hush === 0) { P.s2crawl = false; S.ph = 'sigh'; S.pt = 0; S.b0 = S.br; if (S.big) { S.turn = 1; S.tt = 0; } if (S.rule) { S.rule = 0; F.soon(3); } if (!S.big && (S.wakes === 2 || S.wakes === 6)) { F.soon(3); F.soon(4); } }
       }
       place(M);
       /* how he came down, and on what */
@@ -111,7 +112,9 @@
         const v = Math.min(9, S.pv + 0.6), n = clamp((v - 4.8) / 3.2, 0, 1.3), x = P.x + 5, y = P.y + P.h; if (S.air > 9 && ride && !S.hush) land(M, ride, x, y, n, v); S.air = 0; S.pv = 0;
       }
       walls(M, S, P); if (S.st < 8 && P.x > 267 * T) P.x = 267 * T; if (P.x > 276 * T) { P.x = 276 * T; if (P.vx > 0) P.vx = 0; } if (b.L.goal) b.L.goal.ty = topAt(S, 273 * T + 8) / T - 1;
-      if (ride && ride.seg != null && !M.lift) { const s = SEG[ride.seg][2]; if (s !== 'crack') M.safe = { x: P.x, y: P.y }; }
+      if (ride && ride.seg != null && !M.lift) { const s = SEG[ride.seg][2]; if (s !== 'crack' && P.x + 5 > SEG[ride.seg][0] * T + 14 && P.x + 5 < SEG[ride.seg][1] * T - 14) M.safe = { x: P.x, y: P.y, roof: 1 }; }
+      /* the place that the owl brings him back to goes up and down with the roof (never over a crack) */
+      if (M.safe && M.safe.roof) { M.safe.y = topAt(S, M.safe.x + 5) - P.h; if (M.lift && M.lift.fall && M.lift.x1 === M.safe.x) M.lift.y1 = M.safe.y; }
       /* the sleeping bag scoops him up; and in the air it takes him along */
       for (const o of S.bags) { const m = o.m; if (ride && ride.seg != null && P.x + 5 > o.x + 2 && P.x + 5 < o.x + o.w - 2 && P.y + P.h > o.y + 2 && P.y + P.h < o.y + 26) { P.y = o.y - P.h; P.vy = 0; o.sq = 6; } if (ride === m) S.last = o; }
       { const H = S.hand; if (H.flat && ride && ride.seg != null && Math.abs(P.x + 5 - H.x) < 27 && P.y + P.h > H.y + 2 && P.y + P.h < H.y + 22) { P.y = H.y - P.h; P.vy = 0; } }
@@ -142,6 +145,7 @@
       if (!P.onGround || P.y < B().camY + 40) to = Math.min(to, P.y - 58); if (P.y + P.h > B().camY + 200) to = Math.max(to, P.y + P.h - 190); return to;
     },
     hall(M) { const S = M.s, W0 = B().W, x = B().P.x + 5; if (S.turn === 1 && S.tt > 20) return x - W0 * 0.36; if (S.st === 8 && x > 266 * T) return LX - (B().seen || [0, W0])[1] + 66; return null; },
+    flip(M) { const S = M.s, P = B().P, o = S.last && P.onGround && P.rideM === S.last.m ? S.last : null; if (!o || S.hush) return 0; let a = Math.atan(slope(S, o.x + 23)) * 0.8 + (S.skid > 0 ? Math.sin(S.skid / 78 * 12.6) * 0.5 : 0); a = a * (P.face || 1) / 6.2832; a = (a % 1 + 1) % 1; return a < 0.004 ? 0 : a; },
     back(M, g, ox, dark) { if (dark) lamps(M, M.s); rope(M, g, ox, dark); ground(M, g, ox, dark); },
     front(M, g, ox, dark) { things(M, g, ox, dark); },
     mid(M, g, ox) { always(M, g, ox); },
@@ -178,7 +182,7 @@
     for (const o of S.box) { side(o.x0, 1, o.y); side(o.x1, -1, o.y); }
   }
   /* strings with tin cans on them: he has to jump over them */
-  function cans(M, S, P) { S.can = S.can || CANS.concat(CANS2).map((c) => ({ x: c * T, t: 0 })); for (const o of S.can) { if (o.t > 0) o.t--; else if (!S.hush && Math.abs(P.x + 5 - o.x) < 6) { const y = topAt(S, o.x) - 30; if (P.y + P.h > y + 3 && P.y < y + 10) { o.t = 50; for (let i = 0; i < 4; i++) B().AudioSys.tone(900 + i * 170, 0.07, { type: 'square', vol: 0.03, at: i * 0.05, slide: 700 }); F.say(o.x, y - 26, 'RATTLE!', '#dfe8ff', 40); P.vy = Math.min(P.vy, -3); P.onGround = false; P.rideM = null; if (!S.turn) { F.noise(M, 0.6); if (M.loud >= 1) hush(M, o.x, y); } } } } }
+  function cans(M, S, P) { S.can = S.can || CANS.concat(CANS2).map((c) => ({ x: c * T, t: 0 })); for (const o of S.can) { if (S.turn === 1 && !o.hit && !o.ok && S.g3.x + 23 > o.x + 20 && o.x > 190 * T) { o.ok = 1; S.clean = (S.clean || 0) + 1; F.say(P.x + 5, P.y - 22, ['HUP!', 'HUPPP!', 'HUP HUP HUP!'][S.clean - 1] || 'HUP!', '#ffe27a', 46, 12 + S.clean * 2); B().addCandle(S.clean * 2); [0, 4, 7].forEach((q, i) => F.tone(392 * Math.pow(2, (q + S.clean * 2) / 12), 0.25, 'triangle', 0.06)); for (let i = 0; i < 10; i++) B().part(o.x, topAt(S, o.x) - 34, { vx: Math.cos(i * 0.63) * 2, vy: Math.sin(i * 0.63) * 2 - 1, g: 0.05, life: 26, size: 2, color: i % 2 ? '#ffe27a' : '#ffffff' }); } if (o.t > 0) o.t--; else if (!S.hush && Math.abs(P.x + 5 - o.x) < 6) { const y = topAt(S, o.x) - 30; if (S.turn === 1 ? P.onGround || P.y + P.h > topAt(S, o.x) - 24 : P.y + P.h > y + 3 && P.y < y + 10) { o.t = 50; for (let i = 0; i < 4; i++) B().AudioSys.tone(900 + i * 170, 0.07, { type: 'square', vol: 0.03, at: i * 0.05, slide: 700 }); F.say(o.x, y - 26, 'RATTLE!', '#dfe8ff', 40); P.vy = Math.min(P.vy, S.turn === 1 ? -4.4 : -3); P.onGround = false; P.rideM = null; if (S.turn === 1) { S.skid = 78; S.rat = (S.rat || 0) + 1; o.hit = 1; S.g3.sq = 10; F.say(S.g3.x + 23, S.g3.y - 40, 'WHOAAA!', '#fffbe0', 60, 14); F.tone(700, 0.6, 'triangle', 0.07, 260); B().shake(3); B().haptic(20); } if (!S.turn) { F.noise(M, 0.6); if (M.loud >= 1) hush(M, o.x, y); } } } } }
   /* Same goes the same way, but the ground has gone on in the meantime */
   function sameOn(M, S, Q) { const q = Q.q, n = q.length, P = B().P; if (n) { const e = q[n - 1]; if (e.h == null) { const r = P.rideM; e.h = segAt(e.x) < 0 ? null : r && r.box || r && r.scarf ? topAt(S, e.x) - e.f : e.g ? 0 : topAt(S, e.x) - e.f; if (e.h == null) e.h = 1e9; } } for (let i = 0; i < Math.min(q.length, Q.run ? 60 : 3); i++) { const e = q[i]; if (e.h != null && e.h < 1e8 && segAt(e.x) >= 0) e.f = topAt(S, e.x) - e.h; } }
 
@@ -189,7 +193,7 @@
   function story(M, S, P, X) {
     if (S.st === 0 && X > 17) { S.st = 1; F.soon(0); }
     if (S.st === 1 && X > 24 && M.said[0] && !B().line()) { S.st = 2; F.soon(1, 2); }
-    if (S.st === 2 && B().line() === 'SAME.' && P.onGround && !S.hush) { S.st = 3; hush(M, P.x, P.y); S.wakes = 0; F.say(M.same.x, M.same.f - 40, 'SAME!', '#8fe8ff', 40, 18); F.tone(700, 0.25, 'square', 0.05, 500); }
+    if (S.st === 2 && B().line() === 'SAME.' && P.onGround && !S.hush) { S.st = 3; hush(M, P.x, P.y); S.wakes = 0; F.say(M.same.x, M.same.f - 40, 'SAME!', '#8fe8ff', 40, 18); F.tone(700, 0.25, 'square', 0.05, 500); F.ring(M, M.same.x, M.same.f, { max: 27 * T, v: 5, c: '143,232,255' }); S.rule = 1; }
     if (S.st === 2 && X > 40) S.st = 3; if (S.st === 3 && X > 169 && P.onGround) S.st = 4;
     if (S.st === 4 && !M.said[6] && P.rideM === S.g3.m && P.onGround && !S.hush) { if ((S.sit = (S.sit || 0) + 1) > 50) F.soon(6); }
     if (S.st === 4 && X > 188.6 && !S.hush) { F.say(P.x + 5, P.y - 20, 'Oops.', '#fffbe0', 50); bell(M); }   /* the string of the bell is stretched across the way: nobody gets by quietly */
@@ -206,7 +210,8 @@
     if (S.turn === 1) {
       const t = S.tt, up = clamp(t / 70, 0, 1); w.h = 104 * up * up * (3 - 2 * up); S.turned = 1; if (t === 1) { G.lo = 0; G.hi = 247 * T; if (P.rideM !== G.m) { S.catch = 1; } for (let i = 0; i < 5; i++) A.noise(1.6, { filter: 'lowpass', freq: 160, vol: 0.2, at: i * 1.1 }); F.tone(70, 5, 'sine', 0.12, 48); }
       if (t % 10 === 0) { b.shake(t < 300 ? 2 : 1); b.haptic(6); A.noise(0.3, { filter: 'lowpass', freq: 380, vol: 0.05 }); }
-      const go = clamp((t - 44) / 40, 0, 1), v = (b.easy ? 2.6 : 3.1) * go * clamp((232 * T - G.x) / 60, 0.12, 1); w.x = Math.max(w.x, G.x + 23 - 96); G.held = 1; G.v = v; G.x += v; G.y = topAt(S, G.x + 23) - 13; S.roll = clamp((t - 40) / 330, 0, 1);
+      if (S.skid > 0) { S.skid--; if (S.skid % 9 === 0) { F.tone(300 - S.skid, 0.1, 'triangle', 0.04, 180); for (let i = 0; i < 4; i++) b.part(G.x + 10 + i * 8, G.y + 12, { vx: -1 + i * 0.6, vy: -2, g: 0.1, life: 24, size: 3, color: '#ffffff' }); } }
+      const go = clamp((t - 44) / 40, 0, 1), v = (b.easy ? 2.6 : 3.1) * (S.skid > 0 ? 0.45 + 0.5 * Math.sin((78 - S.skid) / 78 * 12.6) : 1) * go * clamp((232 * T - G.x) / 60, 0.12, 1); w.x = Math.max(w.x, G.x + 23 - 96); G.held = 1; G.v = v; G.x += v; G.y = topAt(S, G.x + 23) - 13; S.roll = clamp((t - 40) / 330, 0, 1);
       /* whoever isn't on it is scooped up */
       if (t < 100 && P.rideM !== G.m && Math.abs(P.x - G.x) < 260) { P.x += clamp(G.x + 20 - P.x, -4, 4); }
       for (const o of [S.g1, S.g2]) { o.lo = 0; o.hi = 300 * T; }
@@ -216,19 +221,19 @@
   }
   /* IT COUNTS: with one finger, as it does every evening */
   function counting(M, S, P, X) {
-    const H = S.hand, b = B(), G = [S.g2, S.g3, S.g1]; S.ct++;
+    const H = S.hand, b = B(), G = [S.g2, S.g3, S.g1]; S.ct++; H.fu = clamp((H.fu || 0) + (H.flat || H.open > 0.5 ? 0.05 : -0.05), 0, 1);
     if (S.st === 5) {   /* it feels about for them */
       if (S.ct === 1) { H.x = 256 * T; H.y = topAt(S, 246 * T) - 260; H.on = 1; }
-      const n = Math.floor((S.ct - 60) / 92), u = ((S.ct - 60) % 92) / 92; let tx = 246 * T, ty = topAt(S, 244 * T) - 150;
-      if (S.ct > 60 && n < 3) { const o = G[n]; tx = o.x + 14; ty = o.y - 46 + (u < 0.45 ? 0 : u < 0.62 ? 46 * Math.sin((u - 0.45) / 0.17 * 1.57) : 46 * Math.cos((u - 0.62) / 0.38 * 1.57)); if ((S.ct - 60) % 92 === 56) { o.sq = 10; o.nod = 40; F.say(o.x + 23, o.y - 62, ['...seventeen...', '...eighteen...', '...nineteen...'][n], '#ffd0a0', 84, 13); F.tone([147, 165, 175][n], 0.7, 'sine', 0.09, [140, 156, 165][n]); pff2(M, o.x + 23, o.y); } }
+      const n = Math.floor((S.ct - 44) / 62), u = ((S.ct - 44) % 62) / 62; let tx = 246 * T, ty = topAt(S, 244 * T) - 150;
+      if (S.ct > 44 && n < 3) { const o = G[n]; tx = o.x + 14; ty = o.y - 46 + (u < 0.45 ? 0 : u < 0.62 ? 46 * Math.sin((u - 0.45) / 0.17 * 1.57) : 46 * Math.cos((u - 0.62) / 0.38 * 1.57)); if ((S.ct - 44) % 62 === 38) { o.sq = 10; o.nod = 40; F.say(o.x + 23, o.y - 62, ['...seventeen...', '...eighteen...', '...nineteen...'][n], '#ffd0a0', 58, 13); F.tone([147, 165, 175][n], 0.7, 'sine', 0.09, [140, 156, 165][n]); pff2(M, o.x + 23, o.y); } }
       /* and one more */
-      if (S.ct > 60 && n >= 3) { S.st = 6; S.ct = 0; }
-      go(H, tx, ty, 0.09);
+      if (S.ct > 44 && n >= 3) { S.st = 6; S.ct = 0; }
+      go(H, tx, ty, 0.13);
     } else if (S.st === 6 && X < 214) { S.ct = 0; go(H, 240 * T, topAt(S, 240 * T) - 120, 0.05); }
     else if (S.st === 6) {
-      const over = S.ct < 190; go(H, P.x + 5, P.y - (over ? 46 : 8), over ? 0.05 : 0.09); if (S.ct === 40 || S.ct === 100) F.tone(110, 0.3, 'sine', 0.05); if (!over && H.y > P.y - 14 || S.ct > 330) { S.st = 6.5; S.ct = 0; P.squash = 10; P.squashImpact = 1; F.tone(196, 0.9, 'sine', 0.1, 185); F.tone(294, 0.9, 'sine', 0.05); F.say(P.x + 5, P.y - 34, '...', '#ffd0a0', 90, 16); pff2(M, P.x + 5, P.y + P.h); b.haptic(10); if (M.same) M.same.heart = 60; }
-    } else if (S.st === 6.5) { if (S.ct < 60) { H.y -= 0.5; H.x += 0.2; } else { go(H, 246 * T, topAt(S, 246 * T) - 7, 0.06); if (Math.abs(H.x - 246 * T) < 4) H.open = Math.min(1, (H.open || 0) + 0.04); if (H.open >= 1) { S.st = 7; S.ct = 0; H.flat = 1; } } }
-    else if (S.st === 7) { const on = P.rideM === H.m && P.onGround; if (!H.lift) { H.x = 246 * T; H.y = topAt(S, 246 * T) - 7; if (on && (H.wait = (H.wait || 0) + 1) > 12) { H.lift = 1; H.y0 = H.y; H.t = 0; F.tone(98, 3.4, 'sine', 0.08, 196); } } else { H.t++; if (H.t < 232 && P.y + P.h < H.y + 6) { P.x = clamp(P.x, H.x - 32, H.x + 20); } if (!on && P.onGround && P.rideM && P.rideM.seg === 10 && H.t > 40) { H.lift = 0; H.wait = 0; } const u = clamp(H.t / 230, 0, 1), e = u * u * (3 - 2 * u); H.y = H.y0 + (topAt(S, 249 * T) - 3 - H.y0) * e; if (H.t === 90) F.say(256 * T, topAt(S, 256 * T) + 190, 'Hhhhhhh...', '#bfe8e0', 110, 13); }
+      const over = S.ct < 126; go(H, P.x + 5, P.y - (over ? 46 : 8), over ? 0.05 : 0.09); if (S.ct === 40 || S.ct === 100) F.tone(110, 0.3, 'sine', 0.05); if (!over && H.y > P.y - 14 || S.ct > 240) { S.st = 6.5; S.ct = 0; P.squash = 10; P.squashImpact = 1; F.tone(196, 0.9, 'sine', 0.1, 185); F.tone(294, 0.9, 'sine', 0.05); F.say(P.x + 5, P.y - 34, '...', '#ffd0a0', 90, 16); pff2(M, P.x + 5, P.y + P.h); b.haptic(10); if (M.same) M.same.heart = 60; }
+    } else if (S.st === 6.5) { if (S.ct < 40) { H.y -= 0.5; H.x += 0.2; } else { go(H, 246 * T, topAt(S, 246 * T) - 7, 0.06); if (Math.abs(H.x - 246 * T) < 4) H.open = Math.min(1, (H.open || 0) + 0.03); if (H.open >= 1) { S.st = 7; S.ct = 0; H.flat = 1; } } }
+    else if (S.st === 7) { const on = P.rideM === H.m && P.onGround; if (!H.lift) { H.x = 246 * T; H.y = topAt(S, 246 * T) - 7; if (on) P.x = clamp(P.x, H.x - 30, H.x + 18); else if (H.flat && X > 247.4 && P.onGround && P.rideM && P.rideM.seg === 10) { P.vx = 0; P.x -= 1.6; } if (on && (H.wait = (H.wait || 0) + 1) > 12) { H.lift = 1; H.y0 = H.y; H.t = 0; F.tone(98, 3.4, 'sine', 0.08, 196); } } else { H.t++; if (H.t < 232 && P.y + P.h < H.y + 6) { P.x = clamp(P.x, H.x - 32, H.x + 20); } if (!on && P.onGround && P.rideM && P.rideM.seg === 10 && H.t > 40) { H.lift = 0; H.wait = 0; } const u = clamp(H.t / 230, 0, 1), e = u * u * (3 - 2 * u); H.y = H.y0 + (topAt(S, 249 * T) - 3 - H.y0) * e; if (H.t === 90) F.say(256 * T, topAt(S, 256 * T) + 190, 'Hhhhhhh...', '#bfe8e0', 110, 13); }
       if (X > 251 && P.onGround && P.rideM && P.rideM.seg === 11) { S.st = 7.5; S.ct = 0; } }
     else if (S.st === 7.5) { if (S.ct === 20) { F.say(258 * T, topAt(S, 262 * T) + 70, '...two minutes, sweeties...', '#ffd0a0', 170, 13); F.tone(196, 0.5, 'sine', 0.06, 175); F.ring(M, 257 * T, topAt(S, 262 * T) + 300, { max: 62 * T, v: 4.4, c: '191,232,224', who: 'breath' }); } if (X > 261 && P.onGround && S.ct > 110) { S.st = 7.8; S.pan = { t: 0, x: P.x }; } }
     else if (S.st === 7.8) { P.x = S.pan.x; P.vx = 0; b.input.jumpBuf = 0; S.pan.t++; if (S.pan.t % 20 === 0 && S.pan.t < 320) F.chime([67, 64, 67, 64, 69, 67, 64, 65, 62, 65, 62, 67, 65, 62, 67, 64][S.pan.t / 20 - 1], 0.6); const I = b.input; if (S.pan.t > 230 && S.pan.t < 330 && (I.left || I.right || I.jump)) S.pan.t = 330; if (S.pan.t > 380) { S.pan = null; S.st = 8; S.ct = 0; } }
@@ -365,15 +370,15 @@
     }
     for (const o of S.can || []) if (seen(o.x - 20, 40) && !(S.roll > 0.75 && o.x > TURN * T)) { const y = topAt(S, o.x), X = Math.round(o.x - ox), j = o.t > 0 ? Math.sin(o.t * 1.3) * o.t / 12 : 0; for (const d of [-13, 11]) { R(g, O, X + d - 1, y - 35, 5, 37); R(g, dark ? '#1c2852' : '#8a5a3c', X + d, y - 34, 3, 36); R(g, dark ? '#2a3b74' : '#c89868', X + d, y - 34, 1, 36); } F.line(g, dark ? '#34477e' : '#f4ecdc', X - 12, y - 31, X + 12, y - 31, 1); for (let i = 0; i < 3; i++) { const x = X - 11 + i * 8 + j, h = y - 28 + (i % 2) * 4; R(g, O, x - 1, h - 1, 8, 11); R(g, dark ? '#24346a' : ['#d8e4fc', '#ff9c8c', '#a8e0c8'][i], x, h, 6, 9); R(g, dark ? '#7f9be0' : '#ffffff', x, h, 2, 9); R(g, dark ? '#24346a' : '#8494bc', x, h + 7, 6, 2); } }
     for (const o of S.toys) if (seen(o.x - 8, 40)) { const c = toyPic(o.toy), sl = Math.atan(slope(S, o.x + 7)); if (o.r != null) { const X = Math.round(o.x + 7 - ox), Y = Math.round(topAt(S, o.x + 7)); show(g, 'q8flask', c, X, Y + 6, dark, sl); } else show(g, 'q8' + o.toy, c, o.x + o.w / 2 - ox, topAt(S, o.x + o.w / 2) + 2, dark, sl + (o.tip ? 1.4 : 0)); }
-    for (const o of S.bags) if (seen(o.x - 10, 80)) { const q = o.sq / 10, nod = o.nod > 0 ? (o.nod--, 2) : 0, c = bagPic(o.col, nod ? 1 : 0); show(g, 'q8bag' + o.col + (nod ? 1 : 0), c, o.x + 22 - ox, o.y + 15, dark, Math.atan(slope(S, o.x + 23)), 1 + 0.08 * q, 1 - 0.2 * q + 0.025 * Math.sin(S.t / 24 + o.col)); if (o === S.g3 && !S.pil) { const X = Math.round(o.x + 52 - ox), Y = Math.round(topAt(S, o.x + 54)); pillow(g, X, Y - 9, dark); } }
+    for (const o of S.bags) if (seen(o.x - 10, 80)) { const q = o.sq / 10, nod = o.nod > 0 ? (o.nod--, 2) : 0, c = bagPic(o.col, nod ? 1 : 0); show(g, 'q8bag' + o.col + (nod ? 1 : 0), c, o.x + 22 - ox, o.y + 15, dark, Math.atan(slope(S, o.x + 23)) + (o === S.g3 && S.skid > 0 ? Math.sin(S.skid / 78 * 12.6) * 0.5 : 0), 1 + 0.08 * q, 1 - 0.2 * q + 0.025 * Math.sin(S.t / 24 + o.col)); if (o === S.g3 && !S.pil) { const X = Math.round(o.x + 52 - ox), Y = Math.round(topAt(S, o.x + 54)); pillow(g, X, Y - 9, dark); } }
     if (S.hand.on) arm(M, g, ox, dark);
   }
   const pillow = (g, X, Y, dark) => { R(g, O, X - 8, Y, 16, 10); R(g, dark ? '#2c3b6e' : '#fff4f8', X - 7, Y + 1, 14, 8); if (!dark) { R(g, '#f0b4c8', X - 7, Y + 7, 14, 2); for (let i = 0; i < 3; i++) R(g, '#f088b4', X - 5 + i * 5, Y + 3, 1, 1); } };
   /* the arm: one long sleeve, and a knitted glove. H.x, H.y: the tip of the finger, or the middle of the open hand */
   function arm(M, g, ox, dark) {
-    const S = M.s, H = S.hand, fl = H.flat || H.open > 0.5, sx = 215 * T, sy = topAt(S, 215 * T) + 34, hx1 = H.x + (fl ? -20 : 12), hy = H.y + (fl ? 14 : -58), L = 262, dx = hx1 - sx, dy = hy - sy, D = Math.min(Math.hypot(dx, dy), L * 2 - 2), a = Math.atan2(dy, dx), k = Math.acos(clamp(D / (2 * L), -1, 1)) * (fl ? 0.55 : 1), ex = sx + Math.cos(a - k) * L, ey = sy + Math.sin(a - k) * L, ex2 = fl ? sx + dx * 0.5 : ex, ey2 = fl ? sy + dy * 0.5 + 40 : ey;
+    const S = M.s, H = S.hand, fl = H.flat || H.open > 0.5; const fu = sm(H.fu || 0), sx = 215 * T, sy = topAt(S, 215 * T) + 34, hx1 = H.x + 12 - 32 * fu, hy = H.y - 58 + 72 * fu, L = 262, dx = hx1 - sx, dy = hy - sy, D = Math.min(Math.hypot(dx, dy), L * 2 - 2), a = Math.atan2(dy, dx), k = Math.acos(clamp(D / (2 * L), -1, 1)) * (1 - 0.45 * fu), ex = sx + Math.cos(a - k) * L, ey = sy + Math.sin(a - k) * L, ex2 = ex + (sx + dx * 0.5 - ex) * fu, ey2 = ey + (sy + dy * 0.5 + 40 - ey) * fu;
     const seg = (x0, y0, x1, y1, r0, r1) => { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 5); for (const [c, o, q] of dark ? [['#24346a', 0, 2], ['#0c1230', 1, 0]] : [[O, 0, 2], ['#2c4394', 0, 0], ['#4a62bc', -5, -7], ['#7c9cf0', -11, -17]]) for (let i = 0; i <= n; i++) { const u = i / n, r = r0 + (r1 - r0) * u + q - (i % 9 < 1 && !dark ? 2 : 0), x = x0 + (x1 - x0) * u; if (r > 1 && x - ox > -50 && x - ox < B().W + 50) F.disc(g, c, x - ox + o * 0.5, y0 + (y1 - y0) * u + o, r); } };
-    seg(sx, sy, ex2, ey2, 32, 27); seg(ex2, ey2, hx1, hy, 27, 21); const X = Math.round(H.x - ox), Y = Math.round(H.y), o = H.open || 0;
+    seg(sx, sy, ex2, ey2, 32, 27); seg(ex2, ey2, hx1, hy, 27, 21); const X = Math.round(hx1 + (fl ? 20 : -12) - ox), Y = Math.round(hy + (fl ? -14 : 58)), o = H.open || 0;
     const C3 = dark ? ['#24346a', '#0e1536', '#141c40', '#1c2852'] : [O, '#a83448', '#e8505a', '#ff8c84'], cap = (x0, y0, x1, y1, r) => { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 3) || 1; for (const [c, dx, dy, q] of [[C3[0], 0, 0, 1.6], [C3[1], 0, 0, 0], [C3[2], -1, -1.4, -1.5], [C3[3], -2.4, -3, -r * 0.62]]) for (let i = 0; i <= n; i++) if (r + q > 0.6) F.disc(g, c, x0 + (x1 - x0) * i / n + dx, y0 + (y1 - y0) * i / n + dy, r + q); if (!dark) for (let i = 1; i < n; i += 3) R(g, C3[1], x0 + (x1 - x0) * i / n - r * 0.5, y0 + (y1 - y0) * i / n, r, 1); }, cuff = (x, y, w, h) => { R(g, O, x - 1, y - 1, w + 2, h + 2); R(g, dark ? '#24346a' : '#f4ecdc', x, y, w, h); if (!dark) { for (let i = 2; i < Math.max(w, h); i += 4) if (w > h) R(g, '#b8bcd8', x + i, y, 1, h); else R(g, '#b8bcd8', x, y + i, w, 1); } };
     if (fl) { cap(X + 24, Y + 6, X + 27, Y - 5, 5.5); cap(X - 20, Y + 9, X + 24, Y + 8, 8); cap(X - 24, Y + 15, X + 4, Y + 15, 9); cuff(X - 45, Y + 1, 11, 26); }
     else { cap(X + 27, Y - 42, X + 27, Y - 32 + o * 6, 5); cap(X + 18, Y - 42, X + 18, Y - 28 + o * 8, 5.5); cap(X + 9, Y - 42, X + 9, Y - 26 + o * 10, 5.5); cap(X + 2, Y - 50, X + 24, Y - 50, 12); cap(X - 9, Y - 50, X - 12, Y - 36, 5); cap(X - 1, Y - 44, X - 1, Y - 6, 6); cuff(X - 12, Y - 74, 46, 13); }
@@ -387,7 +392,7 @@
   }
   /* small lights that show a bit of the colour: whatever's soft, and the windows */
   function lamps(M, S) {
-    M.lamps = []; const lamp = (x, y, r, a) => { if (F.seen(x - r, r * 2)) M.lamps.push({ x: x, y: y, r: r, a: a }); }; for (const o of S.bags) lamp(o.x + 20, o.y + 2, 34, 0.55); for (const o of S.scarf) lamp(o.x + 25, o.y + 2, 32, 0.45); for (const o of S.box) lamp((o.x0 + o.x1) / 2, o.y + 26, 36, 0.8); lamp(43 * T, topAt(S, 43 * T) + 6, 36, 0.5); lamp(106 * T, topAt(S, 106 * T), 34, 0.4); if (S.turn === 0) lamp(179 * T, topAt(S, 179 * T) - 70, 40, 0.5); if (!S.gold) lamp(S.boot.x + 7, topAt(S, S.boot.x) - 6, 18, 0.5);
+    M.lamps = []; const lamp = (x, y, r, a) => { if (F.seen(x - r, r * 2)) M.lamps.push({ x: x, y: y, r: r, a: a }); }; for (const o of S.bags) lamp(o.x + 20, o.y + 2, 34, 0.55); for (const o of S.scarf) lamp(o.x + 25, o.y + 2, 32, 0.45); for (const o of S.box) lamp((o.x0 + o.x1) / 2, o.y + 26, 36, 0.8); if (S.st < 3) { for (const o of S.toys) if (o.x < 40 * T) lamp(o.x + o.w / 2, topAt(S, o.x) - 6, 26, 0.55); lamp(13 * T, 150, 70, 0.35); } lamp(43 * T, topAt(S, 43 * T) + 6, 36, 0.5); lamp(106 * T, topAt(S, 106 * T), 34, 0.4); if (S.turn === 0) lamp(179 * T, topAt(S, 179 * T) - 70, 40, 0.5); if (!S.gold) lamp(S.boot.x + 7, topAt(S, S.boot.x) - 6, 18, 0.5);
   }
   /* what's always seen: the small light at the end of the rope, freckles, footprints */
   function always(M, g, ox) {
@@ -396,6 +401,9 @@
     for (const o of S.bags) if (F.seen(o.x, 46) && !S.hush) { const u = (S.t + o.col * 50) % 150; if (u < 90) F.text(g, u % 60 < 30 ? 'z' : 'Z', o.x + 4 - ox + u / 9, o.y - 8 - u / 4, 'rgba(220,235,255,' + (1 - u / 90).toFixed(2) + ')', 8 + (u >> 4), false); }
     if (S.turned) for (const [i, f] of FRECK.entries()) { const x = FX + f[0], y = f[1] + topAt(S, Math.round(x)) - t0[Math.round(x)]; if (F.seen(x, 4)) { b.glowDisc(Math.round(x - ox), Math.round(y), 9 + f[2] * 2, 'rgba(160,215,255,.9)', 0.42 + 0.2 * Math.sin(S.t / 40 + i)); F.disc(g, '#e4f6ff', x - ox, y, f[2] - 0.6); } }
     if (S.st >= 7.5 && (S.t >> 4) % 4 < 2) { const x = LX - ox, y = LY; b.glowDisc(Math.round(x), y, 40, 'rgba(255,214,90,.9)', 0.9); b.glowDisc(Math.round(x), y, 13, 'rgba(255,246,190,1)', 1); R(g, '#fff6be', x - 2, y - 2, 4, 4); }
+    { const Q = M.same, o = S.rideq; if (Q) { Q.hide = 0; if (Q.on && o && Q.on === o.m) { Q.hide = 1; const a = Math.atan(slope(S, o.x + 23)) + (S.skid > 0 && o === S.g3 ? Math.sin(S.skid / 78 * 12.6) * 0.5 : 0); g.save(); g.translate(Math.round(Q.x + Q.shx - ox), Math.round(o.y + Math.tan(a) * 17)); g.rotate(a * 0.9); F.sameDraw(g, 0, 0, Q); if (Q.heart > 0) F.text(g, '\u2665', 0, -34 - (60 - Q.heart) * 0.2, '#ff7a9a', 12); g.restore(); } } }
+    /* the gate stands on a round head: snow under its feet */
+    if (b.L.goal && F.seen(270 * T, 90)) { const y = b.L.goal.ty * T + 16; for (const c of [GL, GR]) { const x = Math.round(c - ox), f = topAt(S, c); if (f > y + 1) { R(g, O, x - 6, y - 1, 13, f - y + 4); R(g, '#c8d4ec', x - 5, y - 1, 11, f - y + 3); R(g, '#ffffff', x - 5, y - 1, 5, f - y + 3); F.oval(g, F.SNOW[2], x, f + 1, 13, 5); F.oval(g, F.SNOW[0], x - 1, f, 11, 4); } } }
     if (S.pil) pillow(g, Math.round(P.x + 5 - ox - (P.face || 1) * 9), Math.round(P.y + 6), false);
   }
   function top(M, g, ox) {
@@ -446,7 +454,7 @@
       solid: [], candles: C, tiles: {}, goldenCandle: { col: 340, row: 5 },
       moon: {
         cues: CUES, len: 300, hue: 'teal', same: 1, sameRow: 10,
-        finds: [['pots', 6, 9], ['antenna', 9, 9], ['vane', 34, 9], ['birdhouse', 47, 9], ['dish', 58, 9], ['snowman', 105, 4], ['antenna', 137, 6], ['owl', 146, 5, { v: 1 }], ['owl', 157, 4, { v: 2 }]],
+        finds: [['pots', 6, 9], ['antenna', 9, 9], ['vane', 34, 9], ['birdhouse', 47, 9], ['dish', 58, 9], ['snowman', 105, 4], ['antenna', 137, 6], ['owl', 146, 5, { v: 1, mute: 1 }], ['owl', 157, 4, { v: 2, mute: 1 }]],
         yellow: { col: 149, from: 100, to: 249, text: 'I\'m whispering. Everybody here\'s asleep. I\'m not.' },
         hints: []
       },
