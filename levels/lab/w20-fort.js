@@ -301,7 +301,7 @@
       N.v = Math.min(B.easy ? 0.68 : 0.88, N.v + 0.012); var u0 = Math.floor(N.u / 6); N.u = Math.min(n, N.u + N.v); if (Math.floor(N.u / 6) > u0) { tone(330 * Math.pow(1.0595, [0, 2, 4, 7, 9, 12][u0 % 6] + (Math.floor(u0 / 6) % 2) * 5), 0.09, 'triangle', 0.045); for (var i = 0; i < 2; i++) glit(S, S.x + S.f * MX, S.y, 1); S.full = Math.min(0.86, S.full + 0.005); }
       var p = Q[Math.floor(N.u)], q = Q[Math.min(n, Math.floor(N.u) + 5)]; if (Math.abs(q[0] - p[0]) > 5) S.f = q[0] > p[0] ? 1 : -1; S.dxf = (S.dxf == null ? 1 : S.dxf) + (S.f - (S.dxf == null ? 1 : S.dxf)) * 0.08; S.mouth = 'munch'; S.mt = 10; S.lidTo = 0.25;
       S.vx = (p[0] - S.dxf * MX - S.x) * 0.5; S.vy = (p[1] - 2 - S.y) * 0.5; unpaintAlong(M, p);
-      if (N.u >= n) { S.mode = 'fly'; S.quiet = 0; S.home = 10; S.tg = null; S.st = 0; S.vx *= 0.2; S.vy *= 0.2; var L = S.by(10); L.st = 'eaten'; S.mouth = 'puff'; S.mt = 70; S.burp = 44; S.by('B').st = 'eaten'; S.f = 1; }
+      if (N.u >= n) { S.mode = 'fly'; S.quiet = 0; S.home = 10; S.tg = null; S.st = 0; S.vx *= 0.2; S.vy *= 0.2; S.w *= 0.25; S.a *= 0.5; var L = S.by(10); L.st = 'eaten'; S.mouth = 'puff'; S.mt = 70; S.burp = 44; S.by('B').st = 'eaten'; S.f = 1; }
     },
     /* the warmest chimney */
     land: function (M) { var S = M.s, E = S.end, gx = E.x, gy = E.y - 20, d = Math.hypot(gx - S.x, gy - S.y), w = Math.min(2, d * 0.04 + 0.1); S.f = 1; S.hx += (46 - S.hx) * 0.03; S.lidTo = 0.7; S.vx += ((gx - S.x) / Math.max(1, d) * w - S.vx) * 0.07; S.vy += ((gy - S.y) / Math.max(1, d) * w - S.vy) * 0.07; if (d < 3) { S.mode = 'sit'; S.st = 0; S.vx = S.vy = 0; S.x = gx; S.y = gy; F.B.dust(E.x, E.y, 16, 'rgba(255,255,255,.95)'); tone(90, 0.4, 'sine', 0.14, 60); F.B.shake(2); } },
@@ -331,7 +331,7 @@
     var L = next(M); if (L && L.st === 'eaten' && S.id % 60 === 59) L.st = 'dark'; if (S.home === 3 && S.id > 330 && S.by('W').st === 'eaten' && !S.linger) { S.by('W').st = 'dark'; lightUp(M, S.by('W')); S.id = 0; }
   }
   /* full, and warm, and tired: it sinks, until somebody pulls at its leg */
-  function doze(M) { var S = M.s; if (S.burp > 0) return 0; S.dz = S.dz || 0; if (S.tug === 19) { S.dz = Math.max(0, S.dz - 46); S.lidTo = 0.2; S.mouth = 'ooh'; S.mt = 26; S.pulls = (S.pulls || 0) + 1; F.say(S.x + 40, S.y - 34, ['Hm?', 'Ooh?', 'M awake.'][S.pulls % 3], '#fff0b8', 40, 11); if (S.pulls === 1) F.soon(11); } else { S.dz = Math.min(66, S.dz + (F.B.easy ? 0.16 : 0.27)); S.lidTo = S.dz > 14 ? 0.97 : 0.6; if (S.dz > 20 && S.t % 80 === 0) F.say(S.x + 40, S.y - 34, 'zzz', '#cfd8ff', 60, 10); } return S.dz; }
+  function doze(M) { var S = M.s; if (S.burp > 0) return 0; S.dz = S.dz || 0; if (S.tug === 19) { S.dz = Math.max(0, S.dz - 46); S.lidTo = 0.2; S.mouth = 'ooh'; S.mt = 26; S.pulls = (S.pulls || 0) + 1; F.say(S.x + 40, S.y - 34, ['Hm?', 'Ooh?', 'M awake.'][S.pulls % 3], '#fff0b8', 40, 11); if (S.pulls === 1) F.soon(11); } else { S.dz = Math.min(66, S.dz + (F.B.easy ? 0.2 : 0.42)); S.lidTo = S.dz > 14 ? 0.97 : 0.6; if (S.dz > 20 && S.t % 80 === 0) F.say(S.x + 40, S.y - 34, 'zzz', '#cfd8ff', 60, 10); } return S.dz; }
 
   /* ---- PICTURES ---- */
   /* big round water tanks on thin legs, a long way off */
@@ -367,9 +367,9 @@
   }
   function mid(M, g, ox) {
     var S = M.s, B = F.B, P = B.P, i, x, y, t = B.frame;
-    if (S.mode !== 'sleep') { var my = S.my || S.y; B.glowDisc(Math.round(S.x - ox), Math.round(my), 60 + S.full * 60, 'rgba(255,226,130,.5)', 0.16 + S.full * 0.34); drawMoth(M, g, ox); }
     /* lights: what glows shines over the dark, and what could glow glints */
     S.L.forEach(function (q) { if (!F.seen(q.x - 100, 200)) return; x = Math.round(q.x - ox); y = Math.round(q.y); if (q.st === 'lit') { var z = GLOW[q.k]; B.glowDisc(x, y, z[1] * (1 + Math.min(0.5, q.sh / 90)), z[0], 0.6 + 0.08 * Math.sin(t / 6)); if (q.k === 'stack') { for (i = 0; i < 5; i++) { var u = ((t * 0.9 + i * 17) % 60) / 60; g.globalAlpha = 1 - u; disc(g, i % 2 ? '#ffb04a' : '#ff7a3a', x + Math.sin(u * 7 + i) * 6, y - u * 30, 5 - u * 4); } g.globalAlpha = 1; } } else if (q.st === 'dark' && !q.no) { var a = S.aim === q; if (a) { g.globalAlpha = 0.6 + 0.4 * Math.sin(t / 4); g.strokeStyle = '#ffe27a'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, q.r + 4, 0, 6.29); g.stroke(); g.globalAlpha = 1; } else if ((t + q.x) % 100 < 24) { var k = Math.sin(((t + q.x) % 100) / 24 * 3.14) * 4; R(g, '#ffffff', x - 4 - k, y - 5, 1 + k * 2, 1); R(g, '#ffffff', x - 4, y - 5 - k, 1, 1 + k * 2); } } });
+    if (S.mode !== 'sleep') { var my = S.my || S.y; B.glowDisc(Math.round(S.x - ox), Math.round(my), 60 + S.full * 60, 'rgba(255,226,130,.5)', 0.16 + S.full * 0.34); drawMoth(M, g, ox); }
     if (S.nood && S.nood.u < S.rope.length - 2) { for (i = Math.ceil(S.nood.u / 6) * 6; i < Math.min(S.nood.lit, S.rope.length); i += 6) { x = Math.round(S.rope[i][0] - ox); if (x < -20 || x > B.W + 20) continue; y = Math.round(S.rope[i][1]); var hc = F.HUES[(i / 6) % 7], big = i < S.nood.u + 20 ? 2 : 0; if ((i / 6 + (t >> 3)) % 3) B.glowDisc(x, y + 4, 13, hc, 0.55); R(g, O, x - 3, y, 7, 8 + big); R(g, hc, x - 2, y + 1, 5, 6 + big); R(g, '#ffffff', x - 1, y + 2, 2, 2); } }
     if (S.help) g.drawImage(F.owlPic((t >> 2) % 2 ? 'fly0' : 'fly1', 1), Math.round(S.help.x - ox - 17), Math.round(S.help.y - 13));
     /* what stands there to be kicked */
