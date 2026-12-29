@@ -100,7 +100,7 @@
         S.on = 1; S.carry = S.v; if (!B.solid(Math.floor((P.x - S.v) / T), Math.floor((P.y + 8) / T))) P.x -= S.v; if (S.t % 5 === 0) { B.dust(P.x + 5 + (S.t % 3) * 4, P.y + P.h, 1, S.t % 2 ? '#ffe08a' : '#c8892c'); } if (S.t % 9 === 0) F.tone(1500 + F.hash(S.t, 3) % 1400, 0.05, 'triangle', 0.016);
       }
       /* and who jumps off something that moves goes on moving with it */
-      else if (P.onGround || P.dead) S.carry = 0; else if (S.carry && !B.solid(Math.floor((P.x - S.carry) / T), Math.floor((P.y + 8) / T))) P.x -= S.carry;
+      else if (c && !c.w && S.v && !P.onGround && !P.dead && Math.abs(P.y + P.h - ground(x)) < 10) { S.carry = S.v; if (!B.solid(Math.floor((P.x - S.v) / T), Math.floor((P.y + 8) / T))) P.x -= S.v; } else if (P.onGround || P.dead) S.carry = 0; else if (S.carry && !B.solid(Math.floor((P.x - S.carry) / T), Math.floor((P.y + 8) / T))) P.x -= S.carry;
       /* what sticks in a wall of keys slides, too, only slower */
       M.things.forEach(function (t) { if (t.st !== 'stuck') return; if (t.x < END * T - 40) { t.y += 0.31 * slow; if (S.t % 6 === 0) B.dust(t.x + 12, t.y + 4, 1, '#ffe08a'); } else if (!t.held7) { t.held7 = 1; } var g = ground(t.x - 14); if (t.y + 8 > g || t.y > -190 && t.x > LH * T && t.x < A3 * T) F.back(M, t); });
       /* on Same's ring his own one comes back to him by itself */
@@ -115,7 +115,7 @@
       /* a hole is a hole, but not for long */
       if (P.x > (LH + 2) * T && P.x < A3 * T && P.y > -190 && P.y < 200 && !P.dead) P.y = 252;
       /* a word of help */
-      if (x > L2 * T && x < A2 * T + 8 && P.y > -260) { if (++S.wait === 900) F.soon(4); } if (x > LH * T && x < A3 * T + 8) { S.wait2 = (S.wait2 || 0) + 1; if (S.wait2 === 1000) F.soon(4); }
+      if (x > L2 * T && x < A2 * T + 8 && P.y > -260) { if (++S.wait === 900) F.soon(4); if (S.wait === 2000) more(M, x, P.y); } if (x > LH * T && x < A3 * T + 8) { S.wait2 = (S.wait2 || 0) + 1; if (S.wait2 === 1000) F.soon(4); if (S.wait2 === 2000) more(M, LH * T + 16, P.y); }
       if (S.bend > 2 && !S.key && x > S4 * T - 40 && ++S.idle === 300) F.soon(3);
       if (!S.end && x > (TOP + 1) * T && P.onGround) { S.end = 1; F.soon(13, 14); } if (S.end && M.said[14] && ++S.end > 1) { if (S.end === 160 || S.end === 184) { F.tone(S.end === 160 ? 880 : 1175, 0.16, 'square', 0.04); F.tone(S.end === 160 ? 440 : 587, 0.3, 'sine', 0.05); } }
       var g = S.goldOff ? null : B.gold(); if (g && !g.got) { if (S.gold) { S.gy = Math.max(-34, (S.gy || 0) - 1.4); g.x = KX - 6; g.y = KY + S.gy; } else g.y = 900; } else if (g) S.goldOff = 1;
@@ -131,6 +131,8 @@
     look: function (M) { var S = M.s; return { key: S.key, bend: S.bend, film: S.film, on: S.on, kn: S.kn.join(), step: S.step, st: S.st.filter(function (t) { return t.z === S.z4 && t.up > 0.6; }).map(function (t) { return [Math.round(t.x), Math.round(t.y), t.w, t.k]; }).sort(function (a, b) { return a[0] - b[0]; }) }; }
   });
 
+  /* who's been at it for a long time gets a second ring: it falls out of the heap */
+  function more(M, x, y) { if (M.cap > 1) return; M.cap = 2; F.drop(M, 'ring', x, Math.min(y, ground(x)) - 70); F.say(x, y - 60, 'CLINK!', '#ffe27a', 40); F.tone(1500, 0.1, 'square', 0.04); }
   /* ---- everything that ever got lost, on its way down ---- */
   function junk(M, slow) {
     var S = M.s, P = F.B.P, B = F.B, go4 = S.key > 1, top = -1e9;
@@ -214,7 +216,7 @@
   }
   /* the one door */
   function topDoor(M, g, ox) {
-    var X = Math.round((TOP + 18) * T + 8 - ox), Y = prof[TOP].b, B = F.B, S = M.s, i; if (X < -120 || X > B.W + 120) return; S.door = Math.min(1, (S.door || 0) + (S.end ? 0.02 : 0)); var o = S.door;
+    var X = Math.round((TOP + 18) * T + 8 - ox), Y = prof[TOP].b, B = F.B, S = M.s, i; if (X < -120 || X > B.W + 120) return; if (S.end && !S.ting) { S.ting = 1; F.tone(2093, 0.9, 'sine', 0.05); F.tone(3136, 0.7, 'sine', 0.025); } S.door = Math.min(1, (S.door || 0) + (S.end ? 0.02 : 0)); var o = S.door;
     B.glowDisc(X, Y - 50, 70 + o * 50, 'rgba(255,248,200,.85)', 0.35 + o * 0.5); if (o > 0.05) { g.save(); g.globalAlpha = 0.22 * o; g.fillStyle = '#fffbe0'; for (i = 0; i < 7; i++) { var a = PI + i * PI / 6 + Math.sin(B.frame / 90 + i) * 0.05; g.beginPath(); g.moveTo(X, Y - 46); g.lineTo(X + Math.cos(a) * 240, Y - 46 + Math.sin(a) * 240); g.lineTo(X + Math.cos(a + 0.16) * 240, Y - 46 + Math.sin(a + 0.16) * 240); g.closePath(); g.fill(); } g.restore(); }
     R(g, O, X - 29, Y - 97, 58, 97); R(g, '#8a5630', X - 28, Y - 96, 56, 96); R(g, '#d6a058', X - 28, Y - 96, 56, 3); R(g, '#fffbe0', X - 22, Y - 90, 44, 90); R(g, '#ffeeb0', X - 22, Y - 90, 44, 14); var w = Math.round(44 * (1 - o * 0.78)); R(g, O, X - 22, Y - 90, w + 1, 90); R(g, '#3f8a7a', X - 22, Y - 90, w, 90); R(g, '#7cc8b0', X - 22, Y - 90, 2, 90); for (i = 0; i < 2; i++) { R(g, '#2c6a60', X - 22 + w * 0.16, Y - 82 + i * 42, w * 0.68, 32); R(g, '#56a492', X - 22 + w * 0.22, Y - 78 + i * 42, w * 0.56, 24); } disc(g, '#f2c050', X - 22 + w * 0.88, Y - 44, Math.max(1, 3 - o));
   }
@@ -267,7 +269,7 @@ go('#c89464', 3, 8); go('#2a1210', 0, 8); go('#6a381c', 2, 7); go('#b8762e', 3, 
     var ex = tall ? sL + 76 : cx - 118, ey = oy + (tall ? 210 : wide ? 196 : 178); F.oval(g, 'rgba(20,6,14,.5)', ex + 14, ey + 18, 74, 12); F.oval(g, '#3a1c26', ex, ey, 62, 20); for (i = 0; i < 26; i++) { var a = i / 26 * TAU, im2 = F.item('mitten', F.hash(i, 3) % 8), r = i % 2 ? 1 : 0.86; if (Math.sin(a) > 0) continue; g.save(); g.translate(ex + Math.cos(a) * 58 * r, ey + Math.sin(a) * 15 * r); g.rotate(a + 1.2); g.drawImage(im2, -14, -14, 28, 28); g.restore(); } F.oval(g, '#4a2430', ex, ey + 2, 44, 12); F.oval(g, '#5e303a', ex - 2, ey + 4, 38, 9);
     for (i = 0; i < 26; i++) { a = i / 26 * TAU; if (Math.sin(a) <= 0) continue; im2 = F.item('mitten', F.hash(i, 3) % 8); r = i % 2 ? 1 : 0.88; g.save(); g.translate(ex + Math.cos(a) * 60 * r, ey + 6 + Math.sin(a) * 15 * r); g.rotate(a + 0.4); g.drawImage(im2, -14, -14, 28, 28); g.restore(); }
     /* he and Shad, from behind */
-    var sy = oy + (wide ? 236 : 226), said = S.ft > 110 ? 8 - M.cq.length : 0, away = said >= 7 ? 1 : 0, hz = tall ? 1.7 : 1; g.save(); g.translate(tall ? sR - 66 : cx + 146, tall ? oy + 410 : sy); g.scale(hz, hz); shoulders(g, 0, Math.round(Math.sin(t / 50)), 1, 0, k); shoulders(g, tall ? -58 : -62, 10 + Math.round(Math.sin(t / 44 + 1)), 0, away, k); g.restore();
+    var sy = oy + (wide ? 236 : 226), said = S.ft > 110 ? 8 - M.cq.length : 0, away = said >= 7 ? 1 : 0, hz = tall ? 2 : 1; g.save(); g.translate(tall ? sR - 78 : cx + 146, tall ? oy + 410 : sy); g.scale(hz, hz); shoulders(g, 0, Math.round(Math.sin(t / 50)), 1, 0, k); shoulders(g, tall ? -54 : -62, 10 + Math.round(Math.sin(t / 44 + 1)), 0, away, k); g.restore();
     for (i = 0; i < 24; i++) { var x = (F.hash(i, 41) % W0 + Math.sin(t / 90 + i) * 12), yy = y0 - 20 + (F.hash(i, 43) % 260 + t * (0.1 + i % 4 * 0.04)) % 260; R(g, i % 3 ? 'rgba(255,232,160,.55)' : '#fff6d0', x, yy, i % 6 ? 1 : 2, i % 6 ? 1 : 2); }
     g.restore();
   }

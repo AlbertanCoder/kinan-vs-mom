@@ -181,12 +181,14 @@
       if (best) { var z = Math.hypot(best.x - a.x, best.y - a.y); a.vx = (best.x - a.x) / z * 9.2; a.vy = (best.y - a.y) / z * 9.2; if (!up) a.vy = 0, a.vx = d * 9.2, a.y = best.y; }
     },
     kick: function (M, d) {
-      var S = M.s, P = F.B.P, x = P.x + 5, w; if (S.ride) { S.ride.w.boost = 40; F.tone(300, 0.1, 'square', 0.04, 500); return true; }
+      var S = M.s, P = F.B.P, x = P.x + 5, w; if (S.ride) {   /* a kick while he rides: everything that hangs together runs faster for a second */
+        w = S.ride.w; if (w.gear || w.last9) S.fast = 1; S.W.forEach(function (q) { if (q === w || (w.gear || w.nb.length) && q.go && (q.gear || q.hole > 4) && !q.thr) q.boost = 55; }); F.tone(300, 0.16, 'square', 0.05, 760); F.say(x, P.y - 14, 'WHIRRR!', '#ffe27a', 26); return true; }
       if (M.held.length) return false;
       /* empty hands: the nearest wheel in the train comes down again; any other one just gets a good push */
       w = S.W.filter(function (q) { return !q.gear && (q.x - x) * d > 0 && Math.abs(q.x - x) < q.R + 60 && Math.abs(q.y - P.y - 9) < q.R + 30; }).sort(function (a, b) { return Math.abs(a.x - x) - Math.abs(b.x - x); })[0];
       if (!w) { if (x > 116 * T && x < 126 * T) w = S.W.filter(function (q) { return q.hole > 4 && q.hole < 8; }).sort(function (a, b) { return a.x - b.x; })[0]; if (!w) return false; }
       if (S.holes[w.hole].train && wrong(S)) { unmount(S, w); rollHome(M, w); F.say(w.x, w.y - w.R - 8, 'POP!', '#ffe27a', 34); F.tone(240, 0.16, 'square', 0.06, 700); return true; }
+      if (!S.holes[w.hole].train && w.own !== d) { w.own = d; w.v *= 0.2; drive(S); }   /* it turns the way he kicks it */
       w.boost = 50; F.tone(320, 0.14, 'square', 0.05, 640); F.say(w.x, w.y - w.R - 8, 'WHIRRR!', '#ffe27a', 30); return true;
     },
     pre: function (M) {
@@ -213,7 +215,7 @@
       }
       if (P.onGround && !S.ride) S.inside = P.rideM === S.hubPad ? S.inside : null;
       /* out of the bottom of the picture */
-      var K = [[77, 93, -20], [126, 143, -60], [154, 184, -58], [192, 223, -138]]; for (i = 0; i < K.length; i++) if (P.x > K[i][0] * T && P.x + 10 < K[i][1] * T && P.y > K[i][2] && !S.ride) { P.y = 252; break; }
+      var K = [[77, 93, -20], [126, 143, -60], [154, 184, -58], [192, 223, -138], [218, 312, -320]]; for (i = 0; i < K.length; i++) if (P.x > K[i][0] * T && P.x + 10 < K[i][1] * T && P.y > K[i][2] && !S.ride) { P.y = 252; break; }
       story(M);
       var g = S.goldOff ? null : B.gold(); if (g && !g.got) { g.x = S.big.x - 6; g.y = S.big.y - 24 + Math.sin(B.frame / 14) * 2; } else if (g) S.goldOff = 1;
     },
@@ -234,8 +236,8 @@
   function onto(M, q, t, e) {
     var S = M.s, K = KIND[t.k], bad = S.W.filter(function (z) { var d = Math.hypot(z.x - q.x, z.y - q.y); return d < z.R + K.R - 7; });
     if (bad.length) { F.say(q.x, q.y - 30, 'CLANG!', '#ff9a9a', 44, 16); F.tone(180, 0.3, 'square', 0.09, 120); F.B.shake(3); F.B.haptic(20); bad[0].hit = 14; rollHome(M, { k: t.k, x: q.x - 20, y: q.y }); S.clang = (S.clang || 0) + 1; if (S.clang === 1) M.cq.unshift(12); return 'gone'; }
-    var dir = e.x <= q.x + 2 ? 1 : -1; if (q.last) { S.last9 = 1; }
-    mount(M, q.i, t.k, dir); F.B.shake(2); F.B.haptic(12); F.B.SFX.thud && F.B.SFX.thud(); F.tone(440, 0.18, 'triangle', 0.09, 660); F.B.dust(q.x, q.y, 9, 'rgba(255,246,210,.9)');
+    var dir = e.x <= q.x + 2 ? 1 : -1;
+    var w9 = mount(M, q.i, t.k, dir); w9.last9 = q.last; F.B.shake(2); F.B.haptic(12); F.B.SFX.thud && F.B.SFX.thud(); F.tone(440, 0.18, 'triangle', 0.09, 660); F.B.dust(q.x, q.y, 9, 'rgba(255,246,210,.9)');
     if (q.last) { S.show = 1; S.showX = q.x; S.showY = q.y; F.B.shake(5); }
     return 'gone';
   }
@@ -342,7 +344,10 @@
         for (i = 0; i < 70 && !end; i++) { vy = Math.min(9, vy + (vy < 0 ? 0.42 : 0.66)); x += vx; y += vy; if (boxed(x, y)) { end = vy > 0 && full(x, y + 10) ? 'ok' : 'no'; } else if (i > 14) for (var j = 0; j < S.W.length; j++) if (S.W[j] !== w && Math.hypot(S.W[j].x - x, S.W[j].y - y) < S.W[j].R + BODY) end = 'ok'; if ((i + Math.floor(B.frame / 3)) % 4 === 0) { R(g, 'rgba(24,10,36,.75)', x - ox - 2, y - 2, 5, 5); R(g, '#fff6c0', x - ox - 1, y - 1, 3, 3); } }
         if (end === 'ok') { g.globalAlpha = 0.9; for (i = 0; i < 10; i++) if ((i + Math.floor(B.frame / 6)) % 2) R(g, '#8ff0a8', x - ox + Math.sin(i / 10 * TAU) * 8 - 1, y - Math.cos(i / 10 * TAU) * 8 - 1, 3, 3); g.globalAlpha = 1; } }
     }
+    if (S.ride && !S.sq && !S.fast && S.lit > 5 && S.ride.w.gear && P.x < 184 * T) F.keyTag(g, P.x + 5 - ox, P.y - 34, 'FASTER');
     if (S.big.on && F.seen(S.big.x - 30, 60) && !S.goldOff) B.glowDisc(S.big.x - ox, S.big.y - 16, 24, '#ffd84a', 0.5);
+    /* a wheel that he has set going from the wrong side */
+    if (!M.held.length && P.onGround && !S.ride) S.W.forEach(function (z) { if (!z.gear && z.hole < 5 && z.dir < 0 && z.x > P.x && z.x - P.x < z.R + 56 && Math.abs(z.y - P.y - 8) < z.R + 30) F.keyTag(g, P.x + 5 - ox, P.y - 26, 'OTHER WAY'); });
     /* near a train that he has built, with nothing in his hands: he can take it down again */
     if (!M.held.length && P.onGround && P.x > 119 * T && P.x < 126 * T && !S.ride && wrong(S)) F.keyTag(g, P.x + 5 - ox, P.y - 26, 'TAKE IT DOWN');
   }
