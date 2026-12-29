@@ -4,7 +4,8 @@
      the way down    into a very big couch. It throws him back out. DOWN goes in deeper and comes out higher
      A  one          kick it to the wall, jump on it
      B  two          the second one hops on top of the first
-     C  the hole     two at the edge: up is also across
+     C  the hole     two at the edge: up is also across. Whoever puts the third one on top gets to the teddy bear up there
+     C2 the niche    a low wall: along the floor they stop in front of it. So jump, and kick over it
      D  three        and a couch on ropes that comes down on the place every 8 beats
      E  the lift     the same couch, but now he builds his pile ON it
      F  one more     he knocks, and the pipe gives him eleven couches. They stand in the way
@@ -18,7 +19,7 @@
   for (c = 0; c < W; c++) h.push(c >= 70 && c < 78 ? null : 192);
   var C = [], put = function (c, r) { C.push([c, r]); }, row = function (a, b, r, s) { for (var k = a; k <= b; k += s || 2) put(k, r); }, up = function (c, r0, n, s) { for (var k = 0; k < n; k++) put(c, r0 - k * (s || 2)); };
   row(8, 13, -5, 1); put(17, -3); put(18, -1); put(19, 2); up(20, 5, 4, 2); up(20, -5, 3, 2); up(41, 9, 3, 2); row(48, 54, 6); up(59, 4, 3, 2); row(62, 67, -2, 1); put(70, -5); put(72, -7); put(74, -8); put(76, -7); put(78, -5);
-  up(91, -1, 6, 2); up(110, 8, 5, 2); row(114, 119, -1); up(126, -8, 5, 2); row(130, 137, -18); up(144, -10, 10, 2); row(151, 161, -4); up(165, -6, 4, 2); put(166, -16); put(168, -18); put(170, -17); row(172, 179, -13);
+  put(89, 0); put(90, 3); put(89, 6); put(90, 9); put(94, 8); put(95, 7); up(97, 9, 3, 2); put(98, 3); put(100, 3); row(73, 76, -14, 1); row(73, 76, -15, 1); put(72, -9); put(72, -11); up(110, 8, 5, 2); row(114, 119, -1); up(126, -8, 5, 2); row(130, 137, -18); up(144, -10, 10, 2); row(151, 161, -4); up(165, -6, 4, 2); put(166, -16); put(168, -18); put(170, -17); row(172, 179, -13);
   var talk = F.AT(CUES, [
     ['DAD', 'Last one down is a throw pillow!', 1.7],
     ['KINAN', 'One more!', 0.9],
@@ -31,7 +32,8 @@
     ['DAD', 'Three cushions, buddy! Two\'s a nap!', 1.9],
     ['DAD', 'It was a good sandwich.', 1.9],
     ['SHAD', 'Kick all three, bud. Then give Same a second.', 2.2],
-    ['SAME', 'SAME!', 0.7]
+    ['SAME', 'SAME!', 0.7],
+    ['SHAD', 'Over the wall, bud! Jump, then kick!', 1.9]
   ]);
 
   /* ---- CUSHIONS: they slide, they hop on top, they pile up ---- */
@@ -140,8 +142,8 @@
     init: function (M, a, base) {
       var S = M.s = { base: base, piles: [], lifts: [], fe: [], fling: [], shots: [], bulge: [], sc: '', turn: 0, tt: 0, big: { x: (base + 17) * T + 8, w: 112, y: FLOOR - 26, sq: 0, n: 0 }, w: { x: (base + TW0 + 2) * T, st: '', t: 0, n: 0, out: 0, next: 34, fly: [], sq: 0 }, dad: { st: '' }, miss: 0, far: 0 };
       M.noKick = 1; M.aimOff = 1;
-      lift(M, base, { c: 105, lo: 192, hi: 268, hang: 150, sit: 34, rise: 60, hue: 0, grump: 1 });
-      lift(M, base, { c: 122, lo: 0, hi: 96, hang: 118, sit: 108, rise: 54, hue: 1, t0: 40 });
+      lift(M, base, { c: 105, lo: 192, hi: 268, hang: 112, sit: 30, rise: 50, hue: 0, grump: 1 });
+      lift(M, base, { c: 122, lo: 0, hi: 96, hang: 110, sit: 78, rise: 54, hue: 1, t0: 40 });
     },
     kick: function (M, d) {
       var S = M.s, G = B(), P = G.P, Z = M.pipe;
@@ -183,6 +185,11 @@
         else if (S.lifts.some(function (L) { return L.grump && L.st !== 'fall' && feet <= L.y + 8 && feet + P.vy + 0.7 >= L.y && P.x + 10 > L.x + 3 && P.x < L.x + L.w - 3 && (S.gr = L); })) { S.gr.sq = 12; S.gr.mad = 50; P.y = S.gr.y - P.h; thrown(M, 7.6, 1); S.off = 26; G.SFX.stomp(); boing(1); F.say(S.gr.x + 40, S.gr.y - 40, ['OFF!', 'NO!', 'I SAID OFF!'][(S.gr.no = (S.gr.no || 0) + 1) % 3], '#ffb4a0', 46, 16); }
         else if (S.eleven && feet <= FLOOR - 16 && feet + P.vy + 0.7 >= FLOOR - 24 && Math.abs(P.x + 5 - S.w.x) < 36) { P.slam = null; S.esq = 1; G.SFX.stomp(); S.sink = { t: 0, d: 9, y: function () { return FLOOR - 24; }, go: function () { boing(4); G.SFX.spring(); S.fly = 1; S.flyT = 0; P.x = S.w.x - 5; thrown(M, 19.1, 2); S.esq = -0.6; } }; }
       }
+      /* the niche: whoever only kicks along the floor hears it from Shad */
+      if (P.x > (S.base + 89) * T && P.x < (S.base + 99) * T && P.y > 96) { S.nt = (S.nt || 0) + 1; if (S.nt === 400) F.soon(12); }
+      /* three of them lie there, and nobody comes? Then Same adds his by himself */
+      if (S.w.st === 'stand' && S.sc === 'has' && !S.shots.length && !P.dead) { var p3 = S.piles.find(function (p) { return p.y > 180 && p.x > (S.base + 151) * T && p.a.length === 3 && p.a.every(function (t) { return t.st === 'pile' && !t.by; }); }); S.w3 = p3 ? (S.w3 || 0) + 1 : 0;
+        if (S.w3 > 36) { S.w3 = 0; S.sc = 'out'; var sd = M.same.x < p3.x ? 1 : -1, sx = p3.x - sd * F.clamp(Math.abs(p3.x - M.same.x), 40, 120), n3 = { by: 1, c: 6, a: 0, sq: 0, pad: { off: true } }; M.things.push(n3); launch(M, n3, { x: sx, y: FLOOR - 5, vx: sd * 8.4, vy: 0, air: 0, d: sd }); M.same.sq = 7; F.say(M.same.x, M.same.f - 36, 'SAME!', '#8fe8ff', 40); } } else S.w3 = 0;
       S.bulge = S.bulge.map(function (q) { return q + 9; }).filter(function (q) { return q < 190; });
       if (S.off > 0) { if (P.onGround || P.dead) S.off = 0; else { S.off--; P.vx = -3; } }
       Q.sq *= 0.86; S.esq = (S.esq || 0) * 0.86;
@@ -241,6 +248,8 @@
   function tile(M, t, tx, ty, sx, sy) {
     if (t !== 1) return false; var S = M.s, G = B(), g = G.ctx, R = F.R, c = tx - S.base;
     if (S.w.st && S.w.st !== 'gone' && c >= TW0 && c <= TW1 && ty < 12 && ty > -3) return true;
+    if (c === 158 && ty === 11) {   /* a footstool: here the cushions stop, right under the start of the ceiling walk */
+      var st = F.pic('w193stool', 24, 18, function (g) { F.oval(g, '#8e2a3a', 12, 9, 12, 7); R(g, '#d8504a', 0, 5, 24, 5); F.oval(g, '#f08070', 12, 4, 11, 4); F.oval(g, '#ffb8a0', 10, 3, 6, 1); F.disc(g, '#8e2a3a', 12, 4, 1); for (var i = 2; i < 24; i += 4) R(g, '#8e2a3a', i, 9, 1, 5); R(g, '#3a2430', 3, 14, 3, 4); R(g, '#3a2430', 18, 14, 3, 4); }); g.drawImage(st, sx - 5, sy - 3); return true; }
     ground(g, tx, ty, sx, sy, fullAt, G); return true;
   }
   function ground(g, tx, ty, sx, sy, full, G) {
@@ -299,9 +308,11 @@
     if (mad) { F.line(g, '#8e2a3a', x + 42, y + 13, x + 48, y + 10, 2); F.line(g, '#8e2a3a', x + 48, y + 10, x + 54, y + 13, 2); } else R(g, '#28508e', x + 45, y + 11, 7, 1); }
   function back(M, g, ox) {
     var S = M.s, G = B(), R = F.R, b = S.base * T - ox, i; backdrop(M, g, ox);
-    var pt = function (c, y, n) { var x = b + c * T; if (x > -30 && x < G.W + 30) patch(g, x, y, n); }; pt(38.5, 150, 1); pt(56.5, 70, 2); pt(68, -40, 2); pt(103, 128, 3); pt(119.5, -44, 3);
+    var pt = function (c, y, n) { var x = b + c * T; if (x > -30 && x < G.W + 30) patch(g, x, y, n); }; pt(38.5, 150, 1); pt(56.5, 70, 2); pt(68, -40, 2); pt(64.5, -40, 3); pt(97.5, 74, 2); pt(103, 128, 3); pt(119.5, -44, 3);
     /* the dark mouth of the last chamber, and light down the shaft */
     if (F.seen((S.base + 148) * T, 330)) { for (i = 0; i < 4; i++) R(g, 'rgba(24,44,56,.21)', b + 151 * T + i * 6 - 12, -64, 12 * T - i * 6 + 12, 256); R(g, 'rgba(24,44,56,.4)', b + 163 * T, -64, 4 * T, 256); for (i = 0; i < 6; i++) for (var k = 0; k < 7; k++) { var qx = b + 151 * T + 16 + i * 40 + (k % 2) * 20, qy = -44 + k * 34; if (qx < b + 167 * T) { R(g, 'rgba(120,200,150,.22)', qx - 3, qy, 8, 1); R(g, 'rgba(120,200,150,.22)', qx, qy - 3, 1, 8); } } g.globalAlpha = 0.17 + 0.03 * Math.sin(G.frame / 40); F.poly(g, '#fff0b8', [[b + 163 * T, -420], [b + 167 * T, -420], [b + 167 * T, 192], [b + 161 * T, 192]]); g.globalAlpha = 1; pt(158, 120, 4); }
+    /* the bear up there: somebody must have thrown it very high once */
+    if (F.seen((S.base + 72) * T, 90)) { var bear = F.pic('w193bear', 52, 50, function (g) { var a = '#b07a48', l = '#cc9660', p = '#ecc494', d = '#7e5230', i; for (i = 0; i < 2; i++) { F.disc(g, d, 13 + i * 26, 7, 6); F.disc(g, a, 12 + i * 26, 6, 5); F.disc(g, p, 13 + i * 26, 7, 2.6); } F.oval(g, d, 26, 36, 17, 14); F.oval(g, a, 25, 35, 16, 13); F.oval(g, p, 25, 37, 10, 9); F.oval(g, d, 7, 33, 5, 9); F.oval(g, a, 6, 32, 4, 8); F.oval(g, d, 46, 33, 5, 9); F.oval(g, a, 45, 32, 4, 8); F.oval(g, d, 26, 17, 16, 13); F.oval(g, a, 25, 16, 15, 12); F.oval(g, l, 21, 10, 7, 4); F.oval(g, p, 25, 21, 7, 5); F.oval(g, F.O, 25, 19, 3, 2); R(g, F.O, 25, 21, 1, 3); R(g, F.O, 22, 24, 7, 1); F.disc(g, F.O, 17, 15, 2); F.disc(g, F.O, 33, 15, 2); R(g, '#ffffff', 16, 13, 1, 1); R(g, '#ffffff', 32, 13, 1, 1); for (i = 0; i < 2; i++) { F.disc(g, d, 12 + i * 28, 44, 7); F.disc(g, l, 11 + i * 28, 43, 5); F.disc(g, p, 11 + i * 28, 43, 3); } F.poly(g, '#3f78c8', [[25, 29], [15, 25], [15, 33]]); F.poly(g, '#3f78c8', [[25, 29], [35, 25], [35, 33]]); R(g, '#78a8ec', 23, 27, 5, 5); }), up3 = G.P.onGround && Math.abs(G.P.y + 18 + 192) < 3; g.drawImage(bear, b + 75 * T - 27, -192 - 50 - (up3 ? Math.round(Math.abs(Math.sin(G.frame / 7)) * 3) : 0)); if (up3 && !S.bear) { S.bear = 1; F.say((S.base + 75) * T, -262, 'BEAR HUG!', '#ffe27a', 80, 16); G.confetti(); G.addCandle(5); } }
     /* ropes */
     S.lifts.forEach(function (L) { if (!F.seen(L.x - 10, 120)) return; var jig = L.st === 'hang' && L.t > L.hang * (G.easy ? 1.45 : 1) - 30 ? Math.round(Math.sin(L.t * 1.9)) : 0; [10, 84].forEach(function (q) { R(g, F.O, L.x - ox + q + jig, -470, 4, L.y + 470); R(g, '#d8b070', L.x - ox + q + 1 + jig, -470, 2, L.y + 470); for (var y = L.y - 6; y > G.camY - G.VT - 10 && y > -470; y -= 7) R(g, '#8a6238', L.x - ox + q + 1 + jig, y, 2, 1); }); });
   }
@@ -324,6 +335,8 @@
     var Z = M.pipe; S.bulge.forEach(function (q) { F.oval(g, F.O, PIPE - ox, Z.y - 30 + q, 11, 11); F.oval(g, '#e8b050', PIPE - ox, Z.y - 30 + q, 10, 10); F.oval(g, '#fff2c0', PIPE - ox - 3, Z.y - 33 + q, 3, 4); });
     S.fling.forEach(function (q) { g.save(); g.translate(Math.round(q.x - ox), Math.round(q.y)); g.rotate(Math.round(q.a * 8) / 8); slabDraw(g, q.hue * 2 + 1, 0, -9, 64, 18); g.restore(); });
     if (S.dad.st === 'fly') { var v = S.dad.t / 96; x = S.w.x + ((S.base + 177) * T - S.w.x) * v; y = 130 + (-200 - 130) * v - Math.sin(v * 3.14) * 210; g.save(); g.translate(Math.round(x - ox), Math.round(y)); g.rotate(Math.round(v * 6.28 * 8) / 8); g.drawImage(couchPic(2), -51, -26); F.person(g, 'dad', 0, -4, -1, 0); g.restore(); }
+    /* so that nobody loses him in the middle of it */
+    if (S.fly && S.flyT < 70 && S.w.st === 'gone') { G.glowDisc(G.P.x + 5 - ox, G.P.y + 9, 30, 'rgba(255,252,230,1)', 0.9 * (1 - S.flyT / 90)); F.disc(g, 'rgba(255,252,236,.8)', G.P.x + 5 - ox, G.P.y + 9, 15); }
     /* piles, and what is on its way */
     M.things.forEach(function (t) { if (t.st !== 'pile' && t.st !== 'hop') return; if (!F.seen(t.x - 30, 60)) return; var old = t.by && t.t > 27 * (G.easy ? 14 : 9) - 50 && (t.t >> 2) % 2; if (old) g.globalAlpha = 0.4; if (t.by) G.glowDisc(t.x - ox, t.y, 24, 'rgba(143,232,255,.8)', 0.4); g.drawImage(seatPic(t.by ? 6 : t.c | 0), Math.round(t.x - ox) - 16, Math.round(t.y) - 6); g.globalAlpha = 1; });
     /* Dad, thrown out, with his sandwich */
@@ -352,17 +365,18 @@
     spawn: { col: 4, row: -4 },
     areas: [{
       id: 'moon', name: 'COUCH CUSHION CANYON', cols: W, heights: h,
-      solid: [[151, -32, 156, -5], [0, -3, 15, 11], [42, 7, 59, 11], [60, -1, 69, 11], [78, -1, 88, 11], [111, 0, 127, 11], [128, -17, 139, 11], [151, -12, 162, -5], [167, -12, W - 1, 11]],
-      s2checkpoints: [[45, 6], [80, -2], [114, -1], [143, 11]],
+      solid: [[151, -32, 156, -5], [0, -3, 15, 11], [42, 7, 59, 11], [60, -1, 69, 11], [78, -1, 88, 11], [73, -12, 76, -12], [91, -20, 95, 3], [94, 10, 95, 11], [99, 5, 100, 11], [158, 11, 158, 11], [111, 0, 127, 11], [128, -17, 139, 11], [151, -12, 162, -5], [167, -12, W - 1, 11]],
+      /* the second one in this list is where he can send a message up (index.html): on the quiet ledge before the pipe */
+      s2checkpoints: [[45, 6], [130, -18], [80, -2], [114, -1], [143, 11]],
       candles: C, tiles: {}, goldenCandle: { col: 240, row: -20 },
       moon: {
         cues: CUES, len: 186, cap: 3, sameRow: -3, far: [0.14, 0.2], hue: 'green',
-        piles: [[33, 11, 'seat', 1, 0], [50, 6, 'seat', 1, 1], [96, 11, 'seat', 1, 2]],
+        piles: [[33, 11, 'seat', 1, 0], [50, 6, 'seat', 1, 1], [64, -2, 'seat', 1, 2]],
         pipe: { row: -4, c0: 140, c1: 153, spots: [[153.5, 10]] },
         fam: [['dad', 9, -4], ['mom', 11, -4], ['shad', 47, 6], ['chenoa', 84, -2], ['mom', 147, 11], ['shad', 145, 11], ['chenoa', 180, -13], ['annie', 182, -13]],
         keeper: [], signs: [[2, -4, 'NO JUMPING|ON THE COUCH']],
         props: [],
-        hints: [[92, 128, 8], [143, 167, 10]]
+        hints: [[101, 128, 8], [143, 167, 10]]
       },
       talk: talk,
       goal: { col: 185, row: -13 }
