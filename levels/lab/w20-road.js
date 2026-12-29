@@ -378,10 +378,13 @@
   });
 
   /* ---- THE END OF THE ROAD ---- they stand there: a hill, and nineteen, and Pim, and somebody purple */
-  function crowdPic(up) { return F.pic('rdcrowd' + up, 230, 150, function (g) { var i, x, h, B1 = ['#26305e', '#38457c', '#1a2246'], kid = function (x, y, s) { R(g, B1[2], x - 5, y - 15, 10, 15); R(g, ['#5878c0', '#a05c8c', '#4c9080', '#8068b8'][s % 4], x - 5, y - 11, 10, 9); R(g, '#f08030', x - 5, y - 10, 10, 6); R(g, '#ffd23c', x - 5, y - 8, 10, 1); F.disc(g, B1[0], x, y - 15, 5); F.disc(g, B1[1], x - 1, y - 16, 3); R(g, F.HUES[s % 7], x - 5, y - 21, 10, 4); F.disc(g, '#f4ecdc', x, y - 22, 2); if (up) { R(g, B1[1], x - 5, y - 16, 10, 3); } else { R(g, '#ffffff', x - 3, y - 16, 2, 2); R(g, '#ffffff', x + 1, y - 16, 2, 2); } R(g, '#1a1a30', x - 4, y - 2, 3, 2); R(g, '#1a1a30', x + 1, y - 2, 3, 2); };
-    F.oval(g, B1[2], 142, 90, 66, 62); F.oval(g, B1[0], 140, 88, 64, 60); F.oval(g, B1[1], 124, 66, 32, 26); for (i = 0; i < 12; i++) R(g, '#7c94e0', 92 + hash(i, 3) % 60, 44 + hash(i, 5) % 26, 2, 2); F.oval(g, '#c86020', 142, 112, 62, 34); F.oval(g, '#f08838', 140, 110, 61, 33); R(g, '#ffd23c', 80, 110, 122, 5); R(g, '#fff0a0', 80, 110, 122, 1); if (up) { F.oval(g, B1[2], 108, 62, 22, 10); F.oval(g, B1[1], 107, 61, 21, 8); } else for (x of [96, 120]) { F.disc(g, '#ffffff', x, 62, 6); F.disc(g, O, x - 2, 63, 3); }
-    for (i = 0; i < 19; i++) kid(34 + i * 10 + (i % 2) * 3, 148 - (i % 3) * 4, i); kid(20, 149, 3); }); }
-  function crowd(g, x, dark, lit, t) { var up = lit && t % 9999 ? 1 : 0, c = crowdPic(up); g.drawImage(dark ? shade('cr' + up, c) : c, Math.round(x - 90), FY - 149); if (!dark && F.B.glitchy) F.B.glitchy(g, x - 88, FY + 1, 1.1, { calm: true, t: t }); }
+  /* the cast of the kit (F.cast), in the places where the next part finds them */
+  function crowdPic(up) { return F.pic('rdcrowd' + up, 330, 190, function (g) { var C = F.cast, Z = 0.5, at = function (x, y, z, f) { C.on(g, x, y, z, f); }, i, row, l = { t: 40, lx: -0.5 };
+    at(172, 184, 0.58, function (p) { C.tally(p, { up: 1, a: -0.4, lx: -0.6, ly: 0.4, smile: 0.4, hide: up, hL: up ? null : [-130, -8], hR: [122, -78], board: up ? 0 : 2, t: 40 }); });
+    for (row = 0; row < 2; row++) for (i = row; i < 18; i += 2) (function (i) { at(66 + i * 11 + (i % 2) * 2, 184 + (i % 2 ? 4 : 0), Z, function (p) { C.small(p, { i: i + 1, pose: 'stand', a: -0.75, lx: -0.5, hide: up, t: 40 + i * 9 }); }); }(i));
+    at(50, 186, Z, function (p) { C.small(p, { i: 0, pose: 'stand', a: -0.75, lx: -0.5, hide: up, torch: 1, t: 40 }); });
+    at(30, 185, Z, function (p) { C.glitchy(p, { a: -0.7, lx: -0.5, coat: 1, zip: 0.6, stand: 1, ears: up ? 0.5 : 0.95, smile: 0.5, lid: up ? 0.9 : 0, hR: [12, -13], t: 40 }); }); }); }
+  function crowd(g, x, dark, lit, t) { var up = lit && t % 9999 ? 1 : 0, c = crowdPic(up); g.drawImage(dark ? shade('cr' + up, c) : c, Math.round(x - 110), FY - 184); }
   function endTick(M) {
     var S = M.s, E = S.end, P = F.B.P, l = S.L[25], k = ++E.k; F.B.input.jumpBuf = 0; if (k === 1) E.x = P.x; P.x = E.x; P.vx = 0; P.face = 1; S.v = 0;
     if (k === 2) say(l.x, FY - 104, 'tk.', '#a8bce4', 40); if (k === 44) F.cue(2); if (k < 150 && k % 40 === 20) for (var i = 0; i < 4; i++) F.B.part(P.x + 12, P.y + 6, { vx: 0.6 + i * 0.12, vy: -0.25, g: -0.004, life: 34, size: 2, color: 'rgba(226,240,255,.8)' });
