@@ -1,0 +1,32 @@
+/* the shop (2026-12-29): one shelf fills the page, on every screen; the picture takes what the words leave */
+:root:root .screen.screen.screen .scrc:has(>.shopgrid:not([hidden])){display:flex!important;flex-direction:column;height:100%;box-sizing:border-box}
+:root:root .screen.screen.screen .tabsaway~.shopgrid.shopgrid.shopgrid{--c5:5;--c7:4;--c10:5;--c14:7;display:grid;flex:1 1 0;min-height:0;height:auto;box-sizing:border-box;margin:0;padding:4px 4px 10px!important;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr)!important;align-content:stretch}
+:root:root .screen.screen.screen .tabsaway~.shopgrid.shopgrid.shopgrid[data-n="5"]{grid-template-columns:repeat(var(--c5),minmax(0,1fr))}
+:root:root .screen.screen.screen .tabsaway~.shopgrid.shopgrid.shopgrid[data-n="7"]{grid-template-columns:repeat(var(--c7),minmax(0,1fr))}
+:root:root .screen.screen.screen .tabsaway~.shopgrid.shopgrid.shopgrid:not([data-n="4"],[data-n="5"],[data-n="7"]){grid-template-columns:repeat(var(--c10),minmax(0,1fr))}
+:root:root .screen.screen.screen .tabsaway~.shopgrid.shopgrid.shopgrid:is([data-n="11"],[data-n="12"],[data-n="13"],[data-n="14"]):not([data-n="4"],[data-n="5"],[data-n="7"]){grid-template-columns:repeat(var(--c14),minmax(0,1fr))}
+:root:root .screen.screen.screen .shopgrid.shopgrid .shopcard.shopcard.shopcard{display:grid;grid-template-rows:minmax(0,1fr) auto auto!important;justify-items:center;align-content:stretch!important;align-items:center;gap:3px;min-height:0!important;height:auto!important;margin:0;padding:8px 6px 12px!important}
+:root:root .screen.screen.screen .shopgrid.shopgrid .shopcard.shopcard.shopcard>:is(img,.shopico,canvas,svg){height:100%!important;min-height:0;max-height:300px;width:auto;max-width:100%;object-fit:contain;margin:0!important;align-self:center}
+:root:root .screen.screen.screen .shopgrid.shopgrid .shopcard.shopcard b{align-self:center;margin:0;line-height:1.05}
+:root:root .screen.screen.screen .shopgrid.shopgrid .shopcard.locked.locked{background:var(--ink)!important;color:#fff}
+:root:root .screen.screen.screen .shopgrid.shopgrid .shopcard.locked.locked>img{filter:brightness(0) invert(1) opacity(.3)}
+:root:root .screen.screen.screen .shopgrid.shopgrid .shopcard.locked.locked small{color:#fff!important}
+@media (orientation:landscape) and (max-height:500px){
+  :root:root .screen.screen.screen .tabsaway~.shopgrid.shopgrid.shopgrid{--c7:7;gap:8px!important}
+  :root:root .screen.screen.screen .shopgrid.shopgrid .shopcard.shopcard.shopcard{padding:4px 4px 8px!important;gap:1px}
+}
+@media (orientation:portrait){
+  :root:root .screen.screen.screen .tabsaway~.shopgrid.shopgrid.shopgrid{--c5:2;--c7:3;--c10:3;--c14:4}
+  :root:root .screen.screen.screen .tabsaway~.shopgrid.shopgrid.shopgrid[data-n="4"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+  :root:root .screen.screen.screen .tabsaway~.shopgrid.shopgrid.shopgrid[data-n="5"]>:last-child{grid-column:1/-1}
+}
+@media (min-width:641px) and (min-height:501px){
+  :root:root .screen.screen.screen .shopgrid.shopgrid .shopcard.shopcard.shopcard{padding:16px 10px 20px!important;gap:6px}
+  #screen#screen .shopgrid .shopcard.shopcard.shopcard :is(b,small){font-size:var(--w2)!important}
+}
+:root:root .screen.screen.screen .shopgrid.shopgrid .shopcard .candle-ico{width:.62em;height:1em;background-size:contain;vertical-align:-.1em}
+:root:root .screen.screen.screen .shopgrid .shopcard .lw{font-style:normal}
+@media (max-width:640px),(max-height:500px){:root:root .screen.screen.screen .shopgrid .shopcard .lw{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media (max-width:640px) and (orientation:portrait){:root:root .screen.screen.screen .shopgrid.shopgrid .shopcard.shopcard b{max-width:100%;text-wrap:balance}}
+/* ten hats upright: three, three and four in a row, so none stands alone */
+@media (orientation:portrait){:root:root .screen.screen.screen .tabsaway~.shopgrid.shopgrid.shopgrid[data-n="10"]:not([data-n="4"],[data-n="5"],[data-n="7"]){grid-template-columns:repeat(12,minmax(0,1fr))}:root:root .screen.screen.screen .shopgrid[data-n="10"]>*{grid-column:span 4}:root:root .screen.screen.screen .shopgrid[data-n="10"]>:nth-child(n+7){grid-column:span 3}}

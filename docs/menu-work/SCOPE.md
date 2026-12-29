@@ -1,0 +1,33 @@
+# The menus: what is left, in small sections
+
+How to use this file: read this index, open ONE section, finish it, write down its result here, close it, open the next one.
+This folder stays on the work branch. It never goes into the published game (take out `docs/menu-work` and `docs/menu-pictures` before publishing).
+
+Goal: every page of the menus looks like one finished game somebody would pay for; easy to find, not crowded, nothing cut, nothing half empty, on phones, tablets and computers. A fresh blind reviewer has to give the whole menu 8.5 or more, then the outside Inspector the same, on the exact version that goes online.
+
+| # | Section | Status | Commit |
+|---|---------|--------|--------|
+| 0 | One page frame: shop, help, films, settings, levels, race and fight pages, the Original's page | done | first commit with this file |
+| 1 | [World Builder: building screen, pieces, new level, lists](sections/1-builder.md) | open | |
+| 2 | [Small phones: 568x320, 320x568, 360x640, 667x375](sections/2-small-phones.md) | open | |
+| 3 | [World map, room, moves, editor and practice buttons](sections/3-map-room.md) | open | |
+| 4 | [Whole check at ten sizes, and tests that keep it so](sections/4-check.md) | open | |
+| 5 | [Fresh blind review](sections/5-review.md) | open | |
+| 6 | [Join with the live game, full tests, report the commit](sections/6-join.md) | waits for the release before it | |
+| 7 | [Map list of Dec 26: small spots on the maps](sections/7-maps.md) | fixed on a local branch, waits | |
+
+Scores of the blind reviews so far: 8.1, 8.3, 8.1, 8.3, 7.8, 8.3 (last: 1f19c8f). What held them back, and why: `docs/MENU_NOTES.md`.
+
+## Decided, not to be opened again
+- Front page: big picture, one yellow button, small cards of the games below. One colour per game. Yellow is only for the one main action, cream is "chosen".
+- Bar with Games, Shop, Room, Pets, Settings: on top on wide screens, at the bottom on upright phones, with icons.
+- One pause menu for every game. Pages instead of scrolling. Three word sizes: `--w1`, `--w2`, `--w3`.
+- Buttons are drawn as pixel keys. Pixelify for titles and buttons, Nunito for sentences. Drawn icons, no emoji.
+- Left and right on the left thumb, kick and jump on the right.
+- Nothing in the public version tells what is not out yet.
+
+## Where things are
+- `index.html`: the game. The menu styles stand between `HOME CSS START` and `HOME CSS END`, made from `docs/menu-work/src/*.css` in the order in `tools/build.sh`. The front page's code stands between `HOME START` and `HOME END` and comes from `src/home.js`. Change the parts, not the block.
+- `builder/*.js`: World Builder. `map/engine.js`, `looks/maps.js`: maps. `looks/worlds`, `looks/films`: pictures made by `tools/menu-pics`.
+- Tools (`tools/`): `everyall.cjs <port> <sizes> <folder> <pages>` photographs every page and lists cut, low, empty and doubled words; `skel.cjs` prints a page's boxes; `dom.cjs` its markup; `sh.py` puts pictures on one sheet; `menu.cjs` runs the menu in Safari's engine; `t1.sh` runs single test files.
+- Sizes: P 844x390, p 667x375, S 568x320, U 390x844, u 360x640, s 320x568, T 1180x820, t 820x1180, L 1366x768, H 1920x1080.

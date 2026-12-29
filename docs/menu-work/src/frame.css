@@ -1,0 +1,97 @@
+/* ONE FRAME FOR EVERY PAGE ON TABLETS AND COMPUTERS (2026-12-29). The blind review: pages ended at six different right edges (850 to 1344) and many filled only the upper half. Rule: a page's content reaches from the left margin to the right margin and from the head to the foot, and its cards share that room */
+@media (min-width:641px) and (min-height:501px){
+  :root:root.navon.navon #pk_,:root:root.navon.navon .menu .menubox.menubox>.mpage.mpage.mpage{width:100%!important;max-width:none!important;flex:1 1 auto!important;margin:0}
+  /* a page's one block takes the whole room */
+  :is(#pk_,.screen) .scrc.scrc:is(:has(>.howto),:has(>.rooms),:has(>.shopgrid),:has(>.fmgrid)):not(.sheets){display:flex;flex-direction:column;align-items:stretch;min-height:100%;box-sizing:border-box;width:100%;max-width:none}
+  /* help: every card = drawing, name, one sentence */
+  :is(#pk_,.screen) .howto.howto.howto.howto{flex:1 1 auto;max-width:none!important;min-height:0;grid-auto-rows:minmax(min-content,1fr);gap:14px!important}
+  :is(#pk_,.screen) .howto.howto.howto.howto:not(#pk_ *)>li{min-height:0!important;flex-direction:column;align-items:flex-start;justify-content:center;gap:12px;padding:16px 26px!important}
+  :is(#pk_,.screen) .howto.howto.howto.howto>li>.uipic{width:64px;height:64px}
+  #screen#screen#screen .howto.howto.howto.howto>li>span>b{font-size:var(--w1)!important;margin:0 0 6px}
+  /* online: two cards */
+  :root:root:root .screen.screen:not(.homescr) .rooms.rooms{width:100%!important;max-width:none;flex:1 1 auto!important;gap:14px;align-items:stretch}
+  :is(#pk_,.screen) .rooms .roomcard.roomcard.roomcard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+  :is(#pk_,.screen) .rooms .roomcard.roomcard :is(.btn.go,.codeline,.rbtns,.rcpu),:is(#pk_,.screen) .rooms .roomcard.roomcard>:is(.btn,.codeline,.rbtns){margin-top:0!important}
+  :is(#pk_,.screen) .rooms .roomcard.roomcard>b{font-size:var(--w1)}
+  :is(#pk_,.screen) .rooms .roomcard.roomcard.rwho .rcpu{margin-top:auto!important}
+  :is(#pk_,.screen) .rooms .roomcard.roomcard>span{font-size:var(--w2)}
+  :is(#pk_,.screen) .rooms .roomcard.roomcard.rwho{justify-content:flex-start}
+  :is(#pk_,.pk).roompk.roompk{display:flex;flex-direction:column}
+  /* rules: four blocks, the question above its answers */
+  :root:root:root .screen.screen.screen .sheets :is(#pk_,.pk).pkr{display:flex;flex-direction:column;padding:4px 4px 12px;box-sizing:border-box}
+  :root:root:root .screen.screen.screen .sheets :is(#pk_,.pk).pkr :is(.kopts,#smRules).kopts,:root:root:root .screen.screen.screen .sheets :is(#pk_,.pk).pkr #smRules.smrules{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:minmax(min-content,1fr);gap:14px!important;flex:1 1 auto;width:100%!important;max-width:none!important;height:auto!important;margin:0!important;padding:0;background:none;box-shadow:none;align-self:stretch}
+  :root:root:root .screen.screen.screen .sheets :is(#pk_,.pk).pkr :is(.kopts,#smRules)>.opt.opt.opt{display:flex;flex-flow:row wrap;align-content:center;align-items:center;justify-content:flex-start;gap:14px!important;margin:0;padding:18px 26px!important;border:0!important;background:var(--deck)!important;box-shadow:var(--edge4)}
+  :root:root:root .screen.screen.screen .sheets :is(#pk_,.pk).pkr :is(.kopts,#smRules)>.opt.opt.opt>b:first-child{flex:1 0 100%!important;font-size:var(--w1)!important;color:var(--gof)}
+  :root:root:root .screen.screen.screen .sheets :is(#pk_,.pk).pkr :is(.kopts,#smRules)>.opt.opt.opt>:is(.btn,.arenabtn):not(#kAssist):not(#kGas):not(#kTilt):not([data-mirror]):not(#itemsBtn){flex:1 1 0;min-width:0;min-height:76px!important;padding-inline:8px}
+  /* moves: the fighters over the whole width, the four moves share the rest */
+  :root:root.navon .menu #menuMoves.mpage{display:flex;flex-direction:column}
+  :root:root.navon .menu #menuMoves #movesBody{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:18px;width:100%;max-width:none}
+  :root:root.navon .menu #menuMoves #movesBody>:is(.mvwho,.mvlist){width:100%!important;max-width:none!important;margin:0;box-sizing:border-box}
+  :root:root.navon .menu #menuMoves #movesBody>.mvlist{flex:1 1 auto;min-height:0;grid-auto-rows:minmax(min-content,1fr);gap:14px}
+  :root:root.navon .menu #menuMoves #movesBody>.mvlist>li{align-items:center;padding:14px 26px;gap:22px}
+  :root:root.navon .menu #menuMoves#menuMoves#menuMoves .mvlist li b{font-size:var(--w1)!important;margin-bottom:4px}
+  :root:root.navon .menu #menuMoves#menuMoves .mvlist kbd{font-size:var(--w2)!important;min-width:52px;height:52px}
+  :root:root.navon .menu #menuMoves#menuMoves#menuMoves .mvlist li div>span{font-size:var(--w2)!important;line-height:1.3}
+  /* a page with tabs has less room */
+  :is(#pk_,.screen):has(>.scrhead>.tabline) .howto.howto.howto.howto>li{gap:6px;padding:10px 24px 12px!important}
+  :is(#pk_,.screen):has(>.scrhead>.tabline) .howto.howto.howto.howto>li>.uipic{width:48px;height:48px}
+  /* locked places share the page */
+  :is(#pk_,.screen) .pk.shutview.shutview.shutview{display:flex;flex-direction:column}
+  :is(#pk_,.screen) .pk.shutview.shutview .arenarow.arenarow{flex:1 1 auto;grid-auto-rows:minmax(0,1fr)!important;align-content:stretch!important}
+  :is(#pk_,.screen) .pk.shutview.shutview .arenarow.arenarow>.btn.btn{height:auto!important;max-height:none!important;min-height:0}
+  /* settings: the rows as cards, two side by side, like the rules */
+  :root:root.navon .menu #menuSettings.mpage{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);box-shadow:none}
+  :root:root.navon .menu #menuSettings.mpage>.mhead{grid-column:1/-1}
+  :root:root.navon .menu #menuSettings.mpage .setgrid.setgrid.setgrid{max-width:none!important;width:auto}
+  /* levels */
+  :root:root.navon .menu #menuJump.mpage #jumpBody.jumpBody,:root:root.navon .menu #menuJump.mpage #jumpBody{width:100%;max-width:none!important}
+}
+@media (min-width:1000px) and (min-height:501px) and (orientation:landscape){
+  :root:root.navon .menu #menuJump #jumpBody:has(.jban){flex:1 1 auto;display:grid!important;grid-template-columns:minmax(0,44fr) minmax(0,56fr)!important;gap:0 22px;align-items:stretch!important;align-content:stretch!important}
+  :root:root.navon .menu #menuJump #jumpBody .jban{height:auto;max-height:none;aspect-ratio:auto;margin:4px}
+  :root:root.navon .menu #menuJump #jumpBody .jlevels .jlevel>b{font-size:var(--w1)!important}
+  :root:root.navon .menu #menuJump #jumpBody .jlevels .jlevel>:is(span,small){font-size:var(--w2)!important}
+  :root:root.navon .menu #menuJump #jumpBody .jlevels.jlevels.jlevels{align-content:stretch!important;grid-auto-rows:minmax(min-content,1fr)!important;gap:14px!important;padding:4px}
+}
+@media (min-width:641px) and (min-height:501px) and (orientation:portrait){
+  :is(#pk_,.screen) .howto.howto.howto.howto{grid-template-columns:repeat(2,minmax(0,1fr))}
+  :root:root:root .screen.screen.screen .sheets :is(#pk_,.pk).pkr :is(.kopts,#smRules)>.opt.opt.opt{padding:14px 16px!important;gap:10px!important}
+  :root:root:root .screen.screen.screen .sheets :is(#pk_,.pk).pkr :is(.kopts,#smRules).kopts.kopts,:root:root:root .screen.screen.screen .sheets :is(#pk_,.pk).pkr #smRules.smrules{grid-template-columns:minmax(0,1fr)!important}
+}
+
+/* the big picture of a world lies over its small one */
+:root:root .menu .jban{position:relative}
+:root:root .menu .jban>.jbig{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%;display:block}
+@media (min-width:641px) and (min-height:501px){
+  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings:not([hidden]){gap:14px!important;height:100%;min-height:0;box-sizing:border-box}
+  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings#menuSettings::after{display:none!important}
+  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .setgrp>.toughrow.toughrow.toughrow{flex-wrap:wrap;align-content:center;gap:14px}
+  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .setgrp>.toughrow.toughrow.toughrow>.toughq{flex:1 0 calc(100% - 80px)}
+  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .setgrp>:is(.toughrow,.lookrow).pi>.toughb.toughb{flex:1 1 0;min-height:60px}
+  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .setgrp>.lookrow.lookrow.lookrow{flex-wrap:wrap;align-content:center;gap:14px}
+  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .setgrp>.lookrow.lookrow.lookrow>.toughq{flex:1 0 calc(100% - 80px)}
+  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .setgrid.setgrid.setgrid{background:none!important;box-shadow:none!important;gap:14px;padding:0!important;display:flex;flex-direction:column}
+  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .setgrp.setgrp.setgrp.on{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:minmax(min-content,1fr)!important;gap:14px!important;flex:1 1 auto;align-content:start}
+  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .setgrp.setgrp.setgrp>:is(.toughrow,.lookrow,.mitem,.arow){grid-column:auto!important;min-height:78px!important;max-height:236px;height:auto!important;margin:0;padding:12px 24px!important;border:0!important;background:var(--deck)!important;box-shadow:var(--edge4)!important}
+  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .setgrp.setgrp.setgrp>:is(.mcredits,#padHint,p){grid-column:1/-1;align-self:start;margin:0;padding:12px 24px!important;background:var(--deck);box-shadow:var(--edge4)}
+  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .sethint{background:var(--deck);box-shadow:var(--edge4);margin:0!important;padding:12px 24px!important}
+}
+@media (min-width:641px) and (min-height:501px) and (orientation:portrait){
+  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .setgrp.setgrp.setgrp.on{grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:minmax(min-content,1fr)!important}
+}
+
+@media (min-width:641px) and (min-height:501px) and (orientation:landscape){
+  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings:not([hidden]){grid-template-columns:clamp(190px,17vw,260px) minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important;padding-bottom:14px!important;padding-right:22px!important}
+}
+@media (min-width:641px) and (min-height:501px) and (orientation:portrait){
+  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings:not([hidden]){grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto minmax(0,1fr)!important;padding-bottom:14px!important}
+  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .setgrp.setgrp.setgrp>:is(.toughrow,.lookrow,.mitem,.arow){min-height:64px!important;max-height:170px}
+}
+
+/* --- the World Builder's pages in the same frame --- */
+@media (min-width:641px) and (min-height:501px){
+  #screen#screen .scrc:has(>.bfolders){display:flex;flex-direction:column;align-items:stretch;min-height:100%;box-sizing:border-box;width:100%;max-width:none}
+  #screen#screen .scrc:has(>.bfolders)>.bmake.bmake{width:100%!important;max-width:none!important;flex:1 1 auto;box-sizing:border-box;margin:10px 0 4px!important;align-content:space-evenly}
+  #screen#screen .scrc:has(>.bfolders)>.buildgrid.buildgrid{width:100%;max-width:none;box-sizing:border-box}
+  #screen#screen .fmgrid.fmgrid{flex:1 1 auto;grid-auto-rows:minmax(min-content,1fr)}
+}

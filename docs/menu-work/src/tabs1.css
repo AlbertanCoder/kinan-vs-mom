@@ -1,0 +1,54 @@
+/* ONE STRIP OF TABS (2026-12-29: there were four kinds of them, and one scrolled away): a dark bar under the name of the page; beside Back on a phone held sideways */
+:is(#pk_,.screen) .scrhead.scrhead.scrhead:has(>.tabline){grid-template-columns:auto minmax(0,1fr) auto;row-gap:10px}
+:is(#pk_,.screen) .scrhead>.tabline{grid-area:2/1/3/4;display:flex;min-width:0;padding:0 var(--p);margin:0;box-sizing:border-box}
+:is(#pk_,.screen,.menu) :is(.howtabs,.mvtabs,#bookTabs).howtabs.howtabs,:is(#pk_,.menu) :is(.mvtabs,#bookTabs){display:flex;flex-wrap:nowrap;width:fit-content;max-width:100%;box-sizing:border-box;gap:0;margin:0;padding:0;background:var(--ink);box-shadow:var(--edge4)}
+:is(#pk_,.menu) :is(.mvtabs,#bookTabs) .btn.btn:not(.on),:is(#pk_,.menu) #bookTabs .bktab.bktab:not(.on){color:#dcdcff!important;text-shadow:none}
+:is(#pk_,.screen) .howtabs .bktab.bktab.bktab.bktab,:is(#pk_,.menu) .mvtabs .btn.btn.btn,:is(#pk_,.menu) #bookTabs .bktab.bktab{min-height:44px;padding:0 clamp(8px,1.4vw,18px) 3px;font-size:var(--w2)!important}
+:is(#pk_,.screen) .howtabs .bktab.bktab.bktab b,:is(#pk_,.menu) #bookTabs .bktab b{font-size:inherit!important}
+@media (min-width:1600px) and (min-height:840px){:is(#pk_,.screen) .howtabs .bktab.bktab.bktab.bktab,:is(#pk_,.menu) .mvtabs .btn.btn.btn,:is(#pk_,.menu) #bookTabs .bktab.bktab{min-height:58px}}
+@media (max-width:499px) and (orientation:portrait){:is(#pk_,.screen) .howtabs .bktab.bktab.bktab.bktab{padding-inline:min(10px,2vw);min-width:44px}}
+@media (max-width:385px) and (orientation:portrait){:is(#pk_,.screen) .howtabs .bktab.bktab.bktab.bktab{font-size:var(--w3)!important;padding-inline:1.4vw}}
+@media (max-width:340px) and (orientation:portrait){:is(#pk_,.screen) .howtabs .bktab.bktab.bktab.bktab{padding-inline:3px;min-width:0;letter-spacing:-.02em}}
+@media (max-height:499px) and (orientation:landscape){
+:is(#pk_,.screen) .scrhead>.tabline{grid-area:1/2/2/3;padding:0;margin:0 0 0 2px}
+:is(#pk_,.screen) .scrhead.scrhead:has(>.tabline)>h1.title.title{display:none}
+:is(#pk_,.screen) .scrhead.scrhead:has(>.tabline)>.scrright{grid-area:1/3/2/4}
+:is(#pk_,.screen) .scrhead:has(>.tabline) .wallet span{display:none}
+html.navon.navtab.navtab :is(#pk_,.screen) .scrhead.scrhead:has(>.tabline){display:grid;grid-template-columns:minmax(0,1fr)}html.navon.navtab.navtab :is(#pk_,.screen) .scrhead.scrhead:has(>.tabline)>:not(.tabline){display:none}html.navon.navtab.navtab :is(#pk_,.screen) .scrhead>.tabline{grid-area:1/1/2/2;margin:0}}
+@media (max-height:499px) and (max-width:700px) and (orientation:landscape){:is(#pk_,.screen) .scrhead:has(>.tabline) .roomgo span{display:none}:is(#pk_,.screen) .scrhead:has(>.tabline) .howtabs .bktab.bktab.bktab.bktab{padding-inline:7px}:is(#pk_,.screen) .scrhead.scrhead:has(>.tabline){gap:6px}}
+@media (max-width:499px) and (orientation:portrait){:is(#pk_,.screen) .scrhead:has(>.tabline) .roomgo.roomgo span{display:none}}
+/* HELP: a picture, a name, one short line */
+:is(#pk_,.screen) .howto.howto.howto{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(var(--gp)*1.1);width:100%;max-width:1240px;margin:0;padding:4px;box-sizing:border-box;list-style:none}
+:is(#pk_,.screen) .howto.howto.howto li{display:flex;align-items:flex-start;gap:12px;margin:0;padding:clamp(8px,1.6vh,18px) clamp(10px,1.1vw,18px);background:var(--deck);box-shadow:var(--edge4);font:600 var(--w2)/1.3 var(--read)!important;color:#fff;text-align:left}
+:is(#pk_,.screen) .howto.howto.howto li>span{font:inherit!important;min-width:0}
+:is(#pk_,.screen) .howto.howto.howto li>span>b{display:block;font:700 var(--w2)/1.2 var(--display)!important;color:var(--gof);margin:0 0 2px}
+:is(#pk_,.screen) .howto.howto.howto li>.uipic{flex:none;width:calc(var(--w1)*1.35);height:calc(var(--w1)*1.35);object-fit:contain;margin:0}
+:is(#pk_,.screen) .howto .hwide{grid-column:1/-1}
+:is(#pk_,.screen) .hsp.hsp{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px 14px;margin:4px 0 0}
+:is(#pk_,.screen) .hsp.hsp>span{font:600 var(--w3)/1.25 var(--read)!important;color:#fff}:is(#pk_,.screen) .hsp.hsp>span i{display:block;font:700 var(--w3)/1.3 var(--display)!important;color:var(--gof);font-style:normal}
+:is(#pk_,.screen) .howto .autorun.autorun{font-size:var(--w3)!important;margin:6px 0 0}
+@media (max-width:900px) and (orientation:portrait){:is(#pk_,.screen) .howto.howto.howto{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px) and (orientation:portrait){:is(#pk_,.screen) .howto.howto.howto{grid-template-columns:minmax(0,1fr);gap:9px}:is(#pk_,.screen) .howto.howto.howto li{padding:7px 10px 9px}:is(#pk_,.screen) .hsp.hsp{grid-template-columns:minmax(0,1fr);gap:1px}:is(#pk_,.screen) .hsp.hsp>span i{display:inline}}
+@media (max-width:640px) and (max-height:700px) and (orientation:portrait),(max-height:499px) and (max-width:700px) and (orientation:landscape){:is(#pk_,.screen) .howto.howto.howto li{font-size:var(--w3)!important;gap:9px}}
+:is(#pk_,.screen) .howto.howto.howto:has(>li:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:640px) and (orientation:portrait){:is(#pk_,.screen) .howto.howto.howto:has(>li:nth-child(4):last-child){grid-template-columns:minmax(0,1fr)}}
+@media (max-height:499px) and (max-width:700px) and (orientation:landscape){:is(#pk_,.screen) .howto.howto.howto{gap:6px;padding:2px 4px}:is(#pk_,.screen) .howto.howto.howto li{gap:7px;padding:5px 7px 7px;line-height:1.24!important}:is(#pk_,.screen) .howto.howto.howto li>.uipic{width:20px;height:20px}:is(#pk_,.screen) .howto.howto.howto li>span>b{font-size:var(--w3)!important}}
+@media (max-height:499px) and (max-width:700px) and (orientation:landscape){.screen.screen.pages:has(>.scrhead>.tabline)>.scrfoot.scrfoot{position:static;margin:4px 0 0;justify-content:flex-end}:is(#pk_,.screen) .howto.howto.howto{row-gap:9px}.shopcard .ck{display:none}}
+/* the shop's cards: every name has the same room, so nothing jumps; the prizes are solid */
+:root:root .screen .hatrow.hatrow .hatbtn.hatbtn:disabled{background:var(--deck)}
+:is(#pk_,.screen) .tabsaway~.eyebrow.eyebrow.eyebrow,:is(#pk_,.screen) .tabsaway~section .eyebrow.eyebrow.eyebrow{font:600 var(--w3)/1.3 var(--read)!important;color:#fff;margin:0 0 8px 4px}
+:is(#pk_,.screen) .hatrow .hatbtn.hatbtn.hatbtn span{font:700 var(--w2)/1.1 var(--display)!important}
+:is(#pk_,.screen) .hatrow .hatbtn.hatbtn.hatbtn small{font:600 var(--w3)/1.2 var(--read)!important}
+:is(#pk_,.screen) .shopgrid .shopcard.shopcard.shopcard small{white-space:nowrap}
+/* Backup: two solid cards */
+:is(#pk_,.screen) .kkbox.kkbox.kkbox{background:var(--deck);box-shadow:var(--edge4);padding:clamp(10px,2vh,24px) clamp(12px,1.6vw,26px) clamp(14px,2.4vh,28px)}
+:is(#pk_,.screen) .kkbox :is(h2,h3).kk,:is(#pk_,.screen) .kkbox.kkbox.kkbox :is(h2,h3){font:700 var(--w2)/1.2 var(--display)!important;color:var(--gof);margin:0 0 4px}
+:is(#pk_,.screen) .kkbox.kkbox.kkbox p{font:600 var(--w2)/1.35 var(--read)!important;color:#fff;margin:0 0 4px}
+:is(#pk_,.screen) .kkbox.kkbox.kkbox p.tiny{font-size:var(--w3)!important}
+:is(#pk_,.screen) .kkbox.kkbox.kkbox .btnrow{gap:8px;margin:8px 0 0}:is(#pk_,.screen) .kkbox.kkbox.kkbox .btn.btn{font-size:var(--w2)!important;min-height:var(--b1);padding-inline:14px}
+@media (orientation:portrait) and (max-width:499px) and (max-height:760px){:root:root .screen.screen .tabsaway~.shopgrid.shopgrid,:root:root .screen.screen .tabsaway~.shopgrid.shopgrid[data-n="4"]{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px!important;--shr:clamp(100px,calc((100svh - 236px)/3 - 9px),190px)}:root:root .screen.screen .tabsaway~.shopgrid .shopcard.shopcard :is(img,.shopico){height:min(var(--pic),calc(var(--shr) - 62px))}}
+:is(#pk_,.screen) .shopgrid .shopcard.ask.ask.ask{--f:var(--gof);background-color:var(--gof);background-image:none;color:var(--ink2)}:is(#pk_,.screen) .shopgrid .shopcard.ask.ask.ask :is(b,small){color:var(--ink2)!important}
+@media (max-width:600px) and (max-height:499px) and (orientation:landscape){:is(#pk_,.screen) .shopgrid .shopcard.shopcard.shopcard :is(b,small){font-size:var(--w3)!important;letter-spacing:0;overflow-wrap:normal}}
+@media (max-width:600px) and (max-height:499px) and (orientation:landscape){:is(#pk_,.screen) .howto.howto.howto li{padding:4px 6px 5px;line-height:1.2!important}:is(#pk_,.screen) .howto.howto.howto li>.uipic{display:none}:is(#pk_,.screen) .hatrow.hatrow .hatbtn.hatbtn.hatbtn{min-height:0;height:calc(100svh - 150px);padding:4px 2px 9px}:is(#pk_,.screen) .hatrow.hatrow .hatbtn.hatbtn.hatbtn img{height:calc(100svh - 250px)}:is(#pk_,.screen) .hatrow .hatbtn.hatbtn.hatbtn span{font-size:var(--w3)!important}:is(#pk_,.screen) .petcard.petcard{gap:2px 6px;padding:5px 6px 9px}}
+@media (max-width:340px) and (orientation:portrait){:is(#pk_,.screen) .kkbox.kkbox.kkbox p{font-size:var(--w3)!important}:is(#pk_,.screen) .kkbox.kkbox.kkbox .btn.btn{font-size:var(--w3)!important;padding-inline:8px}:is(#pk_,.screen) .kkbox.kkbox.kkbox .btnrow{flex-wrap:nowrap}}
+@media (max-width:600px) and (max-height:499px) and (orientation:landscape){:root:root .screen .tabsaway~section .hatrow.hatrow.hatrow,:root:root .screen .tabsaway~.hatrow.hatrow.hatrow{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:7px}:root:root .screen .hatrow.hatrow .hatbtn.hatbtn{padding-inline:0;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center}:root:root .screen .hatrow.hatrow:has(>:nth-child(6)) .hatbtn.hatbtn small.small,:root:root .screen .hatrow.hatrow:has(>:nth-child(6)) .hatbtn.hatbtn small{white-space:normal}}

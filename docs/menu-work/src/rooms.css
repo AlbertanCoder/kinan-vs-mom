@@ -1,0 +1,37 @@
+/* THE ONLINE ROOMS and what stands in front of them: the same solid cards as every other page */
+:is(#pk_,.screen) .rooms.rooms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(var(--gp)*1.4);width:min(1000px,100%);margin:0!important;padding:4px;box-sizing:border-box;align-items:stretch}
+:is(#pk_,.screen) .rooms.one{grid-template-columns:minmax(0,560px)}
+:is(#pk_,.screen) .roomcard.roomcard.roomcard{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:clamp(6px,1.8vh,16px);padding:clamp(10px,2.4vh,24px) 18px clamp(12px,2.6vh,26px);background:var(--deck);box-shadow:var(--edge4);text-align:center;color:#fff}
+:is(#pk_,.screen) .roomcard.roomcard>b{font:700 var(--w2)/1.2 var(--display);color:var(--gof)}
+:is(#pk_,.screen) .roomcard.roomcard>span{font:600 var(--w3)/1.35 var(--read);color:#fff}
+:is(#pk_,.screen) .roomcard .btn.btn,:is(#pk_,.screen) .codeline .codein.codein{font-size:var(--w2)!important;min-height:var(--b1);margin:0}
+:is(#pk_,.screen) .roomcard .btn.go{margin-top:auto}
+:is(#pk_,.screen) .codeline.codeline{margin-top:auto;display:flex;gap:8px;align-items:stretch}
+:is(#pk_,.screen) .codein.codein{width:7.5ch;border:0;border-image:none;background:var(--ink);color:#fff;box-shadow:var(--edge4);font-family:var(--display);letter-spacing:.18em;text-align:center;padding:4px 4px 6px 10px}
+:is(#pk_,.screen) .codein::placeholder{color:#b9aedd;opacity:1}
+/* inside the room: the code as four keys, who is there as a list with their faces */
+:is(#pk_,.pk).roompk{align-content:start}:is(#pk_,.pk).roompk .rooms{flex:1 1 auto}
+:is(#pk_,.screen) .roomcode.roomcode{display:flex;gap:8px;letter-spacing:0;margin:0}
+:is(#pk_,.screen) .roomcode i{font:700 var(--w1)/1 var(--display);font-style:normal;color:var(--ink);background:var(--cream);box-shadow:var(--edge4);min-width:1.55em;padding:.3em 0 .36em;text-align:center}
+:is(#pk_,.screen) #lobbyList.lobbyList,:is(#pk_,.screen) #lobbyList{list-style:none;margin:0;padding:0;width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 12px}
+:is(#pk_,.screen) #lobbyList li{display:flex;align-items:center;gap:10px;min-height:34px;margin:0;padding:2px 8px;background:var(--ink);text-align:left}
+:is(#pk_,.screen) #lobbyList li>img{width:auto;height:28px;image-rendering:pixelated;object-fit:contain}
+:is(#pk_,.screen) #lobbyList li>b{font:700 var(--w2)/1.2 var(--display);color:#fff}:is(#pk_,.screen) #lobbyList li>span{font:600 var(--w3)/1.2 var(--read);color:var(--gof);margin-left:auto}
+:is(#pk_,.screen) .rcpu{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin-top:auto}
+:is(#pk_,.screen) .rcpu>b{font:700 var(--w2)/1.2 var(--display);color:#fff;text-align:left}
+:is(#pk_,.screen) .rstep{display:flex;align-items:center;gap:10px}:is(#pk_,.screen) .rstep .btn.btn{min-width:var(--b1);padding:0 0 5px}:is(#pk_,.screen) .rstep .optn{font:700 var(--w2)/1 var(--display);min-width:1.2em;text-align:center;color:#fff}
+:is(#pk_,.screen) .roomcard .why.why{color:#ffd98a}
+:is(#pk_,.screen) .hgo.off{filter:grayscale(.75) brightness(.8)}
+@media (max-width:640px) and (orientation:portrait){:is(#pk_,.screen) .rooms.rooms{grid-template-columns:minmax(0,1fr);gap:12px}}
+@media (max-height:499px) and (orientation:landscape){:is(#pk_,.screen) .roomcard.roomcard.roomcard{gap:6px;padding:8px 12px 12px}:is(#pk_,.screen) .roomcard>.uipic{display:none}:is(#pk_,.screen) .lede.mid{margin:0 0 8px;text-align:left}:is(#pk_,.screen) .roomcode i{padding:.2em 0 .26em}}
+:is(#pk_,.pk).pk.pgnew:has(>.pickrow){display:flex;flex-direction:column;gap:var(--gp);height:var(--ph,auto);min-height:0!important}
+:is(#pk_,.pk).roompk .rooms.rooms{flex:0 1 auto;min-height:0}
+:is(#pk_,.screen) .rbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:auto}
+:is(#pk_,.screen) .roomcard .arenabtn.arenabtn{font-size:var(--w2)!important;min-height:var(--b1);width:auto;padding-inline:14px}
+:is(#pk_,.screen) .lede.mid.mid{font:600 var(--w3)/1.35 var(--read)!important;text-align:left;color:#fff;margin:0 0 10px;padding-left:4px}
+.app:has(.roompk) #chatTab{display:none}
+@media (max-height:499px) and (orientation:landscape){.screen.screen.screen:has(.roompk) .scrhead h1.title{visibility:hidden}.screen.screen.screen:has(.roompk) .ptabs.ptabs .btn.ptab.ptab.ptab{padding-inline:clamp(7px,1.3vw,14px)}.screen.screen.screen:has(.roompk) .ptabs.ptabs{flex-wrap:nowrap}}
+@media (max-width:640px) and (orientation:portrait){.screen.screen.screen:has(.roompk) .scrhead h1.title .t2{white-space:nowrap;font-size:var(--w2)}}
+@media (max-width:640px) and (orientation:portrait){.screen.screen.screen:has(.roompk) .scrhead .hgo.hgo{min-width:0!important;width:auto;padding-inline:12px;flex:none}.screen.screen.screen:has(.roompk) .scrhead{gap:8px}:is(#pk_,.screen) .rooms .roomcard>.uipic{display:none}}
+/* an upright tablet: cards as high as their figures need, not as high as the page */
+@media (orientation:portrait) and (min-width:641px){:is(#pk_,.pk) .pickgrid.pickgrid{max-height:min(38vh,420px)}}

@@ -44,7 +44,7 @@ const BSIZE_NAMES = [['short', 'Short'], ['medium', 'Medium'], ['long', 'Long'],
 const BMAXW = 1200, BMINW = 40, BSTEP = 25, BMAXN = 50, BFILLMAX = 900;   /* 1200 blocks = 4 story stages */
 const BDRAG = ['ground', 'brick', 'gift', 'shelf', 'spring', 'candle', 'erase'];   /* tools you can drag to paint with */
 const BBLOCKS = ['ground', 'brick', 'gift', 'shelf', 'spring'];
-const BFOLDERS = [['work', 'Working on it', '🔨'], ['done', 'Finished', '✅'], ['worlds', 'My worlds', '🗺️'], ['party', 'Brawl + Kart', '🥊'], ['learn', 'How-to films', '🎬']];
+const BFOLDERS = [['work', 'Working on it', '🔨'], ['done', 'Finished', '✅'], ['worlds', 'My worlds', '🗺️'], ['party', 'Brawl + Kart', '🥊'], ['learn', 'How-to', '🎬']];
 /* his own bosses (builder/boss.js): what that file needs from this one */
 const BO = window.KV_BOSS(G, {
   panel: (h) => bPanel(h), push: () => bPush(), commit: () => builderCommit(), toolbar: () => builderToolbar(), saveBuild: saveBuild, tour: () => bTourCheck(), play: () => bPlayFrom(false),
@@ -71,7 +71,7 @@ const RL = window.KV_RULES(G, {
   lesson: (id) => lessonStart(id), open: (k) => xOpen(k), hint: (k) => xHint(k), metFoes: () => Object.keys(FOE).filter((k) => k !== 'pothole' && xOpen('foe:' + k)), foeName: (k) => foeName(k), icons: (p) => xIconsIn(p), power: () => powerOn()
 });
 /* his own worlds, and sharing (builder/worlds.js) */
-const WD = window.KV_WORLDS(G, { sure: (x, go) => sure(x, go), menu: (tab) => { if (tab) bFolder = tab; else if (bFolder === 'worlds') bFolder = 'work'; builderMenu(); }, thumb: (c, b) => bThumb(c, b), heavyAsk: (b, go) => heavyAsk(b, go), heavy: (b) => BO.weigh(b).lv === 2, freeName: (n) => bFreeName(n, false), party: () => PT, keep: () => KP });
+const WD = window.KV_WORLDS(G, { sure: (x, go) => sure(x, go), menu: (tab) => { if (tab) bFolder = tab; else if (bFolder === 'worlds') bFolder = 'work'; builderMenu(); }, scenes: (f) => bSceneCards(f), thumb: (c, b) => bThumb(c, b), heavyAsk: (b, go) => heavyAsk(b, go), heavy: (b) => BO.weigh(b).lv === 2, freeName: (n) => bFreeName(n, false), party: () => PT, keep: () => KP });
 const PT = window.KV_PARTY(G, { sure: (x, go) => sure(x, go), menu: (tab) => { if (tab) bFolder = tab; builderMenu(); }, first: (h, go) => WD.tryFirst(h, go), send: (a, b, c) => WD.send(a, b, c, false), code: (k, o) => WD.code(k, o), enter: () => WD.enter('', 'party') });
 /* all his things in one file, and back (builder/keep.js) */
 const KP = window.KV_KEEP(G, { worlds: WD, party: PT, max: BMAXN, freeName: (n) => bFreeName(n, false), menu: (tab) => { if (tab) bFolder = tab; builderMenu(); } });
@@ -226,7 +226,7 @@ function builderMenu() {
         '<span class="bcardmore"><button class="btn small" type="button" data-share="' + k + '">📤 Share</button> <button class="btn small" type="button" data-move="' + k + '">' + (bFolder === 'done' ? '↩ Work on it' : '✅ Finished') + '</button> ' +
         (isNew(b) || full ? '' : '<button class="btn small" type="button" data-renew="' + k + '">✨ New copy</button> ') + '<button class="btn small bdel" type="button" data-del="' + k + '">Delete</button> <button class="btn small ghost" type="button" data-less>◀ Back</button></span></li>';
     }).join('') + '</ul>'
-      : (bFolder === 'done' ? '<div class="bmake bnew bfirst"><h2>No finished levels yet</h2><p class="bmk">Is a level ready? Press ••• on it, then Finished.</p></div>' : make + (full ? (practice ? '<div class="btnrow"><button class="btn ghost" type="button" id="bTourGo">Show me how</button></div>' : '') : box()))))
+      : (bFolder === 'done' ? '<div class="bmake bnew bfirst"><i class="bico" aria-hidden="true">✅</i><h2>No finished levels yet</h2><p class="bmk">Is a level ready? Press ••• on it, then Finished.</p></div>' : make + (full ? (practice ? '<div class="btnrow"><button class="btn ghost" type="button" id="bTourGo">Show me how</button></div>' : '') : box()))))
   );
   const bindMake = (r) => {
     $$('[data-new]', r).forEach((x) => x.addEventListener('click', () => { AudioSys.init(); SFX.click(); const b = newBuild(x.dataset.new); saveBuild(b); bFolder = 'work'; editBuild(b); }));

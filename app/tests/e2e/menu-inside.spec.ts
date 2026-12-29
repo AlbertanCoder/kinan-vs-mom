@@ -49,7 +49,7 @@ test('a tap on another card only shows that game, also after a key; left and rig
 test('drawings instead of emoji on the menus, and the words stay the same', async ({ page }) => {
   await boot(page); await page.locator('#titleBrawl').click(); await page.locator('#smCpu').click(); const b = page.locator('button', { hasText: 'Surprise me' }); await expect(b).toBeVisible(); await expect(b.locator('.ep')).toHaveCount(1); expect(await b.textContent()).toContain('🎲');
   const left = await page.evaluate(() => { const out: string[] = [], w = document.createTreeWalker(document.querySelector('#screen')!, NodeFilter.SHOW_TEXT); for (let n = w.nextNode(); n; n = w.nextNode()) { const e = n.parentElement!; if (!e.closest('.ep,option') && e.getBoundingClientRect().width > 1 && /[🎉🔨🏆🛞⛽📱🔒🎲🔴🔵🎁💾📤✅]/u.test(n.textContent!)) out.push(n.textContent!); } return out; }); expect(left).toEqual([]);
-  await page.locator('#navShop').click(); await page.locator('.shoptabs [data-shop=mine]').click(); await expect(page.locator('.hatbtn img')).toHaveCount(await page.locator('.hatbtn').count());
+  await page.locator('#navShop').click(); await page.locator('.shoptabs [data-shop=hat]').click(); await expect(page.locator('.shopcard:visible').first()).toBeVisible(); expect(await page.locator('.shopcard:visible').evaluateAll((a) => a.filter((e) => !e.querySelector('img,canvas,svg')).map((e) => e.textContent))).toEqual([]);
 });
 
 test('MENU in a game is big enough for a thumb', async ({ browser }) => {

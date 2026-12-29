@@ -1,0 +1,63 @@
+/* THE SHEET OF WORLDS AND LEVELS (2026-12-29): seen with every world open for the first time: words of 9.5 px lay over the pictures and were cut. Now: picture, under it the words on their own ground; the sheet is as tall as what is in it */
+:root:root #menuJump #jumpBody .jworlds.jworlds{display:grid;margin:0!important;flex:none!important;align-content:start!important;justify-content:stretch!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-rows:auto!important;gap:12px!important;max-width:none}
+:root:root #menuJump #jumpBody .jworlds.few{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+:root:root #menuJump #jumpBody .jworlds.n15{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+:root:root #menuJump #jumpBody .jworlds.n18{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+:root:root #menuJump #jumpBody .jworld.jworld{position:relative;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;min-height:0!important;padding:0;overflow:hidden;text-align:left}
+:root:root #menuJump #jumpBody .jworld .jview{position:static;display:block;flex:none;width:100%;height:var(--ph,auto);aspect-ratio:var(--pa,160/72);overflow:hidden}
+:root:root #menuJump #jumpBody .jworld .jpic{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 40%;image-rendering:pixelated}
+:root:root #menuJump #jumpBody .jworld .jfoot{display:flex;flex-direction:column;justify-content:center;flex:1 1 auto;padding:5px 9px 8px;font-style:normal;line-height:1.15}
+:root:root #menuJump #jumpBody .jworld .jfoot>:is(b,span){display:block;margin:0;padding:0;background:none;text-shadow:none;letter-spacing:0;white-space:normal;overflow:visible;text-align:left}
+:root:root #menuJump #jumpBody .jworld .jfoot>b{font:700 var(--w2)/1.1 var(--display)!important}
+:root:root #menuJump #jumpBody .jworld .jfoot>span{font:700 var(--w3)/1.15 var(--read)!important}
+:root:root #menuJump #jumpBody .jworld>small{position:absolute;right:4px;top:4px;display:block;padding:2px 7px 3px;background:#120a24!important;color:var(--cream)!important;font:700 var(--w3)/1.1 var(--display)!important;text-shadow:none}
+:root:root #menuJump #jumpBody .jworld.beat>small{color:var(--mint)!important}
+/* a level: its number with the sign beside it, under them the name */
+:root:root #menuJump #jumpBody .jlevel.jlevel{display:flex;flex-flow:row wrap;align-items:baseline;align-content:center;justify-content:center;gap:1px 7px}
+:root:root #menuJump #jumpBody .jlevel>span{order:3;flex:0 0 100%;display:block;margin:0;padding:0}
+:root:root #menuJump #jumpBody .jlevel>small{display:block;padding:0;margin:0}
+:root:root #menuJump #jumpBody .jlevel>small em{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+html:not(.navon) :is(#pk_,.menubox).menubox:has(#menuJump:not([hidden])){height:auto!important;max-height:100%}
+html:not(.navon) :is(#pk_,.menu) #menuJump{padding-bottom:16px}
+/* phones: number and place in one flow, so that every card needs two lines at most */
+@media (max-height:499px),(max-width:499px){
+  :root:root #menuJump #jumpBody .jworlds.jworlds{gap:6px!important}
+  :root:root #menuJump #jumpBody .jworlds:is(.n15,.n18) .jfoot{display:block;height:calc(var(--w3)*2.3 + 9px);box-sizing:border-box;padding:3px 5px 6px}
+  :root:root #menuJump #jumpBody .jworlds:is(.n15,.n18) .jfoot>:is(b,span){display:inline;font:700 var(--w3)/1.15 var(--read)!important}
+  :root:root #menuJump #jumpBody .jworld>small{right:2px;top:2px;padding:1px 5px 2px}
+  :root:root #menuJump #jumpBody .jlevels.jlevels{gap:6px!important}
+  :root:root #menuJump #jumpBody .jlevels .jlevel.jlevel{min-height:0!important;padding:4px 6px 7px!important}
+}
+@media (orientation:landscape) and (max-height:499px){
+  :root:root #menuJump #jumpBody .jworlds:is(.n15,.n18) .jworld{--pa:auto;--ph:calc((100vh - 96px)/3 - var(--w3)*2.3 - 18px)}
+  :root:root #menuJump #jumpBody .jlevels:not(.few){grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-rows:minmax(calc((100vh - 116px)/3),auto)!important}
+  :root:root #menuJump #jumpBody .jlevels.few.few{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:minmax(48px,auto)!important}
+}
+@media (orientation:landscape) and (max-height:499px) and (max-width:620px){
+  :root:root #menuJump #jumpBody .jlevels:not(.few){grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-rows:minmax(50px,auto)!important}
+}
+@media (orientation:portrait) and (max-width:640px){
+  :root:root #menuJump #jumpBody .jworlds.jworlds{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  :root:root #menuJump #jumpBody .jworlds:is(.n15,.n18){grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  :root:root #menuJump #jumpBody .jworlds:is(.n15,.n18) .jworld{--pa:auto;--ph:min(calc((100vh - 130px)/5 - var(--w3)*2.3 - 18px),72px)}
+  :root:root #menuJump #jumpBody .jworlds.n18 .jworld{--ph:min(calc((100vh - 130px)/6 - var(--w3)*2.3 - 18px),72px)}
+  :root:root #menuJump #jumpBody .jlevels.jlevels{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:minmax(min(9.2vh,76px),auto)!important}
+}
+@media (orientation:portrait) and (min-width:641px){:root:root #menuJump #jumpBody .jworlds.jworlds{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+/* the belt beside "Menu" on a narrow phone: its colour; the stripes are on the drawn belt */
+@media (max-width:499px){:root:root .menu .mbelt .mstr{display:none}}
+:root:root #menuJump #jumpBody .jfoot>b>i{font-style:normal}
+:root:root #menuJump #jumpTitle>i{font-style:normal;white-space:pre}
+@media (max-height:499px),(max-width:499px){:root:root #menuJump #jumpBody .jworlds:is(.n15,.n18) .jfoot>b>i{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media (max-width:499px) and (orientation:portrait){:root:root #menuJump #jumpTitle>i{display:none}:root:root #menuJump #jumpTitle>span{display:block;line-height:1.05}}
+@media (max-width:350px) and (orientation:portrait){:root:root #menuJump #jumpTitle>span:first-child{display:none}}
+/* wide phones: one line under each picture, and the picture whole */
+@media (orientation:landscape) and (max-height:499px) and (min-width:780px){:root:root #menuJump #jumpBody .jworlds:is(.n15,.n18) .jfoot{height:calc(var(--w3)*1.15 + 10px);padding-inline:4px}:root:root #menuJump #jumpBody .jworlds:is(.n15,.n18) .jfoot>:is(b,span){white-space:nowrap;letter-spacing:-.03em}:root:root #menuJump #jumpBody .jworlds:is(.n15,.n18) .jworld{--ph:min(calc((100vh - 96px)/3 - var(--w3)*1.15 - 18px),76px)}}
+@media (orientation:landscape) and (max-height:499px) and (max-width:620px){:root:root #menuJump #jumpBody .jlevels:not(.few){grid-auto-rows:minmax(44px,auto)!important;gap:5px!important}:root:root #menuJump #jumpBody .jlevels:not(.few) .jlevel.jlevel{padding:1px 2px 5px!important}:root:root #menuJump #jumpBody .jlevels:not(.few) .jlevel>span{letter-spacing:-.02em;line-height:1.05}}
+/* the menu's buttons on the narrowest phones: room for "Christmas" and "Settings" */
+@media (max-width:340px){:root:root .menu #menuMain .mitem.mitem:not(.go),:root:root .menu #menuFirst .mitem.mitem:not(.go){padding-inline:6px 4px;gap:5px}}
+/* narrow cards: the number is a sign on the picture's other corner, so that a place needs two lines at most */
+@media (max-width:499px),(orientation:landscape) and (max-height:499px) and (max-width:779px){
+  :root:root #menuJump #jumpBody .jworlds:is(.n15,.n18) .jfoot>b{position:absolute;left:2px;top:2px;padding:1px 6px 2px;background:#120a24!important;color:var(--gof)!important;font:700 var(--w3)/1.1 var(--display)!important}
+  :root:root #menuJump #jumpBody .jworlds:is(.n15,.n18) .jfoot{display:flex;padding-inline:4px}
+}

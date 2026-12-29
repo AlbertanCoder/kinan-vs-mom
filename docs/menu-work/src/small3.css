@@ -1,0 +1,32 @@
+/* ==== small3.css (2026-12-29): everything he makes (levels, worlds, stages, tracks) on ONE card; the results; pages with a few words in the one box ==== */
+/* a name that is only read: the place of the name box, without the pencil */
+:root:root .screen.screen .bcard b.bname.bname.kwname{display:block;padding-right:14px;background-image:none;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left;line-height:40px;color:#fff}
+/* the first tile when there is more than one thing to make */
+:root:root .screen.screen .buildgrid.buildgrid>.bcard.bcmake.bcmake{display:grid;grid-template-rows:none;grid-template-columns:minmax(0,1fr);align-content:center;gap:var(--gp,10px);padding:14px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 28px,transparent 28px 56px),var(--card)}
+:root:root .screen.screen .bcmake.bcmake .btn.btn.btn{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;width:100%;height:auto;min-height:var(--b2,46px);margin:0;padding:3px 10px 8px;font:700 var(--w2)/1.1 var(--display);background:var(--f,var(--deck));box-shadow:var(--edge4),var(--keyup)}
+:root:root .screen.screen .bcard.bcmake.bcmake>.tiny{position:static;max-width:none;background:none;padding:0;text-align:center;font-size:var(--w3)}
+@media (orientation:landscape) and (max-height:500px){:root:root .screen.screen .buildgrid.buildgrid>.bcard.bcmake.bcmake{gap:6px;padding:6px 10px}:root:root .screen.screen .bcmake.bcmake .btn.btn.btn{min-height:40px;padding:1px 8px 6px}}
+@media (orientation:portrait) and (max-width:640px){:root:root .screen.screen .buildgrid.buildgrid>.bcard.bcmake.bcmake{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:8px}:root:root .screen.screen .bcmake.bcmake>.btn.btn:nth-child(3){grid-column:1/-1}:root:root .screen.screen .bcmake.bcmake .btn.btn.btn{min-height:42px;padding:1px 4px 6px}}
+/* the tag on a card's picture and the names in the three sizes */
+:root:root .screen.screen .bcard.bcard.bcard>.tiny{font-size:var(--w3)}
+/* a card to choose from */
+:root:root .screen.screen .bcard>.btn[data-use]{margin:2px 12px 13px;min-height:var(--b2,42px);font-size:var(--w2)}
+/* pages with a few words: the box of the other pages, as wide as its words need */
+:root:root .screen.screen .bmake.bone.bone{display:grid;justify-items:start;grid-template-columns:minmax(0,1fr);gap:12px;width:min(620px,100%);max-width:100%;box-sizing:border-box}
+:root:root .screen.screen .bmake.bone .bmk{font-size:var(--w2);line-height:1.35;color:#fff}:root:root .screen.screen .bmake.bone .bmk b{color:#ffd23f}
+:root:root .screen.screen .bmake.bone .btnrow{display:flex;flex-wrap:wrap;gap:10px;margin:0;padding:0;justify-content:flex-start}
+:root:root .screen.screen .bmake.kwmail.kwmail canvas{display:block;width:min(100%,360px);height:auto;margin:0;box-shadow:var(--edge4)}
+:root:root .screen.screen .scrc .bmake.kwmail.kwmail>h2{display:block;font-size:var(--w1);margin:0}:root:root .screen.screen .bmake.kwmail .tiny,:root:root .screen.screen .bmake.kwmail .wrapnote{margin:0;font:600 var(--w3)/1.35 var(--read);color:#fff;text-align:left}
+@media (orientation:landscape) and (max-height:500px){:root:root .screen.screen .bmake.kwmail.kwmail{grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-content:start}:root:root .screen.screen .bmake.kwmail.kwmail canvas{grid-row:1/6;width:min(38vw,250px)}:root:root .screen.screen .bmake.kwmail.kwmail>*{grid-column:2}:root:root .screen.screen .bmake.kwmail.kwmail>canvas{grid-column:1}}
+/* the name of a place on his own map, on something */
+:root:root .screen.screen .kwbar:has(#kwGo){background:var(--deck);box-shadow:var(--edge4);padding:6px 12px;width:max-content;max-width:100%;margin-inline:auto;box-sizing:border-box}
+/* the results of a race, a fight and the cup: the three sizes, and the place is said once */
+body:has(.screen:not([hidden]) .overwrap) :is(#stageLbl,.stagelbl){visibility:hidden}
+:is(#pk_,.screen) .overwrap.overwrap>.eyebrow{font:700 var(--w2)/1.2 var(--display);letter-spacing:0;text-transform:none}
+:is(#pk_,.screen) .overwrap .overlist.overlist li :is(b,em,i){font-size:var(--w2)}:is(#pk_,.screen) .overwrap .overlist.overlist li span{font-size:var(--w3)}:is(#pk_,.screen) .overwrap .overlist.overlist li.lhead{font-size:var(--w3)}
+:is(#pk_,.screen) .overwrap #kLaps#kLaps span{font-size:var(--w3)}:is(#pk_,.screen) .overwrap #kLaps#kLaps span b{font-size:var(--w2)}:is(#pk_,.screen) .overwrap #kLaps#kLaps p{font-size:var(--w3)}
+:is(#pk_,.screen) .overwrap .wrapnote.wrapnote{font-size:var(--w3)}:is(#pk_,.screen) .overwrap .wrapnote.wrapnote b{font-size:var(--w2)}:is(#pk_,.screen) .overwrap .wrapnote.wrapnote small{font-size:var(--w3)}
+/* where he races: the title gives way on a phone held sideways, for one race and for the cup */
+@media (max-height:500px) and (max-width:1000px){.screen .scrhead:has(.wherebtn) h1.title.title.title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+:is(#pk_,.screen) .wherebtn.wherebtn small{font-size:var(--w3)}
+:root:root .screen.screen .bcmake.bcmake .btn.btn.btn i{display:inline-block;width:20px;height:20px;padding:0;background-color:transparent;box-shadow:none;font-size:0}

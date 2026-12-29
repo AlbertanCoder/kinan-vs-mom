@@ -1,0 +1,33 @@
+/* --- the Original's page: its worlds are one strip of numbers, like the tabs of every other page; the name of the chosen one is the title (2026-12-29) --- */
+:root:root .screen.screen .mapscr .worldtabs.worldtabs{display:flex;flex-wrap:nowrap;gap:0;margin:0 0 8px;padding:0;width:max-content;max-width:100%;overflow:visible;background:var(--ink);box-shadow:var(--edge4);box-sizing:border-box}
+:root:root .screen.screen .mapscr .worldtabs .worldtab.worldtab{flex:0 1 auto;display:block;width:auto;min-width:0;height:auto;min-height:44px;margin:0;padding:4px 12px 7px;border:0;border-radius:0;background:none;box-shadow:none;color:#e4ddfb;opacity:1;filter:none;transform:none;font:700 var(--w2)/1 var(--display)}
+:root:root .screen.screen .mapscr .worldtabs .worldtab.worldtab.on{background:var(--cream);color:var(--ink2);box-shadow:inset 0 4px #fff,inset 0 -6px #dcb981}
+:root:root .screen.screen .mapscr .worldtab .wtrow{display:flex;align-items:center;justify-content:center;gap:6px;margin:0;padding:0}
+:root:root .screen.screen .mapscr .worldtab .wtnum{font:700 var(--w2)/1 var(--display);color:inherit}
+:root:root .screen.screen .mapscr .worldtab .wtnum i,:root:root .screen.screen .mapscr .worldtab :is(.wtn,.wtp){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:root:root .screen.screen .mapscr .worldtab .wtico{font-size:18px;line-height:1;display:inline-flex}
+:root:root .screen.screen .mapscr .worldtab .wtico .ep{width:18px;height:18px;margin:0}
+@media (max-width:880px),(max-height:500px){:root:root .screen.screen .mapscr .worldtabs .worldtab.worldtab{padding-inline:7px}:root:root .screen.screen .mapscr .worldtab .wtrow{gap:4px}}
+@media (max-width:700px) and (orientation:landscape){:root:root .screen.screen .mapscr .worldtabs .worldtab.worldtab{padding-inline:4px}:root:root .screen.screen .mapscr .worldtab .wtico,:root:root .screen.screen .mapscr .worldtab .wtico .ep{font-size:14px;width:14px;height:14px}}
+@media (max-width:640px) and (orientation:portrait){:root:root .screen.screen .mapscr .worldtabs.worldtabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));width:100%}:root:root .screen.screen .mapscr .worldtabs .worldtab.worldtab{min-height:42px;padding-inline:2px}}
+/* --- the world map on a phone held sideways: the two arrows side by side in the corner, off the picture's middle --- */
+@media (orientation:landscape) and (max-height:499px){
+  :root:root #owHost .km-side.km-l.km-l{top:auto;bottom:10px;height:auto;width:auto;display:flex;flex-direction:row;align-items:flex-end;gap:12px}
+}
+/* --- help cards: the picture beside the title, the words below; so six fit on a page with tabs, too --- */
+@media (min-width:641px) and (min-height:501px){
+  #screen#screen#screen .howto.howto.howto.howto>li{position:relative;justify-content:center;gap:0;padding:14px 24px 16px!important}
+  #screen#screen#screen .howto.howto.howto.howto>li>:is(.uipic,img:first-child,canvas:first-child,svg:first-child){position:static;width:48px;height:48px;margin:0 0 8px}
+}
+/* --- the levels of a world share the page, on phones too: four cards were four thin strips over an empty half --- */
+@media (max-width:640px) and (orientation:portrait){
+  :root:root.navon .menu #menuJump #jumpBody .jlevels.few.few.few{grid-auto-rows:minmax(min(15vh,124px),auto)!important;gap:10px!important}
+  :root:root.navon .menu #menuJump #jumpBody:has(.jlevels.few) .jban{height:min(32vh,290px);max-height:none;aspect-ratio:auto}
+}
+@media (orientation:landscape) and (max-height:499px){
+  :root:root.navon .menu #menuJump #jumpBody:has(.jban):has(.jlevels.few){align-items:stretch!important;align-content:stretch!important}
+  :root:root.navon .menu #menuJump #jumpBody:has(.jlevels.few) .jban{height:auto;max-height:none;aspect-ratio:auto;margin-bottom:6px}
+  :root:root.navon .menu #menuJump #jumpBody .jlevels.few.few.few{align-content:stretch!important;grid-auto-rows:minmax(48px,1fr)!important;gap:8px!important;padding-bottom:6px}
+}
+@media (min-width:641px) and (min-height:501px){#screen#screen#screen .howto #howAutoRun{position:absolute;top:14px;right:20px;margin:0}}
+@media (max-width:345px){#screen#screen#screen .shopgrid .shopcard.locked>small{letter-spacing:-.4px;overflow:hidden;max-width:100%}#screen#screen#screen .shopgrid .shopcard.locked{overflow:hidden;padding-inline:2px}}

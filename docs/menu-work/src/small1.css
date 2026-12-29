@@ -1,0 +1,20 @@
+.pad .acts button>.ep.ep{display:inline-block;width:1.5em;height:1.5em;margin:0;vertical-align:middle;filter:none}
+/* the small rests of the three word sizes (2026-12-29): the questions, moving a save, the sound rows, the films, the makers */
+:is(#pk_,.screen) .fillscr>.lede,:is(#pk_,.screen) .fillscr>.lede b{font-size:var(--w2)!important}
+:is(#pk_,.screen) .fillscr>h1.title,:is(#pk_,.screen) .fillscr>h1.title .t2{font-size:var(--w1)!important}
+:is(#pk_,.menu) .setgrp.setgrp .arow.arow,:is(#pk_,.menu) .setgrp.setgrp .arow.arow>span,:is(#pk_,.menu) #volCapsRow#volCapsRow{font-size:var(--w2)!important}
+:is(#pk_,.menu) #menuSettings :is(.mcredits,#padHint),:is(#pk_,.menu) .mpage .tiny.tiny{font-size:var(--w3)!important}
+:is(#pk_,.screen) .fmcard.fmcard>b{font-size:var(--w2)!important}
+:is(#pk_,.screen) .fmcard.fmcard>small,:is(#pk_,.screen) .fmtabs.fmtabs .tiny{font-size:var(--w3)!important}
+/* an upright tablet: the strip under the fighters gives each word its own room */
+@media (min-width:500px) and (max-width:1000px) and (orientation:portrait){
+:is(#pk_,.pk) .pickinfo.pickinfo.pickinfo{gap:4px 16px;padding-inline:12px}
+:is(#pk_,.pk) .pickinfo .pw :is(b,span){white-space:nowrap}
+:is(#pk_,.pk) .pickinfo .kstat.kstat{grid-template-columns:auto minmax(24px,120px) auto minmax(24px,120px);gap:5px 7px}
+:is(#pk_,.pk) .pickinfo .kstat.kstat span{margin-right:0}
+}
+/* the pets on the smallest phone: a name in one line, no sentence beside the title */
+@media (max-width:340px){
+:is(#pk_,.screen) .petgrid.petgrid .petcard.petcard>b{font-size:var(--w3)!important;letter-spacing:-.5px;white-space:nowrap}
+.screen.screen.screen:has(.petgrid) .scrhead h1 small{display:none}
+}

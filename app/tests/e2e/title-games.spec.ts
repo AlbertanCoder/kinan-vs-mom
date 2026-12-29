@@ -70,10 +70,10 @@ test('the shop: one shelf at a time, each on one page, and his candles are there
   test.setTimeout(240000); const errors = await open(page, { ...OLD, owned: ['hat:cap'] });
   for (const [width, height] of [[1366, 768], [1366, 650], [1024, 600], [1180, 820], [820, 1180], [844, 390], [844, 340], [667, 331], [568, 320], [390, 844], [414, 736], [390, 664], [320, 568]]) {
     await page.setViewportSize({ width, height }); await page.locator('#navShop').click(); await expect(page.locator('.shoptabs .on')).toHaveText('Outfits');
-    for (const [k, n] of [['outfit', 7], ['hat', 5], ['trail', 5], ['costume', 4], ['mine', 6]] as const) {
-      await page.locator(`[data-shop="${k}"]`).click(); await expect(page.locator('.shopgrid:visible, .hatrow:visible')).toHaveCount(1); await expect(page.locator(k === 'mine' ? '.hatbtn:visible' : '.shopcard:visible')).toHaveCount(n);
+    for (const [k, n] of [['outfit', 7], ['hat', 10], ['trail', 5], ['costume', 4]] as const) {
+      await page.locator(`[data-shop="${k}"]`).click(); await expect(page.locator('.shopgrid:visible')).toHaveCount(1); await expect(page.locator('.shopcard:visible')).toHaveCount(n);
       expect(await page.evaluate(() => { const v = document.querySelector('#screen .scrv') as HTMLElement; return v.scrollHeight - v.clientHeight < 4 && ![...document.querySelectorAll('.pgn')].some((e) => (e as HTMLElement).offsetParent); }), `${width}x${height} ${k}: one page`).toBe(true);
-      expect(await page.evaluate(() => [...document.querySelectorAll('.shopcard, .hatbtn, .shoptabs button')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.right > innerWidth + 0.5 || r.left < -0.5 || r.height < 40 || e.scrollWidth > e.clientWidth + 1); }).map((e) => e.textContent)), `${width}x${height} ${k}`).toEqual([]);
+      expect(await page.evaluate(() => [...document.querySelectorAll('.shopcard, .shoptabs button')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.right > innerWidth + 0.5 || r.left < -0.5 || r.height < 40 || e.scrollWidth > e.clientWidth + 1); }).map((e) => e.textContent)), `${width}x${height} ${k}`).toEqual([]);
     }
     expect(await page.evaluate(() => [...document.querySelectorAll('#navCan, .scrright .wallet')].filter((e) => e.getBoundingClientRect().width > 1).map((e) => parseInt(e.textContent!, 10))), `${width}x${height}: his candles`).toEqual([220]);
     await page.keyboard.press('Escape'); await expect(page.locator('.homescr')).toHaveCount(1);

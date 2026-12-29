@@ -1,0 +1,150 @@
+/* THE BLIND REVIEW OF 2026-12-28, 13:30 */
+/* the fight pages: words and rivals stand on solid boards, not on the picture */
+:root:root .screen.screen .sheets .opt.phead{width:fit-content;max-width:100%;box-sizing:border-box;margin:0 var(--p) 8px;padding:9px 14px 11px;background:#2a0f3f;color:#fff;box-shadow:var(--edge4)}
+:root:root .screen.screen .brawlpick .btn.place:not(.me):not(.on){background:#3b1547}
+:root:root .screen.screen .brawlpick .btn.place.add{background:#5b2470}
+:root:root .screen.screen .brawlpick .vs{color:#ffd23f;text-shadow:2px 2px 0 var(--ink),-2px 0 0 var(--ink),0 -2px 0 var(--ink),2px 0 0 var(--ink),0 3px 0 var(--ink)}
+:root:root .screen.screen .brawlpick .pickinfo{background:#2a0f3f;color:#fff;box-shadow:var(--edge4);padding:10px 14px 12px}
+:root:root .screen.screen .brawlpick .pickinfo :is(small,i){color:#fff;opacity:1}:root:root .screen.screen .brawlpick .pickinfo small b{color:#ffd23f}
+/* the unlocked prize hats look like the clothes he owns */
+:root:root .screen .hatrow .hatbtn.own:not(.on){--f:var(--card);background:var(--card)}
+:root:root .screen .hatrow .hatbtn.hatbtn.own small{color:#ffe08a;font-family:var(--display)}:root:root .screen .hatrow .hatbtn.hatbtn.on small{color:var(--ink2)}
+/* back to building: a real button, thumb high */
+:root:root .stage .bback{min-height:44px;padding:6px 16px 10px;border:0;border-radius:0;background:var(--cream);color:var(--ink2);font:700 17px/1 var(--display);box-shadow:var(--edge4),inset 0 calc(var(--p)*-1.2) #dcb981}
+/* a pencil in the name box: it can be changed */
+:root:root .screen.screen .bcard .bname.bname{padding-right:40px;background-color:transparent;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff1cf' d='M8 1h2v1h1v2h-1v1H9V4H8V3H7V2h1zM6 3h1v1h1v1h1v1H8v1H7v1H6v1H5v1H4V9H3V8H2V7h1V6h1V5h1V4h1z'/%3E%3Cpath fill='%23ffc53d' d='M1 8h1v1h1v1h1v1H1z'/%3E%3C/svg%3E");background-size:20px 20px;background-position:right 11px center;background-repeat:no-repeat;text-overflow:ellipsis}
+:root:root .screen.screen .bcard .bname.bname:is(:hover,:focus){background-color:rgba(0,0,0,.3)}
+/* the chosen tool is named on phones too */
+:root:root .stage.buildmode .btools .bopts>.bhint:first-child .bl{display:inline}
+/* short messages in the menus: low on a phone, clear of the bar and the title */
+@media (orientation:landscape) and (max-height:500px){:root:root.menus.navon .toast.menutoast.menutoast{top:auto!important;bottom:max(12px,env(safe-area-inset-bottom))!important;left:50%!important;right:auto!important;transform:translateX(-50%);max-width:min(720px,86vw)}}
+@media (orientation:portrait) and (max-width:640px){:root:root.menus.navon .toast.menutoast.menutoast{top:auto!important;bottom:calc(80px + env(safe-area-inset-bottom,0px))!important}}
+/* THE ORIGINAL's own page: its party behind it, the map in a frame, and no empty corner */
+:root:root .screen.mapmode.mapmode{background:linear-gradient(180deg,rgba(38,12,66,.9),rgba(38,12,66,.72) 46%,rgba(38,12,66,.84)),url(home/classic-wide.webp) 50% 24%/cover no-repeat,#260c42}
+@media (orientation:portrait){:root:root .screen.mapmode.mapmode{background:linear-gradient(180deg,rgba(38,12,66,.92),rgba(38,12,66,.7) 50%,rgba(38,12,66,.86)),url(home/classic-tall.webp) 50% 30%/cover no-repeat,#260c42}}
+:root:root .mapscr.mapscr{--card:#8a2f7c}
+:root:root .mapscr .wmcan canvas{box-shadow:var(--edge4),0 0 0 6px var(--card),0 0 0 9px #120a24}
+:root:root .mapscr :is(#wmInfo,.lockcard){background:#2a0f3f;box-shadow:var(--edge4)}
+:root:root .mapscr .lvchip.lvchip:not(.on):not(.sel):not([aria-pressed=true]):not([aria-current]){background:#3b1547;box-shadow:var(--edge4)}
+@media (orientation:landscape) and (min-height:600px){:root:root .mapscr.mapscr{max-width:1500px;grid-template-columns:minmax(0,1.9fr) 60px minmax(120px,1fr) 60px;grid-template-rows:auto auto auto minmax(0,1fr) auto;grid-template-areas:"top top top top" "can info info info" "can prev play next" "can chips chips chips" "tools chips chips chips";gap:14px 20px}
+:root:root .mapscr .wmcan{align-items:center;justify-content:center;padding:9px}
+:root:root .mapscr .mtool.mtool{min-height:64px;font-size:19px}:root:root .mapscr .lvchip.lvchip{min-height:52px;font-size:17px}}
+:root:root .screen.mapmode.mapmode:not(.x){background:linear-gradient(180deg,rgba(38,12,66,.9),rgba(38,12,66,.68) 46%,rgba(38,12,66,.82)),url(home/classic-wide.webp) 50% 24%/cover no-repeat,#260c42!important}
+@media (orientation:portrait){:root:root .screen.mapmode.mapmode:not(.x){background:linear-gradient(180deg,rgba(38,12,66,.92),rgba(38,12,66,.66) 50%,rgba(38,12,66,.84)),url(home/classic-tall.webp) 50% 30%/cover no-repeat,#260c42!important}}
+@media (max-height:500px),(max-width:640px){:root:root .screen.screen .sheets .opt.phead{min-height:0;margin:0 var(--p) 2px;padding:3px 10px 5px;font-size:14px;line-height:1.2}}
+@media (max-height:420px){:root:root .stage .bpanel{padding:9px 11px 13px;gap:5px}:root:root .stage .bpanel .plbig{padding:5px 6px 8px}:root:root .stage .bpanel .plbig b{font-size:13px;overflow-wrap:normal}:root:root .stage .bpanel .plbig small{font-size:12px}:root:root .stage .bpanel .plbig .plpic{flex-basis:44px;width:44px;padding-top:25px}:root:root .stage .bpanel .blook{padding:0}:root:root .stage .bpanel.lookp .pltwo{margin:3px 0}}
+/* all pieces on one page on a laptop: the group's name stands at the left of its row */
+@media (min-width:1000px) and (min-height:600px){:root:root .stage .bpanel.xmore .xbody:has(>h4:first-child){display:grid;grid-template-columns:142px minmax(0,1fr);gap:11px 12px;align-items:center;align-content:start}:root:root .stage .bpanel.xmore .xbody>:not(h4):not(.xgrid){grid-column:1/-1}:root:root .stage .bpanel.xmore .xbody:has(>h4:first-child)>h4{margin:0;font-size:19px}
+:root:root .stage .bpanel.xmore .xgrid{grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:11px 9px}:root:root .stage .bpanel.xmore .xcard{min-height:90px;padding:6px 3px 9px;gap:4px}:root:root .stage .bpanel.xmore .xcard canvas.xico{width:44px;height:44px}:root:root .stage .bpanel.xmore .xcard b{font-size:14.5px}:root:root .stage .bpanel.xmore{padding:14px 18px 16px;gap:6px}}
+/* the enemies have no group names: they use the whole width; the moves are the same solid rows as in Settings */
+@media (min-width:1000px) and (min-height:600px){:root:root .stage .bpanel.xmore .xbody>.xgrid:not(h4+.xgrid){grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}:root:root .stage .bpanel.xmore .xbody:has(>h4:first-child)>h4+.xgrid{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}}
+@media (min-width:1000px) and (min-height:600px) and (max-height:800px){:root:root .stage .bpanel.xmore .xbody:has(>h4:first-child){row-gap:8px}:root:root .stage .bpanel.xmore .xbody:has(>h4:first-child)>h4+.xgrid .xcard{min-height:76px;padding:4px 2px 7px;gap:2px}:root:root .stage .bpanel.xmore .xbody:has(>h4:first-child)>h4+.xgrid .xcard canvas.xico{width:34px;height:34px}:root:root .stage .bpanel.xmore .xbody:has(>h4:first-child)>h4+.xgrid .xcard b{font-size:14px;line-height:1.05}}
+:root:root .stage .bpanel .xcard.on :is(small,span,em){color:var(--ink2);opacity:.85}
+:root:root .stage .bpanel .xrow{border:0;border-radius:0;background:#33298c;color:#fff;box-shadow:0 -2px 0 #120a24,0 2px 0 #120a24,-2px 0 0 #120a24,2px 0 0 #120a24,inset 0 2px 0 rgba(255,255,255,.14),inset 0 -3px 0 rgba(0,0,0,.28)}
+:root:root .stage .bpanel .xrow b{font-family:var(--display);font-weight:600;color:inherit}:root:root .stage .bpanel .xrow small{color:#d9d3ff;font-family:var(--read)}
+:root:root .stage .bpanel .xrow.locked{background:#191145;color:#b9b3e2}
+@media (min-height:600px) and (min-width:760px){:root:root .stage .bpanel.xmore .xrow{min-height:74px;padding:10px 18px 14px;margin-bottom:10px}:root:root .stage .bpanel.xmore .xrow b{font-size:20px}:root:root .stage .bpanel.xmore .xrow small{font-size:16px;line-height:1.3}}
+@media (max-height:500px),(max-width:640px){:root:root .screen.screen .bcard .bname.bname{padding-right:34px;background-size:18px 18px;background-position:right 9px center}}
+/* the smallest phones: the backup button is its disk alone, and Play fits its button */
+@media (orientation:landscape) and (max-width:640px),(orientation:portrait) and (max-width:350px){:root:root .screen.screen:has(.bfolders) .kkbtn.kkbtn.kkbtn span{display:none!important}:root:root .screen.screen:has(.bfolders) .kkbtn.kkbtn.kkbtn{min-width:44px;padding-inline:9px}}
+@media (orientation:landscape) and (max-width:640px){:root:root .screen.screen .bcard .bcardbtns .btn.btn{font-size:15px;padding-inline:4px;letter-spacing:0}:root:root .screen.screen .bcard .bcardbtns .bdots.bdots{flex:0 0 40px}}
+@media (orientation:landscape) and (max-width:640px){:root:root .screen.screen .bcard .bcardbtns .btn.btn{font-size:14px}:root:root .screen.screen:has(.bfolders) .scrhead.scrhead h1.title.title,:root:root .screen.screen:has(.bfolders) .scrhead.scrhead h1.title.title .t2{font-size:20px!important}}
+@media (orientation:portrait) and (max-width:640px){:root:root .stage .bpanel:is(.mk,.card){padding-inline:9px}}
+:root:root .screen.screen .sheets .phead .psink{font-style:normal}
+@media (orientation:portrait) and (max-width:640px){:root:root .screen.screen .sheets .phead .psink{display:none}:root:root .stage .bpanel.mk{padding-inline:7px}:root:root .stage .bpanel.mk .pxink{gap:3px}}
+/* the makers: square corners, and on a laptop or tablet letters as big as everywhere else */
+:root:root .stage .bpanel :is(.mkcol,.mkpv,canvas,.mkstage,.plpic){border-radius:0!important}:root:root .stage .bpanel .mkcol{border-color:#120a24}:root:root .stage .bpanel .mkcol.on{border-color:var(--gof)}
+:root:root .stage .bpanel input[type=text],:root:root .stage .bpanel .mkname input{background:#120b38;border-radius:0;color:#fff;font-family:var(--display)}
+@media (min-height:600px) and (min-width:760px){:root:root .stage .bpanel.mk :is(.bopt,.mchip){min-height:46px;font-size:16px}:root:root .stage .bpanel.mk .mrow>b{font:600 17px/46px var(--display);flex-basis:84px}:root:root .stage .bpanel.mk .mkcol{width:44px;height:44px}:root:root .stage .bpanel.mk .pxink .mkcol{width:100%;height:100%}:root:root .stage .bpanel.mk .pxink{gap:8px;grid-auto-rows:minmax(64px,1fr);flex-basis:200px}:root:root .stage .bpanel.mk input{font-size:20px;min-height:46px}:root:root .stage .bpanel.mk .mkgo .bopt{min-height:54px;font-size:18px}:root:root .stage .bpanel .mksay{font-size:16px}}
+@media (min-width:760px) and (max-width:1300px) and (min-height:600px){:root:root .stage .bpanel.mk .pxbar .mchip{padding-inline:8px;font-size:15px}}
+/* Settings inside a level: the same window as on the front page, the pages down the left and tall rows (it was another, emptier layout) */
+@media (orientation:landscape) and (min-height:501px){
+/* (every inner page has this size: Back and the cross stay where they are) */
+:root:root:not(.navon) .menuwrap:has(.mpage:not(#menuMain):not([hidden])),:root:root:not(.navon) .menubox.menubox:has(.mpage:not(#menuMain):not([hidden])){width:min(1000px,100%)}
+:root:root:not(.navon) .menubox.menubox:has(#menuSettings:not([hidden])){display:flex;flex-direction:column}:root:root:not(.navon) .menubox>#menuSettings:not([hidden]){flex:1 1 auto;min-height:0;box-sizing:border-box}
+:root:root:not(.navon) .menu #menuSettings:not([hidden]){display:grid;grid-template-columns:clamp(170px,17vw,220px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:14px 0;align-content:stretch}
+:root:root:not(.navon) .menu #menuSettings .mhead{grid-column:1/-1}
+:root:root:not(.navon) .menu #menuSettings .settabs.settabs{grid-area:2/1/3/2;display:flex;flex-direction:column;flex-wrap:nowrap;align-self:stretch;justify-content:flex-start;gap:0;margin:0;padding:0;background:var(--ink);box-shadow:var(--edge4)}
+:root:root:not(.navon) .menu #menuSettings .settabs .settab.settab:not([hidden]){display:flex;align-items:center;justify-content:flex-start;gap:14px;width:100%;min-height:74px;margin:0;padding:4px 14px 8px 18px;font-size:22px;text-align:left;background:none;box-shadow:none;color:#cfd0ff}
+:root:root:not(.navon) .menu #menuSettings .settabs .settab.settab::before{display:block;content:"";flex:none;width:32px;height:32px;margin:0;background:var(--ico) center/contain no-repeat;image-rendering:pixelated}
+:root:root:not(.navon) .menu #menuSettings .settabs .settab.settab.on{background:var(--cream);color:var(--ink2);box-shadow:inset 0 4px #fff,inset 0 -6px #dcb981}
+:root:root:not(.navon) .menu #menuSettings .setgrid.setgrid{grid-area:2/2/3/3;display:flex;flex-direction:column;width:auto;max-width:none;margin:0;min-width:0;background:var(--deck);box-shadow:var(--edge4);box-sizing:border-box}
+:root:root:not(.navon) .menu #menuSettings .setgrp.setgrp.on{gap:0;padding:0;flex:1 1 auto;align-content:start}
+:root:root:not(.navon) .menu #menuSettings .setgrp.setgrp>:is(.toughrow,.lookrow,.mitem,.arow){min-height:clamp(76px,15vh,132px);background:none;border-bottom:4px solid rgba(8,4,30,.42);border-radius:0;gap:16px;padding:6px 20px 8px;font-size:clamp(19px,1.55vw,24px)}
+:root:root:not(.navon) .menu #menuSettings .setgrp.setgrp[data-grp=sound]>:is(.mitem,.arow){min-height:clamp(56px,10.6vh,100px);font-size:clamp(17px,1.4vw,21px)}
+:root:root:not(.navon) .menu #menuSettings .setgrp .toughq{font-size:inherit}
+}
+@media (orientation:landscape) and (min-height:501px) and (max-height:620px){:root:root:not(.navon) .menu #menuSettings .sethint{display:none}}
+/* the front page: the yellow button stays in one place, with one line under it or two */
+@media (orientation:landscape){:root:root .homescr .hlines{flex-wrap:nowrap;width:max-content;max-width:none;white-space:nowrap}}
+@media (orientation:portrait){:root:root .homescr .hlines{justify-content:flex-start;min-height:42px}}
+@media (orientation:portrait) and (min-width:641px){:root:root .homescr .hlines{min-height:58px}}
+/* === 2026-12-28, the eighth look at the menus === */
+/* tabs are one strip on every page, like the ones of Settings: a dark bar, the chosen one cream (their words stood bare on the picture) */
+:root:root .screen:not(.owmode) :is(.shoptabs,.howtabs,.ptabs,.bfolders){width:fit-content;max-width:100%;box-sizing:border-box;gap:0;padding:0;background:var(--ink);box-shadow:var(--edge4)}
+:root:root .screen:not(.owmode) :is(.shoptabs,.howtabs,.ptabs) :is(.bktab,.btn.ptab):not(.on){color:#dcdcff;text-shadow:none}
+/* How to play: every line on its own solid board, in letters he can read from the couch */
+:root:root .screen .howto.howto{gap:10px}
+:root:root .screen .howto.howto li{background:var(--deck);box-shadow:var(--edge4);font-size:18px;line-height:1.4;padding:13px 16px}
+:root:root .screen .howto.howto li b{color:var(--gof)}
+/* the words under his pets and over the fighters */
+:root:root .screen .petcard.petcard :is(small,em,.tiny){font-size:max(13.5px,.74em)}
+:root:root .screen .btn.place :is(small,em){font-size:12.5px!important;letter-spacing:0}
+/* the building screen on a phone: every piece has its name under it, and "play from here" says so */
+:root:root .btools .bopt.bmenu[hidden]{display:none!important}
+@media (max-width:759px),(max-height:599px){
+:root:root .stage.buildmode .btools:not(.teach) .brow:first-child .btool.btool[data-tool]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:3px 0 5px;min-height:46px;line-height:1}
+:root:root .stage.buildmode .btools:not(.teach) .brow:first-child .btool.btool[data-tool]::after{content:attr(data-s);font:600 clamp(10.5px,1.45vw,12.5px)/1 var(--display);color:#e9e4ff;white-space:nowrap;letter-spacing:-.02em}
+:root:root .stage.buildmode .btools:not(.teach) .brow:first-child .btool.btool[data-tool].on::after{color:var(--ink2)}
+:root:root .stage.buildmode .btools:not(.teach) .brow:first-child .btool.btool[data-tool] :is(.ep,img,canvas){width:22px;height:22px;margin:0}
+:root:root .stage.buildmode .btools:not(.teach) .brow:first-child .btool.btool[data-tool] .candle-ico{transform:scale(.95);margin:6px 0 1px}
+:root:root .btools .bhint.bnamed{display:none}:root:root .btools #bHere .bl{display:inline!important}:root:root .btools #bHere .bs{display:none!important}
+}
+@media (orientation:portrait) and (max-width:640px){:root:root .stage.buildmode .btools:not(.teach) .brow:first-child .btool.btool[data-tool]::after{font-size:11px}}
+/* an empty list on a phone held sideways: the box still says what it is for */
+@media (orientation:landscape) and (max-height:500px){:root:root .screen.screen .scrc .bmake>h2{display:block;font-size:21px;line-height:1}}
+/* a tablet held upright: the pages use the height it has */
+@media (orientation:portrait) and (min-width:700px) and (min-height:960px){
+:root:root .screen .petgrid{gap:16px}:root:root .screen .petgrid .petcard.petcard{min-height:27vh;padding:22px 12px;align-content:center;font-size:21px}:root:root .screen .petgrid .petcard.petcard img{width:auto;height:11vh}:root:root .screen .petgrid .petcard.petcard :is(small,em,.tiny){font-size:18px}
+:root:root .screen .howto.howto{grid-template-columns:minmax(0,1fr);gap:14px}:root:root .screen .howto.howto li{font-size:23px;padding:20px 24px;gap:20px}:root:root .screen .howto.howto li>:is(img,.uiimg,.uipic,svg){width:44px;height:44px}
+:root:root .menu #menuSettings .setgrp.setgrp>:is(.toughrow,.lookrow,.mitem,.arow){font-size:26px;padding-block:20px;min-height:92px}:root:root .menu #menuSettings .setgrp :is(.toughb,.lookb).toughb.toughb{min-height:66px;font-size:23px}
+:root:root .screen .sheets .pickbtn.brawlbtn,:root:root .screen .brawlpick .pickbtn.pickbtn{min-height:46vh;font-size:22px}
+}
+@media (max-height:500px) and (orientation:landscape){
+:root:root .screen.screen .sheets #smRules.smrules{margin:7px 10px 9px!important}:root:root .screen.screen .sheets #smRules.smrules>.opt:not(.phead){padding-block:3px 5px;min-height:0}
+:root:root .screen.screen .scrc .bmake.bmake{margin-top:6px}:root:root .screen.screen .scrc .bmake>h2{grid-row:1;grid-column:1/-1}:root:root .screen.screen .scrc .bmake>h2+.bmk{grid-row:1;grid-column:1/-1;margin:0 0 0 118px;align-self:end;line-height:1.3}
+}
+@media (max-height:500px) and (orientation:landscape) and (max-width:760px){:root:root .screen:has(.bfolders) .scrhead h1 small{display:none}}
+@media (max-width:640px) and (max-height:700px) and (orientation:portrait){:root:root .screen.screen .sheets #smRules.smrules>.opt:first-child{padding-top:9px}}
+@media (orientation:portrait) and (min-width:700px) and (min-height:960px){
+:root:root .screen.screen .sheets :is(.kopts,#smRules)>.opt:not(.phead){min-height:112px;padding:18px 24px}:root:root .screen.screen .sheets :is(.kopts,#smRules)>.opt>b:first-child{font-size:27px}:root:root .screen.screen .sheets :is(.kopts,#smRules)>.opt :is(.btn,.arenabtn){min-height:62px;font-size:21px;padding-inline:20px}
+:root:root .screen .sheets .brawlpick .pickgrid.pickgrid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px}:root:root .screen .sheets .brawlpick .pickgrid .pickbtn.pickbtn.pickbtn{height:29vh!important;min-height:0}
+:root:root .screen .sheets .brawlpick .pickgrid .pickbtn.pickbtn:not(.on) img{height:15vh!important}:root:root .screen .sheets .brawlpick .pickgrid .pickbtn.pickbtn.on img{height:9.5vh!important}:root:root .screen .sheets .brawlpick .pickgrid .pickbtn.pickbtn>b{font-size:27px}
+}
+/* a message never covers the bar: it stands under it, over nothing he can press */
+@media (min-width:641px) and (min-height:501px){:root:root.menus.navon.navon .toast.menutoast.menutoast{top:auto!important;bottom:max(26px,env(safe-area-inset-bottom))!important;left:50%!important;right:auto!important;transform:translateX(-50%)}}
+@media (min-height:501px) and (min-width:1000px){:root:root:root .screen.screen .howto.howto{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:1200px}:root:root:root .screen.screen .howto.howto li{font-size:21px;padding:18px 22px;gap:18px}:root:root:root .screen.screen .howto.howto li>:is(img,.uiimg,.uipic,svg){width:40px;height:40px}}
+@media (max-height:500px),(max-width:640px){:root:root:root .screen.screen .howto.howto{gap:8px}:root:root:root .screen.screen .howto.howto li{font-size:15.5px;line-height:1.3;padding:8px 12px}}
+@media (max-width:640px) and (orientation:portrait){:root:root .screen.screen .sheets :is(.kopts,#smRules)>.opt:first-child{padding-top:12px!important}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:700px){:root:root .screen.screen .scrc .bmake>h2{display:block;font-size:20px;line-height:1.1;grid-row:1;grid-column:1/-1}:root:root .screen.screen .scrc .bmake>h2+.bmk{grid-row:1;grid-column:1/-1;margin:0 0 0 104px;align-self:end}}
+@media (orientation:portrait) and (min-width:700px) and (min-height:960px){:root:root:root .screen.screen .sheets :is(.kopts,#smRules)>.opt :is(.btn,.arenabtn){font-size:19px;padding-inline:13px}:root:root .screen.screen .sheets :is(.kopts,#smRules)>.opt{gap:8px!important;flex-wrap:nowrap}:root:root .screen.screen .sheets :is(.kopts,#smRules)>.opt.phead{flex-wrap:wrap}}
+@media (orientation:portrait) and (min-width:700px) and (min-height:960px){:root:root .screen.screen .sheets #smRules>.opt>span:has(.ep),:root:root .screen.screen .sheets #smRules>.opt>.tiny{display:none}:root:root .screen.screen .sheets :is(.kopts,#smRules)>.opt>b:first-child{white-space:nowrap}}
+/* the smallest phones there are (568 x 320 and 320 x 568) */
+@media (orientation:landscape) and (max-height:350px){
+:root:root .screen.screen .ptabs.ptabs{flex-wrap:nowrap}:root:root .screen.screen .ptabs .btn.ptab.ptab{font-size:14.5px;padding-inline:8px}
+:root:root:root .screen.screen .sheets :is(.kopts,#smRules)>.opt:not(.phead){padding:2px 10px!important;min-height:0;font-size:16px;gap:6px!important}:root:root:root .screen.screen .sheets :is(.kopts,#smRules)>.opt :is(.btn,.arenabtn){min-height:38px;font-size:14px;padding:1px 9px 5px}:root:root:root .screen.screen .sheets #smRules>.opt>span:has(.ep),:root:root:root .screen.screen .sheets :is(.kopts,#smRules)>.opt>.tiny{display:none}
+:root:root:root .screen.screen .howto.howto{gap:6px}:root:root:root .screen.screen .howto.howto li{font-size:13.5px;line-height:1.25;padding:6px 9px;gap:7px}:root:root .screen.screen .howtabs.howtabs{margin-bottom:8px}
+:root:root .menu #menuSettings .setgrp .toughb.toughb,:root:root .menu #menuSettings .setgrp .lookb.lookb{min-width:0;padding-inline:8px;font-size:14px}:root:root .menu #menuSettings .setgrp .toughq{font-size:15px}
+}
+@media (max-width:340px){:root:root .screen .scrright .wherebtn~.btn:not(.go),:root:root .screen .scrright .btn:has(+.wherebtn){display:none}:root:root .screen .scrright .wherebtn.wherebtn{flex:1 1 auto;min-width:0;font-size:13px}:root:root .screen .scrright .wherebtn span{overflow-wrap:normal;word-break:normal}}
+@media (orientation:landscape) and (max-width:760px){:root:root .screen .sheets .arenarow .arenabtn .ep{display:none}}
+@media (orientation:landscape) and (max-height:350px){
+:root:root:root .screen.screen .sheets :is(.kopts,#smRules)>.opt{flex-wrap:nowrap!important}:root:root:root .screen.screen .sheets :is(.kopts,#smRules)>.opt>b:first-child{min-width:0;flex:1 1 auto;font-size:16px}
+:root:root:root .screen.screen .sheets .arenarow .arenabtn.arenabtn{font-size:11px;line-height:1;padding-inline:4px;letter-spacing:-.02em}
+:root:root .menu #menuSettings .setgrp :is(.toughb,.lookb).toughb.toughb{padding-inline:6px;font-size:13.5px}:root:root .menu #menuSettings .setgrp :is(.toughrow,.lookrow){gap:5px!important}
+}
+@media (max-width:340px){:root:root:root .screen.screen .sheets .pickgrid:has(.kartpick){grid-template-columns:repeat(3,minmax(0,1fr))!important}:root:root:root .screen.screen .sheets .pickgrid .kartpick .kstat{font-size:10.5px}}
+@media (orientation:landscape) and (max-height:350px){:root:root:root .screen.screen .sheets .arenarow .arenabtn.arenabtn *{font-size:11px!important;line-height:1!important;letter-spacing:-.02em}:root:root:root .screen.screen .sheets .arenarow .arenabtn.arenabtn{align-content:end;padding-bottom:4px;hyphens:none;overflow-wrap:normal}}
+@media (orientation:landscape) and (max-height:350px){:root:root:root .screen.screen .sheets .arenarow .arenabtn.arenabtn,:root:root:root .screen.screen .sheets .arenarow .arenabtn.arenabtn>span{padding-inline:3px!important}}
+/* a locked track or stage answers a tap: the row says what opens it */
+:root:root .screen .arenarow .arenabtn:disabled{pointer-events:none}

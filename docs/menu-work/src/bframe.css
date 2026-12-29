@@ -1,0 +1,94 @@
+/* --- the how-to films: tiles like levels and tracks (2026-12-29) --- */
+#screen#screen#screen .fmtabs.fmtabs{display:flex;flex-wrap:nowrap;gap:0;margin:0 0 10px;padding:0;background:var(--ink);box-shadow:var(--edge4);width:max-content;max-width:100%;box-sizing:border-box}
+#screen#screen#screen .fmtabs.fmtabs>.btn.btn{flex:0 1 auto;margin:0;min-height:44px;padding:4px 14px 7px;font:700 var(--w3)/1 var(--display)!important;background:none;box-shadow:none;color:#e4ddfb;white-space:nowrap}
+#screen#screen#screen .fmtabs.fmtabs>.btn.btn.go{background:var(--cream);color:var(--ink2);box-shadow:inset 0 4px #fff,inset 0 -6px #dcb981}
+#screen#screen .fmlist.fmlist{--c:4;flex:1 1 0;min-height:0;display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:14px;padding:4px 4px 12px;box-sizing:border-box}
+#screen#screen .fmlist.fmlist:is([data-n="3"],[data-n="5"],[data-n="6"]){--c:3}
+#screen#screen .fmlist.fmlist[data-n="2"]{--c:2}
+#screen#screen .scrc.scrc:has(>.fmlist){display:flex!important;flex-direction:column;align-items:stretch;height:100%;box-sizing:border-box;max-width:none;width:100%}
+#screen#screen#screen .fmtile.fmtile{display:flex;flex-direction:column;align-items:stretch;gap:0;min-width:0;min-height:0;height:auto;margin:0;padding:4px 4px 8px!important;text-align:left;background:var(--card)}
+#screen#screen .fmtile .fmpic{position:relative;flex:1 1 0;min-height:0;display:block;overflow:hidden;background:#1a1638}
+#screen#screen .fmtile .fmpic>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;margin:0}
+#screen#screen .fmtile .fmgo{flex:none;width:30px;height:32px;display:grid;place-items:center;background:var(--gof);color:var(--ink2);box-shadow:inset 0 3px #ffe59a,inset 0 -4px #d28a1e;font:700 15px/1 var(--display);font-style:normal;padding:0 0 3px 2px;box-sizing:border-box}
+#screen#screen#screen .fmtile.fmtile>b{flex:none;min-width:0;display:flex;align-items:center;gap:10px;padding:8px 10px 6px;font:700 var(--w2)/1.1 var(--display)!important;color:#fff;white-space:normal}
+#screen#screen .fmtile .fmck{font-style:normal;color:var(--gof)}
+#screen#screen#screen .fmtile.fmshut.fmshut{background:var(--ink);opacity:1;filter:none}
+#screen#screen .fmtile.fmshut .fmpic>img{filter:grayscale(1) brightness(.45)}
+#screen#screen .fmtile.fmshut .fmgo{background:none;box-shadow:none;padding:0}
+#screen#screen#screen .fmtile.fmtile>small{flex:none;padding:0 12px 6px;font:600 var(--w3)/1.25 var(--read)!important;color:#e4ddfb;white-space:normal}
+@media (orientation:landscape) and (max-height:500px){
+  #screen#screen#screen .fmtabs.fmtabs{margin:0 0 6px;width:100%}
+  #screen#screen#screen .fmtabs.fmtabs>.btn.btn{flex:1 1 auto;min-height:40px;padding:2px 6px 5px}
+  #screen#screen#screen .fmtabs.fmtabs>.btn .ep{display:none}
+  #screen#screen .fmlist.fmlist{gap:8px;padding:3px 3px 8px}
+  #screen#screen#screen .fmtile.fmtile>b{padding:4px 6px 1px;gap:7px;font-size:var(--w3)!important}
+  #screen#screen .fmtile .fmgo{width:22px;height:23px;font-size:11px}
+  #screen#screen#screen .fmtile.fmtile>small{padding:0 6px 2px;line-height:1.1!important}
+}
+@media (orientation:portrait){
+  #screen#screen .fmlist.fmlist,#screen#screen .fmlist.fmlist:is([data-n="5"],[data-n="6"]){--c:2}
+  #screen#screen .fmlist.fmlist:is([data-n="2"],[data-n="3"]){--c:1}
+  #screen#screen .fmlist.fmlist[data-n="5"]>:last-child{grid-column:1/-1}
+}
+@media (orientation:portrait) and (max-width:640px){
+  #screen#screen#screen .fmtabs.fmtabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;margin:0 0 8px}
+  #screen#screen#screen .fmtabs.fmtabs>.btn.btn{min-height:40px;padding:2px 2px 5px;justify-content:center;text-align:center}
+  #screen#screen#screen .fmtabs.fmtabs>.btn .ep{display:none}
+  #screen#screen .fmlist.fmlist{gap:10px;padding:3px 3px 10px}
+  #screen#screen#screen .fmtile.fmtile>b{padding:6px 7px 3px;gap:8px;font-size:var(--w3)!important}
+  #screen#screen .fmtile .fmgo{width:24px;height:25px;font-size:12px}
+  #screen#screen#screen .fmlist:is([data-n="2"],[data-n="3"])>.fmtile.fmtile{flex-direction:row;padding:4px 4px 8px!important}
+  #screen#screen#screen .fmlist:is([data-n="2"],[data-n="3"])>.fmtile.fmtile>.fmpic{flex:0 0 46%}
+  #screen#screen#screen .fmlist:is([data-n="2"],[data-n="3"])>.fmtile.fmtile>b{align-self:center;font-size:var(--w2)!important}
+  #screen#screen#screen .fmtile.fmtile>small{padding:0 8px 3px;line-height:1.15!important}
+}
+/* --- the Builder's small pages use the whole page on every screen: a picture, what to do in big words, the buttons --- */
+@media all{
+  #screen#screen .bico{display:block;line-height:1;font-size:clamp(40px,11vh,88px);font-style:normal}
+  #screen#screen .bico .ep{width:clamp(40px,11vh,88px);height:clamp(40px,11vh,88px);margin:0;vertical-align:top}
+  #screen#screen .scrc.kwscr.kwscr:has(>:is(.codebox,.bone)){display:flex!important;flex-direction:column;align-items:stretch;height:100%;width:100%;max-width:none;box-sizing:border-box;padding:4px 0 8px}
+  #screen#screen#screen .scrc>:is(.codebox,.bone).kkbox.codebox,#screen#screen#screen .scrc>.bmake.bone.bone{flex:1 1 0;min-height:0;width:100%!important;max-width:none!important;margin:4px 0!important;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2.2vh,18px);text-align:center;padding:clamp(8px,2.4vh,24px)!important}
+  #screen#screen#screen .codebox.codebox>p,#screen#screen#screen .bone.bone>.bmk{font:600 var(--w2)/1.35 var(--read)!important;margin:0;max-width:760px;text-wrap:balance}
+  #screen#screen#screen .codebox.codebox>.kwin{width:min(760px,100%);flex:1 1 0;height:auto;min-height:44px;max-height:320px;margin:0;box-sizing:border-box}
+  #screen#screen#screen :is(.codebox,.bone)>.btnrow{margin:0;gap:14px;justify-content:center}
+  #screen#screen#screen .bone.kwmail>canvas{width:auto;height:clamp(110px,42vh,560px);max-width:100%;image-rendering:pixelated}
+  #screen#screen#screen .bone.kwmail>:is(h2,p){margin:0}
+  #screen#screen .scrc.scrc:has(>.kkgrid){display:flex!important;flex-direction:column;height:100%;width:100%;max-width:none;box-sizing:border-box}
+  #screen#screen#screen .kkgrid.kkgrid{flex:1 1 0;min-height:0;grid-auto-rows:minmax(0,1fr);margin:0;padding:4px 4px 12px;gap:var(--gp,12px);grid-template-columns:repeat(2,minmax(0,1fr));box-sizing:border-box}
+  #screen#screen#screen .kkgrid.kkgrid>.kkbox{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(5px,1.7vh,14px);text-align:center;padding:clamp(6px,2vh,24px) clamp(10px,2.4vw,32px)!important;margin:0}
+  #screen#screen#screen .kkgrid.kkgrid>.kkbox>*{margin:0;max-width:560px}
+  #screen#screen#screen .kkgrid.kkgrid>.kkbox>h3{font:700 var(--w1)/1.1 var(--display)!important}
+  #screen#screen#screen .kkgrid.kkgrid>.kkbox>p{font:600 var(--w3)/1.4 var(--read)!important;text-wrap:balance}
+  #screen#screen#screen .kkgrid.kkgrid>.kkbox>.btnrow{justify-content:center;gap:12px}
+  #screen#screen .scrc.scrc:has(>.bfirst){display:flex!important;flex-direction:column;align-items:stretch;height:100%;width:100%;max-width:none;box-sizing:border-box}
+  #screen#screen#screen .bmake.bfirst.bfirst{width:100%!important;max-width:none!important;margin:6px 0 8px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(6px,2vh,16px);text-align:center;flex:1 1 0;min-height:0;box-sizing:border-box}
+  #screen#screen#screen .bmake.bfirst.bfirst>*{margin:0!important;width:auto;max-width:100%;flex:none}
+  #screen#screen#screen .bmake.bfirst.bfirst>.bmk{font:600 var(--w2)/1.35 var(--read)!important}
+  #screen#screen#screen .bmake.bfirst.bfirst>.bnew{display:flex;justify-content:center;gap:14px;padding:0;background:none;box-shadow:none}
+}
+@media (orientation:portrait){#screen#screen#screen .kkgrid.kkgrid{grid-template-columns:minmax(0,1fr)}}
+#screen#screen .fmtile .fmbig{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:64px}
+#screen#screen .fmtile .fmbig .ep{width:min(45%,120px);height:auto;aspect-ratio:1}
+/* a list with one row: its cards share the page, the picture takes the room */
+@media (min-width:641px) and (min-height:501px){
+  #screen#screen#screen .scrc>.buildgrid.buildgrid:not(:has(>:nth-child(4))){flex:1 1 0;min-height:0;grid-auto-rows:minmax(0,440px)}
+  #screen#screen#screen .buildgrid.buildgrid:not(:has(>:nth-child(4)))>.bcard{display:flex;flex-direction:column;align-items:stretch;height:auto;box-sizing:border-box}
+  #screen#screen#screen .buildgrid.buildgrid:not(:has(>:nth-child(4)))>.bcard>canvas{flex:1 1 0;min-height:0;height:auto;width:100%;object-fit:cover}
+  #screen#screen#screen .buildgrid.buildgrid:not(:has(>:nth-child(4)))>.bcmake{justify-content:center;gap:18px}
+}
+#screen#screen .fmtile b>span{min-width:0;white-space:normal!important;overflow-wrap:normal;line-height:1.05}
+@media (max-width:345px){#screen#screen#screen .fmlist.fmlist>.fmtile.fmtile.fmtile>b{font-size:var(--w3)!important}}
+/* low screens: the picture goes, the words and the buttons stay */
+@media (max-height:500px),(max-width:640px) and (max-height:700px){
+  #screen#screen .kkgrid .bico,#screen#screen .codebox .bico{display:none}
+  #screen#screen#screen .kkgrid.kkgrid>.kkbox>p{line-height:1.25!important}
+  #screen#screen#screen .kkgrid.kkgrid>.kkbox>h3{font-size:var(--w2)!important}
+  #screen#screen#screen .kkgrid.kkgrid>.kkbox>.btnrow{gap:8px;flex-wrap:nowrap}
+}
+@media (max-height:350px){#screen#screen .bico{display:none}}
+@media (max-height:500px){#screen#screen .bico,#screen#screen .bico .ep{font-size:34px;width:34px;height:34px}#screen#screen#screen .bone.kwmail{display:grid!important;grid-template-columns:auto auto;align-content:center;justify-content:center;justify-items:center;gap:4px 24px}#screen#screen#screen .bone.kwmail>canvas{grid-row:1/4;height:min(52vh,200px)}}
+/* a list whose first tile makes a new one: its words are one of the three sizes */
+:root:root .screen.screen.screen .bcnew .btn.btn b{font-size:var(--w2)}
+/* the page counter stands on a plate, never on the picture */
+:root:root .screen.screen.screen .pager .pgstep{align-items:center;background:var(--ink);box-shadow:var(--edge4);padding:0;gap:0}
+:root:root .screen.screen.screen .pager .pgstep .pgn{color:#fff;text-shadow:none;font:700 var(--w3)/1 var(--display);opacity:1;padding:0 12px;white-space:nowrap}

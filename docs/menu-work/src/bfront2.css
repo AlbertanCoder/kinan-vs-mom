@@ -1,0 +1,32 @@
+/* the frame lies inside the card, so the edge of a page never cuts it; what kind of level it is stands on its picture */
+:root:root .screen.screen .buildgrid.buildgrid.buildgrid{gap:clamp(12px,1.3vw,24px);padding:2px 2px 6px}
+:root:root .screen.screen .buildgrid.buildgrid>.bcard.bcard.bcard{border:4px solid var(--ink);padding:4px;box-shadow:0 8px 0 rgba(6,20,14,.5);background:linear-gradient(var(--deck),var(--deck)) content-box,linear-gradient(var(--card),var(--card)) padding-box;box-sizing:border-box}
+:root:root .screen.screen .buildgrid.buildgrid>.bcard.bcard.last.last{box-shadow:0 8px 0 rgba(6,20,14,.5);background:linear-gradient(var(--deck),var(--deck)) content-box,linear-gradient(var(--gof),var(--gof)) padding-box}
+:root:root .screen.screen .bcard.open .bcardmore.bcardmore{inset:4px;grid-template-columns:repeat(2,minmax(0,1fr))}:root:root .screen.screen .bcardmore .btn[data-less]{grid-column:auto}:root:root .screen.screen .bcardmore:has(>:nth-child(5)) .btn[data-less]{grid-column:1/-1}
+:root:root .screen.screen .buildgrid .bcard canvas.bcv,:root:root .screen.screen .buildgrid .bcard canvas{height:clamp(70px,calc((100svh - 566px)/2),210px)}
+:root:root .screen.screen .bcard.bcard>.tiny{position:absolute;left:12px;top:12px;max-width:calc(100% - 24px);box-sizing:border-box;padding:3px 9px 4px;background:rgba(4,20,14,.82);color:#fff;font:600 clamp(13.5px,1vw,16px)/1.2 var(--read)}
+:root:root .screen.screen .bcard .bname.bname{height:42px;margin-top:4px}
+:root:root .screen.screen .bcard .bcardbtns.bcardbtns{padding:2px 12px 13px}:root:root .screen.screen .bcard .bcardbtns .btn.btn{min-height:46px}
+:root:root .screen.screen .bmake .bcopyrow select{max-width:none!important}
+:root:root .screen.screen .bpop #bNewX.btn{position:relative;right:auto;align-self:start;justify-self:end;margin:26px 34px 0 0;z-index:2;text-decoration:none;--f:var(--card);background:var(--card);box-shadow:var(--edge4),var(--keyup)}
+@supports (color:color-mix(in srgb,red 50%,blue)){@media (orientation:landscape){:root:root[data-tab=navGames][data-game=build].navon.navon .screen.screen:not(.homescr){background:linear-gradient(180deg,color-mix(in srgb,var(--deck) 90%,transparent) 0,color-mix(in srgb,var(--deck) 66%,transparent) 26%,color-mix(in srgb,var(--deck) 6%,transparent) 60%),var(--inw) 100% 100%/cover no-repeat,var(--page)!important}}
+@media (orientation:portrait){:root:root[data-tab=navGames][data-game=build].navon.navon .screen.screen:not(.homescr){background:linear-gradient(180deg,color-mix(in srgb,var(--deck) 90%,transparent) 0,color-mix(in srgb,var(--deck) 62%,transparent) 24%,color-mix(in srgb,var(--deck) 6%,transparent) 56%),var(--int) 50% 0/auto 128% no-repeat,var(--page)!important}}}
+@media (orientation:landscape) and (max-height:500px){
+:root:root .screen.screen .buildgrid.buildgrid.buildgrid{gap:10px;padding:0 0 4px}
+:root:root .screen.screen .buildgrid.buildgrid>.bcard.bcard.bcard{border-width:3px;padding:3px;box-shadow:none}
+:root:root .screen.screen .buildgrid .bcard canvas{height:clamp(44px,calc(100svh - 330px),120px)}
+:root:root .screen.screen .bcard.bcard>.tiny{left:9px;top:9px;max-width:calc(100% - 18px);font-size:12.5px;padding:2px 7px 3px}
+:root:root .screen.screen .bcard .bname.bname{height:34px;margin-top:3px}:root:root .screen.screen .bcard .bcardbtns.bcardbtns{padding:1px 8px 9px}:root:root .screen.screen .bcard .bcardbtns .btn.btn{min-height:42px}
+:root:root .screen.screen .bcard.open .bcardmore.bcardmore{inset:3px;gap:7px;padding:6px}
+:root:root .screen.screen .bmake.bmake{grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;padding:8px 14px 11px;margin:9px;width:auto;max-width:720px}:root:root .screen.screen .bmake>:is(h2,.bmk,.bsizes){grid-column:1/-1}
+:root:root .screen.screen .scrc .bmake>h2{display:none}:root:root .screen.screen .bmake .bmk{font-size:14.5px;line-height:1.15}
+:root:root .screen.screen .bmake .bsizes .btn.btn{min-height:50px;gap:4px;padding:4px 3px 8px}:root:root .screen.screen .bmake .bcopyrow{grid-column:1}
+:root:root .screen.screen .bpop .bmake.bmake{width:100%;margin:0;padding:14px 18px 16px;gap:8px 12px}:root:root .screen.screen .bpop.bpop{padding:14px}:root:root .screen.screen .bpop #bNewX.btn{margin:10px 14px 0 0}
+}
+@media (orientation:portrait) and (max-width:640px){
+:root:root .screen.screen .buildgrid.buildgrid.buildgrid{gap:12px;padding:0 0 4px}
+:root:root .screen.screen .buildgrid.buildgrid>.bcard.bcard.bcard{border-width:3px;padding:3px;box-shadow:none}
+:root:root .screen.screen .buildgrid .bcard canvas{height:100%;min-height:84px}
+:root:root .screen.screen .bcard.open .bcardmore.bcardmore{inset:3px;gap:6px;padding:5px 8px}:root:root .screen.screen .bcardmore .btn.btn{min-height:38px}:root:root .screen.screen .bcardmore:has(>:nth-child(5)) .btn.btn{grid-column:auto}:root:root .screen.screen .bcard.open .bcardmore:has(>:nth-child(5)){grid-template-columns:repeat(3,minmax(0,1fr))}
+:root:root .screen.screen .bpop #bNewX.btn{margin:22px 22px 0 0}
+}

@@ -1,0 +1,25 @@
+/* phones: the last sizes of the Builder's front page */
+@media (orientation:portrait) and (max-width:640px){:root:root .screen.screen .bcard .bname.bname{height:33px;margin-top:2px}:root:root .screen.screen .bcard .bcardbtns.bcardbtns{padding:1px 9px 8px 12px}:root:root .screen.screen .bcard .bcardbtns .btn.btn{min-height:41px}:root:root .screen.screen .buildgrid .bcard canvas{min-height:76px}:root:root .screen.screen .bcnew .btn.btn.btn{min-height:56px}}
+@media (orientation:portrait) and (max-width:379px){:root:root .screen.screen .bcardbtns .btn[data-edit] .ep{display:none}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:700px){:root:root .screen.screen .bmake .bsizes .btn.btn.btn{flex-direction:row;min-height:44px;gap:8px;font-size:16px}:root:root .screen.screen .bmake.bmake{gap:6px;padding:9px 12px}:root:root .screen.screen .bmake .btn.btn,:root:root .screen.screen .bmake .bcopyrow select{min-height:42px}:root:root .screen.screen .scrc .bmake>h2{display:none}:root:root .screen.screen .bmake .bmk{font-size:15px}}
+:root:root .screen.screen .bmake>.btn.ghost{font-size:17px}
+:root:root .screen.screen .bpop.bpop{grid-template-columns:minmax(0,min(760px,100%))}:root:root .screen.screen .bpop .bmake.bmake{width:auto;max-width:none;justify-self:stretch}
+/* ==== the building screen: the pieces stand in one bar like the tools of a game; everything about the level itself is behind one button ==== */
+:root:root .btools:not(.teach) .brow:first-child:not(.pwrow){align-self:flex-start;gap:4px;padding:5px;background:#120a24;box-shadow:0 0 0 3px #5b4fd6,0 0 0 6px #120a24;margin:4px 0 4px 4px;width:auto;max-width:calc(100% - 12px)}
+:root:root .btools:not(.teach) .brow:first-child .btool.btool{background:#2b2360;box-shadow:inset 0 3px 0 rgba(0,0,0,.45),inset 0 -3px 0 rgba(255,255,255,.07);margin:0}
+:root:root .btools:not(.teach) .brow:first-child .btool.btool:hover{background:#3d3388}
+:root:root .btools:not(.teach) .brow:first-child .btool.btool.on{background:var(--cream);box-shadow:0 0 0 4px var(--gof),inset 0 -5px 0 #dcb981;z-index:1;position:relative}
+:root:root .btools .bopts .bhint{background:#120a24;box-shadow:none;border:0;border-radius:0;color:#fff;font-family:var(--display)}
+@media (hover:hover) and (pointer:fine){:root:root .btools .barrows{display:none}}
+:root:root .btools .blevel{position:absolute;left:8px;bottom:62px;z-index:8;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(420px,calc(100% - 16px));padding:14px 16px 18px;box-sizing:border-box;background:#1b1450;box-shadow:0 0 0 4px #120a24,0 0 0 8px #5b4fd6,0 0 0 12px #120a24;pointer-events:auto}
+:root:root .btools .blevel .blvt{grid-column:1/-1;font:700 23px/1.1 var(--display);color:#ffd23f;text-shadow:0 3px 0 #120a24}
+:root:root .btools .blevel .bopt.bopt{display:flex;align-items:center;justify-content:center;gap:9px;width:auto;min-width:0;min-height:50px;margin:0;font-size:19px;background:#4a3fc4}
+:root:root .btools .blevel .bsafe.bsafe{grid-column:1/-1;justify-content:flex-start;padding:0 14px;background:rgba(0,0,0,.28);color:#fff;box-shadow:none}
+:root:root .btools .blevel .bsafe::after{content:'';margin-left:auto;width:56px;height:30px;box-shadow:0 0 0 4px #120a24;background:linear-gradient(#fff,#fff) 4px 4px/22px 22px no-repeat,#5a5680}:root:root .btools .blevel .bsafe.on::after{background:linear-gradient(#fff,#fff) 30px 4px/22px 22px no-repeat,#35c06d}
+:root:root .btools .blevel .blvm{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch}:root:root .btools .blevel .blvm>*{width:auto;min-width:0;min-height:48px;margin:0;font-size:17px;justify-content:center;align-items:center;display:flex}:root:root .btools .blevel .bwl{display:inline!important}
+:root:root .btools .bbot #bPlay{min-width:96px;font-size:20px}:root:root .btools .bbot #bPlay .bl{display:inline!important}
+@media (max-height:500px) and (orientation:landscape){:root:root .btools .blevel{bottom:54px;gap:8px;padding:9px 12px 12px}:root:root .btools .blevel .bopt.bopt,:root:root .btools .blevel .blvm>*{min-height:42px;font-size:16px}:root:root .btools .blevel .blvt{font-size:19px}
+:root:root .btools:not(.teach) .brow:first-child:not(.pwrow){box-shadow:0 0 0 3px #5b4fd6;padding:4px;gap:3px;margin:3px 0 3px 3px}}
+:root:root .btools .blevel[hidden]{display:none}
+:root:root .btools .blevel .bsafe.bsafe::after{position:static;inset:auto;flex:none;transform:none;opacity:1}
+html.sideways:root:root .stage.buildmode .btools:not(.teach) .brow:first-child:not(.pwrow){background:#120a24;box-shadow:0 0 0 3px #5b4fd6}

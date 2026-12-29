@@ -1,0 +1,14 @@
+/* a thumb's size again: the pieces on a phone held sideways, the name of a level; the empty list on one page */
+html.sideways:root:root .stage.buildmode .btools:not(.teach) .brow:first-child:not(.pwrow){align-self:stretch;width:auto;max-width:none;gap:3px;padding:4px;margin:4px 4px 3px}
+html.sideways:root:root .stage.buildmode .btools:not(.teach) .brow:first-child:not(.pwrow)>button{flex:1 1 0;min-width:40px}
+@media (max-height:500px) and (orientation:landscape){:root:root .screen.screen .bcard .bname.bname{height:40px;margin-top:0}}
+@media (max-height:380px) and (orientation:landscape){
+:root:root .screen.screen .scrc .bmake.bmake{gap:3px 10px;padding:4px 12px 8px;margin:6px 9px}
+:root:root .screen.screen .scrc .bmake .bsizes .btn.btn{min-height:44px;padding:2px 3px 6px}
+:root:root .screen.screen .scrc .bmake .bmk{font-size:14px;line-height:1.1}
+:root:root .screen.screen .scrc .bmake .btn.btn,:root:root .screen.screen .scrc .bmake .bcopyrow select{min-height:40px}
+}
+@media (orientation:portrait) and (max-width:640px){:root:root .screen.screen .bcard .bname.bname{height:40px;margin-top:0}}
+@media (max-height:340px) and (orientation:landscape){:root:root .screen.screen .scrc .bmake .bsizes .btn.btn{min-height:40px;padding:2px 3px 6px}:root:root .screen.screen .scrc .bmake .bsizes .btn>:is(i,svg,img){display:none}:root:root .screen.screen .scrc .bmake .bsizes~.bmk{display:none}:root:root .screen.screen .scrhead :is(h1,h2){font-size:20px;white-space:nowrap}:root:root .screen.screen .scrc .bmake.bmake{margin:3px 9px;gap:6px 10px}}
+@media (orientation:portrait) and (max-width:350px){:root:root .screen.screen .bmake .bsizes .btn.btn.btn{min-height:44px;padding:4px 6px 8px;font-size:15px;white-space:nowrap}:root:root .screen.screen .bmake .bsizes .btn>:is(i,svg,img){display:none}}
+@media (orientation:portrait) and (max-width:350px){:root:root .screen.screen .bcard .bcardbtns .btn.btn{padding-inline:3px;font-size:14px;gap:3px}:root:root .screen.screen .bcard .bcardbtns.bcardbtns{gap:4px;padding-inline:8px 7px}}

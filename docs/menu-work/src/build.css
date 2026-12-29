@@ -1,0 +1,16 @@
+/* THE BUILDING SCREEN with room (laptop, tablet, a big monitor): every piece with its picture and its word */
+@media (min-height:600px) and (min-width:760px){
+:root:root .stage.buildmode .btools:not(.teach) .brow:first-child:not(.pwrow){gap:4px;padding:6px}
+:root:root .stage.buildmode .btools:not(.teach) .brow:first-child .btool.btool[data-tool]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:clamp(62px,5.4vw,96px);height:clamp(62px,8.6vh,88px);padding:3px 2px 7px;font-size:30px;line-height:1}
+:root:root .stage.buildmode .btools:not(.teach) .brow:first-child .btool.btool[data-tool]::after{content:attr(data-s);font:600 clamp(13px,1.08vw,18px)/1 var(--display);color:#e9e4ff;white-space:nowrap;letter-spacing:0}
+:root:root .stage.buildmode .btools:not(.teach) .brow:first-child .btool.btool[data-tool].on::after{color:var(--ink2)}
+:root:root .stage.buildmode .btools:not(.teach) .brow:first-child .btool.btool[data-tool] :is(.ep,img,canvas){width:34px;height:34px;margin:0}
+:root:root .stage.buildmode .btools:not(.teach) .brow:first-child .btool.btool[data-tool] .candle-ico{transform:scale(1.25);margin:6px 0 8px}
+:root:root .stage.buildmode .btools .btour,:root:root .stage.buildmode .btools .bhint{font-size:17px;padding:7px 12px 9px}
+:root:root .stage.buildmode .btools:not(.teach) .brow:first-child #bMore{height:clamp(62px,8.6vh,88px);padding-inline:16px;font-size:clamp(20px,1.6vw,26px)}
+:root:root .stage.buildmode .btools:not(.teach) .bbot :is(.bopt,.btool){min-height:0;height:44px;padding-block:0 3px;min-width:56px;font-size:19px;padding-inline:14px}:root:root .stage.buildmode .btools:not(.teach) .bbot .bopt::after{inset:-2px}:root:root .stage.buildmode .btools:not(.teach) .bbot #bPlay{min-width:132px;font-size:25px}
+}
+@media (min-height:600px) and (min-width:760px) and (max-width:1000px){:root:root .stage.buildmode .btools:not(.teach) .brow:first-child:not(.pwrow){align-self:stretch;flex-wrap:nowrap;gap:3px}:root:root .stage.buildmode .btools:not(.teach) .brow:first-child:not(.pwrow) .btool.btool{flex:1 1 0;width:auto;min-width:0;padding-inline:0}:root:root .stage.buildmode .btools:not(.teach) .brow:first-child .btool.btool[data-tool]::after{font-size:12.5px}:root:root .stage.buildmode .btools:not(.teach) .brow:first-child #bMore{font-size:16px;padding-inline:4px}}
+/* the level's own picture on its card: bigger where there is room, and its words in one small corner */
+@media (min-height:700px) and (min-width:1000px){:root:root .screen.screen .buildgrid .bcard canvas{height:clamp(96px,calc((100svh - 520px)/2),230px)}}
+:root:root .screen.screen .buildgrid .bcard canvas.real{object-fit:fill;background:#120a24}

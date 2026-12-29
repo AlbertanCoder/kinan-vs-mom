@@ -1,0 +1,63 @@
+/* ==== the Builder's front page: the first tile makes a level, every level is one big picture with Play and Build; the rest is behind its three dots ==== */
+@supports (color:color-mix(in srgb,red 50%,blue)){@media (orientation:landscape){:root:root[data-tab=navGames][data-game=build].navon.navon .screen.screen:not(.homescr){background:linear-gradient(180deg,color-mix(in srgb,var(--deck) 88%,transparent) 0,color-mix(in srgb,var(--deck) 40%,transparent) 36%,color-mix(in srgb,var(--deck) 8%,transparent) 100%),var(--inw) 100% 100%/cover no-repeat,var(--page)!important}}
+@media (orientation:portrait){:root:root[data-tab=navGames][data-game=build].navon.navon .screen.screen:not(.homescr){background:linear-gradient(180deg,color-mix(in srgb,var(--deck) 90%,transparent) 0,color-mix(in srgb,var(--deck) 40%,transparent) 36%,color-mix(in srgb,var(--deck) 8%,transparent) 100%),var(--int) 50% 100%/cover no-repeat,var(--page)!important}}}
+:root:root .screen.screen :is(.kkbox,.fmcard,.bempty){background:var(--deck);box-shadow:var(--edge4)}
+:root:root .screen.screen .buildgrid.buildgrid.buildgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,1.7vw,30px);padding:8px 8px 14px;max-width:1500px}
+:root:root .screen.screen .buildgrid.buildgrid>.bcard.bcard{position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto;align-content:start;gap:0;padding:0;margin:0;background:var(--deck);box-shadow:0 0 0 4px var(--ink),0 0 0 8px var(--card),0 0 0 12px var(--ink);overflow:visible}
+:root:root .screen.screen .buildgrid.buildgrid>.bcard.last.last{box-shadow:0 0 0 4px var(--ink),0 0 0 8px var(--gof),0 0 0 12px var(--ink)}
+:root:root .screen.screen .buildgrid .bcard canvas{grid-row:auto;width:100%;height:clamp(84px,14.2vh,190px);object-fit:cover;box-shadow:0 4px 0 var(--ink);image-rendering:pixelated;border:0;margin:0}
+:root:root .screen.screen .bcard .bname.bname{height:44px;width:100%;margin:8px 0 0;padding:0 14px;background:none;box-shadow:none;font-size:clamp(18px,1.55vw,25px);text-overflow:ellipsis;box-sizing:border-box}
+:root:root .screen.screen .bcard .bname.bname:is(:hover,:focus){background:rgba(0,0,0,.3)}
+:root:root .screen.screen .bcard>.tiny{display:block;margin:0;padding:0 14px 8px;color:#cfeedd;font:600 clamp(14px,1.05vw,17px)/1.25 var(--read);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+:root:root .screen.screen .bcard .bcardbtns.bcardbtns{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) 58px;gap:10px;padding:4px 14px 18px}
+:root:root .screen.screen .bcard .bcardbtns .btn.btn{min-width:0;min-height:50px;margin:0;padding:3px 6px 9px;font-size:clamp(18px,1.4vw,23px);justify-content:center}
+:root:root .screen.screen .bcard .bdots.bdots{letter-spacing:.04em;font-size:15px!important}
+:root:root .screen.screen .bcard .bcardmore{display:none}
+:root:root .screen.screen .bcard.open .bcardmore{position:absolute;inset:0;z-index:3;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:center;gap:12px;padding:14px;background:var(--deck);box-sizing:border-box}
+:root:root .screen.screen .bcardmore .btn.btn{min-width:0;width:100%;min-height:50px;margin:0;padding:3px 6px 9px;font-size:clamp(17px,1.3vw,21px);justify-content:center}
+:root:root .screen.screen .bcardmore .btn.bdel{--f:#b02a45;background:#b02a45}:root:root .screen.screen .bcardmore .btn[data-less]{grid-column:1/-1}
+/* the first tile */
+:root:root .screen.screen .buildgrid.buildgrid>.bcard.bcnew.bcnew{grid-template-rows:minmax(0,1fr);background:none}
+:root:root .screen.screen .bcnew .btn.btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;height:100%;min-height:0;margin:0;padding:8px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 28px,transparent 28px 56px),var(--card);box-shadow:none;color:#fff}
+:root:root .screen.screen .bcnew .btn i{display:grid;place-items:center;width:clamp(62px,5.2vw,92px);height:clamp(62px,5.2vw,92px);padding-bottom:8px;box-sizing:border-box;background:var(--gof);color:#3a1c06;font:700 clamp(46px,4vw,70px)/1 var(--display);box-shadow:var(--edge4),var(--keyup)}
+:root:root .screen.screen .bcnew .btn b{font:700 clamp(21px,1.8vw,30px)/1.1 var(--display)}
+:root:root .screen.screen .bcnew .btn:hover{filter:brightness(1.12)}
+/* the box that makes one */
+:root:root .screen.screen .bmake.bmake{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;width:min(760px,100%);margin:12px;padding:20px 24px 24px;box-sizing:border-box;background:var(--deck);box-shadow:var(--wframe);text-align:left;justify-items:stretch}
+:root:root .screen.screen .bmake h2{margin:0;font:700 30px/1.1 var(--display);color:#ffd23f;text-shadow:0 3px 0 var(--ink);text-align:left}
+:root:root .screen.screen .bmake .bmk{margin:2px 0 -2px;font:600 17px/1.25 var(--read);color:#d9f2e4;text-align:left}
+:root:root .screen.screen .bmake .bsizes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+:root:root .screen.screen .bmake .bsizes .btn.btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-width:0;min-height:88px;margin:0;padding:8px 4px 14px;font-size:20px}
+:root:root .screen.screen .bmake .bcopyrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px}
+:root:root .screen.screen .bmake .bcopyrow select{width:100%;min-width:0;min-height:50px;margin:0;padding:4px 12px;border:0;border-radius:0;background:rgba(0,0,0,.36);box-shadow:var(--edge4);color:#fff;font:600 18px/1.2 var(--read)}
+:root:root .screen.screen .bmake .btn.btn{margin:0;min-height:50px}:root:root .screen.screen .bmake>.btn.ghost{justify-self:start;--f:transparent;background:none;box-shadow:none;text-decoration:underline;text-underline-offset:5px;padding-inline:4px}
+:root:root .screen.screen .bpop.bpop{position:absolute;inset:0;z-index:40;display:grid;place-content:center;gap:0;width:auto;max-width:none;max-height:none;margin:0;padding:14px;background:rgba(4,20,14,.72);box-shadow:none;overflow:auto;grid-template-columns:minmax(0,min(800px,100%))}
+:root:root .screen.screen .bpop #bNewX{position:absolute;right:30px;bottom:auto;top:auto;justify-self:end;align-self:end;margin:0 34px 40px 0;min-height:50px;--f:var(--card);background:var(--card);box-shadow:var(--edge4),var(--keyup);text-decoration:none;padding-inline:20px;grid-area:1/1}
+:root:root .screen.screen .bpop .bmake{grid-area:1/1}
+@media (orientation:landscape) and (max-height:500px){
+:root:root .screen.screen .buildgrid.buildgrid.buildgrid{gap:22px;padding:9px 10px 10px}
+:root:root .screen.screen .buildgrid.buildgrid>.bcard.bcard{box-shadow:0 0 0 3px var(--ink),0 0 0 6px var(--card),0 0 0 9px var(--ink)}:root:root .screen.screen .buildgrid.buildgrid>.bcard.last.last{box-shadow:0 0 0 3px var(--ink),0 0 0 6px var(--gof),0 0 0 9px var(--ink)}
+:root:root .screen.screen .buildgrid .bcard canvas{height:clamp(56px,calc(100svh - 300px),120px)}
+:root:root .screen.screen .bcard .bname.bname{height:38px;margin-top:4px;font-size:17px;padding-inline:10px}:root:root .screen.screen .bcard>.tiny{font-size:13px;padding:0 10px 4px}
+:root:root .screen.screen .bcard .bcardbtns.bcardbtns{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) 44px;gap:7px;padding:2px 9px 11px;flex-wrap:nowrap}:root:root .screen.screen .bcard .bcardbtns .btn.btn{min-height:44px;padding:2px 3px 7px;font-size:16px}
+:root:root .screen.screen .bcard.open .bcardmore{gap:8px;padding:8px}:root:root .screen.screen .bcardmore .btn.btn{min-height:42px;padding:2px 4px 7px;font-size:15.5px}
+:root:root .screen.screen .bmake.bmake{gap:7px;padding:10px 16px 12px;margin:9px;width:min(700px,100%)}:root:root .screen.screen .bmake h2{font-size:22px}:root:root .screen.screen .bmake .bmk{font-size:15px;margin:0}
+:root:root .screen.screen .bmake .bsizes .btn.btn{min-height:56px;gap:6px;font-size:17px;padding:5px 3px 9px}:root:root .screen.screen .bmake .btn.btn,:root:root .screen.screen .bmake .bcopyrow select{min-height:42px;font-size:16px}
+:root:root .screen.screen .bpop.bpop{padding:6px}:root:root .screen.screen .bpop #bNewX{margin:0 6px 20px 0;min-height:42px;font-size:16px}
+}
+@media (orientation:portrait){
+:root:root .screen.screen .buildgrid.buildgrid.buildgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (orientation:portrait) and (max-width:640px){
+:root:root .screen.screen .buildgrid.buildgrid.buildgrid{grid-template-columns:minmax(0,1fr);gap:21px;padding:10px 10px 12px}
+:root:root .screen.screen .buildgrid.buildgrid>.bcard.bcard{box-shadow:0 0 0 3px var(--ink),0 0 0 6px var(--card),0 0 0 9px var(--ink);grid-template-columns:104px minmax(0,1fr);grid-template-rows:auto auto}:root:root .screen.screen .buildgrid.buildgrid>.bcard.last.last{box-shadow:0 0 0 3px var(--ink),0 0 0 6px var(--gof),0 0 0 9px var(--ink)}
+:root:root .screen.screen .buildgrid .bcard canvas{grid-row:1/3;grid-column:1;height:100%;min-height:92px;box-shadow:3px 0 0 var(--ink)}
+:root:root .screen.screen .bcard .bname.bname{grid-column:2;height:36px;margin-top:4px;font-size:17px;padding:0 10px 0 13px}:root:root .screen.screen .bcard>.tiny{display:none}
+:root:root .screen.screen .bcard .bcardbtns.bcardbtns{grid-column:2;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) 44px;gap:8px;padding:2px 10px 10px 13px}:root:root .screen.screen .bcard .bcardbtns .btn.btn{min-height:44px;padding:2px 3px 7px;font-size:16px}
+:root:root .screen.screen .bcard.open .bcardmore{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:6px 8px}:root:root .screen.screen .bcardmore .btn.btn{min-height:42px;padding:2px 3px 7px;font-size:15px}
+:root:root .screen.screen .bcardmore .btn[data-less]{grid-column:auto}
+:root:root .screen.screen .buildgrid.buildgrid>.bcard.bcnew.bcnew{grid-template-columns:minmax(0,1fr)}:root:root .screen.screen .bcnew .btn.btn{flex-direction:row;min-height:64px;gap:14px}:root:root .screen.screen .bcnew .btn i{width:44px;height:44px;font-size:34px;padding-bottom:5px}
+:root:root .screen.screen .bmake.bmake{margin:10px;padding:16px;width:auto}:root:root .screen.screen .bmake .bsizes{grid-template-columns:repeat(2,minmax(0,1fr))}:root:root .screen.screen .bmake .bsizes .btn.btn{min-height:64px}
+:root:root .screen.screen .bpop #bNewX{margin:0 10px 26px 0}
+}
+@media (orientation:portrait) and (max-width:640px) and (max-height:700px){:root:root .screen.screen .bmake.bmake{gap:8px;padding:12px}:root:root .screen.screen .bmake .bsizes .btn.btn{min-height:52px;gap:6px}:root:root .screen.screen .bmake h2{font-size:23px}}

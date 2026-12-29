@@ -1,0 +1,66 @@
+/* drawn icons on the round buttons of a fight */
+.pad .acts button>.ep.ep{width:28px;height:28px}
+@media (orientation:portrait),(max-height:350px){.pad .acts button>.ep.ep{width:24px;height:24px}}
+/* locked places: bright enough to see what is waiting, the words white */
+:is(#pk_,.pk).pk.shutview .arenarow .arenabtn.picbtn:disabled canvas{filter:brightness(.62) saturate(.8)}
+:is(#pk_,.pk).pk.shutview .arenarow .arenabtn.picbtn:disabled{opacity:1!important;filter:none!important}
+:is(#pk_,.pk).pk.shutview .arenarow .arenabtn.picbtn:disabled :is(.pn,.plock).pn.pn,:is(#pk_,.pk).pk.shutview .arenarow .arenabtn.picbtn:disabled .plock{opacity:1!important;color:#fff!important;text-shadow:0 2px 0 #0b0620,2px 0 0 #0b0620,-2px 0 0 #0b0620,0 -2px 0 #0b0620,0 3px 6px #0b0620}
+/* the card of an empty list: its lines under each other, on every size */
+:root:root .screen.screen.screen .bmake.bfirst.bfirst{display:block}
+:root:root .screen.screen.screen .bmake.bfirst.bfirst .bmk{margin:4px 0 6px}
+:root:root .screen.screen.screen .bmake.bfirst.bfirst h2{display:block}
+:root:root .screen.screen.screen .bmake.bfirst.bfirst .bnew .btn.btn{white-space:nowrap}
+@media (max-height:350px){:root:root .screen.screen .codebox .kwin{min-height:56px;height:56px}}
+/* the rules of a race on an upright phone: three in one row */
+@media (max-width:499px) and (orientation:portrait){:root:root:root .screen.screen.screen #kRules .opt.opt.opt.opt .arenabtn[data-kmode]{flex:1 1 0!important;min-width:0!important;padding-inline:2px!important;white-space:nowrap}:root:root:root .screen.screen.screen #kRules .opt.opt.opt.opt:has([data-kmode]){gap:var(--gp) 6px!important}}
+/* settings: the question has its own room beside the three answers */
+@media (min-width:1600px) and (min-height:840px){:root:root .menu #menuSettings .setgrp .toughrow.toughrow>.toughq{flex:1 0 auto;white-space:nowrap}:root:root .menu #menuSettings .setgrp .toughrow.toughrow .toughb.toughb{flex:0 1 auto;min-width:0;padding-inline:14px}}
+/* a phone held sideways: the switches of the sound page without the little pictures (they stood on the switch beside them) */
+@media (max-width:720px) and (max-height:499px) and (orientation:landscape){:root:root .menu #menuSettings .setgrp[data-grp=sound]>:is(#snd,#voicesBtn,#subsBtn,#volCapsRow)>:is(.uipic,.pic,svg,img,canvas){display:none!important}:root:root .menu #menuSettings .setgrp[data-grp=sound]>:is(#snd,#voicesBtn,#subsBtn,#volCapsRow).pi::before{display:none!important}}
+:is(#pk_,.pk).pk.shutview .arenarow .arenabtn.picbtn:disabled :is(.pn,.plock).pn.pn,:is(#pk_,.pk).pk.shutview .arenarow .arenabtn.picbtn.picbtn:disabled .plock.plock{z-index:1;left:0;top:0}
+@media (max-width:620px) and (max-height:499px) and (orientation:landscape){:root:root .menu #menuSettings .setgrp[data-grp=sound]>:is(#snd,#voicesBtn,#subsBtn,#volCapsRow){padding-inline:8px!important;letter-spacing:-.3px}}
+/* A STEADY HEAD (2026-12-29): Back, the title and the candles stand on the same spot on every page */
+:root:root .app.app:has(.homescr:not([hidden])) .navcan.navcan{background:none;padding:0;box-shadow:none}
+:root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings:not([hidden]){padding-left:22px}
+@media (max-width:499px) and (orientation:portrait){:root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings:not([hidden]){padding:5px 18px 16px}}
+@media (min-width:500px) and (min-height:500px){:root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings:not([hidden]){padding-top:10px}}
+/* THE BUILDER ON A TABLET OR A LAPTOP: the same three sizes in its panels too */
+@media (min-width:500px) and (min-height:500px){
+:is(#pk_,.stage) .btools:not(.ph) .blevel .blvt,:is(#pk_,.stage) .bpanel>h3{font-size:var(--w2)!important}
+:is(#pk_,.stage) .btools:not(.ph) .blevel button>span,:is(#pk_,.stage) .btools:not(.ph) .bopts .bopt,:is(#pk_,.stage) .btools:not(.ph) .bopts .bopt>span,:is(#pk_,.stage) .bpanel :is(.mchip,.blstyle .bopt,small,.blook,label){font-size:var(--w3)!important}
+:is(#pk_,.stage) .bpanel :is(#mkPut,#mkOk,#blOk){font-size:var(--w3)!important}
+}
+:is(#pk_,.stage) .bpanel .mrow>b,:is(#pk_,.menu,.screen) .toughsay{font-size:var(--w3)!important}
+/* THE LEVELS OF A WORLD where there is room: cards one can read from the couch */
+@media (min-width:500px) and (min-height:500px){:is(#pk_,.menu) .jgrid.jlevels.few{grid-auto-rows:minmax(118px,auto);gap:14px}:is(#pk_,.menu) .jgrid.jlevels.few .jlevel>span{font-size:var(--w2)!important;line-height:1.15}}
+@media (max-width:499px) and (min-height:700px) and (orientation:portrait){:is(#pk_,.menu) .jgrid.jlevels.few{grid-auto-rows:minmax(92px,auto)}:is(#pk_,.menu) .jgrid.jlevels.few .jlevel>span{font-size:var(--w2)!important;line-height:1.15}}
+:is(#pk_,.menu) .jgrid.jlevels.few.few:has(>:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))!important}
+@media (min-width:1600px) and (min-height:840px){:is(#pk_,.screen) .hpop[data-kind=more]{width:780px}}
+/* the levels on top of the map: the sheet is as tall as what is on it */
+html:not(.navon) :is(#pk_,.menubox).menubox:has(#menuJump:not([hidden]) .jlevels.few){height:auto!important;max-height:100%}html:not(.navon) :is(#pk_,.menu) #menuJump:has(.jlevels.few){padding-bottom:22px}
+/* the strip of tabs under the title may use the whole width of a phone: only the title makes room for the candles */
+@media (max-width:640px) and (orientation:portrait){html.navon.navtab :is(#pk_,.screen) .scrhead.scrhead.scrhead:has(>.tabline){padding-right:0!important}html.navon.navtab :is(#pk_,.screen) .scrhead.scrhead:has(>.tabline)>h1.title{padding-right:86px}}
+/* the room online: "computer drivers" is a switch like every other one */
+:is(#pk_,.screen) .rcpu #kFill.arenabtn{position:relative;font-size:0!important;width:64px;min-width:64px;height:44px;min-height:44px;padding:0!important;margin:0;background:none!important;border:0!important;box-shadow:none!important;border-image:none!important}
+:is(#pk_,.screen) .rcpu #kFill.arenabtn::before{content:none}
+:is(#pk_,.screen) .rcpu #kFill.arenabtn::after{content:"";position:absolute;left:6px;top:8px;width:52px;height:28px;box-shadow:inset 0 0 0 3px var(--ink);background:linear-gradient(#fff,#fff) 4px 4px/20px 20px no-repeat,#5c5a86}
+:is(#pk_,.screen) .rcpu #kFill.arenabtn.on::after{background:linear-gradient(#fff,#fff) 28px 4px/20px 20px no-repeat,#35c06d}
+:is(#pk_,.screen) .rcpu #kFill.arenabtn:focus-visible{outline:3px solid var(--gof);outline-offset:0}
+/* the Christmas book on a small upright phone: all forty jokes above the bar */
+@media (max-width:499px) and (orientation:portrait){:is(#pk_,.menu) #menuBook#menuBook .bk-jokes{grid-template-columns:repeat(8,minmax(0,1fr))!important;gap:5px;grid-auto-rows:minmax(44px,62px);align-content:start}:is(#pk_,.menu) #menuBook#menuBook .bk-jokes .bk{padding-inline:0;min-width:0;min-height:0}}
+/* the smallest phones: the room fits above the bar */
+@media (max-width:340px) and (orientation:portrait){:is(#pk_,.screen) .rcode p,:is(#pk_,.screen) .rcode .tiny{display:none}}
+/* A HOW-TO FILM: its words on the same cream card as the first lesson, its end on the same sheet as every question */
+:is(#pk_,.fmbox) .fmcap{border-radius:0;background:var(--cream);color:var(--ink2);padding:10px 12px 15px 14px;gap:12px;overflow:visible;box-shadow:0 -3px 0 var(--ink),0 3px 0 var(--ink),-3px 0 0 var(--ink),3px 0 0 var(--ink),0 9px 0 rgba(18,10,36,.4)}
+:is(#pk_,.fmbox) .fmtxt small{display:block;font:700 var(--w3)/1.1 var(--display);color:#6b2f8f}
+:is(#pk_,.fmbox) .fmtxt p{font:700 var(--w3)/1.25 var(--read);margin-top:3px}
+@media (min-width:500px) and (min-height:500px){:is(#pk_,.fmbox) .fmtxt p{font-size:var(--w2)}:is(#pk_,.fmbox) .fmcap{width:min(680px,94vw)}}
+:is(#pk_,.fmbox) .ep{display:inline-block;width:20px;height:20px;margin:-3px 0 -4px;background-size:contain;background-repeat:no-repeat;image-rendering:pixelated;font-size:0}
+:is(#pk_,.fmbox) .fmctl .btn{min-width:46px;min-height:44px;margin:0;border:0;border-radius:0;background:var(--ink2);color:#fff;font:700 18px/1 var(--display);box-shadow:inset 0 -4px 0 rgba(0,0,0,.45)}
+:is(#pk_,.fmbox) .fmbar{height:6px;background:#d9c9a4}
+:is(#pk_,.fmbox) .fmend{background:rgba(8,4,26,.62)}
+:is(#pk_,.fmbox) .fmend>div{border-radius:0;background:var(--card);color:#fff;max-width:min(460px,92vw);padding:20px 22px;gap:12px;box-shadow:inset 0 0 0 3px var(--ink),0 0 0 3px var(--cream),0 0 0 6px var(--ink)}
+:is(#pk_,.fmbox) .fmend h2{font:700 var(--w1)/1.1 var(--display);color:var(--gof);text-shadow:0 3px 0 var(--ink)}
+:is(#pk_,.fmbox) .fmend p{font:600 var(--w3)/1.35 var(--read);margin:0 0 4px;color:#fff}
+:is(#pk_,.fmbox) .fmend .btn{min-height:48px;margin:0;border:0;border-radius:0;color:#fff;font:700 var(--w2)/1 var(--display);background:var(--deck);box-shadow:var(--edge4),var(--keyup)}
+:is(#pk_,.fmbox) .fmend .btn.go{background:var(--gof);color:#3a1c06}

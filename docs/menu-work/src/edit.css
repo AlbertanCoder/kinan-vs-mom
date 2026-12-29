@@ -1,0 +1,51 @@
+/* MAKE ONE (a race track or a brawl stage), 2026-12-29: the tools in one tidy grid of the kit's own keys, the chosen one cream, the way on yellow; the three word sizes */
+.screen .kpwrap.kpwrap{gap:14px;padding:calc(var(--p) + 1px);box-sizing:border-box}
+.screen .kpmap.kpmap{border:0;border-radius:0;box-shadow:var(--edge4)}
+.screen .kpbar.kpbar{flex:0 0 clamp(262px,27vw,470px);grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(var(--p)*2 + 6px);padding:0 var(--p) calc(var(--p) + 6px);margin:0;overflow:hidden auto;box-sizing:border-box}
+:is(#pk_,.screen) .kpbar.kpbar .btn.small.small{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:clamp(46px,9.6vh,104px);height:auto;margin:0;padding:3px 2px 8px;border:0;border-radius:0;outline:0;font:700 var(--w3)/1.05 var(--display)!important;letter-spacing:0;text-align:center;white-space:normal;opacity:1;color:#fff;background:var(--card);box-shadow:var(--edge4),var(--keyup)}
+:is(#pk_,.screen) .kpbar.kpbar .btn.small.small:hover:not(.on,:disabled){filter:brightness(1.12)}
+:is(#pk_,.screen) .kpbar.kpbar .btn.small.small.on{background:var(--cream);color:var(--ink2);text-shadow:none;box-shadow:var(--edge4),inset 0 calc(var(--p)*-1.4) #e2c48e}
+:is(#pk_,.screen) .kpbar.kpbar .btn.small.small:disabled{background:var(--deck);color:#a99bc9;box-shadow:var(--edge4);filter:none}
+:is(#pk_,.screen) .kpbar.kpbar .btn.small.small:disabled .ep{opacity:.45}
+:is(#pk_,.screen) .kpbar.kpbar .btn.small .ep{width:clamp(20px,3.4vh,36px);height:clamp(20px,3.4vh,36px);margin:0}
+:is(#pk_,.screen) .kpbar.kpbar :is(#kpLooksX,#kpUndo,#kpMenu,#kpLook,#kpDice){background:var(--deck);box-shadow:var(--edge4)}
+:is(#pk_,.screen) .kpbar.kpbar:not(.looks):has(>:nth-child(11)) #kpMenu{grid-column:span 2}
+:is(#pk_,.screen) .kpbar.kpbar.opts{grid-template-columns:repeat(2,minmax(0,1fr))}
+:is(#pk_,.screen) .kpbar.kpbar.opts .btn.small.small{flex-direction:row;gap:6px;min-height:clamp(44px,6.6vh,72px)}
+:is(#pk_,.screen) .kpbar.kpbar.things{grid-template-columns:repeat(4,minmax(0,1fr))}
+:is(#pk_,.screen) .kpbar.kpbar.things :is(#kpLooksX,#kpUndo){grid-column:span 2;flex-direction:row;min-height:44px}
+:is(#pk_,.screen) .kpmap.kpmap .kwtip{left:50%;right:auto;top:50%;bottom:auto;transform:translate(-50%,-50%);pointer-events:none;width:max-content;max-width:min(calc(100% - 28px),48%);box-sizing:border-box;margin:0;padding:7px 16px 9px;border:0;border-radius:0;background:var(--cream);box-shadow:var(--edge4);color:var(--ink2);font:600 var(--w3)/1.25 var(--read);text-align:center}
+:is(#pk_,.screen) .kpmap.kpmap .kwtip b{font:700 var(--w3)/1.2 var(--display);color:#9c2460}
+:is(#pk_,.screen) .kpscr.kpscr #kpName#kpName{height:46px;min-width:0;width:clamp(120px,30vw,420px);box-sizing:border-box;padding:0 12px 3px;border:0;border-radius:0;background:var(--deck);box-shadow:var(--edge4);color:var(--gof);font:700 var(--w2)/1.2 var(--display);letter-spacing:0;text-align:left;text-overflow:ellipsis}
+:is(#pk_,.screen) .kpmap.stagey .kwtip{top:10px;transform:translateX(-50%);max-width:calc(100% - 28px)}
+:is(#pk_,.screen) .kpbar.kpbar #kpLooksX{flex-direction:row;gap:5px}
+@media (max-aspect-ratio:1/1){.screen .kpwrap.kpwrap{flex-direction:column}.screen .kpbar.kpbar{flex:0 0 auto;grid-template-columns:repeat(4,minmax(0,1fr));max-height:50vh;gap:calc(var(--p)*2 + 4px)}
+:is(#pk_,.screen) .kpbar.kpbar .btn.small.small{min-height:clamp(46px,6.2vh,84px)}:is(#pk_,.screen) .kpbar.kpbar.opts{grid-template-columns:repeat(3,minmax(0,1fr))}:is(#pk_,.screen) .kpbar.kpbar.things{grid-template-columns:repeat(6,minmax(0,1fr))}:is(#pk_,.screen) .kpbar.kpbar.things :is(#kpLooksX,#kpUndo){grid-column:span 3}
+:is(#pk_,.screen) .kpbar.kpbar .btn.small .ep{width:clamp(20px,2.6vh,34px);height:clamp(20px,2.6vh,34px)}:is(#pk_,.screen) .kpscr.kpscr #kpName#kpName{width:100%}}
+@media (max-height:499px) and (min-aspect-ratio:1/1){.screen .kpwrap.kpwrap{gap:12px}.screen .kpbar.kpbar{gap:8px;flex-basis:clamp(226px,33vw,300px)}:is(#pk_,.screen) .kpbar.kpbar .btn.small.small{min-height:clamp(40px,calc((100svh - 174px)/4),58px);gap:1px;padding:1px 2px 6px}:is(#pk_,.screen) .kpbar.kpbar.opts .btn.small.small{min-height:44px}:is(#pk_,.screen) .kpbar.kpbar.things{grid-template-columns:repeat(6,minmax(0,1fr));gap:7px 6px}:is(#pk_,.screen) .kpbar.kpbar.things :is(#kpLooksX,#kpUndo){grid-column:span 3;min-height:40px}:is(#pk_,.screen) .kpbar.kpbar.things .btn.small[data-thing]{min-height:42px;padding:0 0 5px}.kpbar.things canvas{width:32px;height:29px}}
+@media (max-height:340px) and (min-aspect-ratio:1/1){.screen .kpbar.kpbar{gap:6px}:is(#pk_,.screen) .kpbar.kpbar .btn.small.small{padding:0 2px 5px}:is(#pk_,.screen) .kpbar.kpbar .btn.small .ep{width:18px;height:18px}}
+@media (max-width:350px) and (orientation:portrait){:is(#pk_,.screen) .kpscr.kpscr #kpName#kpName{font-size:var(--w3);padding:0 6px 3px}:is(#pk_,.screen) .kpbar.kpbar .btn.small.small{padding-inline:0}:is(#pk_,.screen) .kpbar.kpbar.things{gap:6px 7px}:is(#pk_,.screen) .kpbar.kpbar.things .btn.small.small{min-height:42px;padding-bottom:5px}}
+/* PRACTICE, the four buttons over the fight: the same keys as everywhere */
+.fightbar.fightbar .btn.btn{border:0;border-radius:0;min-height:46px;padding:2px 14px 7px;font:700 var(--w3)/1 var(--display)!important;letter-spacing:0;color:#fff;background:#2b1f5e;box-shadow:var(--edge4),var(--keyup);opacity:1}
+.fightbar.fightbar .btn.btn.go{background:var(--gof);color:var(--ink2);text-shadow:none}
+.fightbar.fightbar[data-kind="prac"]{gap:calc(var(--p)*2 + 4px)}
+.fightbar.fightbar[data-kind="prac"] .btn.btn{padding-inline:10px}
+@media (max-width:760px) and (max-height:499px) and (orientation:landscape){.fightbar.fightbar[data-kind="prac"]{display:grid;grid-template-columns:repeat(2,auto)}.fightbar.fightbar[data-kind="prac"][hidden]{display:none}}
+@media (max-width:499px) and (orientation:portrait){.fightbar.fightbar[data-kind="prac"]{flex-wrap:nowrap;gap:7px}.fightbar.fightbar[data-kind="prac"] .btn.btn{padding-inline:6px}}
+.fightbar.fightbar .btn .ep{width:20px;height:20px}
+.bpanel.bpanel .mkico .ep{width:30px;height:30px;margin:0}
+.bpanel.bpanel .xcard .ep{margin:0}
+/* LOCKED PLACES (2026-12-29, "bare boxes"): each one's own picture in the dark, its name and what opens it on top */
+:is(#pk_,.pk).pk.shutview .arenarow .arenabtn.picbtn:disabled{position:relative;overflow:hidden;justify-content:flex-end!important;align-items:stretch;gap:1px;padding:0 0 7px!important;background:#17123a!important}
+:is(#pk_,.pk).pk.shutview .arenarow .arenabtn.picbtn:disabled canvas{display:block!important;position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:cover;filter:brightness(.42) saturate(.7)}
+:is(#pk_,.pk).pk.shutview .arenarow .arenabtn.picbtn:disabled :is(.pn,.plock){position:relative;text-shadow:0 2px 0 #0b0620,0 0 5px #0b0620;background:none!important;text-align:left;padding:0 10px!important}
+:is(#pk_,.pk).pk.shutview .arenarow .arenabtn.picbtn:disabled .plock{display:block;font:600 var(--w3)/1.2 var(--read)!important;color:#fff!important}
+/* AN EMPTY LIST in the builder is one card that says what goes here (2026-12-29: it was a sign over a bare page), and the page for a code is a card too */
+:root:root .screen.screen .bmake.bfirst.bfirst{width:min(640px,calc(100% - 24px))}
+:root:root .screen.screen .bmake.bfirst .bnew{display:flex;flex-wrap:wrap;gap:var(--gp) 10px;margin:4px 0 0;padding:0;background:none;box-shadow:none}
+:root:root .screen.screen .bmake.bfirst .bnew .btn.btn{margin:0;min-height:var(--b1);font-size:var(--w2)!important}
+:root:root .screen.screen .kkbox.codebox.codebox{width:min(760px,calc(100% - 24px));margin:12px;box-sizing:border-box}
+:root:root .screen.screen .codebox .kwin{width:100%;box-sizing:border-box;margin:8px 0 0;min-height:clamp(84px,22vh,190px);font-size:var(--w2)}
+:root:root .screen.screen .codebox .wrapnote:empty{display:none}
+/* PETS: all six are on the page on a big screen too */
+@media (min-height:840px) and (min-width:1500px) and (orientation:landscape){:root:root .screen .petgrid.petgrid{gap:20px;max-width:1500px}:root:root .screen .petgrid .petcard.petcard{min-height:0;height:29vh;padding:14px 18px;align-content:center;box-sizing:border-box}:root:root .screen .petgrid .petcard.petcard img{height:min(12vh,130px)}}

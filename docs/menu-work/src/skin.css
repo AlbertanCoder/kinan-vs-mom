@@ -1,0 +1,284 @@
+/* ---- every other page and the menu in a level: the same clean look. White = what is chosen, yellow = go, everything else quiet blue ---- */
+html :is(.menu,.sheet,.screen:not(.owmode)){--px:none;--pxl:none;--blk:var(--card);--wood:var(--card);--sign:rgba(9,11,32,.5);--signb:transparent}
+html.menus .screen.win:not(.homescr):not(.owmode):not(.scened){border:0;border-image:none;border-radius:0;box-shadow:none;background:var(--split),var(--page)}
+html{--page:#12163c;--card:#2b3172;--glow:#252c70;--split:radial-gradient(70% 110px at 50% 0,#252c70,rgba(37,44,112,0))}html .scrcurtain{background:none}
+html .menu{background:rgba(5,6,18,.72)}
+html :is(.menubox,.sheetbox){border:0;border-image:none;border-radius:26px;background:radial-gradient(130% 100% at 50% -10%,#232a6b,#161a48 60%,#101339);box-shadow:inset 0 0 0 1.5px var(--ring),0 24px 80px rgba(4,5,18,.7)}
+html :is(.mbunt,.menuart){display:none!important}
+html :is(.menu,.sheet,.screen) :is(.btn,.mitem,.modebtn,.shopcard,.hatbtn,.petcard,.settab,.sheetx,.pickbtn,.arenabtn),html .toughb,html :is(.menu,.screen) :is(.roomsign,.bopt){border:0;border-image:none;border-radius:14px;box-shadow:none;font-family:var(--read);font-weight:700;letter-spacing:0;text-transform:none;padding-top:6px;padding-bottom:6px;transition:transform .12s,filter .12s}
+html :is(.menu,.sheet,.screen) :is(.btn,.mitem,.modebtn,.shopcard,.hatbtn,.petcard,.settab,.sheetx,.pickbtn,.arenabtn):not(:disabled):active,html .toughb:active{transform:translateY(2px);box-shadow:none}
+html :is(.menu,.sheet,.screen) :is(.btn,.mitem,.modebtn,.shopcard,.hatbtn,.petcard,.settab,.sheetx,.pickbtn,.arenabtn,.toughb,input,textarea,a):focus-visible{outline:4px solid #ffe45c;outline-offset:2px}
+html :is(.menu,.sheet,.screen) :is(.btn,.mitem,.modebtn).go,html .screen .mitem.c-go{--c:#f9c240;background:linear-gradient(180deg,#ffdf6e,#f6b62c);color:#2a1c00;box-shadow:0 4px 0 #b27310}
+html .screen :is(.btn,.mitem).go.hgo{min-width:128px;font-size:19px}
+html :is(.menu,.sheet,.screen) :is(.btn,.mitem):is(.c-map,.c-pets,.c-shop,.c-story,.c-xmas){--c:var(--card)}
+html :is(.menu,.sheet,.screen) :is(.btn,.mitem).c-red{--c:#5a2546;color:#ffd5df}
+html :is(.menu,.screen) .mback{--c:rgba(255,255,255,.1);min-width:0;min-height:46px;padding:4px 18px 4px 14px;border-radius:999px;font-size:16px}
+/* chosen */
+html :is(.menu,.sheet,.screen) :is(.arenabtn,.settab,.bktab,.toughb).on,html .toughb.on:is(.t-easy,.t-medium,.t-hard){--c:#fff;background:#fff;color:#14173a;box-shadow:none}
+html :is(.menu,.sheet,.screen) :is(.arenabtn,.settab,.bktab,.toughb).on :is(b,span,small){color:inherit}
+html .screen :is(.btn.place,.pickbtn,.petcard,.shopcard,.hatbtn,.friendbtn).on,html .screen .friendbtn[aria-pressed="true"],html .menu .jgrid .mitem.here{--c:#3a45a6;box-shadow:0 0 0 3px #fff}
+/* the sign over a page is its name, in the game's own letters */
+html .mtitle,html .scrhead h1.title .t2,html .askscr h1.title .t2{padding:0;border:0;background:none;box-shadow:none;color:#fff;font-size:34px;line-height:1.05;letter-spacing:.01em;text-align:left;text-shadow:none}
+html .askscr h1.title .t2{text-align:center}
+html :is(.mhead,.scrhead){grid-template-columns:auto minmax(0,1fr) auto;gap:14px}
+html .scrhead h1.title{text-align:left}html :is(.mhead,.scrhead)>:is(.mtitle,h1.title){grid-column:2;justify-self:start}
+html .scrhead h1.title .t2 small,html .mtitle small{font-size:16px;color:#aeb4e2;margin-left:6px}
+html .scrright .wallet{padding:8px 14px;border:0;border-radius:999px;background:rgba(9,11,32,.5);box-shadow:none;font:700 17px/1 var(--read)}
+html.menus .screen:not(.owmode) :is(.eyebrow:not(.xpeye),.opt>b:first-child){font:700 17px/1.15 var(--read);letter-spacing:0;color:#aeb4e2}
+html.menus .screen .bnew>b{font:700 17px/1.15 var(--read);letter-spacing:0;color:#aeb4e2}html .screen .picbtn .pn{font-family:var(--read)}html .screen .picbtn canvas{border-bottom:0}html .screen .opt .btn.go{background:#fff;color:#14173a;box-shadow:none}
+html .menu .setsign{font:700 17px/1.2 var(--read);color:#aeb4e2;border:0;letter-spacing:0}
+html .menu .sheetx{border-radius:999px;--c:rgba(255,255,255,.1)}
+html .howto li{border:0;border-radius:16px;background:rgba(255,255,255,.07)}
+html .bempty{border-radius:16px}
+html .screen .shopcard small{border-radius:999px!important}
+/* the shop: one shelf at a time, on one page; the pictures (--pic) take the room there is. And the pets the same */
+html .shoptabs{margin:0 0 12px}html .shoppart[hidden]{display:none}
+html{--pic:clamp(44px,calc(50vh - 240px),190px);--pet:clamp(44px,calc(50vh - 265px),170px)}
+html .tabsaway~.shopgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}html .tabsaway~.shopgrid[data-n="4"]{grid-template-columns:repeat(4,minmax(0,1fr))}
+html .screen .tabsaway~.shopgrid .shopcard{padding:clamp(8px,2vh,18px) 8px clamp(8px,2vh,16px);gap:clamp(3px,1vh,8px);align-content:center;border-radius:20px}html .screen .tabsaway~.shopgrid .shopcard img{height:var(--pic);width:auto}html .screen .tabsaway~.shopgrid .shopcard b{font-size:19px}html .screen .tabsaway~.shopgrid .shopcard small{font-size:17px;padding:2px 14px 3px}html .tabsaway~.shopgrid .shopico{font-size:calc(var(--pic) * .66);line-height:var(--pic);height:var(--pic)}
+html .screen .tabsaway~.shopgrid .shopcard.save::after{left:12%;width:76%;bottom:5px;height:4px;border-radius:2px}
+html.menus .screen .tabsaway~.eyebrow{margin:0 0 10px}html .tabsaway~.hatrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}html .screen .tabsaway~.hatrow .hatbtn{min-height:104px;font-size:16px;border-radius:18px;margin:0}html .tabsaway~.hatrow .hatbtn span:first-child{font-size:38px!important}
+html .screen .petcard{border-radius:20px}
+@media (min-height:501px) and (min-width:900px) and (orientation:landscape){html .screen .petgrid{gap:14px}html .screen .petcard{padding:clamp(8px,2vh,20px) 14px clamp(8px,2vh,18px);gap:clamp(3px,1vh,8px)}html .screen .petcard img{width:auto;height:var(--pet)}html .screen .petcard b{font-size:24px}html .screen .petcard span{font-size:18px}html .screen .petcard em{font-size:16px}}
+@media (orientation:portrait){html{--pic:min(13vh,190px)}html .tabsaway~.shopgrid,html .tabsaway~.shopgrid[data-n="4"]{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+@media (orientation:portrait) and (max-width:640px){html .shoptabs.howtabs{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}html .shoptabs .bktab{grid-column:span 2}html .shoptabs .bktab:nth-child(n+4){grid-column:span 3}html .screen .tabsaway~.shopgrid .shopcard{padding:8px 4px 10px;gap:4px}html .screen .tabsaway~.shopgrid .shopcard b{font-size:16px}html .screen .tabsaway~.shopgrid .shopcard small{font-size:15px}html .tabsaway~.hatrow{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}html .screen .tabsaway~.hatrow .hatbtn{min-height:76px;font-size:13.5px}html .tabsaway~.hatrow .hatbtn span:first-child{font-size:26px!important}}
+@media (orientation:portrait) and (max-height:820px){html{--pic:clamp(48px,calc(50vh - 218px),130px)}html .shoptabs{margin:0 0 8px}html .shoptabs .bktab{min-height:42px}html .tabsaway~.shopgrid,html .tabsaway~.shopgrid[data-n="4"]{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}html .screen .tabsaway~.shopgrid .shopcard{padding:7px 3px 8px;gap:2px;border-radius:16px;align-content:start}html .screen .tabsaway~.shopgrid .shopcard img{max-width:92%;object-fit:contain}html .screen .tabsaway~.shopgrid .shopcard b{font-size:13px}html .screen .tabsaway~.shopgrid .shopcard small{font-size:12.5px;padding:1px 9px 2px}}
+@media (orientation:portrait) and (max-height:640px){html .screen .petgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}html .screen .petcard{padding:7px 3px 8px;gap:2px;border-radius:16px}html .screen .petcard img{width:44px}html .screen .petcard b{font-size:14px}html .screen .petcard span{font-size:12px;line-height:1.2}html .screen .petcard em{font-size:11px}}
+@media (orientation:landscape) and (max-height:500px){html{--pic:clamp(44px,min(calc(100vh - 232px),13vw),128px);--pet:clamp(40px,min(24vh,calc(14vw - 36px)),92px)}
+html.navon.navtab .screen .scrhead:has(#petsBack,#petsBack),html.navon.navtab .screen .scrhead:has(#petsBack)+.tiny:empty{display:none}html.navon.navtab .screen.pages>.scrhead:has(#petsBack)~.scrfoot{top:auto;bottom:4px}
+html .shoptabs{margin:0 0 8px}html .shoptabs.howtabs{grid-template-columns:repeat(5,minmax(0,1fr))}html .shoptabs .bktab{min-height:42px;font-size:clamp(12.5px,1.9vw,16px)}html .tabsaway~.shopgrid{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}html .tabsaway~.shopgrid[data-n="5"]{grid-template-columns:repeat(5,minmax(0,1fr))}html .screen .tabsaway~.shopgrid .shopcard{padding:8px 3px 9px;gap:3px}html .screen .tabsaway~.shopgrid .shopcard img{max-width:94%;object-fit:contain}html .screen .tabsaway~.shopgrid .shopcard b{font-size:clamp(12.5px,1.75vw,15px)}html .screen .tabsaway~.shopgrid .shopcard small{font-size:clamp(12.5px,1.7vw,14px);padding:1px 10px 2px}html .tabsaway~.hatrow{grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}html .screen .tabsaway~.hatrow .hatbtn{min-height:62px;font-size:clamp(12px,1.6vw,13px)}html .tabsaway~.hatrow .hatbtn span:first-child{font-size:22px!important}
+html .scrc .petgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}html .screen .petcard{display:grid;grid-template-columns:var(--pet) minmax(0,1fr);gap:2px 10px;align-content:center;align-items:center;justify-items:start;text-align:left;padding:7px 10px;min-height:0}html .screen .petcard img{grid-row:1/span 4;width:var(--pet);max-width:none;height:auto}html .screen .petcard>:not(img){grid-column:2}html .screen .petcard b{font-size:clamp(14px,2.2vw,19px)}html .screen .petcard span{font-size:clamp(12px,1.75vw,15px);line-height:1.2}html .screen .petcard em{font-size:clamp(11px,1.5vw,13px)}}
+html .roombox{border:0;border-radius:18px}html .roombar{border:0;border-radius:18px;background:rgba(9,11,32,.55);box-shadow:none}html .rbw b{font:700 18px/1.15 var(--read)}
+html .menu .jworld{border-radius:16px;--c:rgba(9,11,32,.55)}
+html.navon.menus .menu .mbig .mitem.big{background:var(--c)}
+/* the thin bar over a level and the map: the same dark glass, no frame */
+html .hud.hud.hud{border-color:transparent!important;border-image:none;border-radius:16px;box-shadow:none!important;background:rgba(11,14,38,.6)}html.menus .hud.hud:has(~.screen:not(.owmode):not([hidden])){background:rgba(9,11,32,.55)}
+html .hud .menubtn{border:0;border-image:none;border-radius:999px;background:#fff;color:#14173a;box-shadow:none;font:700 14px/1 var(--read);letter-spacing:.02em}
+html .hud .lvl{font-family:var(--read);font-weight:700;letter-spacing:.01em;color:#fff;text-transform:none}html .hud .stat{border:0;box-shadow:none;border-radius:999px;background:rgba(255,255,255,.12)}
+#owHost.owHost,#owHost{--px:none}#owHost .km-btn.km-btn{border:0!important;border-image:none!important;border-radius:18px!important;background:rgba(13,16,44,.78)!important;box-shadow:inset 0 0 0 1.5px var(--ring)!important;color:#fff;font-family:var(--read);font-weight:700;letter-spacing:0}
+#owHost .km-btn.km-play{background:linear-gradient(180deg,#ffdf6e,#f6b62c)!important;box-shadow:0 5px 0 #b27310!important;color:#2a1c00}#owHost .km-btn.km-jump.km-new{background:#fff!important;color:#14173a}#owHost .km-btn.km-btn:active{transform:translateY(3px)}
+html.menus .menu .mgrid.jworlds.jworlds:not(.many){margin:0}
+html.menus .screen:not(.owmode) .scrhead h1.title.title{justify-self:start;text-align:left}
+@media (orientation:landscape) and (max-height:380px){html.navon .menu .settab{min-height:40px;padding-block:4px}html.navon .menu .toughb{min-height:42px}html.navon .menu #toughNote,html.navon .menu .toughnote,html.navon .menu .toughsay{display:none}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px){html .screen .kartpick .pickbtn{padding:4px 3px 6px;gap:1px}html .screen .kartpick .pickbtn img,html .screen .kartpick .pickbtn canvas{max-height:50px;width:auto}html .screen .kartpick .pickbtn .kstat{line-height:1.15}}
+/* the online pages and the passcode door */
+html .screen .roomcard{border:0;border-image:none;border-radius:18px;background:rgba(9,11,32,.5);box-shadow:none}html .screen .roomcard>b{font:700 20px/1.15 var(--read);color:#fff}html .screen .codein{border:0;border-image:none;border-radius:14px;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1.5px var(--ring);color:#fff}
+html .nylock .nlword{border:0;border-radius:14px;box-shadow:none}html .nylock .nlkeys button{border:0;border-radius:12px;background:#2a3070;box-shadow:none;font:700 19px/1 var(--read)}html .nylock .nlkeys .go{background:linear-gradient(180deg,#ffdf6e,#f6b62c);color:#2a1c00}html .nylock #nlPic{border:0;border-radius:14px}html .nylock #nlSay{font-family:var(--read)}
+/* out of a level the bar is always there: a page fills everything beside it */
+html.navon.navon .screen.win:not(.homescr){padding:6px var(--sr) max(12px,var(--sb)) var(--sl)}
+html.navon.navon .menu{top:calc(var(--nav) + var(--st));padding:0;background:none}
+html.navon.navon .menuwrap{width:100%;max-width:none}
+html.navon.navon .menubox{width:100%;max-width:none;height:100%;max-height:none;border-radius:0;box-shadow:none}
+html.navon.navon .menubox>.mpage{width:min(1180px,100%);margin:0 auto;padding:10px var(--sr) max(12px,var(--sb)) var(--sl)}
+html.navon.navon #menuX{display:none}
+html.navon.navon.navtab .screen .scrhead .mback,html.navon.navon.navtab .menu #menuBack{display:none}
+html.navon.navtab .scrhead>h1.title,html.navon.navtab .mhead>.mtitle{grid-column:1/3}html.navon.navtab .slim>.scrhead h1.title .t2{max-width:none;white-space:nowrap}html.navon.navtab .slim>.scrhead h1.title{grid-column:1/3}
+html.navon .scrright .wallet,html.navon .roomsign,html.menus .scrhead .t2 .bp.bp{display:none!important}
+html.navon .scrc{padding-top:6px}html.navon .scrc.fillscr{align-content:start}html.navon .scrc>.lede.mid,html.navon .menu .jtip{text-align:left;margin:0 0 4px;font-size:17px;color:#cfd3f4}
+html.navon .menu .jgrid:not(.many){grid-auto-rows:auto;flex:none;align-content:start}html.menus .menu .jworlds.jworlds.many{grid-auto-rows:minmax(50px,176px);flex:1 1 auto;align-content:start;margin:0}html.navon:has(.menu:not([hidden])) .navbar{background:var(--deck)!important}
+html.navon .menubox>.mpage{flex:0 1 1180px}html.navon .setgrid{align-content:start;gap:14px}html.navon .setgrp{padding:14px 16px;border-radius:20px;background:rgba(255,255,255,.05)}
+html.navon:not(.uprightplay) .screen.pages>.scrhead~.scrfoot{right:var(--sr)}html.navon.navon .screen.pages>.scrhead h1.title{justify-self:start}
+html.navon.menus .scrhead{width:min(1180px,100%);margin:0 auto;padding-bottom:10px}
+@media (orientation:portrait) and (max-width:640px){
+html.navon.navon .menu{top:0;bottom:calc(63px + var(--sb))}html.navon.navon .screen.win:not(.homescr){padding-top:calc(10px + var(--st))}html.navon.navon .menubox>.mpage{padding-top:calc(14px + var(--st))}html.navon .setgrp{padding:4px 0;background:none}
+html.navon:not(:has(.homescr:not([hidden]))) .navcan{display:none}html.navon.navon .scrright .wallet{display:flex!important}
+html .mtitle,html .scrhead h1.title .t2{font-size:28px}
+html .scrhead h1.title .t2 small{display:block;margin:0;font-size:13.5px}
+html :is(.mhead,.scrhead){gap:10px}}
+@media (orientation:landscape) and (max-height:500px){html .mtitle,html .scrhead h1.title .t2{font-size:25px}html .scrhead h1.title .t2 small{font-size:13.5px}html :is(.mhead,.scrhead){min-height:42px;gap:10px}html :is(.menu,.screen) .mback{min-height:42px;font-size:15px;padding:2px 14px 2px 11px}
+html.navon.navon .screen.win:not(.homescr){padding:4px var(--sr) 6px var(--sl)}html.navon.navon .menubox>.mpage{padding:4px var(--sr) calc(6px + var(--sb) * .45) var(--sl)}html.navon .setgrp{padding:2px 0;background:none}html.navon .setgrid{gap:8px}html.navon.menus .scrhead{padding-bottom:6px}html :is(.menubox,.sheetbox){border-radius:20px}}
+@media (orientation:landscape) and (max-height:330px){html.navon.navtab .screen .scrc:has(.petgrid)>.lede{display:none}}
+
+@media (min-width:641px) and (max-width:1000px) and (min-height:561px){html .menu .mcol .lookrow{grid-template-columns:repeat(2,minmax(0,1fr))}html .menu .mcol .lookrow .toughq{grid-column:1/-1;width:auto}}
+/* the end of a race or a fight: the ways on stand in the middle, the same after both */
+html .screen:has(.overwrap)>.scrfoot>.btnrow,html .screen:has(.podwrap)>.scrfoot>.btnrow{justify-content:center}
+@media (min-width:701px) and (min-height:640px){html .screen:has(.overwrap)>.scrfoot>.btnrow .btn{min-height:60px;padding:10px 26px 13px;font-size:20px}}
+@media (min-width:701px) and (min-height:900px) and (orientation:portrait){html .overwrap:has(#kLaps){zoom:1.3;grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:16px}html .screen .overwrap:has(#kLaps) .overlist{grid-column:1;grid-row:auto}}
+/* what he saves for: shorter words on a phone held sideways */
+.nextup u{text-decoration:none}@media (orientation:landscape) and (max-height:500px){.navbar .nextup .yc{display:none}}
+/* the World Builder: a new level is one press on its card, and the card shows how long it gets (a white "Medium" looked like a switch that was already on) */
+html .screen .bnewt .blen{display:none}html .screen .bnew:not(.bnewt):has([data-new]){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}html.menus .screen .bnew:not(.bnewt):has([data-new])>b{grid-column:1/-1;font-size:20px;color:#fff}
+html .screen .bnew:not(.bnewt) [data-new]{display:grid;justify-items:start;align-content:center;gap:clamp(8px,2.4vh,18px);min-height:clamp(74px,23vh,200px);padding:10px clamp(12px,1.8vw,26px) 14px;border-radius:20px;font-size:clamp(16px,2.6vh,22px);text-align:left;white-space:nowrap}
+.blen{position:relative;display:block;width:calc(var(--n) * 17%);height:clamp(16px,4.4vh,34px);margin-top:clamp(12px,4vh,34px);background:linear-gradient(#64c04d 0 26%,#3f8f38 26% 34%,#8d5b36 34%);box-shadow:0 0 0 3px #12131f}.blen::before,.blen::after{content:'';position:absolute;bottom:100%;background:#12131f}.blen::before{right:3px;width:4px;height:clamp(14px,4vh,32px)}.blen::after{right:7px;width:12px;height:9px;margin-bottom:clamp(5px,2vh,20px);background:#e8364b;box-shadow:0 0 0 2px #12131f}
+@media (orientation:portrait) and (max-width:640px){html .screen .bnew:not(.bnewt):has([data-new]){grid-template-columns:repeat(2,minmax(0,1fr))}html .screen .bnew:not(.bnewt) [data-new]{min-height:clamp(74px,14vh,130px)}}
+@media (min-width:900px) and (min-height:560px){html .screen .buildgrid:not(:has(>:nth-child(5))){grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}html .screen .buildgrid:not(:has(>:nth-child(5)))>.bcard{padding:14px;gap:8px;border-radius:18px}}
+/* a page opened from inside a game or from the map: the bar's own frame, with only Back on it */
+html.navaway .scrright .wallet{display:flex!important}html.navaway .roomgo{min-height:44px;padding:0 14px 0 8px;display:flex;align-items:center;gap:8px;margin:0}html.navaway .roomgo .uipic{width:28px;height:28px}html.navaway.navon .screen.win:not(.homescr){padding-top:calc(10px + var(--st))}
+@media (max-width:640px){html.navaway .roomgo span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}html.navaway .roomgo{padding:0 8px}}
+/* a message on these pages stands at the bottom: it lay over the bar */
+html.navon .screen>.toast,html.navon .menutoast,html.navon .toast{top:auto!important;bottom:calc(22px + var(--sb))!important}@media (orientation:portrait) and (max-width:640px){html.navon:not(.navaway) .toast{bottom:calc(84px + var(--sb))!important}}
+/* emoji as drawings; the hats of his locker; the trails */
+.ep{display:inline-block;width:20px;height:20px;margin:-3px 1px -4px;font-size:0;font-style:normal;background:center/contain no-repeat;image-rendering:pixelated;vertical-align:middle}.btn>.ep:first-child,.mitem>.ep:first-child{margin-right:3px}small .ep,.tiny .ep,.pn .ep,.pickbtn .ep{width:16px;height:16px;margin:-2px 1px -3px}
+html .shopico .uipic{width:auto;height:calc(var(--pic) * .72);image-rendering:pixelated}html .tabsaway~.shopgrid .shopico{display:grid;place-items:center}
+html .screen .hatbtn img{height:clamp(96px,17vh,140px);width:auto;margin-top:-10px}html .screen .hatbtn small{display:block;font:600 13px/1.2 var(--read);color:#b9bfe8;margin-top:2px}html .screen .tabsaway~.hatrow .hatbtn span:first-child{font-size:inherit!important}html .screen .hatbtn:disabled{opacity:1;background:rgba(255,255,255,.05);color:#b9bfe8}html .screen .hatbtn:disabled img{opacity:.55}
+@media (max-height:500px),(max-width:640px){html .screen .hatbtn img{height:92px;margin-top:-14px}}
+/* a switch looks like a switch (a lit candle for "on" was guessed by nobody) */
+html .mtoggle.mtoggle::after{width:44px;height:26px;margin:0 0 0 auto;border-radius:999px;background:radial-gradient(circle at 13px 50%,#fff 0 9px,rgba(255,255,255,0) 9.7px),rgba(255,255,255,.2);image-rendering:auto}html .mtoggle.mtoggle[aria-pressed=true]::after{background:radial-gradient(circle at 31px 50%,#fff 0 9px,rgba(255,255,255,0) 9.7px),#2fb36b}
+@media (max-width:900px){html .mtoggle.mtoggle::after{width:36px;height:22px;background:radial-gradient(circle at 11px 50%,#fff 0 7.5px,rgba(255,255,255,0) 8.2px),rgba(255,255,255,.2)}html .mtoggle.mtoggle[aria-pressed=true]::after{background:radial-gradient(circle at 25px 50%,#fff 0 7.5px,rgba(255,255,255,0) 8.2px),#2fb36b}}
+/* the menu inside a game: the same four places everywhere */
+html .menu .mbig .shopcell[hidden]{display:none}html .menu.racing #resetKartBtn,html .menu.racing #restartBtn{order:0}html .menu .msmall .mitem.off{background:rgba(255,255,255,.05);color:#a7add6;cursor:default}html .menu .msmall .mitem.off::before{opacity:.45;filter:grayscale(1)}
+/* MENU in a game: big enough for a thumb, without a thicker bar */
+@media (pointer:coarse){html .hud.hud .menubtn.iconbtn{height:42px!important;min-height:42px!important;min-width:92px;margin:0 0 -12px;align-self:flex-start;padding:0 15px}html.sideways .hud.hud{align-items:flex-start}html.sideways .hud.hud>*{min-height:30px}html.sideways .hud.hud .hud-l,html.sideways .hud.hud .hud-r{align-items:center}html.sideways .hud.hud .hud-r{align-items:flex-start}html.sideways .hud.hud .hud-r .stat{margin-top:4px}}
+/* on the map the candles, the pets and the belt are on the picture already */
+html.mapfill .hud:has(~.screen.owmode:not([hidden])) .stat:not(.nextup){display:none}
+/* a phone held upright in a level: the level's number is enough up there, its name was shown at the start (it was cut in half) */
+@media (orientation:portrait) and (max-width:599px){html .app:has(.stage:not([hidden]):not(.smashmode):not(.kartmode)) .hud .lvl[data-short]{font-size:0!important;-webkit-line-clamp:none!important}html .app:has(.stage:not([hidden]):not(.smashmode):not(.kartmode)) .hud .lvl[data-short]::after{content:attr(data-short);font-size:13px;white-space:nowrap}}
+/* a low phone: one pair of page arrows; the track's own sign leads to all the tracks */
+@media (max-height:500px) and (orientation:landscape){html .screen .wherebtn{padding-right:12px}}
+/* turn the phone */
+html .portraitgatebox{border:0;border-radius:26px;background:rgba(27,33,84,.96);box-shadow:inset 0 0 0 1.5px var(--ring),0 24px 80px rgba(4,5,18,.7);font-family:var(--read);gap:12px}html .portraitgate h2{font-size:30px;color:#fff}html .portraitgate p{font:500 17px/1.4 var(--read);color:#dfe2fa}html .portraitgate .rotatehelp{font:500 14.5px/1.45 var(--read);color:#c3c8ee}html .portraitgate small{font:500 14px/1.4 var(--read);color:#aeb4e2}
+html .portraitgate .rotatego{width:100%;min-height:54px;margin:0;border:0;border-image:none;border-radius:16px;box-shadow:none;font:700 19px/1 var(--read);letter-spacing:0;text-transform:none}html .portraitgate .rotatego.go{background:linear-gradient(#ffe06a,#f5b62b);color:#241a05;box-shadow:0 4px 0 #b97a12}html .portraitgate .rotatego.quiet{background:rgba(255,255,255,.12);color:#fff}
+.portraitphone i{display:block;width:64px;height:112px;border-radius:12px;background:#0d1030;box-shadow:inset 0 0 0 5px #f4f1e8;animation:turnphone 2.6s ease-in-out infinite}.portraitphone i::after{content:'';position:absolute;inset:16px 12px;border-radius:3px;background:linear-gradient(#6fc8ff 62%,#5fae4a 62%)}.portraitphone{position:relative;height:116px;display:grid;place-items:center}.portraitphone i{position:relative}@keyframes turnphone{0%,25%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}@media (prefers-reduced-motion:reduce){.portraitphone i{animation:none;transform:rotate(-90deg)}}
+html.navaway .scrright{display:flex;align-items:center;gap:8px}html.navaway .scrright .wallet{gap:6px}@media (max-width:640px){html.navaway .scrhead h1.title .t2{font-size:clamp(17px,5.4vw,24px);white-space:nowrap}}
+@media (max-width:420px){html.navaway .scrhead h1.title .t2{font-size:clamp(14px,4.4vw,19px)}}@media (orientation:portrait) and (max-width:599px){html .app:has(.stage:not([hidden]):not(.smashmode):not(.kartmode)) .hud #petStat{display:none}}
+@media (orientation:portrait) and (max-height:700px){html .screen .hatbtn img{height:64px;margin-top:-8px}html .screen .tabsaway~.hatrow .hatbtn{min-height:0;padding:6px 4px 8px;gap:0}}
+.toast.menutoast{z-index:140}
+@media (min-width:641px) and (min-height:600px){html:not(.navon) .menubox:has(#menuMain:not([hidden])){height:auto}html:not(.navon) .menuwrap{height:min(max(620px,68vh),760px,100%);max-height:100%;justify-content:flex-start}html:not(.navon) .menubox{max-height:100%}html:not(.navon) .menubox:not(:has(#menuMain:not([hidden]))){height:100%}html:not(.navon) #menuMain{gap:14px}html:not(.navon) #menuMain .mbig{flex:none;height:clamp(230px,34vh,300px)}html:not(.navon) #menuMain>*{margin-top:0;margin-bottom:0}}
+html .menu .arow.check{display:flex;align-items:center;gap:12px;min-height:44px}html .menu .arow.check input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;order:2;width:44px;height:26px;margin:0 0 0 auto;border:0;border-radius:999px;cursor:pointer;background:radial-gradient(circle at 13px 50%,#fff 0 9px,rgba(255,255,255,0) 9.7px),rgba(255,255,255,.2);image-rendering:auto}html .menu .arow.check input[type=checkbox]:checked{background:radial-gradient(circle at 31px 50%,#fff 0 9px,rgba(255,255,255,0) 9.7px),#2fb36b}@media (max-width:900px){html .menu .arow.check input[type=checkbox]{width:36px;height:22px;background:radial-gradient(circle at 11px 50%,#fff 0 7.5px,rgba(255,255,255,0) 8.2px),rgba(255,255,255,.2)}html .menu .arow.check input[type=checkbox]:checked{background:radial-gradient(circle at 25px 50%,#fff 0 7.5px,rgba(255,255,255,0) 8.2px),#2fb36b}}
+/* ---- the second review (2026-12-28, 7.9) ---- */
+/* what each one is good at: five blocks, not ten little stars (they ran out of the cards on a small phone) */
+html .kstat.kstat{grid-template-columns:auto minmax(30px,1fr);justify-content:stretch;align-items:center;gap:3px 7px;width:100%;max-width:210px;margin-inline:auto;font-size:13px;line-height:1.1}html .kstat.kstat i{letter-spacing:0;font-size:inherit}
+html .kstat.kstat span{display:block;overflow:hidden;height:9px;min-width:0;font-size:0;letter-spacing:0;background:linear-gradient(#ffc93a,#ffc93a) 0 0/calc(var(--v,0)*20%) 100% no-repeat,rgba(255,255,255,.16);-webkit-mask:repeating-linear-gradient(90deg,#000 0 calc(20% - 2px),transparent calc(20% - 2px) 20%);mask:repeating-linear-gradient(90deg,#000 0 calc(20% - 2px),transparent calc(20% - 2px) 20%)}
+html .pickinfo .kstat.kstat{grid-template-columns:auto minmax(50px,1fr) auto minmax(50px,1fr);max-width:320px}
+@media (min-width:1000px) and (min-height:600px){html .kstat.kstat{font-size:15px;gap:4px 9px}html .kstat.kstat span{height:11px}html .screen .pickbtn>small,html .screen .pickbtn .pstats:not(.kstat){font-size:14.5px}html .screen .picbtn .pn{font-size:14.5px}}
+@media (max-height:500px){html .kstat.kstat{gap:2px 6px;font-size:12px}html .kstat.kstat span{height:8px}}
+@media (orientation:portrait) and (max-width:640px){html .kstat.kstat{gap:2px 5px;font-size:12px}html .kstat.kstat span{height:8px}html .pickbtn.kartpick .pstats:not(.kstat) i{display:none}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px){html .screen .pickbtn.kartpick .pstats:not(.kstat){display:none}html .screen .pickbtn.kartpick img{height:42px;width:auto;max-width:88%}html .screen .pickbtn.kartpick{gap:2px;padding:5px 5px 7px}}
+/* the head of every page of the bar has its name, and the candles are always in the same corner */
+html.navon.navon.navtab .screen .scrhead:has(#petsBack){display:grid}html.navon.navtab .scrright .wallet{display:none!important}
+@media (orientation:portrait) and (max-width:640px){html.navon.navtab:not(:has(.homescr:not([hidden]))) .navcan{display:flex}html.navon.navtab .scrhead,html.navon.navtab .mhead{padding-right:86px}html.navon.navtab .scrhead h1.title .t2 small{line-height:1.25}}
+@media (orientation:landscape) and (max-height:500px){html.navon.navtab .screen .scrhead:has(#petsBack){min-height:32px;padding-bottom:4px}html.navon.navtab .screen .scrhead:has(#petsBack) h1.title .t2 small{display:inline;margin-left:12px}}
+html .screen .scrright .wallet .candle-ico{margin-top:0;align-self:center}
+/* pets he has not met: a shape he can see */
+html .screen .petcard.locked img{filter:brightness(0) invert(1);opacity:.24}html .screen .petcard.locked b{color:#c9cdec}html .screen .petcard.locked em{color:#ffd873}html .screen .petcard:not(.locked):not(.on) em{color:#aeb4e2}
+/* Settings, Sound: every line is a box of the same width */
+html .menu .arow{padding:4px 14px;border-radius:14px;background:#2a3070;min-height:46px}html .menu .arow input[type=range]{flex:1 1 auto;min-width:0}
+@media (orientation:landscape) and (max-height:500px){html.navon .menu .setgrp[data-grp=sound].on{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:none;grid-auto-flow:row;gap:7px 9px}html.navon .menu .setgrp[data-grp=sound] :is(.mitem.mtoggle,#volCapsRow){grid-column:auto;grid-row:auto}html.navon .menu .setgrp[data-grp=sound] .arow:not(#volCapsRow){grid-column:span 2}html .menu .arow{min-height:42px;padding:2px 12px}}
+/* Levels, opened from a level: the cards begin under the words */
+html:not(.navon) .menu .jgrid:not(.many){align-content:start;grid-auto-rows:auto;flex:none}
+/* the door with the passcode */
+html .screen:has(.nylock) .scrc.midscr{width:100%;justify-items:center;grid-template-columns:minmax(0,1fr)}html .nylock.nylock{width:min(100%,760px)}
+@media (orientation:landscape) and (max-height:560px){html .nylock{gap:8px 12px}html .nylock .xpcanvas{grid-row:1/3}html .nylock p{align-self:end;font-size:16px}}
+/* the room: how far he is, and the way there */
+html .rfar{font-style:normal;color:#aeb4e2;font-weight:600;white-space:nowrap}
+/* the World Builder's buttons */
+.btools .ep{width:24px;height:24px;margin:-4px 0 -5px}.btools .bopt .ep{width:20px;height:20px}.btools .btour .ep,.btools .bhint .ep{width:18px;height:18px}.btools #bDone{white-space:nowrap}@media (max-height:500px),(max-width:500px){.btools #bDone .ep{display:none}.btools #bDone{padding-left:4px;padding-right:4px}}
+/* words on the map a boy can read at arm's length */
+@media (max-width:640px),(max-height:500px){html .hud .lvl.lvl{font-size:12.5px}html #storyLineMap.storysub,html #storyLineMap.storysub b{font-size:13px;line-height:1.25}}
+@media (max-height:500px) and (orientation:landscape) and (max-width:760px){html .screen .scrright .btn.whs{display:none}}
+/* the Moves page: the four bars in one row where the picture is low; bigger bars where there is room */
+@media (max-height:500px) and (min-width:560px){html .kstat.mvstars.mvstars{grid-template-columns:repeat(4,auto minmax(40px,1fr));max-width:640px;gap:0 9px}}
+@media (min-width:700px) and (min-height:900px){html .kstat.kstat{font-size:16px;gap:9px 9px}html .kstat.kstat span{height:13px}html .screen .brawlpick .pickbtn{padding-top:18px;padding-bottom:20px;gap:8px}html .screen .brawlpick .pickbtn img{height:clamp(84px,17vh - 78px,150px);width:100%;max-width:none;object-fit:contain}html .screen:has(.brawlpick) :is(.arenabtn:not(.picbtn),.pickgrid~.btn){min-height:clamp(48px,4.8vh,58px);font-size:16px}html .screen:has(.brawlpick) .opt{margin-block:clamp(2px,.5vh,7px)}}
+@media (orientation:landscape) and (max-height:359px){html.navon.navon.navtab .screen .scrhead:has(#petsBack){display:none}}
+@media (min-width:900px) and (min-height:700px) and (orientation:landscape){html .screen .brawlpick .pickbtn img{height:clamp(72px,17vh - 46px,120px);width:100%;max-width:none;object-fit:contain}}
+html .pickside .pickinfo{border:0;border-radius:14px;background:#1d2256;padding:10px 12px 11px}
+/* ---- the third review (2026-12-28, 7.3) ---- */
+/* choosing a ride or a fighter: the pages are tabs with names (a ride, the track; a fighter, the rules, the stage), under the sign on top; on a phone held sideways beside the yellow button */
+html .screen.named>.scrv{order:2}html .screen.named>.scrfoot{order:1;padding:0 0 10px;justify-content:flex-start;width:min(1180px,100%);margin:0 auto}html .screen.named .pager{justify-content:flex-start;margin:0;gap:12px;width:100%}
+html .ptabs{display:flex;gap:6px;padding:5px;border-radius:18px;background:rgba(255,255,255,.07)}html .screen .ptabs .btn.ptab{min-width:112px;min-height:44px;margin:0;padding:4px 18px;border-radius:13px;background:transparent;color:#d5d8f4;font:700 17px/1.1 var(--read)}html .screen .ptabs .btn.ptab.on{background:#fff;color:#14173a}
+html .pgstep{display:inline-flex;align-items:center;gap:6px}html .pgstep[hidden]{display:none}html .screen.named .pgstep .btn{min-width:44px;min-height:44px;margin:0}html .screen.named .pgw{display:none}html .screen.named .pgn{min-width:2.6em}
+@media (orientation:portrait) and (max-width:640px){html .screen.named>.scrfoot{padding:0 0 8px}html .ptabs{flex:1 1 auto}html .screen .ptabs .btn.ptab{flex:1 1 0;min-width:0;padding:4px 6px;font-size:16px}html .screen.named .pager{gap:6px}
+html .screen:has(.pgpart[data-tab]) .arenarow.pics{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}html .screen:has(.pgpart[data-tab]) .arenarow.pics .picbtn.picbtn{height:clamp(86px,calc((100svh - 288px - var(--sb))/6 - 7px),150px)}html .screen:has(.pgpart[data-tab]) .picbtn .pn{font-size:12.5px;line-height:1.1;padding:3px 6px}}
+@media (orientation:landscape) and (max-height:500px){html .screen.named>.scrhead.scrhead{padding-right:calc(var(--ptw,238px) + 8px)}html .screen.named>.scrhead~.scrfoot{position:absolute;top:8px;right:var(--sr);width:auto;margin:0;padding:0}html .screen.named .pager{width:auto;gap:6px}
+html .ptabs{padding:4px;gap:3px;border-radius:16px}html .screen .ptabs .btn.ptab{min-width:0;min-height:40px;padding:3px 12px;font-size:15px;border-radius:12px}html .screen.named .pgstep .btn{min-width:40px;min-height:40px}html .screen.named .pgn{min-width:2.2em}
+html .screen:has(.pgpart[data-tab]) .arenarow.pics{grid-template-columns:repeat(var(--pc,6),minmax(0,1fr));gap:7px}html .screen:has(.pgpart[data-tab]) .arenarow.pics .picbtn.picbtn{height:calc((100svh - 156px)/var(--pr,3) - 7px)}}
+@media (orientation:landscape) and (max-height:500px) and (max-width:760px){html .screen .ptabs .btn.ptab{padding:3px 9px;font-size:14px}html .screen .scrright .wherebtn canvas{display:none}html .screen .scrright .wherebtn{max-width:128px}html .screen.named .hgo.hgo{min-width:104px;padding-inline:14px}}
+/* a warning before something is lost has a colour of its own, and no line under it that says what the button does otherwise */
+html :is(.menu,.screen) :is(.btn,.mitem).sure.sure{--c:#d93a45;background:#d93a45;color:#fff}html .mitem.sure.sure::after{content:none}
+/* the map: MENU is always on the right; what he saves for is a button a thumb can hit; the sign that skips the talking says which key */
+html .hud .hud-r{margin-left:auto}html .hud #menuBtn{margin-left:auto}html .hud .nextup{position:relative}html .hud .nextup::after{content:'';position:absolute;inset:-14px -8px}
+@media (hover:hover) and (pointer:fine){html #storyLineMap:not([hidden])::after{content:'\2060 Enter ⏭';font-weight:700;opacity:.85}}
+/* THE 2026 ORIGINAL's own map, in the same clothes as every other page: the picture, beside it (or under it) the stage he stands on with ◀ PLAY ▶, the stages, and the tools of that game.
+   Shop and Home are in MENU, as everywhere */
+html .mapscr .mtool:is(#shopBtnM,#titleBtn){display:none}
+html .screen.mapmode{padding:10px max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));background:linear-gradient(#1a1f57,#12163c 42%)}
+html .mapscr.mapscr{display:grid;gap:10px 14px;height:100%;max-width:1240px;margin:0 auto;grid-template-columns:minmax(0,1.62fr) 56px minmax(120px,1fr) 56px;grid-template-rows:auto auto auto minmax(0,1fr) auto;grid-template-areas:"top top top top" "can info info info" "can prev play next" "can chips chips chips" "can tools tools tools"}
+html .mapscr :is(.mapmain,.mapmain .wmap,.wmapbar){display:contents}html .mapscr .maptop{grid-area:top;min-width:0}html .mapscr .wmcan{grid-area:can;min-height:0;min-width:0;align-items:flex-start}html .mapscr .wmcan canvas{border:0;border-radius:18px;box-shadow:0 0 0 2px rgba(255,255,255,.12)}
+html .mapscr #wmPrev{grid-area:prev}html .mapscr #wmNext{grid-area:next}html .mapscr .wmplayrow{grid-area:play;margin:0;display:grid}html .mapscr .lvchips{grid-area:chips}html .mapscr .maptools{grid-area:tools;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0}
+html .mapscr .lockcard{grid-row:2/5;grid-column:2/5;align-self:start;border:0;border-radius:18px;background:#232a63;padding:16px 18px;font:600 16px/1.35 var(--read)}
+html .mapscr #wmInfo{grid-area:info;order:0;border:0;border-radius:18px;background:#232a63;padding:12px 16px 13px;min-height:0;gap:3px;text-align:left}html #wmInfo .wmk{font:700 13px/1.2 var(--read);letter-spacing:.02em;text-transform:none;color:#ffd873}html #wmInfo .wmt{font:700 21px/1.15 var(--read);color:#fff}html #wmInfo .wmd{font:600 14px/1.3 var(--read);color:#c9cdec}
+html .mapscr #wmPlay{min-height:54px;margin:0;width:100%;border:0;border-radius:16px;font:700 20px/1 var(--read);letter-spacing:0;background:linear-gradient(#ffdf6b,#ffb92e);color:#241a05;box-shadow:0 4px 0 #b27310;animation:none}html .mapscr :is(#wmPrev,#wmNext){min-width:0;min-height:54px;margin:0;border:0;border-radius:16px;background:#2f3780;color:#fff;font-size:18px}html .mapscr :is(#wmPrev,#wmNext):disabled{opacity:.35}
+html .mapscr .worldtabs{gap:7px;padding:2px 2px 5px;margin:0;scrollbar-width:none}html .mapscr .worldtabs::-webkit-scrollbar{display:none}html .mapscr .worldtab{min-width:0;min-height:44px;padding:5px 14px;border:0;border-radius:14px;background:rgba(255,255,255,.07);color:#d5d8f4;box-shadow:none;font:700 15px/1.15 var(--read)}html .mapscr .worldtab.on{background:#fff;color:#14173a;box-shadow:none}
+html .mapscr .worldtab :is(.wtnum,.wtn,.wtp){font:inherit;color:inherit}html .mapscr .worldtab :is(.wtn,.wtp){font-weight:600;font-size:12.5px;opacity:.85}
+html .mapscr .maphead{display:flex;align-items:baseline;gap:12px;margin:6px 2px 0;text-align:left}html .mapscr .maptitle{font-size:26px;color:#fff;text-shadow:none}html .mapscr .mapsub{margin:0;font:600 14px/1.3 var(--read);color:#aeb4e2;text-align:left}
+html .mapscr .lvchips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(44px,54px);align-content:start;gap:7px;overflow:hidden auto;padding:2px;scrollbar-width:thin}html .mapscr .lvchip{max-width:none;min-width:0;min-height:44px;padding:4px 10px;border:0;border-radius:12px;background:#232a63;box-shadow:none;color:#e4e6fb;font:600 14px/1.15 var(--read);text-align:left}html .mapscr .lvchip .cnum{font:700 17px/1 var(--read);color:#ffd873}html .mapscr .lvchip.on{background:#fff;color:#14173a;box-shadow:none}html .mapscr .lvchip.on .cnum{color:#a4600b}html .mapscr .lvchip .cname{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+html .mapscr .mtool{min-height:48px;padding:4px 8px;border:0;border-radius:14px;background:rgba(13,16,46,.6);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.16);color:#fff;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:7px}html .mapscr .mtool .ti{font-size:0;line-height:0}html .mapscr .mtool .uipic{width:24px;height:24px}html .mapscr .mtool .tl{font:700 14px/1 var(--read);color:inherit}
+@media (orientation:landscape) and (max-height:500px){html .screen.mapmode{padding-block:6px 8px}html .mapscr.mapscr{gap:7px 10px;grid-template-columns:minmax(0,1.35fr) 50px minmax(110px,1fr) 50px;grid-template-rows:auto auto auto minmax(0,1fr)}html .mapscr.mapscr{grid-template-areas:"top top top top" "can info info info" "can prev play next" "can tools tools tools"}html .mapscr :is(.maphead,.lvchips){display:none}
+html .mapscr .worldtab{min-height:40px;padding:3px 11px;font-size:14px}html .mapscr .worldtab :is(.wtn,.wtp){font-size:12px}html .mapscr .worldtab .wtp{display:none}html .mapscr #wmInfo{padding:8px 13px 9px;gap:1px}html #wmInfo .wmk{font-size:12.5px}html #wmInfo .wmt{font-size:18px}html #wmInfo .wmd{font-size:13px}html .mapscr #wmPlay{min-height:48px;font-size:17px}html .mapscr :is(#wmPrev,#wmNext){min-height:48px}
+html .mapscr .maptools{align-self:end}html .mapscr .mtool{min-height:46px;flex-direction:column;gap:3px;padding:3px 2px}html .mapscr .mtool .uipic{width:20px;height:20px}html .mapscr .mtool .tl{font-size:12.5px}}
+@media (orientation:portrait){html .mapscr.mapscr{align-content:start;grid-template-columns:56px minmax(0,1fr) 56px;grid-template-rows:auto auto auto auto minmax(0,1fr) auto;grid-template-areas:"top top top" "can can can" "info info info" "prev play next" "chips chips chips" "tools tools tools"}html .mapscr .wmcan{aspect-ratio:432/243;width:100%}html .mapscr .lockcard{grid-row:3/6;grid-column:1/-1}}
+@media (orientation:portrait) and (max-width:640px){html .screen.mapmode{padding:8px 12px calc(10px + var(--sb))}html .mapscr.mapscr{gap:9px}html .mapscr .maphead{flex-direction:column;gap:2px}html .mapscr .maptitle{font-size:22px}html .mapscr .mapsub{font-size:13px}html .mapscr .mtool{flex-direction:column;gap:4px;min-height:54px;padding:4px 2px}html .mapscr .mtool .tl{font-size:13px}}
+html .mapscr .wmplayrow.wmplayrow{justify-content:stretch;justify-items:stretch}
+html .plock{font:700 12px/1.15 var(--read)}
+@media (orientation:portrait) and (max-width:640px){html .screen:has(.pgpart[data-tab]) .phead>span{font-size:13.5px;line-height:1.25}html .screen:has(.pgpart[data-tab]) .arenarow.pics .picbtn.picbtn{height:clamp(74px,calc((100svh - 322px - var(--sb))/6 - 7px),150px)}
+html .screen.named .kopts{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}html .screen.named :is(.kopts,.smrules) .opt.opt{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:0}html .screen.named :is(.kopts,.smrules) .opt>b:first-child{flex:1 0 100%;font:700 15px/1.2 var(--read);color:#c9cdec}html .screen.named .kopts .opt small{display:none}
+html .screen.named :is(.kopts,.smrules) .opt .arenabtn{flex:0 1 auto;min-height:44px;padding:4px 12px;font-size:14.5px}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px){html .screen .ptabs .btn.ptab{padding:4px 3px;font-size:15px}html .screen.named .pager,html .pgstep{gap:3px}html .screen.named .pgstep .btn{min-width:40px;padding:0}html .screen.named .smrules .opt .arenabtn{padding-inline:8px;font-size:13.5px}html .screen.named .smrules .opt .arenabtn~:not(.arenabtn){display:none}}
+@media (orientation:landscape) and (max-height:500px){html .screen.named>.scrhead~.scrfoot{top:3px}html .screen.named .kopts{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;justify-content:stretch}html .screen.named .kopts .opt.opt{display:flex;align-items:center;gap:8px;margin:0}html .screen.named .kopts .opt>b:first-child{flex:0 0 150px;font:700 16px/1.15 var(--read)}html .screen.named .kopts .arenabtn.arenabtn{min-height:44px;padding:4px 14px;font-size:15px}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px){html .screen.named .smrules .opt>span{display:none}html .screen.named :is(.kopts,.smrules){gap:9px}html .screen.named :is(.kopts,.smrules) .opt.opt{gap:5px}html .screen.named :is(.kopts,.smrules) .opt.opt :is(.btn,.arenabtn){min-height:42px;padding:3px 8px;font-size:13.5px;margin:0;letter-spacing:0}}
+@media (orientation:landscape) and (max-height:500px){html .screen.named .kartpick.kartpick img{height:clamp(44px,calc(100svh - 312px),92px);width:auto}}
+/* everything a thumb has to hit is about as big as a thumb (2026-12-28) */
+html .hud .stat.nextup{overflow:visible}html .screen .bfolders .bktab.bktab{min-height:44px}
+@media (orientation:landscape) and (max-height:500px){html .btools .btool.btool{min-height:40px}}
+@media (orientation:portrait) and (max-width:640px){html .btools .btool.btool{min-height:42px}}
+/* the MENU button is whole on a map too: the bar over a map stands in front of it */
+html .hud:has(~.screen:is(.mapmode,.owmode):not([hidden])){position:relative;z-index:6}
+/* The 2026 Original's map on a short phone held upright: the world is named on its tab, the stages are under Stages */
+@media (orientation:portrait) and (max-width:640px) and (max-height:760px){html .mapscr :is(.maphead,.lvchips){display:none}html .mapscr.mapscr{grid-template-areas:"top top top" "can can can" "info info info" "prev play next" ". . ." "tools tools tools"}html .mapscr .worldtab .wtp{display:none}html .mapscr #wmPlay{font-size:18px;white-space:nowrap;padding-inline:8px}html .mapscr.mapscr{grid-template-columns:50px minmax(0,1fr) 50px}}
+/* 2026-12-28, the fourth blind review */
+html .screen .scrhead h1 .earn{color:#ffd873}
+html .menu.building .mbig.mbig{grid-template-columns:repeat(2,minmax(0,1fr));height:auto;min-height:min(210px,46vh)}
+@media (orientation:portrait) and (max-width:640px){html .menu.building .mbig.mbig{flex:none;height:210px}html .menu.building .sheet{height:auto}}
+/* a message over a menu page: words like the page's own */
+html .toast.menutoast{font:700 16px/1.3 var(--read);letter-spacing:0;padding:11px 18px;border:0;border-radius:16px;background:#fff;color:#14173a;box-shadow:0 10px 34px rgba(5,6,24,.6)}html .toast.menutoast b{color:#7a4300}
+/* what a tap changes to the next one: a small sign says so */
+html .mitem.mcycle::after{content:'Change';flex:none;margin:0 0 0 auto;padding:4px 10px 5px;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font:700 12.5px/1.2 var(--read);letter-spacing:0}
+html .menu .mitem.mcycle{padding-right:10px}
+@media (min-width:641px) and (min-height:501px){html .menu .mcol .mitem.mcycle::after{content:'\21C4';padding:3px 7px 4px;font-size:13px}html .menu .mcol .mitem.mcycle{padding-right:8px}}
+/* one card for the World Builder's lists is never smaller than a thumb, and the page is never made smaller to fit */
+@media (orientation:portrait) and (max-width:640px) and (max-height:760px){html .screen .scrc:has(.bfolders) .bempty{padding:6px 12px;font-size:15px}html .screen:has(.bfolders) .scrhead h1 small{display:none}html .screen:has(.bfolders) .scrhead h1{font-size:22px;white-space:nowrap}
+html .screen .bnew:not(.bnewt):has([data-new]){gap:8px}html .screen .bnew:not(.bnewt) [data-new]{min-height:52px;padding:7px 12px 9px;gap:5px;font-size:15.5px}html .screen .bfolders.bktabs{gap:6px}html .screen .bnew.bcopy>b{font-size:15px}html .screen .bnew.bcopy{gap:7px}html .screen .bnew.bcopy select{flex:1 1 150px;min-width:0}}
+html .screen .bfolders .bktab b{font-size:14px}
+@media (orientation:landscape) and (max-height:500px){html .screen .bfolders .bktab.bktab{min-height:44px}html .screen .bfolders .bktab b{font-size:13.5px}}
+/* the words on the cards of the rides and the fighters: 12 px at least */
+html .screen .pickbtn .kstat.kstat{font-size:12px;line-height:1.15;letter-spacing:0}html .screen .pickbtn .kstat.kstat i{letter-spacing:-.01em}
+@media (min-width:641px) and (min-height:501px){html .screen .pickbtn .kstat.kstat{font-size:13px}}
+@media (min-width:1000px) and (min-height:600px){html .screen .pickbtn .kstat.kstat{font-size:15px}}
+html .screen .pickbtn .pstats:not(.kstat){font-size:12.5px;letter-spacing:-.01em}@media (min-width:1000px) and (min-height:600px){html .screen .pickbtn .pstats:not(.kstat){font-size:14.5px}}
+/* the bar over a map: one line, also held upright; what he saves for is a button and looks like one */
+html .hud:has(~.screen.owmode:not([hidden])){flex-wrap:nowrap;align-items:center!important}html .hud:has(~.screen.owmode:not([hidden])) .hud-l{flex:1 1 0;min-width:0;justify-content:flex-start;gap:10px}html .hud:has(~.screen.owmode:not([hidden])) .hud-r{flex:0 0 auto}
+html .hud .stat.nextup.nextup{margin-top:0;padding:7px 14px 8px;border-radius:999px;background:rgba(9,11,32,.86);font-size:14.5px}html .hud .stat.nextup.can{color:#ffd873}
+/* a pet he has not found yet shakes its head */
+html .petcard.nope{animation:nope .32s}@keyframes nope{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}@media (prefers-reduced-motion:reduce){html .petcard.nope{animation:none}}
+html .petcard.locked{cursor:pointer}
+/* two or three worlds open: in the middle, not in a corner */
+html .menu .jworlds.few{grid-template-columns:repeat(var(--n),minmax(0,250px));justify-content:center}
+/* the stages of a fight under the fighters */
+html .screen .allin .arenarow.pics.pics{grid-template-columns:repeat(var(--oc),minmax(0,1fr));gap:8px}html .screen .allin .arenarow.pics .picbtn.picbtn{height:var(--oh);min-height:0;padding:0;margin:0}html .screen .allin .picbtn .pn{font-size:12.5px;line-height:1.1;padding:3px 6px 4px}
+html .menu .jlevels.few{margin:0;flex:none;max-height:none;grid-auto-rows:minmax(84px,auto)}
+html .screen .allin.snug{gap:9px}html .screen .allin.snug .phead{margin:0}html .screen .allin.snug .brawlpick .pickbtn{padding-block:7px 8px}html .screen .allin.snug .brawlpick .pickbtn img{height:66px;width:auto}
+html .menu.building #menuMain{justify-content:flex-start}
+@media (orientation:portrait) and (max-width:640px) and (max-height:760px){html .screen:has(.bfolders) .scrhead h1.title.title :is(.t2,span){font-size:19px;white-space:nowrap}}
+/* ---- 2026-12-28, the second design: every page of the bar is a place with its own colour, cut across like the panels of the games; the menu in a level has its colours back ---- */
+html[data-tab]{--split:radial-gradient(circle,rgba(255,255,255,.055) 0 2.4px,transparent 3px) 0 0/22px 22px,linear-gradient(103deg,var(--glow) 0 34%,rgba(255,255,255,.1) 34.05% 34.5%,transparent 34.55%)}
+html[data-tab=navShop]{--page:#4a1146;--glow:#8a1f6d;--card:#a8317f;--deck:#360a35}
+html[data-tab=navRoom]{--page:#4d2410;--glow:#8f4716;--card:#a9571f;--deck:#371808}
+html[data-tab=navPets]{--page:#07414a;--glow:#0d6a70;--card:#148086;--deck:#053037}
+html[data-tab=navSet]{--page:#171c5c;--glow:#2b36a0;--card:#3644b4;--deck:#10143f}
+html[data-tab].navon.navon .menubox{background:var(--split),var(--page)}
+html[data-tab=navGames][data-game=mom]{--page:#221a78;--glow:#4337c4;--card:#4a3fc4;--deck:#15104a}
+html[data-tab=navGames][data-game=xmas]{--page:#6d1023;--glow:#ad2436;--card:#b83246;--deck:#430a1c}
+html[data-tab=navGames][data-game=kart]{--page:#0c3a80;--glow:#1766c2;--card:#1f6cc6;--deck:#0a2657}
+html[data-tab=navGames][data-game=brawl]{--page:#5f1149;--glow:#a5276f;--card:#ab2f78;--deck:#400b3a}
+html[data-tab=navGames][data-game=build]{--page:#0b4732;--glow:#167d48;--card:#1b8450;--deck:#062e26}
+html[data-tab=navGames][data-game=classic]{--page:#0a4152;--glow:#127080;--card:#187c8a;--deck:#072a38}
+/* tabs and quiet cards are glass on that colour, whatever it is; a page's name is written like the games' logos */
+html[data-tab] :is(.menu,.screen:not(.homescr)) :is(.settab,.bktab,.ptab,.petcard:not(.on),.hatbtn:not(.on)):not(.on){--c:rgba(8,6,30,.34);background:rgba(8,6,30,.34)}
+html[data-tab] .screen :is(.petcard,.pickbtn,.btn.place,.shopcard,.hatbtn).on,html[data-tab] .menu .jgrid .mitem.here{--c:var(--card);background:var(--card);filter:brightness(1.12)}
+html[data-tab] .screen .btn.place:not(.on),html[data-tab] .screen .btn.ghost{--c:rgba(8,6,30,.42);background:rgba(8,6,30,.42)}
+html[data-tab] :is(.screen,.menu) :is(.eyebrow:not(.xpeye),.opt>b:first-child,.opt small,.bnew>b,.setsign,.lede,.tiny,.jtip,.sub){color:#e4e6ff!important}
+/* a few levels only: cards of a good size, with room round them */
+@media (orientation:landscape){html.navon .menu .jgrid.few:not(.many) .mitem{min-height:clamp(72px,24vh,150px);font-size:clamp(15px,2.6vh,20px)}}
+html[data-tab]:not([data-tab=navGames]) :is(.mhead>.mtitle,.scrhead h1.title .t2){font-weight:700;color:#ffd23f;text-shadow:.06em 0 #0b0828,-.06em 0 #0b0828,0 .06em #0b0828,0 -.06em #0b0828,.05em .05em #0b0828,-.05em .05em #0b0828,.05em -.05em #0b0828,-.05em -.05em #0b0828,0 .14em #0b0828,.06em .14em #0b0828,-.06em .14em #0b0828}
+html[data-tab] :is(.mtitle,.scrhead h1.title .t2) small{text-shadow:none;color:#e6e4ff}
+html:not(.navon) .menu #roomBtn{--c:#9a4c1a}html:not(.navon) .menu .mbig .mitem.c-map{--c:#1d7d49}html:not(.navon) .menu .mbig .mitem.c-pets{--c:#137a80}html:not(.navon) .menu .mbig .mitem.c-shop{--c:#a02a78}html:not(.navon) .menu .mbig .mitem.c-red{--c:#9c2740;color:#fff}

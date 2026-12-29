@@ -1,0 +1,11 @@
+/* THE WORLD MAP in the same word sizes as the pages (docs/MENU_NOTES.md, step 4): --w1 PLAY, --w2 a button and the counter, --w3 what is said */
+html.mapfill:not(.mapbare):not(.mapowncount) .hud.hud.hud:has(~.screen.owmode:not([hidden]):not(.spmode)) #cnt.stat,html.mapfill .hud.hud.hud.hud:has(~.screen.owmode:not([hidden]):not(.spmode)) #menuBtn{font-size:var(--w2)!important}
+html.mapfill .hud.hud.hud:has(~.screen.owmode:not([hidden]):not(.spmode)) .stat.nextup.nextup:not([hidden]){font-size:var(--w3)!important}
+:root:root #owHost .km-btn.km-btn.km-btn{font-size:var(--w2)}:root:root #owHost .km-btn.km-play.km-play{font-size:var(--w1)}
+:root:root #owHost .km-cap.km-cap span,:root:root #owHost #storyLineMap.storysub.storysub,:root:root #owHost #storyLineMap.storysub.storysub b{font-size:var(--w3)}:root:root #owHost .km-cap.km-cap b{font-size:var(--w2)}
+/* phones: the place, the candles, MENU; the thing he saves for is in the shop */
+@media (max-width:499px),(max-height:499px){html.mapfill .hud.hud.hud:has(~.screen.owmode:not([hidden]):not(.spmode)) .stat.nextup.nextup.nextup{display:none}}
+@media (max-width:499px) and (orientation:portrait){:root:root #owHost .km-btn.km-play.km-play{font-size:20px}:root:root #owHost .km-btn.km-jump.km-jump{font-size:var(--w3);letter-spacing:0;min-width:58px;padding-inline:3px}}
+/* his belt, on the map's menu */
+:root:root .menu.onmap #menuBelt{display:flex;align-items:center;gap:8px;margin:0 60px 0 auto;padding:0;background:none;box-shadow:none;border:0;font:700 var(--w3)/1.2 var(--read);color:#fff1cf}
+:root:root #owHost .km-l.km-l .km-btn.km-btn.km-btn{font-size:26px}

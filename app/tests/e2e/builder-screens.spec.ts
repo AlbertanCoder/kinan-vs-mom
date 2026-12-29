@@ -71,7 +71,7 @@ test('the Next button at the end of a film can be read', async ({ browser }) => 
 test('the first page shows films at once, and "New level" is always on it', async ({ browser }) => {
   for (const [w, h] of [...PHONES, ...UPRIGHT, [1180, 820], [1440, 900]] as const) {
     const { page, done } = await phone(browser, w, h, {}, w < 1400), at = `${w}x${h}`; await tap(page, '[data-folder=learn]'); await page.waitForTimeout(150);
-    for (let i = 0; i < 7; i++) { await tap(page, `[data-shelf="${i}"]`); await page.waitForTimeout(80); expect(await onFirst(page, '[data-film]'), `${at} shelf ${i}`).toBeGreaterThan(0); }
+    for (let i = 0; i < 8; i++) { await tap(page, `[data-shelf="${i}"]`); await page.waitForTimeout(80); expect(await onFirst(page, '[data-film]'), `${at} shelf ${i}`).toBeGreaterThan(0); }
     for (const n of [1, 6]) { await K(page, (k, m) => { for (let i = 0; i < m; i++) k.builder.make('short'); k.builder.menu(); }, n); await tap(page, '[data-folder=work]'); await page.waitForTimeout(150); expect(await onFirst(page, '#bNewGo'), `${at}: ${n} more`).toBe(1); }
     await done();
   }
@@ -180,8 +180,8 @@ test('every button that asks twice can be read while it asks', async ({ browser 
   const { page, done } = await phone(browser, 844, 390); await K(page, (k) => { k.builder.make('short'); k.builder.menu(); }); await page.waitForTimeout(150);
   const asks = async (q: string) => { await tap(page, q); await page.waitForTimeout(250); expect(await contrast(page, q), q).toBeGreaterThanOrEqual(4.5); expect(await seen(page, q)).toBeGreaterThan(0); };
   await tap(page, '[data-more]'); await asks('[data-del]'); expect(await builds(page)).toHaveLength(1);
-  await tap(page, '[data-folder=worlds]'); await tap(page, '#kwNew'); await K(page, (k) => k.builder.menu()); await tap(page, '[data-folder=worlds]'); await page.waitForTimeout(100); await asks('[data-wdel]');
-  await tap(page, '[data-folder=party]'); await page.waitForTimeout(100); await tap(page, '#kpStage'); await page.waitForTimeout(300); await K(page, (k) => k.builder.menu()); await tap(page, '[data-folder=party]'); await page.waitForTimeout(100); await asks('[data-pdel]');
+  await tap(page, '[data-folder=worlds]'); await tap(page, '#kwNew'); await K(page, (k) => k.builder.menu()); await tap(page, '[data-folder=worlds]'); await page.waitForTimeout(100); await tap(page, '[data-more]'); await asks('[data-wdel]');
+  await tap(page, '[data-folder=party]'); await page.waitForTimeout(100); await tap(page, '#kpStage'); await page.waitForTimeout(300); await K(page, (k) => k.builder.menu()); await tap(page, '[data-folder=party]'); await page.waitForTimeout(100); await tap(page, '[data-more]'); await asks('[data-pdel]');
   await done();
 });
 

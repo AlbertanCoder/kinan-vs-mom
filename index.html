@@ -3368,7 +3368,569 @@ html:not(.navon) :is(#pk_,.menubox).menubox:has(#menuJump:not([hidden]) .jlevels
 :is(#pk_,.fmbox) .fmend p{font:600 var(--w3)/1.35 var(--read);margin:0 0 4px;color:#fff}
 :is(#pk_,.fmbox) .fmend .btn{min-height:48px;margin:0;border:0;border-radius:0;color:#fff;font:700 var(--w2)/1 var(--display);background:var(--deck);box-shadow:var(--edge4),var(--keyup)}
 :is(#pk_,.fmbox) .fmend .btn.go{background:var(--gof);color:#3a1c06}
+/* ==== small3.css (2026-12-29): everything he makes (levels, worlds, stages, tracks) on ONE card; the results; pages with a few words in the one box ==== */
+/* a name that is only read: the place of the name box, without the pencil */
+:root:root .screen.screen .bcard b.bname.bname.kwname{display:block;padding-right:14px;background-image:none;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left;line-height:40px;color:#fff}
+/* the first tile when there is more than one thing to make */
+:root:root .screen.screen .buildgrid.buildgrid>.bcard.bcmake.bcmake{display:grid;grid-template-rows:none;grid-template-columns:minmax(0,1fr);align-content:center;gap:var(--gp,10px);padding:14px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 28px,transparent 28px 56px),var(--card)}
+:root:root .screen.screen .bcmake.bcmake .btn.btn.btn{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;width:100%;height:auto;min-height:var(--b2,46px);margin:0;padding:3px 10px 8px;font:700 var(--w2)/1.1 var(--display);background:var(--f,var(--deck));box-shadow:var(--edge4),var(--keyup)}
+:root:root .screen.screen .bcard.bcmake.bcmake>.tiny{position:static;max-width:none;background:none;padding:0;text-align:center;font-size:var(--w3)}
+@media (orientation:landscape) and (max-height:500px){:root:root .screen.screen .buildgrid.buildgrid>.bcard.bcmake.bcmake{gap:6px;padding:6px 10px}:root:root .screen.screen .bcmake.bcmake .btn.btn.btn{min-height:40px;padding:1px 8px 6px}}
+@media (orientation:portrait) and (max-width:640px){:root:root .screen.screen .buildgrid.buildgrid>.bcard.bcmake.bcmake{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:8px}:root:root .screen.screen .bcmake.bcmake>.btn.btn:nth-child(3){grid-column:1/-1}:root:root .screen.screen .bcmake.bcmake .btn.btn.btn{min-height:42px;padding:1px 4px 6px}}
+/* the tag on a card's picture and the names in the three sizes */
+:root:root .screen.screen .bcard.bcard.bcard>.tiny{font-size:var(--w3)}
+/* a card to choose from */
+:root:root .screen.screen .bcard>.btn[data-use]{margin:2px 12px 13px;min-height:var(--b2,42px);font-size:var(--w2)}
+/* pages with a few words: the box of the other pages, as wide as its words need */
+:root:root .screen.screen .bmake.bone.bone{display:grid;justify-items:start;grid-template-columns:minmax(0,1fr);gap:12px;width:min(620px,100%);max-width:100%;box-sizing:border-box}
+:root:root .screen.screen .bmake.bone .bmk{font-size:var(--w2);line-height:1.35;color:#fff}:root:root .screen.screen .bmake.bone .bmk b{color:#ffd23f}
+:root:root .screen.screen .bmake.bone .btnrow{display:flex;flex-wrap:wrap;gap:10px;margin:0;padding:0;justify-content:flex-start}
+:root:root .screen.screen .bmake.kwmail.kwmail canvas{display:block;width:min(100%,360px);height:auto;margin:0;box-shadow:var(--edge4)}
+:root:root .screen.screen .scrc .bmake.kwmail.kwmail>h2{display:block;font-size:var(--w1);margin:0}:root:root .screen.screen .bmake.kwmail .tiny,:root:root .screen.screen .bmake.kwmail .wrapnote{margin:0;font:600 var(--w3)/1.35 var(--read);color:#fff;text-align:left}
+@media (orientation:landscape) and (max-height:500px){:root:root .screen.screen .bmake.kwmail.kwmail{grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-content:start}:root:root .screen.screen .bmake.kwmail.kwmail canvas{grid-row:1/6;width:min(38vw,250px)}:root:root .screen.screen .bmake.kwmail.kwmail>*{grid-column:2}:root:root .screen.screen .bmake.kwmail.kwmail>canvas{grid-column:1}}
+/* the name of a place on his own map, on something */
+:root:root .screen.screen .kwbar:has(#kwGo){background:var(--deck);box-shadow:var(--edge4);padding:6px 12px;width:max-content;max-width:100%;margin-inline:auto;box-sizing:border-box}
+/* the results of a race, a fight and the cup: the three sizes, and the place is said once */
+body:has(.screen:not([hidden]) .overwrap) :is(#stageLbl,.stagelbl){visibility:hidden}
+:is(#pk_,.screen) .overwrap.overwrap>.eyebrow{font:700 var(--w2)/1.2 var(--display);letter-spacing:0;text-transform:none}
+:is(#pk_,.screen) .overwrap .overlist.overlist li :is(b,em,i){font-size:var(--w2)}:is(#pk_,.screen) .overwrap .overlist.overlist li span{font-size:var(--w3)}:is(#pk_,.screen) .overwrap .overlist.overlist li.lhead{font-size:var(--w3)}
+:is(#pk_,.screen) .overwrap #kLaps#kLaps span{font-size:var(--w3)}:is(#pk_,.screen) .overwrap #kLaps#kLaps span b{font-size:var(--w2)}:is(#pk_,.screen) .overwrap #kLaps#kLaps p{font-size:var(--w3)}
+:is(#pk_,.screen) .overwrap .wrapnote.wrapnote{font-size:var(--w3)}:is(#pk_,.screen) .overwrap .wrapnote.wrapnote b{font-size:var(--w2)}:is(#pk_,.screen) .overwrap .wrapnote.wrapnote small{font-size:var(--w3)}
+/* where he races: the title gives way on a phone held sideways, for one race and for the cup */
+@media (max-height:500px) and (max-width:1000px){.screen .scrhead:has(.wherebtn) h1.title.title.title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+:is(#pk_,.screen) .wherebtn.wherebtn small{font-size:var(--w3)}
+:root:root .screen.screen .bcmake.bcmake .btn.btn.btn i{display:inline-block;width:20px;height:20px;padding:0;background-color:transparent;box-shadow:none;font-size:0}
+/* ==== small4.css (2026-12-29): his own things and the results on the smallest phones; a few words sit in the middle of a page, not in a corner ==== */
+:root:root .screen.screen .bcard .bname.bname.bname,:root:root .screen.screen .bcard b.bname.bname.kwname{font-size:var(--w2)}
+:root:root .screen.screen .kkbtn .kkdot.kkdot{font-size:var(--w3)}
+/* a box with a few words */
+:root:root .screen.screen .bmake.bone.bone{width:auto;max-width:640px;margin:10px auto;padding:clamp(12px,2.6vh,30px) clamp(14px,2.2vw,34px)}
+@media (min-width:500px) and (min-height:500px){:root:root .screen.screen .bmake.bone.bone{margin-top:9vh;justify-items:center}:root:root .screen.screen .bmake.bone.bone :is(.bmk,h2,.tiny,.wrapnote){text-align:center}:root:root .screen.screen .bmake.bone.bone .btnrow{justify-content:center}}
+@media (orientation:portrait) and (max-width:640px){:root:root .screen.screen .bmake.bone.bone{margin:5vh 8px 0;justify-items:center}:root:root .screen.screen .bmake.bone.bone :is(.bmk,h2,.tiny,.wrapnote){text-align:center}:root:root .screen.screen .bmake.bone.bone .btnrow{justify-content:center}}
+/* the help of a game is one page of six: on a big screen its words are the bigger size, and the page is full */
+@media (min-width:1000px) and (min-height:700px){:is(#pk_,.screen) .howto.howto.howto:not(:has(>:nth-child(7))){gap:calc(var(--gp)*1.6)}:is(#pk_,.screen) .howto.howto.howto:not(:has(>:nth-child(7))) li{min-height:21vh;align-items:flex-start;padding:clamp(18px,3vh,34px) clamp(16px,1.6vw,30px);box-sizing:border-box}}
+/* who it is and what the special does, side by side on an upright phone */
+@media (max-width:499px) and (orientation:portrait){:is(#pk_,.pk) .pickinfo.pickinfo.pickinfo{grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr)}}
+/* the name of the page and the backup button beside each other */
+@media (max-width:430px) and (orientation:portrait){:root:root .screen.screen .kkbtn:has(.kkdot)>span{display:none}}
+/* a card's two buttons are whole */
+@media (max-width:379px) and (orientation:portrait){:root:root .screen.screen .bcardbtns .btn:is([data-wedit],[data-pedit]) .ep{display:none}}
+@media (max-width:345px) and (orientation:portrait){:root:root .screen.screen .buildgrid.buildgrid>.bcard.bcard:not(.bcnew){grid-template-columns:76px minmax(0,1fr)}:root:root .screen.screen .bcard .bcardbtns.bcardbtns.bcardbtns{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) 40px;gap:4px}:root:root .screen.screen .bcmake.bcmake .btn.btn.btn{font-size:var(--w3)}}
+/* a small phone held sideways: the tabs and a row of cards are one page; the three dots are on the picture */
+@media (max-height:345px) and (orientation:landscape){
+:root:root .screen.screen .bfolders.bfolders .bktab.bktab{min-height:40px}
+:root:root .screen.screen .buildgrid .bcard canvas.bcv,:root:root .screen.screen .buildgrid .bcard canvas.real,:root:root .screen.screen .buildgrid .bcard canvas{height:36px}
+:root:root .screen.screen .bcard .bname.bname.bname,:root:root .screen.screen .bcard b.bname.bname.kwname{height:32px;line-height:30px}
+:root:root .screen.screen .bcard .bcardbtns .btn.btn{min-height:40px;padding-bottom:5px}
+:root:root .screen.screen .bcard>.btn[data-use]{min-height:40px;margin:0 8px 8px;padding-block:1px 6px}
+:root:root .screen.screen .buildgrid.buildgrid>.bcard.bcmake.bcmake{gap:2px;padding:2px 8px}:root:root .screen.screen .bcmake.bcmake .btn.btn.btn{min-height:36px;padding:0 4px 5px;font-size:var(--w3);white-space:nowrap}}
+@media (max-width:640px) and (orientation:landscape){
+:root:root .screen.screen .bfolders .bktab:not(.on) .bcount{display:none}
+:root:root .screen.screen .bcard .bcardbtns.bcardbtns.bcardbtns{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+:root:root .screen.screen .bcard .bcardbtns .bdots.bdots.bdots{position:absolute;right:3px;top:3px;width:42px;height:36px;min-height:0;z-index:2;padding:0 2px 5px}
+:root:root .screen.screen .bcard.bcard.bcard>.tiny{max-width:calc(100% - 64px)}}
+/* the results on a small upright phone: one page, the four buttons two by two */
+@media (max-width:379px) and (orientation:portrait){.screen.screen.screen:has(.overwrap)>.scrfoot>.btnrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 8px;width:100%}.screen.screen.screen:has(.overwrap)>.scrfoot>.btnrow .btn.btn{min-width:0;margin:0;min-height:42px;padding:2px 4px 7px;font-size:var(--w3);white-space:normal;line-height:1.05}}
+@media (max-width:499px) and (max-height:620px) and (orientation:portrait){.screen.screen .overwrap .overpic{display:none}:is(#pk_,.screen) .overwrap.overwrap{gap:4px}:is(#pk_,.screen) .overwrap .overlist.overlist li{min-height:0;padding-block:4px}}
+/* the places in words, all five the same */
+:is(#pk_,.screen) .overwrap .overlist i.md1{color:#ffd23f}:is(#pk_,.screen) .overwrap .overlist i.md2{color:#dfe6f5}:is(#pk_,.screen) .overwrap .overlist i.md3{color:#f0a46a}
+/* the name of the page and the backup button beside each other */
+@media (max-width:430px) and (orientation:portrait){:is(#pk_,.screen) .kkbtn:has(.kkdot)>span{display:none!important}}
+/* six cards of help on a short upright phone: one page */
+@media (max-width:499px) and (max-height:700px) and (orientation:portrait){:is(#pk_,.screen) .howto.howto.howto:not(:has(>:nth-child(7))){gap:6px}:is(#pk_,.screen) .howto.howto.howto:not(:has(>:nth-child(7))) li{padding:5px 10px 6px;font-size:var(--w3)!important;line-height:1.22!important}}
+/* THE SHEET OF WORLDS AND LEVELS (2026-12-29): seen with every world open for the first time: words of 9.5 px lay over the pictures and were cut. Now: picture, under it the words on their own ground; the sheet is as tall as what is in it */
+:root:root #menuJump #jumpBody .jworlds.jworlds{display:grid;margin:0!important;flex:none!important;align-content:start!important;justify-content:stretch!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-rows:auto!important;gap:12px!important;max-width:none}
+:root:root #menuJump #jumpBody .jworlds.few{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+:root:root #menuJump #jumpBody .jworlds.n15{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+:root:root #menuJump #jumpBody .jworlds.n18{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+:root:root #menuJump #jumpBody .jworld.jworld{position:relative;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;min-height:0!important;padding:0;overflow:hidden;text-align:left}
+:root:root #menuJump #jumpBody .jworld .jview{position:static;display:block;flex:none;width:100%;height:var(--ph,auto);aspect-ratio:var(--pa,160/72);overflow:hidden}
+:root:root #menuJump #jumpBody .jworld .jpic{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 40%;image-rendering:pixelated}
+:root:root #menuJump #jumpBody .jworld .jfoot{display:flex;flex-direction:column;justify-content:center;flex:1 1 auto;padding:5px 9px 8px;font-style:normal;line-height:1.15}
+:root:root #menuJump #jumpBody .jworld .jfoot>:is(b,span){display:block;margin:0;padding:0;background:none;text-shadow:none;letter-spacing:0;white-space:normal;overflow:visible;text-align:left}
+:root:root #menuJump #jumpBody .jworld .jfoot>b{font:700 var(--w2)/1.1 var(--display)!important}
+:root:root #menuJump #jumpBody .jworld .jfoot>span{font:700 var(--w3)/1.15 var(--read)!important}
+:root:root #menuJump #jumpBody .jworld>small{position:absolute;right:4px;top:4px;display:block;padding:2px 7px 3px;background:#120a24!important;color:var(--cream)!important;font:700 var(--w3)/1.1 var(--display)!important;text-shadow:none}
+:root:root #menuJump #jumpBody .jworld.beat>small{color:var(--mint)!important}
+/* a level: its number with the sign beside it, under them the name */
+:root:root #menuJump #jumpBody .jlevel.jlevel{display:flex;flex-flow:row wrap;align-items:baseline;align-content:center;justify-content:center;gap:1px 7px}
+:root:root #menuJump #jumpBody .jlevel>span{order:3;flex:0 0 100%;display:block;margin:0;padding:0}
+:root:root #menuJump #jumpBody .jlevel>small{display:block;padding:0;margin:0}
+:root:root #menuJump #jumpBody .jlevel>small em{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+html:not(.navon) :is(#pk_,.menubox).menubox:has(#menuJump:not([hidden])){height:auto!important;max-height:100%}
+html:not(.navon) :is(#pk_,.menu) #menuJump{padding-bottom:16px}
+/* phones: number and place in one flow, so that every card needs two lines at most */
+@media (max-height:499px),(max-width:499px){
+  :root:root #menuJump #jumpBody .jworlds.jworlds{gap:6px!important}
+  :root:root #menuJump #jumpBody .jworlds:is(.n15,.n18) .jfoot{display:block;height:calc(var(--w3)*2.3 + 9px);box-sizing:border-box;padding:3px 5px 6px}
+  :root:root #menuJump #jumpBody .jworlds:is(.n15,.n18) .jfoot>:is(b,span){display:inline;font:700 var(--w3)/1.15 var(--read)!important}
+  :root:root #menuJump #jumpBody .jworld>small{right:2px;top:2px;padding:1px 5px 2px}
+  :root:root #menuJump #jumpBody .jlevels.jlevels{gap:6px!important}
+  :root:root #menuJump #jumpBody .jlevels .jlevel.jlevel{min-height:0!important;padding:4px 6px 7px!important}
+}
+@media (orientation:landscape) and (max-height:499px){
+  :root:root #menuJump #jumpBody .jworlds:is(.n15,.n18) .jworld{--pa:auto;--ph:calc((100vh - 96px)/3 - var(--w3)*2.3 - 18px)}
+  :root:root #menuJump #jumpBody .jlevels:not(.few){grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-rows:minmax(calc((100vh - 116px)/3),auto)!important}
+  :root:root #menuJump #jumpBody .jlevels.few.few{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:minmax(48px,auto)!important}
+}
+@media (orientation:landscape) and (max-height:499px) and (max-width:620px){
+  :root:root #menuJump #jumpBody .jlevels:not(.few){grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-rows:minmax(50px,auto)!important}
+}
+@media (orientation:portrait) and (max-width:640px){
+  :root:root #menuJump #jumpBody .jworlds.jworlds{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  :root:root #menuJump #jumpBody .jworlds:is(.n15,.n18){grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  :root:root #menuJump #jumpBody .jworlds:is(.n15,.n18) .jworld{--pa:auto;--ph:min(calc((100vh - 130px)/5 - var(--w3)*2.3 - 18px),72px)}
+  :root:root #menuJump #jumpBody .jworlds.n18 .jworld{--ph:min(calc((100vh - 130px)/6 - var(--w3)*2.3 - 18px),72px)}
+  :root:root #menuJump #jumpBody .jlevels.jlevels{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:minmax(min(9.2vh,76px),auto)!important}
+}
+@media (orientation:portrait) and (min-width:641px){:root:root #menuJump #jumpBody .jworlds.jworlds{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+/* the belt beside "Menu" on a narrow phone: its colour; the stripes are on the drawn belt */
+@media (max-width:499px){:root:root .menu .mbelt .mstr{display:none}}
+:root:root #menuJump #jumpBody .jfoot>b>i{font-style:normal}
+:root:root #menuJump #jumpTitle>i{font-style:normal;white-space:pre}
+@media (max-height:499px),(max-width:499px){:root:root #menuJump #jumpBody .jworlds:is(.n15,.n18) .jfoot>b>i{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media (max-width:499px) and (orientation:portrait){:root:root #menuJump #jumpTitle>i{display:none}:root:root #menuJump #jumpTitle>span{display:block;line-height:1.05}}
+@media (max-width:350px) and (orientation:portrait){:root:root #menuJump #jumpTitle>span:first-child{display:none}}
+/* wide phones: one line under each picture, and the picture whole */
+@media (orientation:landscape) and (max-height:499px) and (min-width:780px){:root:root #menuJump #jumpBody .jworlds:is(.n15,.n18) .jfoot{height:calc(var(--w3)*1.15 + 10px);padding-inline:4px}:root:root #menuJump #jumpBody .jworlds:is(.n15,.n18) .jfoot>:is(b,span){white-space:nowrap;letter-spacing:-.03em}:root:root #menuJump #jumpBody .jworlds:is(.n15,.n18) .jworld{--ph:min(calc((100vh - 96px)/3 - var(--w3)*1.15 - 18px),76px)}}
+@media (orientation:landscape) and (max-height:499px) and (max-width:620px){:root:root #menuJump #jumpBody .jlevels:not(.few){grid-auto-rows:minmax(44px,auto)!important;gap:5px!important}:root:root #menuJump #jumpBody .jlevels:not(.few) .jlevel.jlevel{padding:1px 2px 5px!important}:root:root #menuJump #jumpBody .jlevels:not(.few) .jlevel>span{letter-spacing:-.02em;line-height:1.05}}
+/* the menu's buttons on the narrowest phones: room for "Christmas" and "Settings" */
+@media (max-width:340px){:root:root .menu #menuMain .mitem.mitem:not(.go),:root:root .menu #menuFirst .mitem.mitem:not(.go){padding-inline:6px 4px;gap:5px}}
+/* narrow cards: the number is a sign on the picture's other corner, so that a place needs two lines at most */
+@media (max-width:499px),(orientation:landscape) and (max-height:499px) and (max-width:779px){
+  :root:root #menuJump #jumpBody .jworlds:is(.n15,.n18) .jfoot>b{position:absolute;left:2px;top:2px;padding:1px 6px 2px;background:#120a24!important;color:var(--gof)!important;font:700 var(--w3)/1.1 var(--display)!important}
+  :root:root #menuJump #jumpBody .jworlds:is(.n15,.n18) .jfoot{display:flex;padding-inline:4px}
+}
+/* ONE FRAME FOR EVERY PAGE ON TABLETS AND COMPUTERS (2026-12-29). The blind review: pages ended at six different right edges (850 to 1344) and many filled only the upper half. Rule: a page's content reaches from the left margin to the right margin and from the head to the foot, and its cards share that room */
+@media (min-width:641px) and (min-height:501px){
+  :root:root.navon.navon #pk_,:root:root.navon.navon .menu .menubox.menubox>.mpage.mpage.mpage{width:100%!important;max-width:none!important;flex:1 1 auto!important;margin:0}
+  /* a page's one block takes the whole room */
+  :is(#pk_,.screen) .scrc.scrc:is(:has(>.howto),:has(>.rooms),:has(>.shopgrid),:has(>.fmgrid)):not(.sheets){display:flex;flex-direction:column;align-items:stretch;min-height:100%;box-sizing:border-box;width:100%;max-width:none}
+  /* help: every card = drawing, name, one sentence */
+  :is(#pk_,.screen) .howto.howto.howto.howto{flex:1 1 auto;max-width:none!important;min-height:0;grid-auto-rows:minmax(min-content,1fr);gap:14px!important}
+  :is(#pk_,.screen) .howto.howto.howto.howto:not(#pk_ *)>li{min-height:0!important;flex-direction:column;align-items:flex-start;justify-content:center;gap:12px;padding:16px 26px!important}
+  :is(#pk_,.screen) .howto.howto.howto.howto>li>.uipic{width:64px;height:64px}
+  #screen#screen#screen .howto.howto.howto.howto>li>span>b{font-size:var(--w1)!important;margin:0 0 6px}
+  /* online: two cards */
+  :root:root:root .screen.screen:not(.homescr) .rooms.rooms{width:100%!important;max-width:none;flex:1 1 auto!important;gap:14px;align-items:stretch}
+  :is(#pk_,.screen) .rooms .roomcard.roomcard.roomcard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+  :is(#pk_,.screen) .rooms .roomcard.roomcard :is(.btn.go,.codeline,.rbtns,.rcpu),:is(#pk_,.screen) .rooms .roomcard.roomcard>:is(.btn,.codeline,.rbtns){margin-top:0!important}
+  :is(#pk_,.screen) .rooms .roomcard.roomcard>b{font-size:var(--w1)}
+  :is(#pk_,.screen) .rooms .roomcard.roomcard.rwho .rcpu{margin-top:auto!important}
+  :is(#pk_,.screen) .rooms .roomcard.roomcard>span{font-size:var(--w2)}
+  :is(#pk_,.screen) .rooms .roomcard.roomcard.rwho{justify-content:flex-start}
+  :is(#pk_,.pk).roompk.roompk{display:flex;flex-direction:column}
+  /* rules: four blocks, the question above its answers */
+  :root:root:root .screen.screen.screen .sheets :is(#pk_,.pk).pkr{display:flex;flex-direction:column;padding:4px 4px 12px;box-sizing:border-box}
+  :root:root:root .screen.screen.screen .sheets :is(#pk_,.pk).pkr :is(.kopts,#smRules).kopts,:root:root:root .screen.screen.screen .sheets :is(#pk_,.pk).pkr #smRules.smrules{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:minmax(min-content,1fr);gap:14px!important;flex:1 1 auto;width:100%!important;max-width:none!important;height:auto!important;margin:0!important;padding:0;background:none;box-shadow:none;align-self:stretch}
+  :root:root:root .screen.screen.screen .sheets :is(#pk_,.pk).pkr :is(.kopts,#smRules)>.opt.opt.opt{display:flex;flex-flow:row wrap;align-content:center;align-items:center;justify-content:flex-start;gap:14px!important;margin:0;padding:18px 26px!important;border:0!important;background:var(--deck)!important;box-shadow:var(--edge4)}
+  :root:root:root .screen.screen.screen .sheets :is(#pk_,.pk).pkr :is(.kopts,#smRules)>.opt.opt.opt>b:first-child{flex:1 0 100%!important;font-size:var(--w1)!important;color:var(--gof)}
+  :root:root:root .screen.screen.screen .sheets :is(#pk_,.pk).pkr :is(.kopts,#smRules)>.opt.opt.opt>:is(.btn,.arenabtn):not(#kAssist):not(#kGas):not(#kTilt):not([data-mirror]):not(#itemsBtn){flex:1 1 0;min-width:0;min-height:76px!important;padding-inline:8px}
+  /* moves: the fighters over the whole width, the four moves share the rest */
+  :root:root.navon .menu #menuMoves.mpage{display:flex;flex-direction:column}
+  :root:root.navon .menu #menuMoves #movesBody{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:18px;width:100%;max-width:none}
+  :root:root.navon .menu #menuMoves #movesBody>:is(.mvwho,.mvlist){width:100%!important;max-width:none!important;margin:0;box-sizing:border-box}
+  :root:root.navon .menu #menuMoves #movesBody>.mvlist{flex:1 1 auto;min-height:0;grid-auto-rows:minmax(min-content,1fr);gap:14px}
+  :root:root.navon .menu #menuMoves #movesBody>.mvlist>li{align-items:center;padding:14px 26px;gap:22px}
+  :root:root.navon .menu #menuMoves#menuMoves#menuMoves .mvlist li b{font-size:var(--w1)!important;margin-bottom:4px}
+  :root:root.navon .menu #menuMoves#menuMoves .mvlist kbd{font-size:var(--w2)!important;min-width:52px;height:52px}
+  :root:root.navon .menu #menuMoves#menuMoves#menuMoves .mvlist li div>span{font-size:var(--w2)!important;line-height:1.3}
+  /* a page with tabs has less room */
+  :is(#pk_,.screen):has(>.scrhead>.tabline) .howto.howto.howto.howto>li{gap:6px;padding:10px 24px 12px!important}
+  :is(#pk_,.screen):has(>.scrhead>.tabline) .howto.howto.howto.howto>li>.uipic{width:48px;height:48px}
+  /* locked places share the page */
+  :is(#pk_,.screen) .pk.shutview.shutview.shutview{display:flex;flex-direction:column}
+  :is(#pk_,.screen) .pk.shutview.shutview .arenarow.arenarow{flex:1 1 auto;grid-auto-rows:minmax(0,1fr)!important;align-content:stretch!important}
+  :is(#pk_,.screen) .pk.shutview.shutview .arenarow.arenarow>.btn.btn{height:auto!important;max-height:none!important;min-height:0}
+  /* settings: the rows as cards, two side by side, like the rules */
+  :root:root.navon .menu #menuSettings.mpage{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);box-shadow:none}
+  :root:root.navon .menu #menuSettings.mpage>.mhead{grid-column:1/-1}
+  :root:root.navon .menu #menuSettings.mpage .setgrid.setgrid.setgrid{max-width:none!important;width:auto}
+  /* levels */
+  :root:root.navon .menu #menuJump.mpage #jumpBody.jumpBody,:root:root.navon .menu #menuJump.mpage #jumpBody{width:100%;max-width:none!important}
+}
+@media (min-width:1000px) and (min-height:501px) and (orientation:landscape){
+  :root:root.navon .menu #menuJump #jumpBody:has(.jban){flex:1 1 auto;display:grid!important;grid-template-columns:minmax(0,44fr) minmax(0,56fr)!important;gap:0 22px;align-items:stretch!important;align-content:stretch!important}
+  :root:root.navon .menu #menuJump #jumpBody .jban{height:auto;max-height:none;aspect-ratio:auto;margin:4px}
+  :root:root.navon .menu #menuJump #jumpBody .jlevels .jlevel>b{font-size:var(--w1)!important}
+  :root:root.navon .menu #menuJump #jumpBody .jlevels .jlevel>:is(span,small){font-size:var(--w2)!important}
+  :root:root.navon .menu #menuJump #jumpBody .jlevels.jlevels.jlevels{align-content:stretch!important;grid-auto-rows:minmax(min-content,1fr)!important;gap:14px!important;padding:4px}
+}
+@media (min-width:641px) and (min-height:501px) and (orientation:portrait){
+  :is(#pk_,.screen) .howto.howto.howto.howto{grid-template-columns:repeat(2,minmax(0,1fr))}
+  :root:root:root .screen.screen.screen .sheets :is(#pk_,.pk).pkr :is(.kopts,#smRules)>.opt.opt.opt{padding:14px 16px!important;gap:10px!important}
+  :root:root:root .screen.screen.screen .sheets :is(#pk_,.pk).pkr :is(.kopts,#smRules).kopts.kopts,:root:root:root .screen.screen.screen .sheets :is(#pk_,.pk).pkr #smRules.smrules{grid-template-columns:minmax(0,1fr)!important}
+}
+
+/* the big picture of a world lies over its small one */
+:root:root .menu .jban{position:relative}
+:root:root .menu .jban>.jbig{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%;display:block}
+@media (min-width:641px) and (min-height:501px){
+  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings:not([hidden]){gap:14px!important;height:100%;min-height:0;box-sizing:border-box}
+  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings#menuSettings::after{display:none!important}
+  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .setgrp>.toughrow.toughrow.toughrow{flex-wrap:wrap;align-content:center;gap:14px}
+  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .setgrp>.toughrow.toughrow.toughrow>.toughq{flex:1 0 calc(100% - 80px)}
+  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .setgrp>:is(.toughrow,.lookrow).pi>.toughb.toughb{flex:1 1 0;min-height:60px}
+  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .setgrp>.lookrow.lookrow.lookrow{flex-wrap:wrap;align-content:center;gap:14px}
+  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .setgrp>.lookrow.lookrow.lookrow>.toughq{flex:1 0 calc(100% - 80px)}
+  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .setgrid.setgrid.setgrid{background:none!important;box-shadow:none!important;gap:14px;padding:0!important;display:flex;flex-direction:column}
+  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .setgrp.setgrp.setgrp.on{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:minmax(min-content,1fr)!important;gap:14px!important;flex:1 1 auto;align-content:start}
+  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .setgrp.setgrp.setgrp>:is(.toughrow,.lookrow,.mitem,.arow){grid-column:auto!important;min-height:78px!important;max-height:236px;height:auto!important;margin:0;padding:12px 24px!important;border:0!important;background:var(--deck)!important;box-shadow:var(--edge4)!important}
+  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .setgrp.setgrp.setgrp>:is(.mcredits,#padHint,p){grid-column:1/-1;align-self:start;margin:0;padding:12px 24px!important;background:var(--deck);box-shadow:var(--edge4)}
+  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .sethint{background:var(--deck);box-shadow:var(--edge4);margin:0!important;padding:12px 24px!important}
+}
+@media (min-width:641px) and (min-height:501px) and (orientation:portrait){
+  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .setgrp.setgrp.setgrp.on{grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:minmax(min-content,1fr)!important}
+}
+
+@media (min-width:641px) and (min-height:501px) and (orientation:landscape){
+  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings:not([hidden]){grid-template-columns:clamp(190px,17vw,260px) minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important;padding-bottom:14px!important;padding-right:22px!important}
+}
+@media (min-width:641px) and (min-height:501px) and (orientation:portrait){
+  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings:not([hidden]){grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto minmax(0,1fr)!important;padding-bottom:14px!important}
+  :root:root[data-tab="navSet"].navon.navon.navon .menu #menuSettings .setgrp.setgrp.setgrp>:is(.toughrow,.lookrow,.mitem,.arow){min-height:64px!important;max-height:170px}
+}
+
+/* --- the World Builder's pages in the same frame --- */
+@media (min-width:641px) and (min-height:501px){
+  #screen#screen .scrc:has(>.bfolders){display:flex;flex-direction:column;align-items:stretch;min-height:100%;box-sizing:border-box;width:100%;max-width:none}
+  #screen#screen .scrc:has(>.bfolders)>.bmake.bmake{width:100%!important;max-width:none!important;flex:1 1 auto;box-sizing:border-box;margin:10px 0 4px!important;align-content:space-evenly}
+  #screen#screen .scrc:has(>.bfolders)>.buildgrid.buildgrid{width:100%;max-width:none;box-sizing:border-box}
+  #screen#screen .fmgrid.fmgrid{flex:1 1 auto;grid-auto-rows:minmax(min-content,1fr)}
+}
+/* the shop (2026-12-29): one shelf fills the page, on every screen; the picture takes what the words leave */
+:root:root .screen.screen.screen .scrc:has(>.shopgrid:not([hidden])){display:flex!important;flex-direction:column;height:100%;box-sizing:border-box}
+:root:root .screen.screen.screen .tabsaway~.shopgrid.shopgrid.shopgrid{--c5:5;--c7:4;--c10:5;--c14:7;display:grid;flex:1 1 0;min-height:0;height:auto;box-sizing:border-box;margin:0;padding:4px 4px 10px!important;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr)!important;align-content:stretch}
+:root:root .screen.screen.screen .tabsaway~.shopgrid.shopgrid.shopgrid[data-n="5"]{grid-template-columns:repeat(var(--c5),minmax(0,1fr))}
+:root:root .screen.screen.screen .tabsaway~.shopgrid.shopgrid.shopgrid[data-n="7"]{grid-template-columns:repeat(var(--c7),minmax(0,1fr))}
+:root:root .screen.screen.screen .tabsaway~.shopgrid.shopgrid.shopgrid:not([data-n="4"],[data-n="5"],[data-n="7"]){grid-template-columns:repeat(var(--c10),minmax(0,1fr))}
+:root:root .screen.screen.screen .tabsaway~.shopgrid.shopgrid.shopgrid:is([data-n="11"],[data-n="12"],[data-n="13"],[data-n="14"]):not([data-n="4"],[data-n="5"],[data-n="7"]){grid-template-columns:repeat(var(--c14),minmax(0,1fr))}
+:root:root .screen.screen.screen .shopgrid.shopgrid .shopcard.shopcard.shopcard{display:grid;grid-template-rows:minmax(0,1fr) auto auto!important;justify-items:center;align-content:stretch!important;align-items:center;gap:3px;min-height:0!important;height:auto!important;margin:0;padding:8px 6px 12px!important}
+:root:root .screen.screen.screen .shopgrid.shopgrid .shopcard.shopcard.shopcard>:is(img,.shopico,canvas,svg){height:100%!important;min-height:0;max-height:300px;width:auto;max-width:100%;object-fit:contain;margin:0!important;align-self:center}
+:root:root .screen.screen.screen .shopgrid.shopgrid .shopcard.shopcard b{align-self:center;margin:0;line-height:1.05}
+:root:root .screen.screen.screen .shopgrid.shopgrid .shopcard.locked.locked{background:var(--ink)!important;color:#fff}
+:root:root .screen.screen.screen .shopgrid.shopgrid .shopcard.locked.locked>img{filter:brightness(0) invert(1) opacity(.3)}
+:root:root .screen.screen.screen .shopgrid.shopgrid .shopcard.locked.locked small{color:#fff!important}
+@media (orientation:landscape) and (max-height:500px){
+  :root:root .screen.screen.screen .tabsaway~.shopgrid.shopgrid.shopgrid{--c7:7;gap:8px!important}
+  :root:root .screen.screen.screen .shopgrid.shopgrid .shopcard.shopcard.shopcard{padding:4px 4px 8px!important;gap:1px}
+}
+@media (orientation:portrait){
+  :root:root .screen.screen.screen .tabsaway~.shopgrid.shopgrid.shopgrid{--c5:2;--c7:3;--c10:3;--c14:4}
+  :root:root .screen.screen.screen .tabsaway~.shopgrid.shopgrid.shopgrid[data-n="4"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+  :root:root .screen.screen.screen .tabsaway~.shopgrid.shopgrid.shopgrid[data-n="5"]>:last-child{grid-column:1/-1}
+}
+@media (min-width:641px) and (min-height:501px){
+  :root:root .screen.screen.screen .shopgrid.shopgrid .shopcard.shopcard.shopcard{padding:16px 10px 20px!important;gap:6px}
+  #screen#screen .shopgrid .shopcard.shopcard.shopcard :is(b,small){font-size:var(--w2)!important}
+}
+:root:root .screen.screen.screen .shopgrid.shopgrid .shopcard .candle-ico{width:.62em;height:1em;background-size:contain;vertical-align:-.1em}
+:root:root .screen.screen.screen .shopgrid .shopcard .lw{font-style:normal}
+@media (max-width:640px),(max-height:500px){:root:root .screen.screen.screen .shopgrid .shopcard .lw{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media (max-width:640px) and (orientation:portrait){:root:root .screen.screen.screen .shopgrid.shopgrid .shopcard.shopcard b{max-width:100%;text-wrap:balance}}
+/* ten hats upright: three, three and four in a row, so none stands alone */
+@media (orientation:portrait){:root:root .screen.screen.screen .tabsaway~.shopgrid.shopgrid.shopgrid[data-n="10"]:not([data-n="4"],[data-n="5"],[data-n="7"]){grid-template-columns:repeat(12,minmax(0,1fr))}:root:root .screen.screen.screen .shopgrid[data-n="10"]>*{grid-column:span 4}:root:root .screen.screen.screen .shopgrid[data-n="10"]>:nth-child(n+7){grid-column:span 3}}
+/* --- the how-to films: tiles like levels and tracks (2026-12-29) --- */
+#screen#screen#screen .fmtabs.fmtabs{display:flex;flex-wrap:nowrap;gap:0;margin:0 0 10px;padding:0;background:var(--ink);box-shadow:var(--edge4);width:max-content;max-width:100%;box-sizing:border-box}
+#screen#screen#screen .fmtabs.fmtabs>.btn.btn{flex:0 1 auto;margin:0;min-height:44px;padding:4px 14px 7px;font:700 var(--w3)/1 var(--display)!important;background:none;box-shadow:none;color:#e4ddfb;white-space:nowrap}
+#screen#screen#screen .fmtabs.fmtabs>.btn.btn.go{background:var(--cream);color:var(--ink2);box-shadow:inset 0 4px #fff,inset 0 -6px #dcb981}
+#screen#screen .fmlist.fmlist{--c:4;flex:1 1 0;min-height:0;display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:14px;padding:4px 4px 12px;box-sizing:border-box}
+#screen#screen .fmlist.fmlist:is([data-n="3"],[data-n="5"],[data-n="6"]){--c:3}
+#screen#screen .fmlist.fmlist[data-n="2"]{--c:2}
+#screen#screen .scrc.scrc:has(>.fmlist){display:flex!important;flex-direction:column;align-items:stretch;height:100%;box-sizing:border-box;max-width:none;width:100%}
+#screen#screen#screen .fmtile.fmtile{display:flex;flex-direction:column;align-items:stretch;gap:0;min-width:0;min-height:0;height:auto;margin:0;padding:4px 4px 8px!important;text-align:left;background:var(--card)}
+#screen#screen .fmtile .fmpic{position:relative;flex:1 1 0;min-height:0;display:block;overflow:hidden;background:#1a1638}
+#screen#screen .fmtile .fmpic>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;margin:0}
+#screen#screen .fmtile .fmgo{flex:none;width:30px;height:32px;display:grid;place-items:center;background:var(--gof);color:var(--ink2);box-shadow:inset 0 3px #ffe59a,inset 0 -4px #d28a1e;font:700 15px/1 var(--display);font-style:normal;padding:0 0 3px 2px;box-sizing:border-box}
+#screen#screen#screen .fmtile.fmtile>b{flex:none;min-width:0;display:flex;align-items:center;gap:10px;padding:8px 10px 6px;font:700 var(--w2)/1.1 var(--display)!important;color:#fff;white-space:normal}
+#screen#screen .fmtile .fmck{font-style:normal;color:var(--gof)}
+#screen#screen#screen .fmtile.fmshut.fmshut{background:var(--ink);opacity:1;filter:none}
+#screen#screen .fmtile.fmshut .fmpic>img{filter:grayscale(1) brightness(.45)}
+#screen#screen .fmtile.fmshut .fmgo{background:none;box-shadow:none;padding:0}
+#screen#screen#screen .fmtile.fmtile>small{flex:none;padding:0 12px 6px;font:600 var(--w3)/1.25 var(--read)!important;color:#e4ddfb;white-space:normal}
+@media (orientation:landscape) and (max-height:500px){
+  #screen#screen#screen .fmtabs.fmtabs{margin:0 0 6px;width:100%}
+  #screen#screen#screen .fmtabs.fmtabs>.btn.btn{flex:1 1 auto;min-height:40px;padding:2px 6px 5px}
+  #screen#screen#screen .fmtabs.fmtabs>.btn .ep{display:none}
+  #screen#screen .fmlist.fmlist{gap:8px;padding:3px 3px 8px}
+  #screen#screen#screen .fmtile.fmtile>b{padding:4px 6px 1px;gap:7px;font-size:var(--w3)!important}
+  #screen#screen .fmtile .fmgo{width:22px;height:23px;font-size:11px}
+  #screen#screen#screen .fmtile.fmtile>small{padding:0 6px 2px;line-height:1.1!important}
+}
+@media (orientation:portrait){
+  #screen#screen .fmlist.fmlist,#screen#screen .fmlist.fmlist:is([data-n="5"],[data-n="6"]){--c:2}
+  #screen#screen .fmlist.fmlist:is([data-n="2"],[data-n="3"]){--c:1}
+  #screen#screen .fmlist.fmlist[data-n="5"]>:last-child{grid-column:1/-1}
+}
+@media (orientation:portrait) and (max-width:640px){
+  #screen#screen#screen .fmtabs.fmtabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;margin:0 0 8px}
+  #screen#screen#screen .fmtabs.fmtabs>.btn.btn{min-height:40px;padding:2px 2px 5px;justify-content:center;text-align:center}
+  #screen#screen#screen .fmtabs.fmtabs>.btn .ep{display:none}
+  #screen#screen .fmlist.fmlist{gap:10px;padding:3px 3px 10px}
+  #screen#screen#screen .fmtile.fmtile>b{padding:6px 7px 3px;gap:8px;font-size:var(--w3)!important}
+  #screen#screen .fmtile .fmgo{width:24px;height:25px;font-size:12px}
+  #screen#screen#screen .fmlist:is([data-n="2"],[data-n="3"])>.fmtile.fmtile{flex-direction:row;padding:4px 4px 8px!important}
+  #screen#screen#screen .fmlist:is([data-n="2"],[data-n="3"])>.fmtile.fmtile>.fmpic{flex:0 0 46%}
+  #screen#screen#screen .fmlist:is([data-n="2"],[data-n="3"])>.fmtile.fmtile>b{align-self:center;font-size:var(--w2)!important}
+  #screen#screen#screen .fmtile.fmtile>small{padding:0 8px 3px;line-height:1.15!important}
+}
+/* --- the Builder's small pages use the whole page on every screen: a picture, what to do in big words, the buttons --- */
+@media all{
+  #screen#screen .bico{display:block;line-height:1;font-size:clamp(40px,11vh,88px);font-style:normal}
+  #screen#screen .bico .ep{width:clamp(40px,11vh,88px);height:clamp(40px,11vh,88px);margin:0;vertical-align:top}
+  #screen#screen .scrc.kwscr.kwscr:has(>:is(.codebox,.bone)){display:flex!important;flex-direction:column;align-items:stretch;height:100%;width:100%;max-width:none;box-sizing:border-box;padding:4px 0 8px}
+  #screen#screen#screen .scrc>:is(.codebox,.bone).kkbox.codebox,#screen#screen#screen .scrc>.bmake.bone.bone{flex:1 1 0;min-height:0;width:100%!important;max-width:none!important;margin:4px 0!important;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2.2vh,18px);text-align:center;padding:clamp(8px,2.4vh,24px)!important}
+  #screen#screen#screen .codebox.codebox>p,#screen#screen#screen .bone.bone>.bmk{font:600 var(--w2)/1.35 var(--read)!important;margin:0;max-width:760px;text-wrap:balance}
+  #screen#screen#screen .codebox.codebox>.kwin{width:min(760px,100%);flex:1 1 0;height:auto;min-height:44px;max-height:320px;margin:0;box-sizing:border-box}
+  #screen#screen#screen :is(.codebox,.bone)>.btnrow{margin:0;gap:14px;justify-content:center}
+  #screen#screen#screen .bone.kwmail>canvas{width:auto;height:clamp(110px,42vh,560px);max-width:100%;image-rendering:pixelated}
+  #screen#screen#screen .bone.kwmail>:is(h2,p){margin:0}
+  #screen#screen .scrc.scrc:has(>.kkgrid){display:flex!important;flex-direction:column;height:100%;width:100%;max-width:none;box-sizing:border-box}
+  #screen#screen#screen .kkgrid.kkgrid{flex:1 1 0;min-height:0;grid-auto-rows:minmax(0,1fr);margin:0;padding:4px 4px 12px;gap:var(--gp,12px);grid-template-columns:repeat(2,minmax(0,1fr));box-sizing:border-box}
+  #screen#screen#screen .kkgrid.kkgrid>.kkbox{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(5px,1.7vh,14px);text-align:center;padding:clamp(6px,2vh,24px) clamp(10px,2.4vw,32px)!important;margin:0}
+  #screen#screen#screen .kkgrid.kkgrid>.kkbox>*{margin:0;max-width:560px}
+  #screen#screen#screen .kkgrid.kkgrid>.kkbox>h3{font:700 var(--w1)/1.1 var(--display)!important}
+  #screen#screen#screen .kkgrid.kkgrid>.kkbox>p{font:600 var(--w3)/1.4 var(--read)!important;text-wrap:balance}
+  #screen#screen#screen .kkgrid.kkgrid>.kkbox>.btnrow{justify-content:center;gap:12px}
+  #screen#screen .scrc.scrc:has(>.bfirst){display:flex!important;flex-direction:column;align-items:stretch;height:100%;width:100%;max-width:none;box-sizing:border-box}
+  #screen#screen#screen .bmake.bfirst.bfirst{width:100%!important;max-width:none!important;margin:6px 0 8px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(6px,2vh,16px);text-align:center;flex:1 1 0;min-height:0;box-sizing:border-box}
+  #screen#screen#screen .bmake.bfirst.bfirst>*{margin:0!important;width:auto;max-width:100%;flex:none}
+  #screen#screen#screen .bmake.bfirst.bfirst>.bmk{font:600 var(--w2)/1.35 var(--read)!important}
+  #screen#screen#screen .bmake.bfirst.bfirst>.bnew{display:flex;justify-content:center;gap:14px;padding:0;background:none;box-shadow:none}
+}
+@media (orientation:portrait){#screen#screen#screen .kkgrid.kkgrid{grid-template-columns:minmax(0,1fr)}}
+#screen#screen .fmtile .fmbig{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:64px}
+#screen#screen .fmtile .fmbig .ep{width:min(45%,120px);height:auto;aspect-ratio:1}
+/* a list with one row: its cards share the page, the picture takes the room */
+@media (min-width:641px) and (min-height:501px){
+  #screen#screen#screen .scrc>.buildgrid.buildgrid:not(:has(>:nth-child(4))){flex:1 1 0;min-height:0;grid-auto-rows:minmax(0,440px)}
+  #screen#screen#screen .buildgrid.buildgrid:not(:has(>:nth-child(4)))>.bcard{display:flex;flex-direction:column;align-items:stretch;height:auto;box-sizing:border-box}
+  #screen#screen#screen .buildgrid.buildgrid:not(:has(>:nth-child(4)))>.bcard>canvas{flex:1 1 0;min-height:0;height:auto;width:100%;object-fit:cover}
+  #screen#screen#screen .buildgrid.buildgrid:not(:has(>:nth-child(4)))>.bcmake{justify-content:center;gap:18px}
+}
+#screen#screen .fmtile b>span{min-width:0;white-space:normal!important;overflow-wrap:normal;line-height:1.05}
+@media (max-width:345px){#screen#screen#screen .fmlist.fmlist>.fmtile.fmtile.fmtile>b{font-size:var(--w3)!important}}
+/* low screens: the picture goes, the words and the buttons stay */
+@media (max-height:500px),(max-width:640px) and (max-height:700px){
+  #screen#screen .kkgrid .bico,#screen#screen .codebox .bico{display:none}
+  #screen#screen#screen .kkgrid.kkgrid>.kkbox>p{line-height:1.25!important}
+  #screen#screen#screen .kkgrid.kkgrid>.kkbox>h3{font-size:var(--w2)!important}
+  #screen#screen#screen .kkgrid.kkgrid>.kkbox>.btnrow{gap:8px;flex-wrap:nowrap}
+}
+@media (max-height:350px){#screen#screen .bico{display:none}}
+@media (max-height:500px){#screen#screen .bico,#screen#screen .bico .ep{font-size:34px;width:34px;height:34px}#screen#screen#screen .bone.kwmail{display:grid!important;grid-template-columns:auto auto;align-content:center;justify-content:center;justify-items:center;gap:4px 24px}#screen#screen#screen .bone.kwmail>canvas{grid-row:1/4;height:min(52vh,200px)}}
+/* a list whose first tile makes a new one: its words are one of the three sizes */
+:root:root .screen.screen.screen .bcnew .btn.btn b{font-size:var(--w2)}
+/* the page counter stands on a plate, never on the picture */
+:root:root .screen.screen.screen .pager .pgstep{align-items:center;background:var(--ink);box-shadow:var(--edge4);padding:0;gap:0}
+:root:root .screen.screen.screen .pager .pgstep .pgn{color:#fff;text-shadow:none;font:700 var(--w3)/1 var(--display);opacity:1;padding:0 12px;white-space:nowrap}
+/* --- the pages before a race or a fight (2026-12-29) --- */
+/* small upright phones: a track is its picture beside its name; above a long name the picture was a strip */
+@media (orientation:portrait) and (max-width:499px) and (max-height:760px){
+  #screen#screen#screen .trk .arenarow.pics>.arenabtn.picbtn:has(>canvas){display:grid;grid-template-columns:36% minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-items:stretch}
+  #screen#screen#screen .trk .arenarow.pics>.arenabtn.picbtn>canvas{grid-area:1/1;width:100%!important;height:100%!important;min-height:0;object-fit:cover}
+  #screen#screen#screen .trk .arenarow.pics>.arenabtn.picbtn.picbtn.picbtn.picbtn:has(>canvas)>.pn{grid-area:1/2;align-self:center;min-height:0;height:auto;padding:2px 4px 4px 7px!important;white-space:normal;background:none}
+  #screen#screen#screen .trk .arenarow.pics>.arenabtn.picbtn:has(>canvas)>.pn>.ep{display:none}
+}
+/* upright phones: the four switches two by two, so the questions keep their distance from the answers */
+@media (orientation:portrait) and (max-width:499px){
+  #screen#screen#screen .pkr .kopts.kopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px;align-content:space-evenly}
+  #screen#screen#screen .pkr .kopts.kopts>.opt:nth-child(-n+2){grid-column:1/-1;border-bottom:0}
+  #screen#screen#screen .pkr .kopts.kopts>.opt:nth-child(n+3){display:contents}
+  #screen#screen#screen .pkr .kopts.kopts>.opt:nth-child(n+3)>b{display:none}
+  #screen#screen#screen .pkr .kopts.kopts>.opt:nth-child(n+3)>.arenabtn.arenabtn{width:auto!important;min-width:0;margin:0 0 0 10px;padding-inline:0 8px;grid-column:auto}
+  #screen#screen#screen .pkr :is(.kopts,.smrules)>.opt>b{line-height:1.3;padding-bottom:3px;margin-bottom:0}
+}
+/* tablets upright: three and two, big, and the words about the chosen one below; five thin towers left half the page empty */
+@media (min-width:641px) and (min-height:501px) and (orientation:portrait){
+  #screen#screen#screen .pgpart.ridepick>.pickrow,#screen#screen#screen .pgpart.brawlpick>.pickrow{display:flex;flex-direction:column;gap:14px}
+  #screen#screen#screen .pgpart.ridepick{display:flex;flex-direction:column}
+  #screen#screen#screen .pgpart.ridepick>.pickrow{flex:1 1 0;min-height:0}
+  #screen#screen#screen .pickrow>.pickgrid.pickgrid{flex:1 1 0;min-height:0;height:auto;max-height:none;display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;grid-template-rows:repeat(2,minmax(0,1fr))!important;gap:14px}
+  #screen#screen#screen .pickrow>.pickgrid.pickgrid>.pickbtn{grid-column:span 2;height:auto;max-height:none;min-height:0}
+  #screen#screen#screen .pickrow>.pickgrid.pickgrid>.pickbtn:nth-last-child(-n+2){grid-column:span 3}
+  #screen#screen#screen .pickrow>.pickgrid.pickgrid>.pickbtn>img{object-fit:contain;min-height:0}
+}
+/* the lowest phones held sideways: four rows of rules on one page, names in two lines at most */
+@media (orientation:landscape) and (max-height:350px){
+  #screen#screen#screen .pkr :is(.kopts,.smrules)>.opt{min-height:0!important;height:44px;padding-block:0!important;box-sizing:border-box}
+  #screen#screen#screen .pkr :is(.kopts,.smrules){padding-block:2px}
+  #screen#screen#screen .pkr :is(.kopts,.smrules)>.opt>:is(.arenabtn,.btn).arenabtn,#screen#screen#screen .pkr :is(.kopts,.smrules)>.opt>.btn.btn{min-height:40px!important;height:40px;margin-block:1px}
+}
+@media (orientation:landscape) and (max-width:600px){#screen#screen#screen .arenarow.pics>.arenabtn.picbtn>.pn{line-height:1.02}#screen#screen#screen .shutview .arenarow.pics>.arenabtn.picbtn{padding-block:0}#screen#screen#screen .shutview .arenarow.pics>.arenabtn.picbtn>.pn{font-size:var(--w3)!important;padding-block:2px}#screen#screen#screen .shutview .arenarow.pics>.arenabtn.picbtn>.pn :is(small,em,i){line-height:1}}
+@media (orientation:portrait) and (max-width:499px){#screen#screen#screen .pkr .kopts.kopts>.opt:nth-child(n+3)>.arenabtn>.ep{display:none}#screen#screen#screen .pkr .kopts.kopts>.opt:nth-child(n+3)>.arenabtn{white-space:nowrap}}
+@media (orientation:portrait) and (max-width:345px){#screen#screen#screen .pkr .kopts>.opt>.arenabtn.arenabtn{flex:1 1 auto;width:auto;padding-inline:4px;letter-spacing:-.4px}#screen#screen#screen .pkr .kopts.kopts>.opt:nth-child(n+3)>.arenabtn.arenabtn{margin-left:4px;padding-inline:0 2px;zoom:.92}}
+@media (orientation:portrait) and (max-width:370px){#screen#screen#screen#screen .trk .arenarow.pics>.arenabtn.picbtn.picbtn.picbtn:has(>canvas)>.pn{font-size:var(--w3)!important;line-height:1.12!important}}
+@media (orientation:portrait) and (max-width:345px){#screen#screen#screen .pkr .kopts>.opt:nth-child(-n+2){display:flex!important;flex-wrap:wrap;gap:4px}#screen#screen#screen .pkr .kopts>.opt:nth-child(-n+2)>b{flex:1 0 100%}#screen#screen#screen .pkr .kopts>.opt:nth-child(-n+2)>.arenabtn.arenabtn{margin:0;flex:1 1 auto;letter-spacing:-.6px}}
+/* --- the Original's page: its worlds are one strip of numbers, like the tabs of every other page; the name of the chosen one is the title (2026-12-29) --- */
+:root:root .screen.screen .mapscr .worldtabs.worldtabs{display:flex;flex-wrap:nowrap;gap:0;margin:0 0 8px;padding:0;width:max-content;max-width:100%;overflow:visible;background:var(--ink);box-shadow:var(--edge4);box-sizing:border-box}
+:root:root .screen.screen .mapscr .worldtabs .worldtab.worldtab{flex:0 1 auto;display:block;width:auto;min-width:0;height:auto;min-height:44px;margin:0;padding:4px 12px 7px;border:0;border-radius:0;background:none;box-shadow:none;color:#e4ddfb;opacity:1;filter:none;transform:none;font:700 var(--w2)/1 var(--display)}
+:root:root .screen.screen .mapscr .worldtabs .worldtab.worldtab.on{background:var(--cream);color:var(--ink2);box-shadow:inset 0 4px #fff,inset 0 -6px #dcb981}
+:root:root .screen.screen .mapscr .worldtab .wtrow{display:flex;align-items:center;justify-content:center;gap:6px;margin:0;padding:0}
+:root:root .screen.screen .mapscr .worldtab .wtnum{font:700 var(--w2)/1 var(--display);color:inherit}
+:root:root .screen.screen .mapscr .worldtab .wtnum i,:root:root .screen.screen .mapscr .worldtab :is(.wtn,.wtp){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:root:root .screen.screen .mapscr .worldtab .wtico{font-size:18px;line-height:1;display:inline-flex}
+:root:root .screen.screen .mapscr .worldtab .wtico .ep{width:18px;height:18px;margin:0}
+@media (max-width:880px),(max-height:500px){:root:root .screen.screen .mapscr .worldtabs .worldtab.worldtab{padding-inline:7px}:root:root .screen.screen .mapscr .worldtab .wtrow{gap:4px}}
+@media (max-width:700px) and (orientation:landscape){:root:root .screen.screen .mapscr .worldtabs .worldtab.worldtab{padding-inline:4px}:root:root .screen.screen .mapscr .worldtab .wtico,:root:root .screen.screen .mapscr .worldtab .wtico .ep{font-size:14px;width:14px;height:14px}}
+@media (max-width:640px) and (orientation:portrait){:root:root .screen.screen .mapscr .worldtabs.worldtabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));width:100%}:root:root .screen.screen .mapscr .worldtabs .worldtab.worldtab{min-height:42px;padding-inline:2px}}
+/* --- the world map on a phone held sideways: the two arrows side by side in the corner, off the picture's middle --- */
+@media (orientation:landscape) and (max-height:499px){
+  :root:root #owHost .km-side.km-l.km-l{top:auto;bottom:10px;height:auto;width:auto;display:flex;flex-direction:row;align-items:flex-end;gap:12px}
+}
+/* --- help cards: the picture beside the title, the words below; so six fit on a page with tabs, too --- */
+@media (min-width:641px) and (min-height:501px){
+  #screen#screen#screen .howto.howto.howto.howto>li{position:relative;justify-content:center;gap:0;padding:14px 24px 16px!important}
+  #screen#screen#screen .howto.howto.howto.howto>li>:is(.uipic,img:first-child,canvas:first-child,svg:first-child){position:static;width:48px;height:48px;margin:0 0 8px}
+}
+/* --- the levels of a world share the page, on phones too: four cards were four thin strips over an empty half --- */
+@media (max-width:640px) and (orientation:portrait){
+  :root:root.navon .menu #menuJump #jumpBody .jlevels.few.few.few{grid-auto-rows:minmax(min(15vh,124px),auto)!important;gap:10px!important}
+  :root:root.navon .menu #menuJump #jumpBody:has(.jlevels.few) .jban{height:min(32vh,290px);max-height:none;aspect-ratio:auto}
+}
+@media (orientation:landscape) and (max-height:499px){
+  :root:root.navon .menu #menuJump #jumpBody:has(.jban):has(.jlevels.few){align-items:stretch!important;align-content:stretch!important}
+  :root:root.navon .menu #menuJump #jumpBody:has(.jlevels.few) .jban{height:auto;max-height:none;aspect-ratio:auto;margin-bottom:6px}
+  :root:root.navon .menu #menuJump #jumpBody .jlevels.few.few.few{align-content:stretch!important;grid-auto-rows:minmax(48px,1fr)!important;gap:8px!important;padding-bottom:6px}
+}
+@media (min-width:641px) and (min-height:501px){#screen#screen#screen .howto #howAutoRun{position:absolute;top:14px;right:20px;margin:0}}
+@media (max-width:345px){#screen#screen#screen .shopgrid .shopcard.locked>small{letter-spacing:-.4px;overflow:hidden;max-width:100%}#screen#screen#screen .shopgrid .shopcard.locked{overflow:hidden;padding-inline:2px}}
 /* ==== HOME CSS END ==== */
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
+.hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
+@media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
+@media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
+@media (orientation:landscape) and (max-height:500px){.hlines{flex-wrap:nowrap;width:max-content;white-space:nowrap;gap:0 16px}.homescr .hlines .hline{flex-wrap:nowrap}}
+@media (orientation:landscape) and (max-height:500px){.homescr[data-game=xmas] .hgift{display:none}}
 .hlines{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 22px;min-width:0}.homescr .hgift{font-weight:600;opacity:.86}
 @media (orientation:portrait){.hlines{flex-direction:column;align-items:center;gap:1px}.homescr .hgift{font-size:.92em}}
 @media (orientation:portrait) and (max-width:640px) and (max-height:720px),(max-height:340px){.homescr .hgift{display:none}}
@@ -4234,7 +4796,7 @@ html:not(.navon) :is(#pk_,.menubox).menubox:has(#menuJump:not([hidden]) .jlevels
       <div id="movesBody"></div>
     </div>
     <div class="mpage" id="menuJump" hidden>
-      <div class="mhead"><button class="btn mback" id="jumpBack" type="button">◀ Back</button><h2 class="mtitle" id="jumpTitle">Jump to a world</h2></div>
+      <div class="mhead"><button class="btn mback" id="jumpBack" type="button">◀ Back</button><h2 class="mtitle" id="jumpTitle">Pick a world</h2></div>
       <div id="jumpBody"></div>
     </div>
     <!-- MY CHRISTMAS BOOK (2026-12-23): Dad's forty jokes, the gold puzzle pieces, the golden candy canes -->
@@ -14837,22 +15399,23 @@ function jumpDraw() {
   const pick = jumpWorld ? list.find((o) => o.w.n === jumpWorld) : null;
   if (!pick) {
     jumpWorld = 0;
-    $('#jumpTitle').textContent = 'Jump to a world';
-    box.innerHTML = '<p class="tiny jtip">Pick a world, then a level. You can go to any level you have beaten or opened.</p>' +
-      '<div class="mgrid jgrid jworlds' + (list.length > 8 ? ' many' : list.length < 4 ? ' few' : '') + '" style="--n:' + list.length + '">' + list.map((o) => {
+    $('#jumpTitle').textContent = 'Pick a world';
+    box.innerHTML = '<div class="mgrid jgrid jworlds' + (list.length > 15 ? ' n18' : list.length > 8 ? ' n15' : list.length < 4 ? ' few' : '') + '" style="--n:' + list.length + '">' + list.map((o) => {
         const beat = o.all.filter((q) => q.s.state === 'beaten').length;
-        return '<button class="mitem jworld' + (o.w.n === here.w ? ' here' : '') + (beat === o.all.length ? ' beat' : '') + '" type="button" data-w="' + o.w.n + '"><i class="jview" aria-hidden="true">' + worldPic(o.w.n, jumpXmas()) + '</i>' +
-          '<b>' + (jumpXmas() ? 'Christmas ' : 'World ') + o.w.n + '</b><span>' + escAttr(jumpWorldName(o.w)) + '</span><small>' + (o.w.n === here.w ? (list.length > 8 ? '📍 ' : '📍 here<em> ·</em> ') : '') + (beat === o.all.length ? '✓ all ' + beat : beat + ' of ' + o.all.length) + '<em> beaten</em></small></button>';
+        const kind = jumpXmas() ? 'Christmas ' : 'World ', name = escAttr(jumpWorldName(o.w)), all = beat === o.all.length;
+        return '<button class="mitem jworld' + (o.w.n === here.w ? ' here' : '') + (all ? ' beat' : '') + '" type="button" data-w="' + o.w.n + '" aria-label="' + kind + o.w.n + ', ' + name + ', ' + (all ? 'every level beaten' : beat + ' of ' + o.all.length + ' beaten') + (o.w.n === here.w ? ', you are here' : '') + '"><i class="jview" aria-hidden="true">' + worldPic(o.w.n, jumpXmas()) + '</i>' +
+          '<em class="jfoot"><b><i>' + kind + '</i>' + o.w.n + '</b> <span>' + name + '</span></em><small>' + (all ? '✓' : beat + '/' + o.all.length) + '</small></button>';
       }).join('') + '</div>';
   } else {
-    $('#jumpTitle').textContent = jumpNye() ? "Past Mom's Bedtime" : (jumpXmas() ? 'Christmas ' : 'World ') + pick.w.n + ' · ' + jumpWorldName(pick.w);
-    box.innerHTML = (!jumpNye() ? '<i class="jview jban" aria-hidden="true">' + worldPic(pick.w.n, jumpXmas()) + '</i>' : '') + '<div class="mgrid jgrid jlevels' + (pick.stops.length < 9 ? ' few' : '') + '">' + pick.stops.map((o) => {
+    $('#jumpTitle').innerHTML = jumpNye() ? "Past Mom's Bedtime" : '<span>' + (jumpXmas() ? 'Christmas ' : 'World ') + pick.w.n + '</span><i> · </i><span>' + escAttr(jumpWorldName(pick.w)) + '</span>';
+    box.innerHTML = (!jumpNye() ? '<i class="jview jban" aria-hidden="true">' + worldPic(pick.w.n, jumpXmas()) + (lookOn() ? '<img class="jbig" alt="" src="looks/worlds/' + (jumpXmas() ? 'x' + pick.w.n : 'w' + String(pick.w.n).padStart(2, '0')) + '.webp">' : '') + '</i>' : '') + '<div class="mgrid jgrid jlevels' + (pick.stops.length < 9 ? ' few' : '') + '">' + pick.stops.map((o) => {
       const beat = o.s.state === 'beaten', isHere = here.w === pick.w.n && here.at === o.i;
       return '<button class="mitem jlevel k-' + o.k + ' ' + (beat ? 'beat' : 'open') + (isHere ? ' here' : '') + '" type="button" data-w="' + pick.w.n + '" data-at="' + o.i + '">' +
-        '<b>' + escAttr(jumpCode(o)) + '</b><span>' + escAttr(jumpName(o)) + '</span><small>' + (beat ? '✓ beaten' : '★ next up') + (isHere ? ' · 📍 here' : '') + '</small></button>';
+        '<b>' + escAttr(jumpCode(o)) + '</b><span>' + escAttr(jumpXmas() ? jumpName(o).replace(/^(?:\d+|Bonus)\s+/, '').replace(/^t(?=he )/, 'T') : jumpName(o)) + '</span><small>' + (beat ? '✓<em> beaten</em>' : '★ next up') + (isHere ? '<em> · here</em>' : '') + '</small></button>';
     }).join('') + '</div>';
   }
   worldPaint(box); emoPics(box);
+  { const g = box.querySelector('.jbig'); if (g) g.onerror = () => g.remove(); }   /* (no internet: the small piece under it stays) */
   if (keyboardSeen) { const f = box.querySelector('.here') || box.querySelector('button'); if (f) f.focus({ preventScroll: true }); }
 }
 /* Kinan goes to World n, stop at: the saved spot moves there and the map opens on it (a level from the map is left first) */
@@ -31738,7 +32301,7 @@ function pagerBare(P) {
 }
 function pagerLayout(P) {
   const c = P.content; if (!c) return;
-  c.style.paddingBottom = ''; pagerSheets(c, 0); pagerBare(P);   /* measured without the room added at the end for the last page */
+  c.style.paddingBottom = c.style.minHeight = ''; pagerSheets(c, 0); pagerBare(P);   /* measured without the room added at the end for the last page */
   const fits = pagerFit(P);
   const H = P.view.clientHeight, pic = c.querySelector('.xpcanvas'), part = c.querySelector('.pgpart'); c.classList.remove('split'); let total = c.scrollHeight; const starts = [0]; P.heads = [];
   const box = P.view.parentNode, news = box && box.querySelector(':scope > .scrhead h1.title') ? $$('.pgnew', c) : [];   /* (an online room has no title to change: there it is a heading and its cards like any other) */
@@ -31788,7 +32351,7 @@ function pagerLayout(P) {
   }
   P.starts = starts; P.H = H; if (P.view.parentNode) P.view.parentNode.classList.toggle('pages', starts.length > 1);
   const room = starts.length > 1 ? starts[starts.length - 1] + H - total : 0;
-  if (room > 0) c.style.paddingBottom = room + 'px';   /* the browser stops at "content height minus window": make room for the last page */
+  if (room > 0) { c.style.paddingBottom = room + 'px'; if (P.view.scrollHeight < starts[starts.length - 1] + H - 1) c.style.minHeight = starts[starts.length - 1] + H + 'px'; }   /* the browser stops at "content height minus window": make room for the last page (minHeight: where the height of the content is fixed) */
   P.k = clamp(P.k, 0, starts.length - 1);
   pagerBar(P);
   P.view.scrollTop = starts[P.k];
@@ -47239,10 +47802,10 @@ const SHOP = [
   { id: 'trail:bubbles', cat: 'trail', name: 'Bubbles', price: 100, icon: '💦' },
   { id: 'trail:hearts', cat: 'trail', name: 'Hearts', price: 120, icon: '💖' },
   { id: 'trail:stars', cat: 'trail', name: 'Shooting stars', price: 150, icon: '🌠' },
-  { id: 'costume:shad:blue', cat: 'costume', name: 'Shad: blue shirt', price: 100, map: { o: 'b', b: 'o' } },
-  { id: 'costume:chenoa:pink', cat: 'costume', name: 'Chenoa: pink', price: 100, map: { r: 'P', J: 'p' } },
-  { id: 'costume:mom:blue', cat: 'costume', name: 'Mom: blue', price: 100, map: { v: 'b' } },
-  { id: 'costume:dad:red', cat: 'costume', name: 'Dad: red jacket', price: 100, map: { J: 'R' } }
+  { id: 'costume:shad:blue', cat: 'costume', name: "Shad's blue shirt", price: 100, map: { o: 'b', b: 'o' } },
+  { id: 'costume:chenoa:pink', cat: 'costume', name: 'Chenoa in pink', price: 100, map: { r: 'P', J: 'p' } },
+  { id: 'costume:mom:blue', cat: 'costume', name: 'Mom in blue', price: 100, map: { v: 'b' } },
+  { id: 'costume:dad:red', cat: 'costume', name: "Dad's red jacket", price: 100, map: { J: 'R' } }
 ];   /* the costume maps recolour the approved designs' own colours (Chenoa's apron + leggings, Mom's top, Robin's coveralls) */
 const SHOP_BY_ID = {};
 SHOP.forEach((it) => { SHOP_BY_ID[it.id] = it; });
@@ -48045,37 +48608,35 @@ function backpackScreen(from) {
   if (from !== 'backpack') { backpackFrom = from; shopConfirm = null; shopPets = shopPetsNext; shopPetsNext = false; if (shopPets && shopCat === 'costume') shopCat = 'outfit'; }   /* a purchase redraws it as 'backpack': Done still goes back where it came from */
   Music.play('title');
   const stars = hatCount();
-  const hats = HATS.filter((h) => (!h.shop || ownsItem('hat:' + h.id)) && (!h.gift || (progress.xmas || {})[h.gift])).map((h) => {
-    const unlocked = h.shop ? true : stars >= h.need;
-    const on = progress.hat === h.id;
-    return '<button class="hatbtn' + (on ? ' on' : '') + (unlocked ? ' own' : '') + '" type="button" data-hat="' + h.id + '"' + (unlocked ? '' : ' disabled') + ' title="' + (unlocked ? h.name : 'Beat ' + h.need + ' levels to unlock') + '">' +
-      hatPic(h.id, unlocked) + '<span>' + h.name + '<small>' + (on ? 'Wearing<i class="ck"> ✓</i>' : unlocked ? 'Wear it' : 'Beat ' + h.need + ' levels') + '</small></span></button>';
-  }).join('');
+  /* (2026-12-29: one shelf of hats. What he can put on, what he can buy, what a level opens; it was two tabs, "Hats" and "Prizes") */
+  const hatCard = (h) => {
+    const open = stars >= h.need, on = progress.hat === h.id || (h.id === 'none' && !progress.hat);
+    return '<button type="button" class="shopcard' + (on ? ' on' : '') + (open ? ' own' : ' locked') + '" data-hat="' + h.id + '"' + (open ? '' : ' disabled') + '>' + hatPic(h.id, open) + '<b>' + h.name + '</b><small>' + (on ? 'Wearing<i class="ck"> ✓</i>' : open ? 'Wear it' : '<i class="lw">Beat </i>' + h.need + ' levels') + '</small></button>';
+  };
+  const HP = HATS.filter((h) => !h.shop && (!h.gift || (progress.xmas || {})[h.gift])), hats1 = HP.filter((h) => stars >= h.need).map(hatCard), hats2 = HP.filter((h) => stars < h.need).map(hatCard);
   const card = (it) => {
     const own = ownsItem(it.id), on = own && isEquipped(it);
     const label = on ? 'Wearing<i class="ck"> ✓</i>' : (own ? 'Wear it' : (shopConfirm === it.id ? shopWord() + it.price + ' <i class="candle-ico"></i>' : it.price + ' <i class="candle-ico"></i>'));
     const f = own ? 0 : Math.min(1, (progress.wallet || 0) / it.price);   /* a price in gold: he can pay it. Else a thin line that fills up */
     return '<button type="button" class="shopcard' + (on ? ' on' : '') + (own ? ' own' : f >= 1 ? ' can' : ' save') + (!own && shopConfirm === it.id ? ' ask' : '') + '" data-item="' + it.id + '"' + (own || f >= 1 ? '' : ' style="--f:' + Math.round(f * 100) + '%"') + '>' + shopPreview(it) + '<b>' + it.name + '</b><small>' + label + '</small></button>';
   };
-  const cats = [['outfit', 'Outfits'], ['hat', 'Hats'], ['mine', 'Prizes'], ['trail', 'Sparkles'], shopPets ? ['pets', 'Pets'] : ['costume', 'Brawl']]; if (!cats.some((c) => c[0] === shopCat)) shopCat = 'outfit';
+  const cats = [['outfit', 'Outfits'], ['hat', 'Hats'], ['trail', 'Sparkles'], shopPets ? ['pets', 'Pets'] : ['costume', 'Brawl']]; if (progress.friendsUnlocked.length) cats.push(['mine', 'Friends']); if (!cats.some((c) => c[0] === shopCat)) shopCat = 'outfit';
   const part = (id, html) => id === shopCat ? html : '<section class="shoppart" data-cat="' + id + '" hidden>' + html + '</section>';   /* (2026-12-28: one shelf at a time, with big pictures, like the tabs of How to play; it was two or three pages of small cards) */
-  const cards = (c) => { const l = SHOP.filter((it) => it.cat === c[0]); return part(c[0], '<div class="shopgrid" data-n="' + (l.length + (c[0] === 'outfit' ? 1 : 0)) + '">' + (c[0] === 'outfit' ? '<button type="button" class="shopcard own' + (!progress.outfit || progress.outfit === 'classic' ? ' on' : '') + '" data-plain="1">' + imgOf(kinanSprites('').kStand, 3) + '<b>Birthday red</b><small>' + (!progress.outfit || progress.outfit === 'classic' ? 'Wearing<i class="ck"> ✓</i>' : 'Wear it') + '</small></button>' : '') + l.map(card).join('') + '</div>' ); };   /* shop:first */
+  const cards = (c) => { const l = SHOP.filter((it) => it.cat === c[0]); return part(c[0], '<div class="shopgrid" data-n="' + (l.length + (c[0] === 'outfit' ? 1 : c[0] === 'hat' ? HP.length : 0)) + '">' + (c[0] === 'hat' ? hats1.join('') : '') + (c[0] === 'outfit' ? '<button type="button" class="shopcard own' + (!progress.outfit || progress.outfit === 'classic' ? ' on' : '') + '" data-plain="1">' + imgOf(kinanSprites('').kStand, 3) + '<b>Birthday red</b><small>' + (!progress.outfit || progress.outfit === 'classic' ? 'Wearing<i class="ck"> ✓</i>' : 'Wear it') + '</small></button>' : '') + l.map(card).join('') + (c[0] === 'hat' ? hats2.join('') : '') + '</div>' ); };   /* shop:first */
   const sx = shopX(), showCanes = sx ? caneWords : (h) => h;
   showScreen(showCanes(   /* the things to buy come first; what he has already (the hat locker, a friend to bring) after them */
     scrHead('petsBack', 'Party Shop' + earnHintHTML(sx), (navAway ? '<button class="btn roomgo" id="roomSign" type="button">' + uiImg('bed') + '<span>Room</span></button>' : '') + '<p class="wallet"><i class="candle-ico"></i><b id="walletN">' + (progress.wallet || 0) + '</b><span> candles</span></p>') +
     '<p class="tiny" id="shopMsg">' + shopMsg + '</p>' + (navAway ? '' : roomSignHTML()) +
     '<div class="bktabs howtabs shoptabs" role="tablist" aria-label="Party Shop">' + cats.map(([k, n]) => '<button class="mitem bktab' + (k === shopCat ? ' on' : '') + '" type="button" role="tab" aria-selected="' + (k === shopCat) + '" data-shop="' + k + '"><b>' + n + '</b></button>').join('') + '</div>' +
     cats.filter((c) => c[0] !== 'mine').map(cards).join('') +
-    part('mine', '<div class="hatrow">' + hats + '</div>' +
-    (progress.friendsUnlocked.length ? '<p class="eyebrow">Friend Assist · choose at most one</p><div class="btnrow friendrow">' + friendLoadoutHTML() + '</div>' : ''))   /* (only a save from the old stages has them: "Unlock in World 2" never came true) */
+    (progress.friendsUnlocked.length ? part('mine', '<p class="eyebrow">Friend Assist · choose at most one</p><div class="btnrow friendrow">' + friendLoadoutHTML() + '</div>') : '')   /* (only a save from the old stages has them: "Unlock in World 2" never came true) */
   ));
   curScreen = 'shop';
   shopMsg = ''; $('#roomSign').addEventListener('click', () => { SFX.click(); shopConfirm = null; const away = navAway; roomScreen(() => { navAway = away; backpackScreen(backpackFrom); }, sx); });
   bindPetLoadout(el.screen, () => backpackScreen(from));
   $$('.shoptabs [data-shop]').forEach((b) => b.addEventListener('click', () => { SFX.click(); $$('.toast.menutoast').forEach((q) => { q.hidden = true; }); shopConfirm = null; if (b.dataset.shop === 'pets') { openCheckpointLoadout(); return; } shopCat = b.dataset.shop; backpackScreen('backpack'); if (keyboardSeen) { const f = $('.shoptabs .on'); if (f) f.focus({ preventScroll: true }); } }));
   refreshMenuCounters(shopX());   /* the header wallet follows the shop (round-2 P8/M7) */
-  $$('.hatbtn', el.screen).forEach((b) => b.addEventListener('click', () => { if (b.disabled) return; progress.hat = b.dataset.hat; save(); SFX.save(); backpackScreen(from); }));
-  $$('.shopcard', el.screen).forEach((b) => b.addEventListener('click', () => { if (b.dataset.plain) { shopConfirm = null; progress.outfit = 'classic'; save(); SFX.save(); backpackScreen('backpack'); return; } shopTap(b.dataset.item, 'backpack'); }));
+  $$('.shopcard', el.screen).forEach((b) => b.addEventListener('click', () => { if (b.dataset.hat) { if (b.disabled) return; shopConfirm = null; progress.hat = b.dataset.hat; save(); SFX.save(); backpackScreen('backpack'); return; } if (b.dataset.plain) { shopConfirm = null; progress.outfit = 'classic'; save(); SFX.save(); backpackScreen('backpack'); return; } shopTap(b.dataset.item, 'backpack'); }));
   const done = typeof backpackFrom === 'function' ? backpackFrom : backpackFrom === 'map' ? mapScreen : backpackFrom === 'world' ? worldMapScreen : titleScreen;   /* 'world': the overworld map; a function: THE MENU's way back */
   $('#petsBack').addEventListener('click', () => { SFX.click(); shopConfirm = null; done(); });
 }
@@ -48675,7 +49236,7 @@ function mapScreen() {
   const wShort = (nm) => nm.replace(/^Kinan vs\.\s*/i, '').replace(/^the\s+/i, '');
   const wStars = (w) => { let s = 0; for (let i = w.from; i <= w.to; i++) if (LV[i]) s += progress.stars[i] || 0; return s + '/' + ((w.to - w.from + 1) * 3); };
   const tabs = '<div class="worldtabs">' + WORLDS.filter((w) => !w.soon).map((w) => '<button type="button" class="worldtab' + (w.n === mw ? ' on' : '') + '" data-world="' + w.n + '" title="World ' + w.n + ' · ' + escAttr(w.name) + '">' +
-    '<span class="wtrow"><span class="wtico">' + (worldOpen(w.n) ? wIcon(w.n) : '🔒') + '</span><b class="wtnum">World ' + w.n + '</b></span>' +
+    '<span class="wtrow"><span class="wtico">' + (worldOpen(w.n) ? wIcon(w.n) : '🔒') + '</span><b class="wtnum"><i>World </i>' + w.n + '</b></span>' +
     '<span class="wtn">' + escAttr(wShort(w.name)) + '</span><span class="wtp">★ ' + wStars(w) + '</span></button>').join('') + '</div>';
   showScreen(
     '<div class="mapscr' + (worldOpen(mw) ? '' : ' locked') + '">' +
@@ -49262,7 +49823,7 @@ function bindShut(k) {
   const b = $('#partyShut'); if (!b) return; const say = b.innerHTML, page = b.closest('.pgnew');
   /* (Back turns the page round again too, instead of leaving the whole page: 2026-12-29, the review) */
   const back = (e) => { if (!page.isConnected || !page.classList.contains('shutview')) { el.screen.removeEventListener('click', back, true); return; } if (e.target.closest && e.target.closest('.scrhead .mback')) { e.stopPropagation(); e.preventDefault(); b.click(); } };
-  b.addEventListener('click', (e) => { e.stopPropagation(); SFX.click(); const on = page.classList.toggle('shutview'); el.screen.removeEventListener('click', back, true); if (on) el.screen.addEventListener('click', back, true); b.setAttribute('aria-pressed', String(on)); b.innerHTML = on ? '<i aria-hidden="true">◀</i><span class="pn">' + (k === 't' ? 'Open tracks' : 'Open stages') + '</span>' : say; paintPicks(page); const v = el.screen.querySelector('.scrv'), P = v && v._pager; if (P) { pagerLayout(P); pageTo(page, true); } });
+  b.addEventListener('click', (e) => { e.stopPropagation(); SFX.click(); const on = page.classList.toggle('shutview'); el.screen.removeEventListener('click', back, true); if (on) el.screen.addEventListener('click', back, true); b.setAttribute('aria-pressed', String(on)); b.innerHTML = on ? '<i aria-hidden="true">◀</i><span class="pn">' + (k === 't' ? 'Your tracks' : 'Your stages') + '</span>' : say; paintPicks(page); const v = el.screen.querySelector('.scrv'), P = v && v._pager; if (P) { pagerLayout(P); pageTo(page, true); } });
 }
 /* THE SMALL PICTURES: a track from above, from its own loop and colours; a stage painted by the game itself, from its own blocks. Each is made once for its size */
 const pickKept = new Map();
@@ -51325,7 +51886,7 @@ const pickStars = (who) => '<small class="pstats kstat">' + BRAWL_GOOD[who].map(
 const pickSuper = (who) => '<small class="pstats"><i>⭐ </i><b>' + escAttr(SMASH_CHARS[who].superName) + '</b></small>';
 const standPic = (who) => fighterImage({ who: who, vx: 0, onGround: true, anim: 0, look: lookFor(who) });
 /* THE STRIP UNDER THE FIVE CARDS, the same for a fighter and for a ride (2026-12-29): who it is, the special, and what he is good at. The cards have only a picture and a name */
-const pickFacts = (name, what, icon, special) => '<div class="pw"><b>' + name + '</b><span>' + what + '</span></div><div class="pw ps"><b>' + icon + ' ' + escAttr(special) + '</b><span>the special</span></div>';
+const pickFacts = (name, what, icon, special, does) => '<div class="pw"><b>' + name + '</b><span>' + what + '</span></div><div class="pw ps"><b>' + icon + ' ' + escAttr(special) + '</b><span>' + does + '</span></div>';
 function pickCard(who, sel, attr) {
   return '<button type="button" class="pickbtn' + (sel === who ? ' on' : '') + '" ' + attr + ' data-who="' + who + '">' + imgOf(standPic(who), 3) +
     '<b>' + SMASH_CHARS[who].name + '</b><small>' + SMASH_DESC[who] + '</small>' + pickSuper(who) + pickStars(who) + '</button>';
@@ -51407,8 +51968,7 @@ const BRAWL_HOW = [   /* [picture, name, what it does]: one short line each (202
   ['star', 'Super', 'Hits fill the meter. When it shines, use your Special.'],
   ['shield', 'Shield', 'Hold it to block. With ◀ or ▶ you roll away.'],
   ['shoe', 'On the edge', 'You grab it by yourself, once each fall. ▼ twice on a shelf: you drop.'],
-  ['gift', 'Birthday items', '🍰 speed, 🎉 shots, ❤ heart, ⛑️ helmet, 🎈 floating, ⭐ Super, 🍭 harder hits.'],
-  ['globe', 'With others', 'Online: one makes a room, the rest type its code. Here: two on one keyboard, or two gamepads.']];
+  ['gift', 'Birthday items', '🍰 speed, 🎉 shots, ❤ heart, ⛑️ helmet, 🎈 floating, ⭐ Super, 🍭 harder hits.']];
 const twoCan = () => keyboardLikely() || padList().length > 1;   /* two people on this device: a keyboard, or a gamepad for each */
 function smashMenu() {
   partyFrom = ''; paperWarm();
@@ -51506,7 +52066,7 @@ function smashPickScreen(mode) {
     const w = whoAt(), cpu = lineAt >= m, last = cpu && (!two || t === 2) && cpus.filter((c) => !t || !mate(c)).length < 2 && !(t && mate(lineAt));   /* (somebody has to be left to fight) */
     if (held) { const b = $('[data-place="' + lineAt + '"]', box); if (b) b.focus({ preventScroll: true }); }
     $$('.pickgrid .pickbtn', el.screen).forEach((o) => { o.classList.toggle('on', o.dataset.who === w); o.setAttribute('aria-pressed', String(o.dataset.who === w)); });
-    $('#smInfo').innerHTML = pickFacts(SMASH_CHARS[w].name, SMASH_DESC[w], '⭐', SMASH_CHARS[w].superName) + pickStars(w); $('#smMoves').textContent = SMASH_CHARS[w].name + '’s moves';
+    $('#smInfo').innerHTML = pickFacts(SMASH_CHARS[w].name, SMASH_DESC[w], '⭐', SMASH_CHARS[w].superName, 'the Super') + pickStars(w); $('#smMoves').textContent = SMASH_CHARS[w].name + '’s moves';
     const out = $('#smOut'); out.classList.toggle('none', !cpu); out.disabled = !cpu || last; $('#smSurprise').hidden = !cpus.length; $('#smRules').classList.toggle('nocpu', !cpus.length);
     headSay(cpu ? (t && (mate(lineAt) || t === 1 && two) ? 'Pick a helper' : 'Pick a rival') : two ? 'Player ' + (lineAt + 1) : 'Pick a fighter');
   };
@@ -51576,7 +52136,7 @@ function smashResults() {
   const win = S.winner >= 0 ? S.fighters[S.winner] : null;
   /* hearts left first; of those who are out, whoever lasted longer comes higher */
   const order = S.fighters.slice().sort((a, b) => (b.stocks - a.stocks) || (a.out && b.out ? (b.outAt || 0) - (a.outAt || 0) : a.dmg - b.dmg));
-  const rows = (mine) => order.map((f, i) => [S.winTeam || !win ? '' : ['🥇', '🥈', '🥉', '4th', '5th'][i], escAttr((S.local2 && !f.cpu ? 'P' + (f.slot + 1) + ' ' : '') + f.name), f.team ? TEAM_COLORS[f.team] : SMASH_CHARS[f.who].color,
+  const rows = (mine) => order.map((f, i) => [S.winTeam || !win ? '' : ['1st', '2nd', '3rd', '4th', '5th'][i], escAttr((S.local2 && !f.cpu ? 'P' + (f.slot + 1) + ' ' : '') + f.name), f.team ? TEAM_COLORS[f.team] : SMASH_CHARS[f.who].color,
     (f.team ? TEAM_NAMES[f.team] + ' · ' : '') + f.kos + ' KO' + (f.kos === 1 ? '' : 's') + ' · fell ' + f.falls + 'x', f.out ? 'out' : f.stocks + ' ❤', f === mine]);
   const online = S.online;
   /* candles for the fight, like a Kart race: 5 for playing, 3 per knockout and a bonus for your place (this device's own player) */
@@ -51673,7 +52233,7 @@ function refreshLobby() {
     '<div class="roomcard rwho"><b>In the room: ' + n + ' of ' + max + '</b><ul id="lobbyList">' + row(NET.myWho, 'you') + peers.map((p) => { const q = NET.peers[p]; return row(q.who, (q.role === 'host' ? 'host' : '') + (NET.ping[p] != null ? ' ' + Math.round(NET.ping[p]) + ' ms' : '')); }).join('') + '</ul>' +
     (host ? '<div class="rcpu"><b>' + (k ? 'Computer drivers' : 'Computer players') + '</b>' + (k ? '<button class="arenabtn" type="button" id="kFill"></button>' : '<span class="rstep"><button class="btn" type="button" id="netCpuLess" aria-label="One computer player less">−</button><b class="optn">' + (NET.cpuN || 0) + '</b><button class="btn" type="button" id="netCpuMore" aria-label="One computer player more">+</button></span>') + '</div>' : '') + (why ? '<span class="why">' + why + '</span>' : '') + '</div></div>';
   $$('.pickbtn', el.screen).forEach((b) => { const on = b.dataset.who === NET.myWho; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
-  $('#roomInfo').innerHTML = k ? kartFacts(NET.myWho) : pickFacts(C[NET.myWho].name, SMASH_DESC[NET.myWho], '⭐', C[NET.myWho].superName) + pickStars(NET.myWho);
+  $('#roomInfo').innerHTML = k ? kartFacts(NET.myWho) : pickFacts(C[NET.myWho].name, SMASH_DESC[NET.myWho], '⭐', C[NET.myWho].superName, 'the Super') + pickStars(NET.myWho);
   const rc = $('#roomChat'); if (rc) { rc.addEventListener('click', () => { SFX.click(); chatOpen(!CHAT.open); }); chatBadge(); }
   if (!host) return;
   const st = $('#' + id + 'Start'); st.classList.toggle('off', !!why); st.setAttribute('aria-disabled', String(!!why));
@@ -51987,7 +52547,7 @@ function smashClientEvent(m) {
 function smashOnlineScreen(prefill) {
   Music.play('title');
   showScreen(
-    scrHead('smBack', 'Play online') +
+    scrHead('smBack', 'Fight online') +
     '<p class="lede mid">Up to 5 in a fight. Everyone needs internet.</p>' +
     '<div class="rooms"><div class="roomcard">' + uiImg('home') + '<b>New room</b><span>You get a 4-letter code. Tell it to everybody.</span><button class="btn go" id="smMake" type="button">Make a room</button></div>' +
     '<div class="roomcard">' + uiImg('talk') + '<b>Join a room</b><span>Type the code that somebody gave you.</span><div class="codeline"><input class="codein" id="smCode" maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="CODE" value="' + escAttr(prefill || '') + '"><button class="btn" id="smJoin" type="button">Join</button></div></div></div>'
@@ -52044,7 +52604,7 @@ const kAng = (a) => { a = (a + Math.PI) % (Math.PI * 2); if (a < 0) a += Math.PI
 const KART_TRACKS = [
   { name: 'Bedroom Speedway', pace: 0.985, cuts: [[0.314, -1]], hills: 0.75, stage: 0, theme: 'bedroom', width: 124, ramps: 1, movers: [['roomba', 2]],
     pts: [[380, 1180], [760, 1250], [1140, 1190], [1330, 990], [1340, 720], [1250, 480], [1050, 330], [780, 300], [520, 360], [330, 520], [300, 740], [370, 900], [300, 1050]] },
-  { name: 'Kitchen Counter Circuit', tune: 'w02', pace: 0.975, cuts: [[0.721, -1]], hills: 0.7, stage: 2, theme: 'kitchen', width: 116, ramps: 1, movers: [['orange', 3]],
+  { name: 'Kitchen Circuit', tune: 'w02', pace: 0.975, cuts: [[0.721, -1]], hills: 0.7, stage: 2, theme: 'kitchen', width: 116, ramps: 1, movers: [['orange', 3]],
     pts: [[300, 1250], [700, 1300], [1080, 1260], [1290, 1100], [1300, 900], [1130, 780], [880, 760], [720, 620], [700, 420], [560, 280], [340, 260], [220, 420], [220, 700], [240, 980]] },
   { name: 'Bricktown Loop', tune: 'w11', tempo: 1.08, pace: 0.975, from: 8, set: { boxAt: [0.27, 0.815], boostAt: [0.035, 0.505], rampAt: [0.43, 0.945], moveAt: true }, cuts: [[0.271, -1]], hills: 0.8, stage: 3, theme: 'lego', width: 112, ramps: 2, movers: [['brick', 3]],
     pts: [[300, 1240], [800, 1260], [1230, 1240], [1250, 975], [980, 975], [960, 660], [1260, 640], [1260, 360], [900, 300], [560, 320], [560, 620], [300, 640], [280, 900]] },
@@ -53237,8 +53797,8 @@ function kartUseItem(k) {
 /* each family member's own special, like in Family Brawl; candles fill the meter */
 const KSHOT = {};   /* what else can be thrown: { name: { like: 'plate' or 'laundry', text, pic } } (kart/lap.js) */
 const KART_SPECIALS = {
-  kinan: { name: 'Party Popper Turbo', short: 'TURBO', icon: '🎉', does: 'a turbo; nothing hurts him' }, shad: { name: 'Construction Slam', short: 'SLAM', icon: '🔨', does: 'jumps, and all close by spin' }, chenoa: { name: 'Order Up!', icon: '🍽️', does: 'three plates; a hit is a tip' },
-  mom: { name: 'Laundry Lob', icon: '🧺', does: 'laundry chases the one ahead' }, dad: { name: 'Hydro Vac', icon: '💨', does: 'pulls back whoever is ahead' }
+  kinan: { name: 'Party Popper Turbo', short: 'TURBO', icon: '🎉', does: 'Fast, and nothing hurts him' }, shad: { name: 'Construction Slam', short: 'SLAM', icon: '🔨', does: 'Jumps, and all close by spin' }, chenoa: { name: 'Order Up!', icon: '🍽️', does: 'Throws three plates' },
+  mom: { name: 'Laundry Lob', icon: '🧺', does: 'Laundry chases the one ahead' }, dad: { name: 'Hydro Vac', icon: '💨', does: 'Pulls back whoever is ahead' }
 };
 /* how long each one lasts, in steps: Kinan's turbo; Shad's push after the slam, and how far round it everybody slips; Chenoa's push when she serves and her tip for
    every plate that lands; Mom's fresh start when she throws, and when it hits; Dad's vacuum */
@@ -53824,7 +54384,7 @@ let kartPicks = { who: 'kinan', track: -1, cpuN: 4, mode: 'one' };   /* mode: on
 /* what each ride is really good at, 1 to 5 stars: straight from KART_DRIVERS, the numbers it drives with */
 const KART_GOOD = (() => { const L = Object.values(KART_DRIVERS), out = {}; for (const w in KART_DRIVERS) out[w] = [['speed', 'top'], ['pick-up', 'accel'], ['steering', 'grip'], ['weight', 'weight']].map(([n, k]) => { const v = L.map((d) => d[k]), lo = Math.min(...v), hi = Math.max(...v); return [n, 1 + Math.round((KART_DRIVERS[w][k] - lo) / (hi - lo) * 4)]; }); return out; })();
 const kartStars = (who) => '<small class="pstats kstat">' + KART_GOOD[who].map((q) => '<i>' + q[0] + '</i><span style="--v:' + q[1] + '">' + starRow(q[1]) + '</span>').join('') + '</small>';
-const kartFacts = (who) => pickFacts(KART_DRIVERS[who].name, KART_DRIVERS[who].ride, KART_SPECIALS[who].icon, KART_SPECIALS[who].name) + kartStars(who);
+const kartFacts = (who) => pickFacts(KART_DRIVERS[who].name, KART_DRIVERS[who].ride, KART_SPECIALS[who].icon, KART_SPECIALS[who].name, KART_SPECIALS[who].does) + kartStars(who);
 function kartPickCard(who, sel, attr) {
   const d = KART_DRIVERS[who];
   return '<button type="button" class="pickbtn kartpick' + (sel === who ? ' on' : '') + '" ' + attr + ' data-who="' + who + '">' + imgOf(kartCard(who), 1) +
@@ -53839,7 +54399,7 @@ function kartBestOf(id) {
 }
 /* the corner of a track's card: his best place there and his best time */
 function kartBestTag(id) {
-  const b = (progress.kartBest || {})[id], q = kartBestOf(id), m = b && ['🥇', '🥈', '🥉'][b.place - 1]; if (!b && !q) return null;
+  const b = (progress.kartBest || {})[id], q = kartBestOf(id), m = b && ['1st', '2nd', '3rd'][b.place - 1]; if (!b && !q) return null;
   return { tag: '<small class="pbest">' + (q && q.t ? (m ? m + ' ' : '') + kTime(q.t) : 'best ' + (m || b.place + 'th')) + '</small>' };
 }
 const kMirrorSay = () => 'Mirror ' + (kartMirrorOn() ? 'ON' : 'OFF');
@@ -53876,10 +54436,9 @@ const KART_HOW_TOUCH = [
   ['wheel', 'Drive', 'Steer with ◀ ▶. BRAKE backs up, too. Want a GAS button? See Rules.'],
   ['shoe', 'Hop and drift', 'HOP in a corner and hold it. Let go when it sparks: boost!'],
   ['star', 'Go faster', 'HOP on the last candle, HOP over a ramp, or stay close behind somebody.'],
-  ['gift', 'Items', '🍰 🎂 speed, 🍌 🧁 traps, 🎈 🎉 throws, 🕯️ candles, ⭐ nothing stops you.'],
+  ['gift', 'Items', '🍰 speed, 🍌 trap, 🎈 throw, 🕯️ candles. With a ⭐ nothing stops you.'],
   ['road', 'Stuck?', 'Open the menu and tap Back on track, or press R.'],
-  ['globe', 'Online', 'One player makes a room. The others type its code.'],
-  ['candle', 'Your special', 'Candles fill it. Everybody has a different one:<span class="hsp">' + KART_ORDER.map((w) => '<span><i>' + KART_SPECIALS[w].icon + ' ' + KART_DRIVERS[w].name + '</i> ' + KART_SPECIALS[w].does + '</span>').join('') + '</span>', 'hwide']];
+  ['candle', 'Your special', 'Candles fill it. Everybody has a different one: look under the rides.']];
 function kartMenu() {
   partyFrom = ''; paperWarm();
   if (kart) endKart();
@@ -53953,7 +54512,7 @@ function kartFinalRows() {
    rows: [place, name, its colour, small words, what stands at the end, his own]; over: a line over them */
 function partyOver(eyebrow, head, pic, rows, candles, over) {
   return '<div class="overwrap"><p class="eyebrow">' + eyebrow + '</p><h1 class="title"><span class="t1">' + head + '</span></h1><div class="overpic">' + pic + '</div>' + (candles || '') +
-    '<ol class="credits overlist">' + (over ? '<li class="lhead">' + over + '</li>' : '') + rows.map((r) => '<li' + (r[5] ? ' class="me"' : '') + '><i>' + r[0] + '</i><b style="color:' + r[2] + '">' + r[1] + '</b><span>' + r[3] + '</span><em>' + r[4] + '</em></li>').join('') + '</ol></div>';
+    '<ol class="credits overlist">' + (over ? '<li class="lhead">' + over + '</li>' : '') + rows.map((r) => '<li' + (r[5] ? ' class="me"' : '') + '><i class="md' + (parseInt(r[0], 10) || 0) + '">' + r[0] + '</i><b style="color:' + r[2] + '">' + r[1] + '</b><span>' + r[3] + '</span><em>' + r[4] + '</em></li>').join('') + '</ol></div>';
 }
 /* his laps, and his best on this track: the new one is kept, and said when there was one to beat (a lap also when he did not get home in time) */
 function kartLaps(K, me) {
@@ -54002,7 +54561,7 @@ function cupTable() {
   showScreen(
     partyOver('Race ' + C.at + ' of ' + n + ' · ' + q.track, q.head, imgOf(kartCard(me), 1), C.order.map((w, i) => {
       const at = C.last.indexOf(w), up = C.was.length ? C.was.indexOf(w) - i : 0;
-      return [['🥇', '🥈', '🥉', '4th', '5th'][i], KART_DRIVERS[w].name, KART_DRIVERS[w].color, '+' + CUP_PTS[at] + ' for ' + PLACES[at] + (up > 0 ? ' <u class="up">▲ up ' + up + '</u>' : up < 0 ? ' <u class="down">▼ down ' + -up + '</u>' : '') + (cupTie(i) ? ' <u class="tie">better in the last race</u>' : ''), ptsSay(C.pts[w]), w === me];
+      return [['1st', '2nd', '3rd', '4th', '5th'][i], KART_DRIVERS[w].name, KART_DRIVERS[w].color, '+' + CUP_PTS[at] + ' for ' + PLACES[at] + (up > 0 ? ' <u class="up">▲ up ' + up + '</u>' : up < 0 ? ' <u class="down">▼ down ' + -up + '</u>' : '') + (cupTie(i) ? ' <u class="tie">better in the last race</u>' : ''), ptsSay(C.pts[w]), w === me];
     }), q.mine, over ? 'The cup is over' : 'The cup so far') +
     '<div class="btnrow"><button class="btn go" id="cupNext" type="button">' + (over ? 'To the podium!' : 'Next race: ' + escAttr(nx.name)) + '</button>' + (over ? '' : '<button class="btn ghost" id="cupLeave" type="button">Leave the cup</button>') + '</div>');
   $('#cupNext').addEventListener('click', () => { AudioSys.init(); SFX.click(); if (over) cupPodium(); else cupRace(); });
@@ -54044,7 +54603,7 @@ function kartResults(given) {
   const online = K.online, ti = K.ti, who = me.who, rally = String(ti).slice(0, 4) === RALLY, own = typeof ti === 'string' && !rally ? ti : '', trName = K.track.name; if (own && me.done) partyDone(own);
   endKart(); refreshMenuCounters();   /* (the candles at the top of the page: they stood still until the next menu) */
   Music.play('title');
-  const medal = ['🥇', '🥈', '🥉', '4th', '5th'], head = alone ? (K.newBest ? 'New best!' : kTime(me.finishT)) : place === 1 ? 'You won!' : (['', '1st', '2nd', '3rd', '4th', '5th'][place] + ' place');
+  const medal = ['1st', '2nd', '3rd', '4th', '5th'], head = alone ? (K.newBest ? 'New best!' : kTime(me.finishT)) : place === 1 ? 'You won!' : (['', '1st', '2nd', '3rd', '4th', '5th'][place] + ' place');
   const mine = laps + '<p class="wrapnote" id="kEarned"><b><i class="candle-ico"></i>+' + earned + ' candles</b> for the Party Shop<small>' + me.got + ' picked up + ' + bonus + ' for ' + (alone ? (K.newBest ? 'a new best' : 'driving') : place === 1 ? 'winning' : 'finishing ' + ['', '1st', '2nd', '3rd', '4th', '5th'][place]) + '</small></p>';
   if (K.cup && kartCup) { kartCup.page = { track: escAttr(trName), head: head, mine: mine }; cupTable(); if (place === 1) confetti(); return; }
   showScreen(
@@ -54901,7 +55460,7 @@ function wmapHTML(mw) {   /* the picture, the stage chips, the stage bar and PLA
     '<div class="lvchips" id="lvChips" aria-label="Stages in this world">' + chips + '</div>' +
     '<div class="wmapbar"><button type="button" class="btn" id="wmPrev" aria-label="Previous stop">◀</button><div id="wmInfo" aria-live="polite"></div>' +
     '<button type="button" class="btn" id="wmNext" aria-label="Next stop">▶</button></div>' +
-    '<div class="btnrow wmplayrow"><button class="btn go" type="button" id="wmPlay">▶ PLAY STAGE</button></div></div>';
+    '<div class="btnrow wmplayrow"><button class="btn go" type="button" id="wmPlay">▶ Play</button></div></div>';
 }
 function wmapStart(world) {
   const cv = $('#wmCanvas'); if (!cv) return;
@@ -55013,11 +55572,11 @@ function wmapInfo() {
   }
   if (M.canada) {
     box.innerHTML = M.note || 'The road trip across Canada. Tap a city.';
-    play.disabled = true; play.textContent = '▶ PLAY STAGE'; $('#wmPrev').disabled = $('#wmNext').disabled = true;
+    play.disabled = true; play.textContent = '▶ Play'; $('#wmPrev').disabled = $('#wmNext').disabled = true;
     return;
   }
   $('#wmPrev').disabled = M.sel <= 0; $('#wmNext').disabled = M.sel >= M.openN - 1;
-  if (!M.openN) { box.innerHTML = '<b>World ' + M.world + ' · ' + escAttr(M.w.name) + '</b><br>' + worldStatus(M.w); play.disabled = true; play.textContent = '▶ PLAY STAGE'; return; }
+  if (!M.openN) { box.innerHTML = '<b>World ' + M.world + ' · ' + escAttr(M.w.name) + '</b><br>' + worldStatus(M.w); play.disabled = true; play.textContent = '▶ Play'; return; }
   const i = M.w.from + M.sel, th = LV[i], st = progress.stars[i] || 0, bt = progress.bestTime && progress.bestTime[i];
   box.innerHTML = M.note || ('<span class="wmk">Stage ' + (M.sel + 1) + ' of ' + M.openN + (progress.beaten.includes(i) ? ' · cleared ✓' : '') + '</span>' +
     '<b class="wmt">' + escAttr(th.place) + '</b>' +
@@ -55025,7 +55584,7 @@ function wmapInfo() {
     ' · ' + [0, 1, 2].map((k) => (k < st ? '★' : '☆')).join('') + ' · <i class="candle-ico"></i>' + goldCount(i) + '/3' +
     (progress.beaten.includes(i) && bt ? ' · best ' + fmtTime(bt) : '') + '</span>');
   play.disabled = !!M.reveal;
-  play.textContent = '▶ PLAY STAGE ' + (M.sel + 1);
+  play.textContent = '▶ Play'; play.setAttribute('aria-label', 'Play stage ' + (M.sel + 1));
 }
 /* ---- drawing ---- */
 function wmR(x, y, w, h, c) { WM.x.fillStyle = c; WM.x.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }

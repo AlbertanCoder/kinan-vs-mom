@@ -14,7 +14,7 @@ const go = async (page: Any, w: number, h: number) => { await page.setViewportSi
 for (const [w, h] of [[1366, 768], [1024, 768], [768, 1024]]) test(`Family Kart: the open tracks stand on one page, the locked ones behind one card, on one page too (${w}x${h})`, async ({ page }) => {
   await go(page, w, h); await page.locator('#titleKart').click(); await page.locator('#kRace').click(); await page.locator('.ptab', { hasText: 'Track' }).click(); await expect(page.locator('.picbtn[data-track]').first()).toBeVisible(); await page.waitForTimeout(500);
   const see = () => page.evaluate(() => { const B = [...document.querySelectorAll('.picbtn[data-track]')].map((b) => b.getBoundingClientRect()).filter((q) => q.width > 1); return { n: B.length, inside: B.filter((q) => q.width > 40 && q.top >= 0 && q.bottom <= innerHeight + 1 && q.right <= innerWidth + 1).length, pager: [...document.querySelectorAll('button')].filter((b) => /Page/.test(b.parentElement!.textContent || '') && b.getBoundingClientRect().width > 0 && getComputedStyle(b.parentElement!).visibility !== 'hidden').length }; });
-  const a = await see(); expect(a.n).toBeGreaterThanOrEqual(6); expect(a.inside).toBe(a.n); await page.locator('#partyShut').click(); await expect(page.locator('#partyShut')).toHaveText(/Open tracks/); const b = await see(); expect(b.inside).toBe(b.n); expect(a.n + b.n, 'every track is in one of the two').toBeGreaterThanOrEqual(16);
+  const a = await see(); expect(a.n).toBeGreaterThanOrEqual(6); expect(a.inside).toBe(a.n); await page.locator('#partyShut').click(); await expect(page.locator('#partyShut')).toHaveText(/Your tracks/); const b = await see(); expect(b.inside).toBe(b.n); expect(a.n + b.n, 'every track is in one of the two').toBeGreaterThanOrEqual(16);
   await page.locator('#partyShut').click(); expect((await see()).n).toBe(a.n);
 });
 
@@ -28,10 +28,10 @@ for (const [w, h] of [[844, 390], [390, 844], [1366, 768]]) test(`the arrows bes
   }
 });
 
-for (const [w, h] of [[844, 390], [667, 375], [390, 844], [820, 1180], [1366, 768]]) test(`Jump to a world: fifteen whole pictures, nothing cut (${w}x${h})`, async ({ page }) => {
+for (const [w, h] of [[844, 390], [667, 375], [390, 844], [820, 1180], [1366, 768]]) test(`Jump to a world: fifteen pictures with their names under them, all on the page, nothing cut (${w}x${h})`, async ({ page }) => {
   await go(page, w, h); await page.evaluate(() => { document.querySelector<HTMLElement>('#menuBtn')!.click(); document.querySelector<HTMLElement>('#jumpBtnP')!.click(); }); await expect(page.locator('.jworld')).toHaveCount(15);
-  const r = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.jworld')].map((e) => { const q = e.getBoundingClientRect(), v = e.querySelector('.jview')!.getBoundingClientRect(); return { name: e.innerText.replace(/\s+/g, ' '), h: v.height, share: v.height / q.height, out: q.bottom > innerHeight + 1 || q.right > innerWidth + 1, cut: [...e.querySelectorAll<HTMLElement>('b,span,small')].some((s) => s.scrollWidth > s.clientWidth + 1) }; }));
-  for (const c of r) { expect(c.h, c.name).toBeGreaterThan(54); expect(c.share, c.name).toBeGreaterThan(0.85); expect(c.out, c.name).toBe(false); expect(c.cut, c.name).toBe(false); }
+  const r = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.jworld')].map((e) => { const q = e.getBoundingClientRect(), v = e.querySelector('.jview')!.getBoundingClientRect(); return { name: e.innerText.replace(/\s+/g, ' '), h: v.height, wide: v.width / v.height, out: q.bottom > innerHeight + 1 || q.right > innerWidth + 1, cut: [...e.querySelectorAll<HTMLElement>('b,span,small')].some((s) => s.scrollWidth > s.clientWidth + 1) }; }));
+  for (const c of r) { expect(c.h, c.name).toBeGreaterThan(40); expect(c.wide, c.name + ': a picture, not a strip').toBeLessThan(3.4); expect(c.out, c.name).toBe(false); expect(c.cut, c.name).toBe(false); }
 });
 
 test('held sideways the arms of the cross for up and down are hardly there until they are of use; every arm still works', async ({ page, hasTouch }) => {

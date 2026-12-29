@@ -101,13 +101,13 @@ test('on Low the arrow boards are there too', async ({ page }) => {
   }
 });
 
-test('MENU, How to play: the race\'s own help in a race, with all five specials, the fight\'s in a fight, and Back goes back to it', async ({ page }) => {
+test('MENU, How to play: the race\'s own help in a race, the fight\'s in a fight, and Back goes back to it', async ({ page }) => {
   await open(page);
   for (const [game, name, not] of [['kart', /Family Kart/, /monsters/i], ['smash', /Family Brawl/, /monsters|GAS/]] as [string, RegExp, RegExp][]) {
     if (game === 'kart') await race(page); else await run(page, (k) => { k.kart.menu(); k.smash.start({ arena: 0, players: [{ who: 'kinan' }, { who: 'dad', cpu: true }] }); k.step(200, {}); });
     await page.locator('#menuBtn').click(); await expect(page.locator('#menu')).toBeVisible(); const t = await run(page, (k, g: string) => k[g].state().t, game); await page.locator('#howBtn').click();
     await expect(page.locator('.scrhead h1.title')).toHaveText(name); const words = await page.locator('.howto').evaluate((e) => e.textContent || ''); expect(words).not.toMatch(not);
-    if (game === 'kart') { expect(words).toMatch(/GAS/); for (const n of NAMES) expect(words, 'the special of ' + n).toMatch(new RegExp(n + '\\s+\\S+.{12,}')); expect(await page.locator('.hsp>span').count()).toBe(5); }
+    if (game === 'kart') { expect(words).toMatch(/GAS/); expect(words).toMatch(/special/i); expect(await page.locator('.howto>li').count()).toBe(6); }
     await page.locator('.scrhead .mback').click(); await expect(page.locator('#menu')).toBeVisible(); expect(await run(page, (k, g: string) => k[g].state()?.t, game), 'the same one still waits').toBe(t);
     await page.locator('#menuX').click(); await expect.poll(() => run(page, (k, g: string) => k[g].state()?.t, game)).toBeGreaterThan(t + 40);
   }
@@ -178,7 +178,7 @@ test('the score card, the item\'s words and the words over his ride: inside thei
 
 test('the results show his laps and his best, New best! only when he beat it, and the track\'s card shows it; a save from before counts', async ({ page }) => {
   await open(page, '', { kartBest: { 0: { place: 2, t: 9000 }, 1: { place: 1, t: 7000 } } }); await run(page, (k) => { k.kart.menu(); }); await page.locator('#kRace').click();
-  await expect(page.locator('.arenabtn[data-track="1"] .pbest')).toHaveText('🥇 1:56.7'); await expect(page.locator('.arenabtn[data-track="2"] .pbest')).toHaveCount(0);
+  await expect(page.locator('.arenabtn[data-track="1"] .pbest')).toHaveText('1st 1:56.7'); await expect(page.locator('.arenabtn[data-track="2"] .pbest')).toHaveCount(0);
   const kt = (t: string) => { const [m, s] = t.split(':').map(Number); return m * 60 + s; }, drive = (track: Any) => run(page, async (k, a: Any) => {
     k.kart.start({ track: a.track, players: a.who.map((who: string, i: number) => ({ who, cpu: i > 0 })) }); k.kart.autopilot(true); const at: number[] = []; let lap = 1, end = 0;
     for (let i = 0; i < 30000 && k.kart.state(); i++) { k.step(1, {}); const s = k.kart.state(), me = s && s.karts[0]; if (!me) break; if (!me.done && me.lap > lap) { lap = me.lap; at.push(s.raceT); } if (me.done && !end) { end = me.finishT; at.push(end); } if (i % 400 === 0) await new Promise((r) => setTimeout(r, 0)); } return at;

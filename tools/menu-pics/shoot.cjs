@@ -3,7 +3,8 @@
      NODE_PATH=$(npm root -g) node tools/menu-pics/shoot.cjs http://127.0.0.1:PORT OUT_FOLDER 0     (the original look)
      python3 tools/menu-pics/pack.py OUT_FOLDER index.html               (cuts the pieces and puts them in index.html as WORLD_PICS)
      NODE_PATH=$(npm root -g) node tools/menu-pics/shoot.cjs http://127.0.0.1:PORT OUT_FOLDER_2 1   (the new look, looks/maps/)
-     python3 tools/menu-pics/pack.py OUT_FOLDER_2 looks/world-pics.jpg   (the same pieces for the new look, half as big again) */
+     python3 tools/menu-pics/pack.py OUT_FOLDER_2 looks/world-pics.jpg   (the same pieces for the new look, half as big again)
+     python3 tools/menu-pics/pack.py OUT_FOLDER_2 looks/worlds/          (one big piece a world, for the page of its levels) */
 const { chromium } = require('playwright'), fs = require('fs');
 (async () => {
   const [, , url, out, look = '0'] = process.argv; fs.mkdirSync(out, { recursive: true });
@@ -12,7 +13,7 @@ const { chromium } = require('playwright'), fs = require('fs');
   const keep = (n, d) => fs.writeFileSync(out + '/' + n + '.png', Buffer.from(d.split(',')[1], 'base64'));
   await boot(); await p.evaluate(() => __k11.worldMap()); await p.waitForSelector('#owPlay'); await p.waitForTimeout(800);
   for (const n of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]) keep('w' + String(n).padStart(2, '0'), await p.evaluate((n) => { const w = KINAN.W.find((q) => q.n === n && !q.bonus); window.__maps([n]); return w.base.toDataURL(); }, n));   /* the ground and the places, no names or stops */
-  await boot(); await p.evaluate(() => document.querySelector('#xmasBtn').click()); await p.waitForSelector('#owPlay'); await p.waitForTimeout(800);   /* (December only: the title's Christmas button) */
+  await boot(); await p.evaluate(async () => { document.querySelector('#xmasBtn').click(); await new Promise((r) => setTimeout(r, 700)); document.querySelector('.hplay').click(); }); await p.waitForFunction(() => window.KINAN && KINAN.X && KINAN.X.length > 3, null, { timeout: 60000 }); await p.waitForTimeout(3000);   /* (December only: the front page's Christmas card, then its yellow button) */
   const x = await p.evaluate(() => { KINAN.full(); for (const w of KINAN.X) { w.labels = []; w.texts = []; w.signs = []; } return KINAN.full(); });
   x.forEach((d, i) => keep('x' + (i + 1), d));
   await b.close();

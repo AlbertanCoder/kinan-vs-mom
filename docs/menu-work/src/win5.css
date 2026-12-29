@@ -1,0 +1,18 @@
+/* the pages beside them */
+:root:root .screen.screen .fmcard.fmcard.fmcard{background:var(--deck)!important;box-shadow:var(--edge4)}:root:root .screen.screen .fmtabs .tiny{color:#fff;text-shadow:0 2px 0 var(--ink)}
+:root:root .menu.menu #menuMove>:is(#moveOut,#moveIn):not([hidden]){background:var(--deck);box-shadow:var(--wframe);margin:12px;width:min(900px,calc(100% - 24px))}
+@media (max-height:500px),(max-width:640px){:root:root .menu.menu #menuMove>:is(#moveOut,#moveIn):not([hidden]){margin:9px;width:min(640px,calc(100% - 18px))}}
+/* Settings inside a level, on a phone held sideways: every row in sight */
+@media (orientation:landscape) and (max-height:500px){
+:root:root:not(.navon) .menu #menuSettings .setgrp[data-grp=sound].on>:is(.mitem,.arow){min-height:clamp(40px,calc((100svh - 128px)/6.1),50px);padding:1px 12px 3px;font-size:16px;gap:10px}
+:root:root:not(.navon) .menu #menuSettings .setgrp[data-grp=picture].on.on{grid-template-columns:minmax(0,1fr)}:root:root:not(.navon) .menu #menuSettings .setgrp[data-grp=picture].on>.mitem{min-height:clamp(40px,calc((100svh - 128px)/5.1),54px);padding:1px 12px 3px;font-size:16px}:root:root:not(.navon) .menu #menuSettings #padHint{display:none}
+:root:root:not(.navon) .menu #menuSettings .setgrp[data-grp=picture]>.mitem.mcycle::after{padding:3px 12px 6px;font-size:15px}
+:root:root:not(.navon) .menu #menuSettings .arow input[type=range]{height:40px}
+}
+@media (orientation:landscape) and (max-height:500px) and (min-width:640px){
+:root:root:not(.navon) .menu #menuSettings:not([hidden]){display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;align-content:start}
+:root:root:not(.navon) .menu #menuSettings>*{grid-column:1/-1}:root:root:not(.navon) .menu #menuSettings>.mhead{grid-column:1;margin:0}:root:root:not(.navon) .menu #menuSettings>.mhead .mtitle{display:none}
+:root:root:not(.navon) .menu #menuSettings>.settabs{grid-column:2;margin:0 62px 0 14px}
+:root:root:not(.navon) .menu #menuSettings .setgrp[data-grp=sound].on .mitem{min-height:40px}
+}
+:root:root .menu.menu #menuSettings .setgrp[data-grp=sound].on.on>.arow:has(input[type=range])>span{min-width:max-content}

@@ -33,8 +33,8 @@ test('the words of the fight and race pages stand on a solid board, and so do th
 });
 
 test('an unlocked prize hat says "Wear it", the one on his head "Wearing", a locked one what opens it', async ({ page }) => {
-  await boot(page); await page.locator('#navShop').click(); await page.locator('.shoptabs [data-shop=mine]').click(); const party = page.locator('.hatbtn[data-hat=party]');
-  await expect(party).toContainText('Wear it'); await expect(page.locator('.hatbtn.on')).toContainText('Wearing'); await expect(page.locator('.hatbtn[data-hat=halo]')).toContainText('Beat 27 levels'); await party.click(); await expect(party).toContainText('Wearing');
+  await boot(page); await page.locator('#navShop').click(); await page.locator('.shoptabs [data-shop=hat]').click(); const party = page.locator('.shopcard[data-hat=party]');
+  await expect(party).toContainText('Wear it'); await expect(page.locator('.shopcard.on:visible')).toContainText('Wearing'); await expect(page.locator('.shopcard[data-hat=halo]')).toContainText('Beat 27 levels'); await party.click(); await expect(party).toContainText('Wearing');
 });
 
 test('a message in the menus leaves the bar free on a phone', async ({ page }) => {

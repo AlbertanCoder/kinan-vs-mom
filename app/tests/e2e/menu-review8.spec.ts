@@ -43,7 +43,7 @@ test("the Builder's front page: everything on the first page, nothing smaller th
     const r = await page.evaluate(() => { const v = document.querySelector('.scrv')!, q = v.getBoundingClientRect(), all = [...document.querySelectorAll<HTMLElement>('.bfolders button,.bnew button,.buildgrid button,.buildgrid input,.buildgrid select')].filter((e) => e.getClientRects().length);
       return { pages: (v as any)._pager.starts.length, low: all.filter((e) => e.getBoundingClientRect().height < 40).map((e) => e.textContent!.slice(0, 20) + Math.round(e.getBoundingClientRect().height)), out: all.filter((e) => { const b = e.getBoundingClientRect(); return b.right > innerWidth + 1 || b.bottom > q.bottom + 2 || b.left < -1; }).map((e) => e.textContent!.slice(0, 20)),
         cut: [...document.querySelectorAll<HTMLElement>('.buildgrid .btn,.bfolders button')].filter((e) => e.scrollWidth > e.clientWidth + 2).map((e) => e.textContent!.slice(0, 20)), over: all.filter((e) => { const b = e.getBoundingClientRect(), p = e.closest('li'); return p && b.right > p.getBoundingClientRect().right + 1; }).map((e) => e.textContent!.slice(0, 20)), tabs: [...document.querySelectorAll('.bfolders button')].map((e) => e.textContent!.trim()) }; });
-    expect(r, `${w}x${h}`).toEqual({ pages: 1, low: [], out: [], cut: [], over: [], tabs: ['Working on it 1', 'Finished', 'My worlds', 'Brawl + Kart', 'How-to films'] }); await c.close();
+    expect(r, `${w}x${h}`).toEqual({ pages: 1, low: [], out: [], cut: [], over: [], tabs: ['Working on it 1', 'Finished', 'My worlds', 'Brawl + Kart', 'How-to'] }); await c.close();
   }
 });
 

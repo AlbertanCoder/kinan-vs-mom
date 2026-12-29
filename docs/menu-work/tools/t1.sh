@@ -1,0 +1,2 @@
+cd /tmp/claude-0/s/510948832596/scratchpad/bj/app; TMPDIR=/dev/shm/kvm NODE_PATH=$(npm root -g) PLAYWRIGHT_BROWSERS_PATH=/tmp/claude-0/s/510948832596/scratchpad/pw KVM_PORT=5399 timeout ${T:-580} npx playwright test "$@" --workers=3 --project=desktop-chromium --trace off --timeout=${TO:-60000} --reporter=line --output=/dev/shm/kvm/tq3 > /dev/shm/kvm/t1.log 2>&1
+grep -v "^\[" /dev/shm/kvm/t1.log | grep -v "^ *$" | grep "^  [0-9]*) \|Error:\|^    [-+]\|Expected\|Received\|waiting for\|passed\|failed\|did not run\|interrupted\|^    > " | cut -c1-240 | head -${N:-90}
