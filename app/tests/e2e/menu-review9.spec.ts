@@ -65,8 +65,8 @@ test('Settings inside a level: the same window as on the front page, without the
 });
 
 test('the front page: the yellow button stays in one place, whichever game is chosen and however many lines stand under it', async ({ browser }) => {
-  for (const [w, h] of [[390, 844], [844, 390], [820, 1180], [1180, 820], [1280, 720]] as const) {
-    const c = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: w < 1200, isMobile: w < 1200, serviceWorkers: 'block' }), page = await c.newPage(); await boot(page); const at = new Set<string>();
+  for (const [w, h] of [[390, 844], [844, 390], [820, 1180], [1180, 820], [1280, 720], [1366, 768]] as const) {
+    const c = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: w < 1200, isMobile: w < 1200, serviceWorkers: 'block' }), page = await c.newPage(); await boot(page, w, h); const at = new Set<string>();
     for (const id of ['xmasBtn', 'titleKart', 'titleBrawl', 'titleBuild', 'cardOld', 'cardMom']) { await page.evaluate((q) => document.getElementById(q)!.click(), id); await expect(page.locator('#' + id)).toHaveClass(/\bon\b/); await page.waitForTimeout(600); at.add(await page.locator('.hplay').evaluate((e) => { const r = e.getBoundingClientRect(); return Math.round(r.left) + ',' + Math.round(r.top); })); }
     expect([...at], w + 'x' + h).toHaveLength(1); await c.close();
   }
