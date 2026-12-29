@@ -118,14 +118,14 @@
   }
 
   /* ---- the card ---- */
-  var TAL = (function () { var A = [], B = [], x, y, n; for (y = 0; y < 3; y++) for (x = 0; x < 105; x++) A.push([14 + x * 2 + Math.floor(x / 5) * 2.0, 92 + y * 17, 11, x % 5 === 4]); var s = 13, yy = 8; n = 0; while (yy < 146) { var small = yy > 96 ? Math.max(0.24, 1 - (yy - 92) / 66) : 1, hh = Math.max(3, Math.round(11 * small)), st = 2.4 * Math.max(0.42, small), i = 0; for (x = 12; x < 226; x += st) { B.push([x, yy, hh, i % 5 === 4]); if (++i % 5 === 0) x += st; } yy += hh + Math.max(2, Math.round(4 * small)); } return [A, B]; })();
+  var TAL = (function () { var A = [], B = [], x, y, n; for (y = 0; y < 3; y++) for (x = 0; x < 85; x++) A.push([14 + x * 2 + Math.floor(x / 5) * 2.0, 92 + y * 17, 11, x % 5 === 4]); var s = 13, yy = 8; n = 0; while (yy < 146) { var small = yy > 96 ? Math.max(0.24, 1 - (yy - 92) / 66) : 1, hh = Math.max(3, Math.round(11 * small)), st = 2.4 * Math.max(0.42, small), i = 0; for (x = 12; x < 226; x += st) { B.push([x, yy, hh, i % 5 === 4]); if (++i % 5 === 0) x += st; } yy += hh + Math.max(2, Math.round(4 * small)); } return [A, B]; })();
   function cardPic(side) { return pic('icard' + side, 240, 152, function (g) { R(g, '#d8c290', 0, 0, 240, 152); R(g, '#f8ecc8', 1, 1, 237, 149); R(g, '#fffbe6', 1, 1, 237, 2); for (var y = 28; y < 150; y += 17) R(g, '#c8dce0', 2, y + 12 - 28 % 17, 236, 1); R(g, '#e8a0a0', 2, 25, 236, 1); R(g, '#8a7450', 116, 143, 8, 5); disc(g, '#4a3a30', 120, 145, 3); if (side) { R(g, '#e8d8ac', 0, 0, 240, 4); } }); }
   function tally(g, L, n, x0, y0, s) { for (var i = 0; i < n && i < L.length; i++) { var q = L[i], c = i % 7 === 3 ? '#8a88a0' : '#5c5a78'; if (q[3]) line(g, c, x0 + q[0] - q[2] * 0.62, y0 + q[1] + q[2] * 0.72, x0 + q[0] + 1, y0 + q[1] + 1, 1); else R(g, c, x0 + q[0], y0 + q[1], 1, q[2]); } }
   function cardDraw(M, g) { var S = M.s, B = F.B, k = S.card; if (!k || k.st !== 'show') return; var t = k.t, V = B.seen, cx = (V[0] + V[1]) / 2, z = Math.min(1, (V[1] - V[0] - 12) / 240), cy = B.camY + 108, i;
     g.fillStyle = 'rgba(20,10,40,' + Math.min(0.72, t / 30) * (k.out ? Math.max(0, 1 - k.out / 24) : 1) + ')'; g.fillRect(0, B.camY - B.VT - 4, B.W, B.H + B.VT + 200);
     g.save(); var u = k.out ? k.out / 26 : 0, px = B.P.x + 7 - B.camX, py = B.P.y + 11; g.translate(cx + (px - cx) * u, cy + (py - cy) * u); var sc = z * (k.out ? Math.max(0.05, 1 - u) : Math.min(1, 0.2 + t / 12)), fl = k.flip > 0 ? Math.abs(Math.cos(k.flip / 24 * 3.1416)) : 1; if (u) g.rotate(u * 1.2); g.scale(sc * Math.max(0.04, fl), sc);
     g.drawImage(cardPic(k.side), -121, -77); 
-    if (!k.side) { var L = ['1 COMPUTER FILE. NOT FINISHED.', 'PURPLE.', 'NOBODY HAS ASKED FOR IT.'], n = Math.floor(t / 1.7); F.text(g, 'LOST AND FOUND', 0, -66, '#b05050', 10, false); for (i = 0; i < 3; i++) { var w = L[i].slice(0, clamp(n - [6, 40, 52][i], 0, 40)); if (w) F.text(g, w, 0, [-46, -30, -12][i], i === 1 ? '#7c3cb8' : '#3a3048', i === 2 ? 14 : 13, false); } tally(g, TAL[0], k.n, -120, -76, 1); }
+    if (!k.side) { var L = ['ONE COMPUTER FILE. NOT FINISHED.', 'PURPLE.', 'NOBODY HAS ASKED FOR IT.'], n = Math.floor(t / 1.7); F.text(g, 'LOST AND FOUND', 0, -66, '#b05050', 10, false); for (i = 0; i < 3; i++) { var w = L[i].slice(0, clamp(n - [6, 42, 54][i], 0, 40)); if (w) F.text(g, w, 0, [-46, -30, -12][i], i === 1 ? '#7c3cb8' : '#3a3048', i === 2 ? 14 : 13, false); } tally(g, TAL[0], k.n, -120, -76, 1); }
     else tally(g, TAL[1], k.n, -120, -76, 1);
     g.restore();
     if (k.wait && !k.out) F.keyTag(g, Math.round(cx), cy + 92, k.side ? 'KEEP IT' : 'TURN IT'); }
@@ -170,7 +170,7 @@
       var Z = M.pipe; if (Z && S.down && Z.times.length && Z.times[Z.times.length - 1] === M.t && !S.gn && P.x > 205 * T) { S.gn = 1; }
       if (S.gn) { Z.ans = 0; Z.beats = null; S.gn++; var X = Z.spots[1].x; if (S.gn === 16 || S.gn === 30 || S.gn === 66) { F.clank(1); Z.shake = 12; F.say(X - 14, P.y - 14, 'BONK!', '#ffd27a', 30); } if (S.gn === 72 || S.gn === 84 || S.gn === 96 || S.gn === 126) { F.clank(0.8, 330); Z.shake = 10; F.say(X + 16 + (S.gn % 5) * 6, RY - 110, 'KNOCK', '#c79bff', 32, 12); }
         if (S.gn === 150) { F.soon(12); for (i = -36; i < ROOF; i++) for (var cc = 218; cc < 220; cc++) B.L.g[(i + (B.L.up | 0)) * B.L.w + cc] = 0; S.gate = 1; tone(392, 0.5, 'triangle', 0.1); tone(587, 0.7, 'triangle', 0.09); B.shake(3); } if (S.gate && S.gate < 40) S.gate++; }
-      Z.dead = S.fly || S.down && (S.card.st !== 'done' || S.gn) ? 1 : 0;
+      Z.dead = S.fly || S.down && (S.card.st !== 'done' || S.gn || !M.said[10]) ? 1 : 0;
       if (S.down && S.card.st !== 'done' && P.x > 202 * T) { P.x = 202 * T; P.vx = 0; }
     },
     hall: function (M) { var S = M.s, B = F.B; if (S.fly && S.ft > 20) return S.c[0] - B.W / 2 + clamp((S.ft - 850) / 60, 0, 1) * 96 * (1 - clamp((S.ft - 1070) / 50, 0, 1)); return null; },
