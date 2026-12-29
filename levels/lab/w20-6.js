@@ -11,7 +11,7 @@
      4  YOUR FIRST BOARD DID NOT ANSWER... the road: a whole sentence is spoken in front of him, and falls down behind him
      5  NOW YOU WILL SAY: "..."            the other road, down to a small Mars
      6  I KNOW. THE MAIL IS SLOOOOOW       he has to stamp it across
-     7  "It's only far."                   the tape is over. Now every stamp of his own says the next word
+     7  "It's only faaaaar."               the tape is over. Now every stamp of his own says the next word, and the last one he has to make longer himself
      8  the quick call                     and a slipper
    ============================================================================ */
 (function () {
@@ -43,17 +43,17 @@
   X = sentence(X, [['I', 2, -7, 1], ['KNOW', 2, -8, 2], ['THE', 2, -9, 2.5], ['MAIL', 2, -9, 2.5], ['IS', 2, -9, 2.5], ['SLOW', 2, -9, 3, { key: 1, dl: 9 }]], {});
   X = ledge(X + 13, -9, 12);
   /* his own words */
-  var ME = [['IT\'S', 2, -9], ['ONLY', 3, -10], ['FAR', 3, -12], ['IT\'S', 3, -13], ['ONLY', 3, -14], ['FAR', 3, -15]], me = [];
-  ME.forEach(function (q) { me.push({ s: q[0], c: X + q[1], r: q[2], big: 1, pal: 'me', dl: 0, hold: 9 * BT, n: q[0].length, me: 1, at: null }); X += q[1] + q[0].length; });
-  var LAST = LED.length; X = ledge(X + 3, -15, 40); var LEN = X, CUES = X + 3, W = CUES + 60;
+  var ME = [['IT\'S', 2, -10], ['ONLY', 3, -12], ['FAR', 3, -14]], me = [];
+  ME.forEach(function (q) { me.push({ s: q[0], c: X + q[1], r: q[2], big: 1, pal: 'me', dl: 0, hold: 9 * BT, n: q[0].length, me: 1, at: null, key: q[0] === 'FAR' ? 1 : 0 }); X += q[1] + q[0].length; });
+  var LAST = LED.length; X = ledge(X + 13, -15, 40); var LEN = X, CUES = X + 3, W = CUES + 60;
   LED.forEach(function (q, i) { if (i) solid.push([q.c0, q.row, q.c1, 14]); if (i && i !== LAST) checks.push([q.c0 + 2, q.row - 1]); }); checks.push([LED[LAST].c0 + 2, LED[LAST].row - 1]);
   for (c = 0; c < W; c++) h.push(c < 31 ? 192 : null);
   var TOP = LED[LAST], GOAL = TOP.c0 + 35;
-  /* the quick call, at the very end: [text, column, row, he is here when it comes] */
-  var FAST = [['KINAN!', TOP.c0 + 3, -24, 3], ['A', TOP.c0 + 10, -24, 5], ['SLIPPER', TOP.c0 + 12, -24, 7], ['HAS', TOP.c0 + 20, -24, 9.5], ['COME', TOP.c0 + 13, -20, 12], ['THROUGH', TOP.c0 + 18, -20, 15], ['MY', TOP.c0 + 26, -20, 18], ['CEILING!', TOP.c0 + 29, -20, 20.5]].map(function (q) { return { s: q[0], c: q[1], r: q[2], go: TOP.c0 + q[3], pal: 'gold', big: 1, n: q[0].length, fast: 1, t: -1 }; });
+  /* the quick call, at the very end: [text, column, row, he is here when it comes, where it comes from: -1 the left, 0 above, 1 the right: never through another one] */
+  var FAST = [['KINAN!', TOP.c0 + 3, -24, 3, -1], ['A', TOP.c0 + 10, -24, 5, 0], ['SLIPPER', TOP.c0 + 12, -24, 7, 1], ['HAS', TOP.c0 + 20, -24, 9.5, 0], ['COME', TOP.c0 + 13, -20, 12, -1], ['THROUGH', TOP.c0 + 18, -20, 15, 1], ['MY', TOP.c0 + 26, -20, 18, 0], ['CEILING!', TOP.c0 + 29, -20, 20.5, 1]].map(function (q) { return { from: q[4],  s: q[0], c: q[1], r: q[2], go: TOP.c0 + q[3], pal: 'gold', big: 1, n: q[0].length, fast: 1, t: -1 }; });
   /* candles: over the words (so they show the way before there is one), a few past the end of a word that can be said longer */
   SEN.forEach(function (S, k) { if (k === 3) S.words.forEach(function (w, i) { if (i > 2) put([w.c + (w.n * w.big >> 1), w.r - 2]); }); else S.words.forEach(function (w, i) { if ((k === 4 || k === 5 && i > 3) ? i % 2 === 0 : 1) put([w.c + (w.n * w.big - 1 >> 1), w.r - 2]); if (w.big === 2) put([w.c + 1, w.r - 2]); if (w.key === 1) put([w.c + w.n + 2, w.r - 2], [w.c + w.n + 4, w.r - 3]); }); });
-  me.forEach(function (w, i) { put([w.c + 1, w.r - 2]); }); 
+  me.forEach(function (w, i) { put([w.c + 1, w.r - 2]); }); put([me[2].c + 6, -16], [me[2].c + 9, -16], [me[2].c + 12, -17]);
 
   /* houses down below, so that the words have something to light up */
   (function () { var c = 33, k = 0, r; while (c < LEN - 6) { var hit = LED.find(function (q) { return c + 7 >= q.c0 - 1 && c <= q.c1 + 1; }); if (hit) { c = hit.c1 + 2; continue; } var near = 12, s; SEN.forEach(function (S) { S.words.forEach(function (w) { if (w.c + w.n * w.big > c - 1 && w.c < c + 9) near = Math.min(near, 90) && (near === 12 ? w.r : Math.max(near, w.r)); }); }); me.forEach(function (w) { if (w.c + w.n > c - 1 && w.c < c + 9) near = near === 12 ? w.r : Math.max(near, w.r); }); r = Math.min(12, near + 5 + (F.hash(c, 3) % 4)); s = 6 + F.hash(c, 8) % 3; fac.push([c, r, c + s]); c += s + 2 + F.hash(c, 5) % 3; k++; } })();
@@ -66,7 +66,8 @@
     ['KINAN', 'I could have...', 1.6],
     ['KINAN', 'It\'s only far.', 1.4],
     ['KINAN', '...Sorry!', 1.4],
-    ['KINAN', 'I have to jump BEFORE he says it.', 1.8]
+    ['KINAN', 'I have to jump BEFORE he says it.', 1.8],
+    ['KINAN', 'So I wait.', 1.3]
   ]);
 
   /* ---- THE LETTERS: five by seven, every bit of them three pixels big, cut from a block ---- */
@@ -77,6 +78,7 @@
     var z = 3 * (big || 1), W = 5 * z, H = 7 * z, D = 4 * (big || 1) - 1, f = FONT[ch] || FONT.O, on = function (x, y) { return x >= 0 && y >= 0 && x < 5 && y < 7 && parseInt(f[y], 32) >> (4 - x) & 1; }, id = 'L' + ch + pal + z + mode + (mat || '');
     return F.pic(id, W + 2, H + D + 2, function (g) {
       var R = F.R, p = PAL[pal], x, y, a, b, q;
+      if (mode === 'line2') { for (y = 0; y < 7; y++) for (x = 0; x < 5; x++) if (on(x, y)) { a = 1 + x * z; b = y * z; R(g, p[2], a - 1, b, z + 2, z + 1); } for (y = 0; y < 7; y++) for (x = 0; x < 5; x++) if (on(x, y)) { a = 1 + x * z; b = y * z; R(g, p[0], a, b, z, z); } for (y = 0; y < 7; y++) for (x = 0; x < 5; x++) if (on(x, y)) R(g, '#2a1840', 1 + x * z + (on(x - 1, y) ? 0 : 1), y * z + (on(x, y - 1) ? 0 : 1), z - (on(x - 1, y) ? 0 : 1) - (on(x + 1, y) ? 0 : 1), z - (on(x, y - 1) ? 0 : 1) - (on(x, y + 1) ? 0 : 1)); return; }
       if (mode === 'line') { for (y = 0; y < 7; y++) for (x = 0; x < 5; x++) if (on(x, y)) { a = 1 + x * z; b = y * z; if (!on(x - 1, y)) R(g, p[0], a, b, 1, z); if (!on(x + 1, y)) R(g, p[0], a + z - 1, b, 1, z); if (!on(x, y - 1)) R(g, p[0], a, b, z, 1); if (!on(x, y + 1)) R(g, p[0], a, b + z - 1, z, 1); } return; }
       if (mode === 'fill') { for (y = 0; y < 7; y++) for (x = 0; x < 5; x++) if (on(x, y)) R(g, p[1], 1 + x * z, y * z, z, z); return; }
       var dark = F.mix(p[3], '#0c1026', .35);
@@ -87,7 +89,7 @@
         if (mat === 'mars' && F.hash(x * 3 + ch.charCodeAt(0), y) % 3 === 0) { F.disc(g, p[2], a + z / 2, b + z / 2, z / 3); R(g, p[0], a + z / 2 - 1, b + z / 2 + z / 4, 3, 1); }
         if (!on(x, y - 1)) R(g, p[0], a, b, z, big > 1 ? 2 : 1); if (!on(x - 1, y)) R(g, p[0], a, b, 1, z); if (!on(x + 1, y)) R(g, p[2], a + z - 1, b, 1, z); if (!on(x, y + 1)) R(g, p[3], a, b + z - 1, z, 1);
       }
-    }, mode === 'line' || mode === 'fill');
+    }, mode === 'line' || mode === 'line2' || mode === 'fill');
   }
   /* what is written on it when it has been said longer: its last vowel comes again and again */
   function spell(w) { var s = w.s, k = -1, j; if (!w.more) return s; for (j = 0; j < s.length; j++) if (/[AEIOU]/.test(s[j])) k = j; if (s === 'ONLY') k = 3; if (k < 0) k = s.length - 1; return s.slice(0, k + 1) + new Array(w.more + 1).join(s[k]) + s.slice(k + 1); }
@@ -107,7 +109,7 @@
 
   /* ---- RUNNING IT ---- */
   var letterY = function (w) { return w.r * T; }, right = function (w) { return (w.c + (w.n + (w.more || 0)) * w.big) * T; };
-  function hold(w) { var S = w.S, k = S && S.road ? 1 + (F.B.easy ? .35 : 0) + Math.min(.5, .15 * (S.miss || 0)) : 1; return w.hold * k + (w.ext || 0); }
+  function hold(w) { var S = w.S, k = S && S.road ? 1 + (F.B.easy ? .35 : 0) + Math.min(.5, .15 * (S.miss || 0)) : S ? 1 + Math.min(1.5, .25 * Math.max(0, (S.miss || 0) - 1)) : 1; return w.hold * k + (w.ext || 0); }
   /* how it is with letter i of word w: its clock (frames since it was said; less than 0: not yet) */
   function clock(S, w, i) { if (w.fast) return w.t; if (w.me) return w.at == null ? -999 : S.t - w.at; if (S.cur < 0 || S.sen !== w.S) return -999; return S.u - w.at - Math.min(i, w.s.length) * w.dl; }
   function alive(S, w, i) { var u = clock(S, w, i); if (w.dl > 5 && !(w.S && w.S.road)) u = Math.max(u, Math.min(clock(S, w, 0), 0)); return w.fast ? w.in : u >= (S.sen && S.sen.road ? -9 : -8) && u < hold(w); }
@@ -152,17 +154,19 @@
       var S = M.s, B = F.B, P = B.P, x = P.x + 5, X = x / T, f = P.y + P.h, easy = B.easy ? .8 : 1, k, w, i, j, L; S.t += 1;
       /* the booth rings until he picks it up */
       if (S.st === 0) { if (S.t % 96 === 8 || S.t % 96 === 22) { for (i = 0; i < 6; i++) F.tone(i % 2 ? 1180 : 940, .05, 'square', .02 * F.clamp(1.4 - Math.abs(X - 10) / 20, .3, 1)); S.shake = 12; } if (S.t % 96 === 8) { F.say(10.5 * T, 8 * T - 4, 'RIIING!', '#ffe27a', 50, 13); F.ring(M, 10.5 * T, 11 * T, { max: 5 * T, v: 3, c: '255,120,110', who: 'voice' }); } if (X > 5 && !M.said[0]) F.soon(0); }
-      if (S.st === 1 && ++S.pt > 40 && !M.cq.length && !B.line()) { S.st = 2; }
+      if (S.st === 1 && ++S.pt > 40 && !M.cq.length && !B.line()) { S.st = 2; } if (S.sum && ++S.sum.t > 150) S.sum = null;
       if (S.shake > 0) S.shake--;
       /* which sentence: it begins when he stands at its ledge, and again when all of it is gone */
       if (S.pause > 0) S.pause--;
-      if (S.st === 2 && S.cur < 0 && S.pause <= 0 && P.onGround && !P.dead && !M.lift && S.ag.off && !(M.yel.on && !M.yel.done && M.yel.t < 60)) for (k = 0; k < SEN.length; k++) { L = LED[SEN[k].from]; if (Math.abs(f - L.row * T) < 3 && X > (SEN[k].trig || L.c1 - 5) && X < L.c1 + 1.4) { if (k === 1 && !(S.les > 120)) { if (!S.les) F.soon(1); S.les = (S.les || 0) + 1; break; } if (k === 6 && !S.shut) { if (!S.sh0) { S.sh0 = 1; F.soon(4); S.sht = 0; } if (++S.sht > 110) S.shut = 1; else break; } start(M, k); break; } }
+      if (S.st === 2 && S.cur < 0 && S.pause <= 0 && P.onGround && !P.dead && !M.lift && S.ag.off && !(M.yel.on && !M.yel.done && M.yel.t < 60)) for (k = 0; k < SEN.length; k++) { L = LED[SEN[k].from]; if (Math.abs(f - L.row * T) < 3 && X > (SEN[k].trig || L.c0 + .4) && X < L.c1 + 1.4) { if (k === 1 && !(S.les > 34)) { if (!S.les) F.soon(1); S.les = (S.les || 0) + 1; break; } if (k === 6 && !S.shut) { if (!S.sh0) { S.sh0 = 1; F.soon(4); S.sht = 0; } if (++S.sht > 50) S.shut = 1; else break; } start(M, k); break; } }
       if (S.sen) {
         var q = S.sen, slow = 1 - Math.min(.24, Math.max(0, (S.miss[S.cur] || 0) - 1) * .08); S.rate = q.road ? 1 : easy * slow; S.u += S.rate;
         for (i = 0; i < q.words.length; i++) { w = q.words[i]; if (w.st > 0) w.st--; for (j = w.said; j < (w.dl ? w.s.length : 1); j++) if (S.u >= w.at + j * w.dl) { w.said = j + 1; said(M, w, j); } for (j = w.dead || 0; j < w.n + w.more; j++) if (clock(S, w, j) >= hold(w)) { drop(S, w, j); w.dead = j + 1; } else break; if (S.u < w.at) w.dead = 0; }
+        /* he is still standing there, and the first word is gone: from the beginning, at once */
+        L = LED[q.from]; if (S.u > q.words[0].at + hold(q.words[0]) - 2 && S.u < q.len && P.onGround && !P.rideM && Math.abs(f - L.row * T) < 3 && X < L.c1 + 1.4) { q.miss += .5; stop(M); S.pause = 14; return; }
         var last = q.words[q.words.length - 1], over = S.u > q.len + hold(last) + 20, next = LED[q.from + 1], home = P.onGround && !P.rideM && Math.abs(f - next.row * T) < 3 && X > next.c0 - .5 && X < next.c1 + 1;
-        if (home && !(S.done || (S.done = {}))[S.cur]) { S.done[S.cur] = 1; F.tone(523, .5, 'sine', .06); F.tone(784, .6, 'sine', .05); }
-        if (home && S.u > q.len || home && q.road) { stop(M); S.pause = 40; } else if (over) { q.words.forEach(function (w) { w.dead = 0; }); S.cur = -1; S.sen = null; S.pause = 50; if (S.last === S.t) S.last = 0; if (P.onGround && !P.rideM) F.say(x + 30, f - 60, 'AGAIN.', '#ffd25c', 60, 14); }
+        if (home && !(S.done || (S.done = {}))[S.cur]) { S.done[S.cur] = 1; S.sum = { k: S.cur, t: 0 }; if (S.cur === 2) F.soon(8); F.tone(523, .5, 'sine', .06); F.tone(784, .6, 'sine', .05); }
+        if (home && S.u > q.len || home && q.road) { stop(M); S.pause = 12; } else if (over) { q.words.forEach(function (w) { w.dead = 0; }); S.cur = -1; S.sen = null; S.pause = 50; if (S.last === S.t) S.last = 0; if (P.onGround && !P.rideM) F.say(x + 30, f - 60, 'AGAIN.', '#ffd25c', 60, 14); }
         if (q === SEN[3] && P.rideM && P.rideM.word && P.rideM.word.key === 3) S.farOn = 1;
         /* NOT: whoever stays on it */
         if (S.cur === 2) { w = q.words[2]; if (P.rideM && P.rideM.word === w && P.onGround) { w.stand = (w.stand || 0) + easy; if (!S.g && w.stand > 66) { S.g = B.gold(); if (S.g) { S.gt = 0; B.confetti(); F.tone(660, .5, 'triangle', .09, 1320); w.ext = Math.max(w.ext, clock(S, w, 0) - w.hold + 5 * BT); q.words[3].ext = q.words[4].ext = 3 * BT; } } } else w.stand = Math.max(0, (w.stand || 0) - 3); }
@@ -190,22 +194,24 @@
       /* he moves the way the stars do */
       var to = POSE[S.pose]; S.P.forEach(function (q, i) { q[0] += (to[i][0] - q[0]) * .16; q[1] += (to[i][1] - q[1]) * .16; });
       /* prompts: who doesn't know that it can be said longer */
-      S.tip = 0; if (P.onGround && P.rideM && P.rideM.word) { w = P.rideM.word; if (w.key === 1 && w.more < (w.s === 'SLOW' ? 8 : 3) && clock(S, w, w.n - 1) > 24) S.tip = 1; } if (P.onGround && S.tape && S.tt > 215 && Math.abs(f - LED[7].row * T) < 3 && X > LED[7].c1 - 5 && me[0].at == null) S.tip = 1;
+      S.tip = 0; if (P.onGround && P.rideM && P.rideM.word) { w = P.rideM.word; if (w.key === 1 && w.more < (w.s === 'SLOW' || w.me ? 8 : 3) && clock(S, w, w.n - 1) > 24) S.tip = 1; } if (P.onGround && S.tape && S.tt > 215 && Math.abs(f - LED[7].row * T) < 3 && X > LED[7].c1 - 5 && me[0].at == null) S.tip = 1;
     },
     fell: function (M) { M.s.fy = null; },
     kick: function (M) { var S = M.s, X = (F.B.P.x + 5) / T; if (S.st === 0 && Math.abs(X - 10.5) < 2.6) { S.st = 1; S.pt = 0; M.said[0] = 1; M.cq = []; F.tone(700, .06, 'square', .05); F.tone(500, .06, 'square', .05); F.say(10.5 * T, 8 * T - 4, 'Crackle.', '#a8b8e4', 60, 11); return true; } return false; },
     slam: function (M, x, y) {
       var S = M.s, w = wordUnder(M, x, y), n = -1, i; if (w && !w.me) { longer(M, w, w.s === 'SLOW' ? 4 : 3); if (S.long === 1 && !M.said[2]) F.soon(2); }
       if (!S.tape) return false; if (w && w.me) n = me.indexOf(w); else if (!(Math.abs(y - LED[7].row * T) < 4 && x > (LED[7].c0 + 1) * T && x < (LED[7].c1 + 2) * T)) return false;
-      if (w && w.me) w.at = Math.max(w.at, S.t - 60); S.mine = 1; var q = me[n + 1]; if (q) { if (S.tt < 199) S.tt = 201; if (q.at == null) { q.at = S.t; q.st = 14; F.chime([67, 71, 74, 76, 79, 84][n + 1], 1); F.B.haptic(12); F.ring(M, (q.c + q.n / 2) * T, q.r * T + 8, { max: 8 * T, v: 5, c: '255,150,140', who: 'voice' }); F.B.dust((q.c + q.n / 2) * T, q.r * T + 12, 8, 'rgba(255,220,210,.9)'); S.pose = 1 + S.moves++ % 5; } else q.at = S.t; }
+      if (w && w.me) { w.at = Math.max(w.at, S.t - 60); if (w === me[2]) { longer(M, w, 4); F.chime(79 + w.more / 2, 1); F.B.haptic(12); } } S.mine = 1; var q = me[n + 1]; if (q) { if (S.tt < 199) S.tt = 201; if (q.at == null) { q.at = S.t; q.st = 14; F.chime([67, 71, 74, 76, 79, 84][n + 1], 1); F.B.haptic(12); F.ring(M, (q.c + q.n / 2) * T, q.r * T + 8, { max: 8 * T, v: 5, c: '255,150,140', who: 'voice' }); F.B.dust((q.c + q.n / 2) * T, q.r * T + 12, 8, 'rgba(255,220,210,.9)'); S.pose = 1 + S.moves++ % 5; } else q.at = S.t; }
       return false;
     },
-    ring: function (M, q) { if (q.who !== 'same') return; var w = wordUnder(M, q.x, q.y + 4), S = M.s; if (w && !w.me) longer(M, w, 2, 1); else if (w) { w.at = Math.max(w.at, S.t - 80); w.st = 14; } },
+    ring: function (M, q) { if (q.who !== 'same') return; var w = wordUnder(M, q.x, q.y + 4), S = M.s; if (w && !w.me) longer(M, w, 2, 1); else if (w) { w.at = Math.max(w.at, S.t - 80); w.st = 14; if (w === me[2]) longer(M, w, 2, 1); } },
     lead: function (M) { var S = M.s; return S.sen && S.sen.road ? 64 : S.cur >= 0 && S.cur !== 2 || S.tape && !S.end ? 34 : 0; },
     sky: function (M, g, dark, ox, cy) { stars(M, g, cy, dark); },
     back: function (M, g, ox, dark) { wires(M, g, ox, dark); },
     mid: function (M, g, ox) {
       var S = M.s, R = F.R, i; booth(M, g, ox);
+      /* what he has just walked across, in one piece (behind him) */
+      if (S.sum) { var seen = F.B.seen || [0, F.B.W], cy = Math.round(F.B.camY), TX = [['HELLO. THIS IS SABUMNIM.'], ['WHEN NOBODY ANSWERS, KINAN:'], ['THAT IS NOT A NO.'], ['IT IS ONLY FAR.'], ['YOUR FIRST BOARD DID NOT ANSWER.', 'DID YOU GO HOME? NO. YOU KICKED IT AGAIN.'], ['NOW YOU WILL SAY:', '"I COULD HAVE USED THAT ON MARS."'], ['I KNOW. THE MAIL IS SLOW.']][S.sum.k], u = S.sum.t, al = F.clamp(u / 10, 0, 1) * F.clamp((150 - u) / 16, 0, 1), mx = Math.round((seen[0] + seen[1]) / 2), wd = Math.min(seen[1] - seen[0] - 8, Math.max.apply(null, TX.map(function (q) { return q.length; })) * 6.6 + 20), yy = cy + 52 - Math.round((1 - F.clamp(u / 10, 0, 1)) * 8) - Math.round(F.B.VT * .3); g.globalAlpha = al * .8; F.R(g, '#1a1030', mx - wd / 2, yy, wd, TX.length * 14 + 6); g.globalAlpha = al; F.R(g, '#ffd25c', mx - wd / 2, yy, wd, 1); F.R(g, '#ffd25c', mx - wd / 2, yy + TX.length * 14 + 5, wd, 1); TX.forEach(function (q, i) { F.text(g, q, mx, yy + 10 + i * 14, '#ffe9a8', q.length * 6.6 + 12 > wd ? 8 : 11); }); g.globalAlpha = 1; }
       if (F.seen(marsX() - 50, 100)) mars(g, marsX() - ox);
       S.fall.forEach(function (o) { if (!F.seen(o.x, 40)) return; g.save(); g.globalAlpha = F.clamp((90 - o.t) / 30, 0, 1); g.translate(Math.round(o.x - ox + 8 * o.big), Math.round(o.y + 11 * o.big)); g.rotate(o.a); var p = glyph(o.ch, o.pal, o.big, 'solid', o.mat); g.drawImage(p, -Math.round(p.width / 2), -Math.round(p.height / 2)); g.restore(); });
       if (S.sen) S.sen.words.forEach(function (w) { drawWord(M, g, w, ox); }); me.forEach(function (w, n) { if (w.at != null) drawWord(M, g, w, ox); else if (S.tape && S.tt > 200) { var p = n ? me[n - 1].at != null : 1; if (p && F.seen(w.c * T, w.n * T)) { g.globalAlpha = .35 + .2 * Math.sin(F.B.frame / 10); for (var j = 0; j < w.n; j++) g.drawImage(glyph(w.s[j], 'me', 1, 'line'), (w.c + j) * T - ox - 1, w.r * T); g.globalAlpha = 1; } } }); FAST.forEach(function (w) { if (w.t >= 0) drawWord(M, g, w, ox); });
@@ -229,10 +235,10 @@
     var S = M.s, B = F.B, P = B.P, s = spell(w), i, x, y, u, H = hold(w), z = w.big, p, on, d; if (!F.seen(w.c * T - 20, (s.length * z + 3) * T)) return;
     for (i = 0; i < s.length; i++) {
       if (s[i] === ' ' || w.gone === i) continue; x = (w.c + i * z) * T - ox; y = w.r * T; u = clock(S, w, i);
-      if (w.fast) { if (!w.in) { var k = 1 - w.t / 16; for (d = 2; d >= 0; d--) { g.globalAlpha = d ? .2 : 1; g.drawImage(glyph(s[i], w.pal, z, 'solid'), Math.round(x - k * 420 - d * 26), y - 1); } g.globalAlpha = 1; continue; } u = 40; H = 9e9; }
+      if (w.fast) { if (!w.in) { var k = 1 - w.t / 16; for (d = 2; d >= 0; d--) { g.globalAlpha = d ? .2 : 1; g.drawImage(glyph(s[i], w.pal, z, 'solid'), Math.round(x + w.from * (k * 420 + d * 26)), Math.round(y - 1 - (w.from ? 0 : k * 170 + d * 14))); } g.globalAlpha = 1; continue; } u = 40; H = 9e9; }
       if (u < -54) continue;
       if (u < 0) { /* the outline, and it fills up from below */
-        var a = F.clamp((u + 54) / 12, 0, 1); p = glyph(s[i], w.pal, z, 'line'); g.globalAlpha = a * (.75 + .25 * Math.sin(B.frame / 4)); g.drawImage(p, x - 1, y); var fl = glyph(s[i], w.pal, z, 'fill'), hh = Math.round(21 * z * (u + 54) / 54); g.globalAlpha = a * .38; if (hh > 0) g.drawImage(fl, 0, 21 * z - hh, fl.width, hh, x - 1, y + 21 * z - hh, fl.width, hh); g.globalAlpha = 1; continue; }
+        var a = F.clamp((u + 54) / 12, 0, 1); p = glyph(s[i], w.pal, z, w.S === SEN[0] || w.S === SEN[1] ? 'line2' : 'line'); g.globalAlpha = a * (.75 + .25 * Math.sin(B.frame / 4)); g.drawImage(p, x - 1, y); var fl = glyph(s[i], w.pal, z, 'fill'), hh = Math.round(21 * z * (u + 54) / 54); g.globalAlpha = a * .38; if (hh > 0) g.drawImage(fl, 0, 21 * z - hh, fl.width, hh, x - 1, y + 21 * z - hh, fl.width, hh); g.globalAlpha = 1; continue; }
       if (u >= H) continue;
       on = P.onGround && P.rideM && P.rideM.word === w ? Math.max(0, 3 - Math.abs(P.x + 5 + ox * 0 - (x + ox) - 8 * z) / 9) : 0; var late = u > H - 46, old = u > H - 100 && !w.me; d = w.st > 0 ? Math.sin(w.st / 14 * 3.14) * -4 : 0; var pop = u < 8 && !w.fast ? (8 - u) * 1.6 : 0; if (late) { d += (B.frame + i * 3) % 4 < 2 ? 1 : 0; x += (B.frame + i * 5) % 6 < 3 ? 1 : 0; }
       if (!w.quiet && u < 40 && !w.fast) B.glowDisc(x + 8 * z, y + 11 * z, 22 * z, 'rgba(255,220,130,.6)', .7 * (1 - u / 40));
@@ -243,8 +249,8 @@
     }
   }
   function stars(M, g, cy, dark) {
-    var S = M.s; if (!S.P || S.st === 0) return; var sn = F.B.seen || [0, F.B.W], z = 1.15, x0 = sn[0] + 74, y0 = cy + 44 - (F.B.VT ? F.B.VT * .45 : 0), P = S.P, a = Math.min(1, (S.pt || 0) / 60) * (S.tape && S.tt > 120 ? Math.max(0.25, 1 - (S.tt - 120) / 120) : 1), i, q;
-    g.globalAlpha = .55 * a; BONES.forEach(function (b) { F.line(g, '#9cb4f0', x0 + P[b[0]][0] * z, y0 + P[b[0]][1] * z, x0 + P[b[1]][0] * z, y0 + P[b[1]][1] * z, 1); }); F.line(g, '#ffd25c', x0 + P[2][0] * z - 7, y0 + P[2][1] * z - 4, x0 + P[2][0] * z + 7, y0 + P[2][1] * z - 4, 2);
+    var S = M.s; if (!S.P || S.st === 0) return; var sn = F.B.seen || [0, F.B.W], z = 1.4, x0 = Math.round(sn[0] + (sn[1] - sn[0]) * .77), y0 = cy + 36 - (F.B.VT ? F.B.VT * .5 : 0), P = S.P, a = Math.min(1, (S.pt || 0) / 60) * (S.tape && S.tt > 120 ? Math.max(0.25, 1 - (S.tt - 120) / 120) : 1), i, q;
+    g.globalAlpha = .75 * a; BONES.forEach(function (b) { F.line(g, '#9cb4f0', x0 + P[b[0]][0] * z, y0 + P[b[0]][1] * z, x0 + P[b[1]][0] * z, y0 + P[b[1]][1] * z, 1); }); F.line(g, '#ffd25c', x0 + P[2][0] * z - 7, y0 + P[2][1] * z - 4, x0 + P[2][0] * z + 7, y0 + P[2][1] * z - 4, 2);
     for (i = 0; i < 14; i++) { q = i / 14 * 6.283; F.R(g, '#9cb4f0', x0 + P[0][0] * z + Math.cos(q) * 8, y0 + P[0][1] * z + Math.sin(q) * 9, 1, 1); }
     P.forEach(function (p, i) { if (!i) return; var x = Math.round(x0 + p[0] * z), y = Math.round(y0 + p[1] * z), tw = (F.B.frame + i * 23) % 90 < 12; g.globalAlpha = a; F.R(g, '#ffffff', x - 1, y - 1, 3, 3); g.globalAlpha = a * (tw ? .9 : .5); F.R(g, '#cfe0ff', x - 3 - tw, y, 7 + tw * 2, 1); F.R(g, '#cfe0ff', x, y - 3 - tw, 1, 7 + tw * 2); }); g.globalAlpha = 1;
   }
