@@ -6,7 +6,8 @@
      3  horns on the walls blow sideways, over a long drop
      4  Shad's floor. The band's out for a minute, and it's quiet
      5  two choirs that answer each other: when one stops for breath the other one sings, so change over in the air
-     6  one long NEEEEED, all the way up the middle, between the squeals
+     6  one long NEEEEED, all the way up the middle, between the squeals, and out of the top like a cork
+     7  and one last push, to where the record is
    ============================================================================ */
 (function () {
   var W = 240, h = [], c, can = [], k;
@@ -55,16 +56,16 @@
         [116, 'SHAD', 'I\'d hold my breath, but it looks like THEY\'RE going to!', 2, 'now'],
         [120, 'SHAD', 'Count it. It pushes on "need", and it lets go on "you".', 2.4, 'now'],
         [124, 'KINAN', 'How\'d YOU get up here?', 1.2, 'now'],
-        [128, 'SHAD', 'Elevator.', 0.9, 'now'],
-        [132, 'KINAN', 'There\'s an ELEVATOR?', 1.2, 'now'],
-        [136, 'SHAD', 'You know, I shouted at that console for three weeks when I built it.', 2.4, 'now'],
-        [140, 'SHAD', 'It never took it personally. ...He might, though.', 2.4, 'now'],
-        [144, 'KINAN', 'Yeah.', 0.8, 'now'],
-        [148, 'SHAD', 'So let\'s go up and find it.', 1.4, 'now'],
-        [152, 'KINAN', 'They\'re ALL off.', 2.2, 'now'],
-        [156, 'SHAD', 'Turns out it goes all the way up.', 1.6, 'now'],
-        [160, 'SHAD', 'They\'re not ALL off. See that red one? That\'s your record.', 2.4, 'now'],
-        [164, 'KINAN', 'Then that\'s where I\'m going.', 1.6, 'now'],
+        [128, 'SHAD', 'Elevator.', 0.7, 'now'],
+        [132, 'KINAN', 'There\'s an ELEVATOR?', 1, 'now'],
+        [136, 'SHAD', 'You know, I shouted at that console for three weeks when I built it.', 1.9, 'now'],
+        [140, 'SHAD', 'It never took it personally. ...He might, though.', 1.9, 'now'],
+        [144, 'KINAN', 'Yeah.', 0.7, 'now'],
+        [148, 'SHAD', 'So let\'s go up and find it.', 1.1, 'now'],
+        [152, 'KINAN', 'They\'re ALL off.', 1.7, 'now'],
+        [156, 'SHAD', 'Turns out it goes all the way up.', 1.3, 'now'],
+        [160, 'SHAD', 'They\'re not ALL off. See that red one? That\'s your record.', 1.9, 'now'],
+        [164, 'KINAN', 'Then that\'s where I\'m going.', 1.2, 'now'],
         [168, 'KINAN', 'That\'s the whole PARTY?', 1.6, 'now'],
         [172, 'SHAD', 'Hear that? Up there YOU pushes, too!', 2, 'now'],
         [176, 'SHAD', 'Wait for the big NEED. When it hops, YOU hop!', 2.2, 'now']
