@@ -218,7 +218,7 @@
 
   F.level('19-2', {
     tile: function (M, t, tx, ty, sx, sy) { if (t !== 1 && t !== 2 && t !== 7) return false; wool(tx, ty, sx, sy); return true; },
-    below: function (M, y, hh) { var B = F.B, g = B.ctx, A = F.air(), ox = Math.round(B.camX), k = g.createLinearGradient(0, y - 40, 0, y + Math.max(120, hh)), n = B.ROWS - 1; k.addColorStop(0, A.sky[3]); k.addColorStop(1, A.sky[1]); g.fillStyle = k; g.fillRect(0, y, B.W, hh); for (var c = Math.floor(ox / T); c <= Math.floor((ox + B.W) / T); c++) if (full(F.clamp(c, 0, B.L.w - 1), n)) for (var r = 0; r * T < hh; r++) { g.drawImage(knit(F.hash(Math.floor((n + 1 + r + 40) / 2), Math.floor(c / 14)) % 5, 3), c * T - ox, y + r * T); if ((n + 1 + r + 40) % 2 === 0) R(g, 'rgba(40,16,56,.45)', c * T - ox, y + r * T, 16, 2); } return true; },
+    below: function (M, y, hh) { var B = F.B, g = B.ctx, A = F.air(), ox = Math.round(B.camX), k = g.createLinearGradient(0, y, 0, y + Math.max(120, hh)), n = B.ROWS - 1; k.addColorStop(0, A.sky[3] + '00'); k.addColorStop(Math.min(0.9, 90 / Math.max(120, hh)), A.sky[3]); k.addColorStop(1, A.sky[1]); g.fillStyle = k; g.fillRect(0, y, B.W, hh); for (var c = Math.floor(ox / T); c <= Math.floor((ox + B.W) / T); c++) if (full(F.clamp(c, 0, B.L.w - 1), n)) for (var r = 0; r * T < hh; r++) { g.drawImage(knit(F.hash(Math.floor((n + 1 + r + 40) / 2), Math.floor(c / 14)) % 5, 3), c * T - ox, y + r * T); if ((n + 1 + r + 40) % 2 === 0) R(g, 'rgba(40,16,56,.45)', c * T - ox, y + r * T, 16, 2); } return true; },
     init: function (M) {
       var S = M.s = { halves: [], socks: [], bits: [], wrong: 0, pairs: 0 };
       M.piles.forEach(function (p) { p.home = p.c; });
