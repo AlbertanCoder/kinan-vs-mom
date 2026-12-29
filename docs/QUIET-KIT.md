@@ -15,7 +15,8 @@
 facades, finds, fresh, yellow, same, stay, hints, asleep, meter`. Build roofs with `solid` rectangles down to row 14 (they become houses by themselves:
 snow, shingles, gutter, windows) and leave `heights` null there: steps in `heights` make slopes, and this kit draws none. `up`: 28 is a good height.
 
-**`KV_DARK.level(id, hooks)`**: `init(M, a, base)`, `start(M)` (first frame), `pre(M)` each frame before he moves, `sky / back / front (M, g, ox, dark)` behind
+**`KV_DARK.level(id, hooks)`**: `init(M, a, base)`, `start(M)` (first frame), `pre(M)` each frame before he moves, `scene(M, g, dark, ox, y0, h)` true = you painted the whole backdrop yourself,
+`sky / back / front (M, g, ox, dark)` behind
 everything / behind the houses / in front of them, `mid / over (M, g, ox)`, `slam(M, x, y)` true = no ring, `ring(M, q)` a ring starts, `found(M, o, q)`,
 `stay(M, S)`, `come(M, S)` true = you do it yourself, `kick(M, dir)` true = used, `yellow(M)`, `woke(M)`, `fell(M, n)`, `again(M)`, `cam`, `hall`, `lead`, `tile`,
 `look(M)` more for the robots. Your own state goes in `M.s`.
