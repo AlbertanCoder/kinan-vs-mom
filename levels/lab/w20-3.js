@@ -20,9 +20,7 @@
   var talk = F.AT(CUES, [
     ['KINAN', 'Somebody\'s looking at me.', 1.5],
     ['OWL', 'What?', 0.8],
-    ['KINAN', 'Have you seen somebody small and purple?', 1.9],
-    ['OWL', 'What?', 0.8],
-    ['KINAN', 'SMALL! AND P...', 1],
+    ['KINAN', 'Have you seen somebody small and PUR...', 1.6],
     ['OWL', 'Shhhhhhhh!', 1.2],
     ['KINAN', 'Two knocks, and it shuts. Same, that was YOU.', 2],
     ['KINAN', 'I\'ll knock, and you stay. Off the wire.', 1.8],
@@ -193,12 +191,14 @@
   }
   /* the benches: they go up on both sides like the rows in a theatre, and the back rows are full, too */
   var BACK = []; for (c = 0; c < 5; c++) for (var e0 = -1; e0 < 2; e0 += 2) for (var e1 = 0; e1 < 2; e1++) BACK.push({ x: HC * T + 8 + e0 * (52 + c * 62 + e1 * 27), y: (FL - 1.2 - c * 3) * T - e1 * 13, v: (c * 2 + e1 + (e0 > 0 ? 3 : 0)) % 6, s: 1 + (c + e1) % 2, d: -e0 });
+  /* (duller and darker than the members in front, on whose wings one can stand) */
+  function dim(v, m, l) { return F.pic('q3dim' + v + m + l, 54, 50, function (q) { q.drawImage(owl(v, m, l), 0, 0); q.globalCompositeOperation = 'source-atop'; q.globalAlpha = 0.45; q.fillStyle = '#5a3a5c'; q.fillRect(0, 0, 54, 50); q.globalAlpha = 1; q.globalCompositeOperation = 'source-over'; }, true); }
   function benches(M, g, ox, dark) {
     if (!F.seen(HOUSE[0] * T, 36 * T)) return; var S = M.s, i, s, x, y, w;
     for (i = 4; i >= 0; i--) for (s = -1; s < 2; s += 2) { x = HC * T + 8 + s * (26 + i * 62) - ox; y = (FL - i * 3) * T - 2; w = 66; var L = s > 0 ? x : x - w; R(g, dark ? '#090e24' : '#5c2446', L, y, w, 60 + i * 48); R(g, dark ? '#0b112a' : '#8c3854', L, y, w, 22); for (var k = 0; k < 8; k++) if (!dark) { disc(g, '#b04c64', L + 5 + k * 8, y + 7, 3); R(g, '#6c2848', L + 5 + k * 8, y + 13, 1, 9); } R(g, dark ? '#1a2550' : '#f0c878', L, y - 3, w, 4); R(g, dark ? '#0b112a' : '#a87840', L, y, w, 1); if (!dark) for (k = 0; k < 4; k++) R(g, '#74304c', L + 8 + k * 16, y + 26, 8, 60 + i * 40); }
     BACK.forEach(function (b, i) { var lt = S.vote === b.s && S.house, X = Math.round(b.x - ox), hop = lt ? Math.max(0, Math.sin(Math.min(1, S.vt / 16) * 3.14)) * 7 : 0, gs = S.gale > 0 ? Math.sin(F.B.frame + i) * 1.5 : 0; if (dark) { g.drawImage(F.night('q3o' + b.v, owl(b.v, 'up', 0)), X - 20 + gs, b.y - 34, 41, 38); return; }
-      if (lt) for (var q = 0; q < 2; q++) { var z = X + (q ? 15 : -21); R(g, O, z, b.y - 34 - hop, 7, 18); R(g, FEA[b.v][0], z + 1, b.y - 33 - hop, 5, 16); R(g, S.vote === 1 ? '#ffd23c' : '#7af0c0', z + 1, b.y - 33 - hop, 5, 4); }
-      g.drawImage(owl(b.v, S.gale > 0 ? 'shh' : S.what > 0 ? 'what' : S.house ? 'up' : 'zz', S.house ? look(b, F.B.P) : 0), X - 20 + gs, b.y - 34 - hop, 41, 38); });
+      if (lt) for (var q = 0; q < 2; q++) { var z = X + (q ? 15 : -21); R(g, O, z, b.y - 34 - hop, 7, 18); R(g, mix(FEA[b.v][0], '#5a3a5c', 0.45), z + 1, b.y - 33 - hop, 5, 16); R(g, S.vote === 1 ? '#ffd23c' : '#7af0c0', z + 1, b.y - 33 - hop, 5, 4); }
+      g.drawImage(dim(b.v, S.gale > 0 ? 'shh' : S.what > 0 ? 'what' : S.house ? 'up' : 'zz', S.house ? look(b, F.B.P) : 0), X - 20 + gs, b.y - 34 - hop, 41, 38); });
   }
 
   /* ---- THE WING SLIDE ---- */
@@ -238,7 +238,7 @@
       /* on the bench of the one who's asleep: only his own post counts */
       if (Math.abs(y + 18 * T) < 9 && q.x > 121 * T && q.x < 127.5 * T) { var z = S.mpz; z.n = (z.n || 0) + 1; if (z.wake) { } else if (z.n > 1 && S.t - z.at < 200) { z.wake = 1; z.wt = 0; z.sleep = 0; z.hold = 9e8; z.mood = 'what'; z.mt = 60; F.say(z.x, z.y - 50, 'HM? AYE!', '#ffd23c', 90, 16); F.tone(330, 0.4, 'triangle', 0.1, 880); S.gold = F.B.gold(); F.B.confetti(); S.vote === 1 || vote(M); } else F.say(z.x, z.y - 44, 'Mm... five more minutes...', '#d0e0ff', 80, 10); z.at = S.t; return; }
       if (S.house !== 2 && q.x > HOUSE[0] * T && q.x < HOUSE[1] * T + 40 && y <= FL * T + 9 && y > -20.5 * T) {
-        if (!S.house) { S.house = 1; S.what = 70; F.ring(M, q.x, y, { max: 24 * T, v: 5, c: '255,240,200' }); for (i = 0; i < BACK.length; i += 3) F.say(BACK[i].x, BACK[i].y - 44 - i % 2 * 10, 'What?', '#ffd9b0', 60, 11); F.soon(11); vote(M); }
+        if (!S.house) { S.house = 1; S.what = 70; F.ring(M, q.x, y, { max: 24 * T, v: 5, c: '255,240,200' }); for (i = 0; i < BACK.length; i += 3) F.say(BACK[i].x, BACK[i].y - 44 - i % 2 * 10, 'What?', '#ffd9b0', 60, 11); F.soon(9); vote(M); }
         else vote(M);
       }
     },
@@ -253,31 +253,31 @@
       }
       /* the last beat of a wing that he is standing on: a kind one waits a moment, on Easy */
       if (B.easy) S.ow.forEach(function (o) { if (o.on && o.hold === 8 && !o.kind) { o.kind = 1; o.hold = 40; } });
-      if (S.t === 50) F.soon(0); if (S.o1.n && !S.hi) { S.hi = 1; F.soon(1, 2, 3, 4, 5); S.o1.mt = 400; } if (S.hi === 1 && M.said[5]) { S.hi = 2; S.o1.mood = 'shh'; S.o1.mt = 100; S.o1.hold = Math.min(S.o1.hold, 120); }
-      if (S.two && !S.told && X > 46.5 && P.onGround) { S.told = 1; M.cq = M.cq.filter(function (k) { return k > 5; }); F.soon(6, 7); }
+      if (S.t === 50) F.soon(0); if (S.o1.n && !S.hi) { S.hi = 1; F.soon(1, 2, 3); S.o1.mt = 400; } if (S.hi === 1 && M.said[3]) { S.hi = 2; S.o1.mood = 'shh'; S.o1.mt = 100; S.o1.hold = Math.min(S.o1.hold, 300); }
+      if (S.two && !S.told && X > 46.5 && P.onGround) { S.told = 1; M.cq = M.cq.filter(function (k) { return k > 3; }); F.soon(4, 5); }
       if (Q && Q.met && !S.sees && X > 28) { S.sees = 1; word(M, S.o2, '...', '#fffbe0', 60); }
       M.call = Q.stay && X > 81 && X < 128 && Y < 11 ? 1 : 0;
-      if (S.o4.twice && S.o5.n && !S.pass) { S.pass = 1; F.soon(9); }
-      if (S.house === undefined && X > 129.5 && Y < -6.5 && P.onGround) { S.house = 0; F.soon(10); if (Q.stay) F.come(M); M.canStay = false; } if (S.house === 0 || S.house === 1) { if (Q.stay && X > 129) F.come(M); }
+      if (S.o4.twice && S.o5.n && !S.pass) { S.pass = 1; F.soon(7); }
+      if (S.house === undefined && X > 129.5 && Y < -6.5 && P.onGround) { S.house = 0; F.soon(8); if (Q.stay) F.come(M); M.canStay = false; } if (S.house === 0 || S.house === 1) { if (Q.stay && X > 129) F.come(M); }
       if (X > 162 || X < 128) M.canStay = X < 128;
       /* the member who's asleep */
-      if (S.house && !S.saw && Y < -14 && X < 137) { S.saw = 1; F.soon(17); }
+      if (S.house && !S.saw && Y < -14 && X < 137) { S.saw = 1; F.soon(15); }
       o = S.mpz; if (o.wake && ++o.wt < 999) { if (S.gold && !S.gold.got) { var gt = Math.min(1, o.wt / 40); S.gold.x = o.x + 38 * gt; S.gold.y = o.wy - 15 - Math.sin(gt * 3.14) * 36; } if (S.gold && S.gold.got && S.house === 1) { S.house = 2; S.bench = 60; } }
       /* somebody is standing on the back bench */
       if (S.house === 1 && P.onGround && P.rideM && P.rideM.owl && P.rideM.owl.vote && P.rideM.owl.tier === 3) { S.house = 2; S.bench = 1; S.keep = P.rideM.owl; }
       if (S.keep) S.keep.hold = 9e8;
-      if (S.bench) { S.bench++; if (S.bench === 3 || S.bench === 62) { S.what = 9999; F.ring(M, P.x + 5, P.y + 10, { max: 20 * T, v: 5, c: '255,240,200' }); F.soon(12); } if (S.bench === 100 || S.bench === 160) F.soon(13);
-        if (S.bench > 160 && (S.bench > 240 || !B.line()) && !S.gale) { S.gale = 1; M.cq = []; M.said[13] = 1; S.gx = P.x; S.gy = P.y; S.what = 0; S.keep = null; S.ow.forEach(function (o) { if (o.vote && !o.sleep) { o.hold = 9e8; o.fold = 0; } }); F.tone(5000, 1.4, 'sawtooth', 0.02, 1500); F.tone(3300, 1.4, 'sawtooth', 0.02, 900); B.shake(7); B.SFX.whoosh && B.SFX.whoosh(); } }
+      if (S.bench) { S.bench++; if (S.bench === 3 || S.bench === 62) { if (!S.hush) { S.hush = 1; M.cq = []; } S.what = 9999; F.ring(M, P.x + 5, P.y + 10, { max: 20 * T, v: 5, c: '255,240,200' }); F.soon(10); } if (S.bench === 90) F.soon(11); var ln = B.line ? String(B.line() || '') : ''; if (ln.indexOf('small and') >= 0) S.h13 = (S.h13 || 0) + 1;   /* he gets as far as "small and", and then the whole house answers */
+        if (S.bench > 90 && (S.h13 >= 44 || S.bench > 420) && !S.gale) { S.gale = 1; M.cq = []; M.said[11] = 1; S.gx = P.x; S.gy = P.y; S.what = 0; S.keep = null; S.ow.forEach(function (o) { if (o.vote && !o.sleep) { o.hold = 9e8; o.fold = 0; } }); F.tone(5000, 1.4, 'sawtooth', 0.02, 1500); F.tone(3300, 1.4, 'sawtooth', 0.02, 900); B.shake(7); B.SFX.whoosh && B.SFX.whoosh(); } }
       if (S.gale) { S.gale++; var gN = 84, u = Math.min(1, (S.gale - 10) / gN); if (u > 0 && u < 1 || S.gale < 12) { u = Math.max(0, u); P.x = S.gx + (171.5 * T - S.gx) * u; P.y = S.gy + (-22 * T - 18 - S.gy) * u - Math.sin(u * 3.1416) * 66; P.vx = 0; P.vy = 0; P.onGround = false; P.rideM = null; P.slam = null; P.springy = true; if (S.gale % 2 && !B.lite) for (i = 0; i < 3; i++) B.part(P.x - 60 + i * 30, P.y + 20 + (S.gale * 7 + i * 31) % 60, { vx: 6, vy: -2.4, g: 0, life: 16, size: 2, color: '#ffffff' }); if (S.gale === 40) F.ring(M, 160 * T, -20 * T, { max: 20 * T, v: 6, c: '255,240,200' }); } else if (u >= 1) { S.gale = 0; S.bench = 0; S.house = 3; S.vote = 0; P.vy = 1; } }
       if (S.house === 3 && !S.closed) { S.closed = 1; S.ow.forEach(function (o) { if (o.vote) o.hold = 30; }); }
       if (S.house >= 2 && !S.gale && !S.bench && X < 163 && X > 128 && Y > -21 && P.onGround) { S.house = 1; }   /* he came back down */
       slide(M, S, P, X, Y);
       /* the last one */
-      o = S.last; if (X > 274 && P.onGround && !S.end) { S.end = 1; F.ring(M, o.x, 3 * T, { max: 19 * T, v: 5, c: '255,240,200' }); F.soon(14, 15, 16); o.mood = 'what'; o.mt = 120; }
-      if (S.end === 1 && M.said[15]) { S.end = 2; o.mood = 'up'; o.idle = 'smug'; S.et = 0; } if (S.end === 2) { S.et++; if (M.said[16] && !B.line() && !M.cq.length && S.et > 60 && P.onGround && !B.L.cleared) { S.end = 3; S.et = 0; F.picture(M, 2.4); } }
+      o = S.last; if (X > 274 && P.onGround && !S.end) { S.end = 1; F.ring(M, o.x, 3 * T, { max: 19 * T, v: 5, c: '255,240,200' }); F.soon(12, 13, 14); o.mood = 'what'; o.mt = 120; }
+      if (S.end === 1 && M.said[13]) { S.end = 2; o.mood = 'up'; o.idle = 'smug'; S.et = 0; } if (S.end === 2) { S.et++; if (M.said[14] && !B.line() && !M.cq.length && S.et > 60 && P.onGround && !B.L.cleared) { S.end = 3; S.et = 0; whole(M); M.picY = -30; F.picture(M, 2.4); } }
       if (S.end === 3 && !M.pan) { S.et++; o.idle = 'what'; if (S.et === 40) F.say(o.x, o.y - 46, '...', '#ffd9b0', 70, 14); if (S.et > 130) o.idle = 'shh'; }
     },
-    fell: function (M, n) { var S = M.s; if (S.go) { S.gt = 0; } if (n === 2 && M.safe && M.safe.x < 82 * T && !M.said[8]) { } },
+    fell: function (M, n) { var S = M.s; if (S.go) { S.gt = 0; } if (n === 2 && M.safe && M.safe.x < 82 * T && !M.said[6]) { } },
     lead: function (M) { return M.s.go && M.s.fast ? 70 : 0; },
     /* the whole house in the picture, while he's down on its floor */
     hall: function (M) { var P = F.B.P, X = (P.x + 5) / T; return M.s.house === 1 && X > 134 && X < 157 && P.y > -13 * T ? HC * T + 8 - F.B.W / 2 : null; },
@@ -314,6 +314,8 @@
     },
     look: function (M) { var S = M.s; return { s: { up: S.ow.map(function (o) { return o.hold > 0 ? (o.hold > 9999 ? 'V' : Math.round(o.hold)) : 0; }).join(' '), house: S.house, vote: S.vote, gale: S.gale, bench: S.bench, go: S.go, end: S.end, runs: S.run.length, a4: S.o4.a, a5: S.o5.a, gold: S.gold ? [S.gold.x, S.gold.y] : 0, zn: S.mpz.n } }; }
   });
+  /* for the last picture: the light reaches down between the poles, too, so that nothing is bitten off */
+  function whole(M) { for (var c = 104; c < 292; c += 5) { var y0 = c > 176 && c < 260 ? slideY(c * T) - 2 * T : c < 128 ? 0 : -14 * T; for (var y = y0; y < 24 * T; y += 6 * T) F.paint(M, c * T, y, 8 * T); } }
   function slide(M, S, P, X, Y) {
     var B = F.B, x = P.x + 5, i, o; if (!S.go && X > 170 && Y < -21 && P.onGround) S.go = 1; if (!S.go) return;
     var on = P.rideM === S.sm && P.onGround; if (X < 175 || X > 262) { if (!on) S.fast = 0; }
@@ -348,7 +350,7 @@
         cues: CUES, len: 290, hue: 'rose', stay: [[47, 60]], same: 30, sameRow: 7, shelves: [[60, 2, 63, 'plank']],
         finds: [['bump', 5, 11, { v: 2 }], ['birdhouse', 49, 7], ['pots', 86, 3], ['boots', 90, 3], ['snowman', 117, 9], ['bump', 288, 3, { v: 5 }]],
         yellow: { col: 113, row: 9, from: 106, to: 131, text: 'Who\'s there? Owls. Owls who? Yes, they do.' },
-        hints: [[46, 81, 8]]
+        hints: [[46, 81, 6]]
       },
       talk: talk,
       goal: { col: 287, row: 3 }
