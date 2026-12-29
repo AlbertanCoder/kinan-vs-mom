@@ -531,7 +531,7 @@
       var i, q, w; ground(g, a, b);
       for (i = Math.floor(a / LAMP) - 1; i * LAMP < b + 60; i++) { if (Math.abs(i * LAMP - h.door - 40) < 80) continue; postDraw(g, i * LAMP, 0, { jump: lj * (1 - Math.min(1, Math.abs(i * LAMP - P.x) / 500)), owl: (NOW() + i * 31) % 120 < 14 ? 'wide' : 'sit' }); lampLight(g, i * LAMP, 0); }
       /* the front door, with the light on. It waits */
-      q = h.door; if (q - 70 < b) { g.drawImage(housePic(), Math.round(q - 20), -118); glow(g, q + 24, -60, 60, 'rgba(255,214,120,.9)', 0.7); glow(g, q + 24, -8, 40, 'rgba(255,214,120,.9)', 0.4); }
+      q = h.door; if (q - 150 < b) { F.cast.house(g, Math.round(q - 18), 2, { lit: 1, porch: 1 }); glow(g, q + 24, -46, 60, 'rgba(255,214,120,.9)', 0.7); glow(g, q + 24, -8, 40, 'rgba(255,214,120,.9)', 0.4); }
       var C = crew(h), at = {}; C.forEach(function (v) { at[v.id] = v; });
       if (G - 860 < b && G + 60 > a) { V(g, 'rgba(60,84,150,.35)', G - 400, 3, 420, 4); walterDraw(g, G + at.wa.x, -hp('wa'), { roll: h.roll, look: [clamp((P.x - G) / 60, -1, 1), 0.6], sign: h.end ? 'HOME' : ['NO HURRY', 'LINE 20', 'TOGETHER'][Math.floor(h.t / 260) % 3], neck: 0.18 + sin(h.mt / 58) * 0.06, bell: h.bell > 0 ? 1 : 0.12, v: h.end ? 0 : 0.4, fam: { mom: 0, dad: 0, shad: 0, chenoa: 0, annie: 0 }, vest: 0, talk: 0 }); }
       if (G + 480 > a) { shadow(g, G + at.ta.x, 92); tallyDraw(g, G + at.ta.x, -hp('ta') - Math.abs(sin(h.mt / 58 * 3.14)) * 2, { mood: h.beat === 28 || h.beat === 29 ? 'kind' : 'glad', look: [-0.8, 0.5], talk: SONG[h.beat] > 0, lamp: 1 }); glow(g, G + at.ta.x + 88, -36 - hp('ta'), 36, 'rgba(255,214,110,.9)', 0.8); }
@@ -544,7 +544,6 @@
     });
   }
   function moon2() { return F.pic('tw_moon', 74, 74, function (g) { globe(g, 36, 36, 34, ['#f4f8fa', '#d4e2ec', '#aac0d8', '#7c94be']); for (var i = 0; i < 9; i++) V(g, '#a0b6d2', 22 + (i * 17) % 32, 20 + (i * 13) % 34, 2 + i % 4, 1.6 + i % 3); }, true); }
-  function housePic() { return F.pic('tw_house', 130, 124, function (g) { var x, y; R(g, '#5c84b8', 8, 44, 122, 76); R(g, '#84acd8', 8, 44, 4, 76); for (y = 52; y < 120; y += 8) R(g, '#4a6c9c', 8, y, 122, 1); P4(g, '#3c4c80', [[0, 46], [60, 4], [130, 8], [130, 46]]); for (x = 0; x < 130; x++) { y = x < 60 ? 46 - x * 0.7 : 4 + (x - 60) * 0.06; R(g, '#a8c8f0', x, y - 1, 1, 9); R(g, '#ffffff', x, y - 2, 1, 6); } R(g, '#fff4dc', 28, 62, 32, 58); R(g, '#d8504c', 31, 65, 26, 55); R(g, '#f08078', 31, 65, 26, 2); R(g, '#ffe48c', 36, 70, 16, 14); R(g, '#fff4dc', 43, 70, 2, 14); D(g, '#ffd860', 53, 96, 2); R(g, '#fff4dc', 72, 64, 40, 32); R(g, '#ffd880', 75, 67, 34, 26); R(g, '#fff0b8', 75, 67, 34, 7); R(g, '#fff4dc', 91, 67, 2, 26); R(g, '#ffffff', 70, 96, 44, 4); R(g, '#c8a040', 40, 54, 8, 8); R(g, '#fff6d0', 42, 57, 4, 5); R(g, '#8a5a34', 24, 117, 40, 4); for (x = 0; x < 3; x++) { R(g, ['#e8605a', '#4cb884', '#5a90e8'][x], 66 + x * 9, 112, 4, 7); R(g, ['#e8605a', '#4cb884', '#5a90e8'][x], 66 + x * 9, 117, 7, 3); } }); }
 
   var W0 = CUES + talk.length * 4 + 8, h = []; for (var c = 0; c < W0; c++) h.push(192);
   KinanLevels.register({

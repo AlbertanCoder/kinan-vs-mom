@@ -860,6 +860,33 @@
     V.sx = (x, p) => mx + (x - cx * (p || 1)) * (p ? 1 + (z - 1) * p : z); V.sy = (y, p) => my + (y - cy * (p || 1)) * (p ? 1 + (z - 1) * p : z); V.wx = (X) => cx + (X - mx) / z; V.wy = (Y) => cy + (Y - my) / z; V.pen = () => { const p = new Pen(g, [V.x0, V.y0, V.x1, V.y1]); p.move(V.sx(0), V.sy(0)); p.size(z); return p; }; return V;
   }
 
+  /* ---- THEIR HOUSE, from the front ---- where the long way home ends (w20-twenty.js), and where Saturday begins (w20-turn.js). house(g, x, y, o): (x, y) is the middle of its feet; the front door is 42 to the right of that */
+  const house = (function () {
+    const R = F.R, line = F.line, pic = F.pic, floor = Math.floor;
+    var LAP = function (c) { return c[0] === '#' ? 1.6 : 1; };
+    var oval = function (g, c, cx, cy, rx, ry) { g.fillStyle = c; ry = Math.max(1, Math.round(ry)); var H = LAP(c); for (var y = -ry; y <= ry; y++) { var w = Math.round(rx * Math.sqrt(Math.max(0, 1 - y / ry * (y / ry)))); if (w) g.fillRect(Math.round(cx - w), Math.round(cy + y), w * 2, y < ry ? H : 1); } }, disc = function (g, c, x, y, r) { oval(g, c, x, y, r, r); };
+    var poly = function (g, c, p) { g.fillStyle = c; var H = LAP(c), a = 1e9, b = -1e9, i, y; for (i = 0; i < p.length; i++) { a = Math.min(a, p[i][1]); b = Math.max(b, p[i][1]); } a = floor(a); for (y = a; y < b; y++) { var xs = []; for (i = 0; i < p.length; i++) { var u = p[i], v = p[(i + 1) % p.length], m = y + 0.5; if ((u[1] <= m) !== (v[1] <= m)) xs.push(u[0] + (m - u[1]) / (v[1] - u[1]) * (v[0] - u[0])); } xs.sort(function (u, v) { return u - v; }); for (i = 0; i + 1 < xs.length; i += 2) { var l = Math.round(xs[i]), r = Math.round(xs[i + 1]); if (r > l) g.fillRect(l, y, r - l, y < b - 1 ? H : 1); } } };
+    var rgba = function (c, a) { return 'rgba(' + [1, 3, 5].map(function (i) { return parseInt(c.substr(i, 2), 16); }).join(',') + ',' + a + ')'; };
+    var glow = function (g, x, y, r, c, a) { var q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, rgba(c, a)); q.addColorStop(0.5, rgba(c, a * 0.42)); q.addColorStop(1, rgba(c, 0)); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); };
+    /* their house, from the front; its feet at (100, 130) of the picture */
+    var houseA = function () { return pic('t20house', 200, 134, function (g) { var y, x;
+      R(g, '#4e8a94', 18, 62, 164, 70); for (y = 66; y < 132; y += 6) R(g, '#3f7480', 18, y, 164, 1); poly(g, '#4e8a94', [[18, 64], [100, 12], [182, 64]]); for (y = 20; y < 62; y += 6) { var w = (y - 12) * 1.58; R(g, '#3f7480', 100 - w, y, w * 2, 1); }
+      for (var i = 0; i < 9; i++) { line(g, i < 3 ? '#f4f8ff' : i < 5 ? '#c4d8f6' : i < 7 ? '#7c5a6a' : '#5a3e50', 100, 3 + i, 8, 61 + i, 1); line(g, i < 3 ? '#f4f8ff' : i < 5 ? '#a8c4ec' : i < 7 ? '#6a4a5e' : '#4a3246', 100, 3 + i, 192, 61 + i, 1); }
+      R(g, '#8a4a40', 146, 10, 14, 32); R(g, '#b0604c', 146, 10, 5, 32); R(g, '#f4f8ff', 144, 7, 18, 5);
+      R(g, '#f4ecdc', 14, 128, 172, 4); R(g, '#f4ecdc', 18, 62, 4, 68); R(g, '#d4c8c0', 178, 62, 4, 68);
+      /* the porch: its roof, its posts, the step */
+      R(g, '#f4ecdc', 118, 78, 3, 52); R(g, '#f4ecdc', 163, 78, 3, 52); poly(g, '#7c5a6a', [[110, 78], [118, 68], [168, 68], [176, 78]]); R(g, '#f4f8ff', 112, 66, 60, 5); R(g, '#c4d8f6', 110, 71, 65, 2); R(g, '#f4ecdc', 110, 78, 66, 2);
+      R(g, '#f4ecdc', 127, 84, 30, 46); R(g, '#c83c48', 130, 87, 24, 43); R(g, '#e8606a', 130, 87, 24, 2); R(g, '#8e2a3a', 133, 106, 18, 9); R(g, '#8e2a3a', 133, 118, 18, 8); disc(g, '#f6c445', 150, 110, 1);
+      R(g, '#dce8fa', 116, 129, 54, 4);
+      /* frames */ R(g, '#f4ecdc', 31, 81, 62, 36); R(g, '#f4f8ff', 29, 116, 66, 4); R(g, '#f4ecdc', 83, 30, 34, 30); R(g, '#f4f8ff', 81, 58, 38, 4);
+    }); };
+    /* o: { lit: 0..1 downstairs, up: 0..1 upstairs, dusk, who(g): what moves behind the big window } */
+    function house(g, x, y, o) { g.drawImage(houseA(), x - 101, y - 133); var X = x - 100, Y = y - 132; if (o.tint) { g.fillStyle = o.tint; poly(g, o.tint, [[X + 8, Y + 63], [X + 100, Y + 4], [X + 192, Y + 63], [X + 184, Y + 66], [X + 184, Y + 132], [X + 16, Y + 132], [X + 16, Y + 66]]); }
+      var pane = function (a, b, w, h, l, in_) { R(g, O, a, b, w, h); R(g, l > 0.5 ? '#ffd27a' : '#2a3a70', a + 1, b + 1, w - 2, h - 2); if (l > 0.5) R(g, '#ffe9b0', a + 1, b + 1, w - 2, 5); if (in_) { g.save(); g.beginPath(); g.rect(a + 1, b + 1, w - 2, h - 2); g.clip(); in_(g, a, b); g.restore(); } R(g, '#f4ecdc', a + w / 2 - 1, b, 2, h); R(g, '#f4ecdc', a, b + h * 0.45, w, 2); if (l > 0.5) glow(g, a + w / 2, b + h / 2, w, '#ffc870', 0.3 * l); };
+      pane(X + 34, Y + 84, 56, 30, o.lit || 0, o.who); pane(X + 86, Y + 33, 28, 24, o.up || 0, o.upwho); R(g, O, X + 134, Y + 91, 16, 10); R(g, o.lit ? '#ffd27a' : '#2a3a70', X + 135, Y + 92, 14, 8); disc(g, '#4a3246', X + 142, Y + 82, 2); if (o.porch) { glow(g, X + 142, Y + 86, 46, '#ffd88a', 0.55); disc(g, '#fff6d0', X + 142, Y + 83, 2); } }
+    return house;
+  }());
+
   /* ---- THE MACHINE THAT RUNS A PLAYED SCENE ----
      scene(id, { rows, steps, init(S), tick(S), draw(S, p, V, g), light(S): lamps, front(S, g, V), dark, end })
      A step: { say: row or null, n: at least so many frames, cam: [x, y, near], cut: 1 (else it glides), slow, lock: 1 (nobody can press it away), do(S, k), play: 1 (the buttons belong to it: it ends when `do` returns true) }
@@ -915,5 +942,5 @@
   /* a tap anywhere on the picture is a press, too (the buttons keep their own jobs) */
   const TAP = { on: 0, hit: 0 }; function grab() { const e = document.querySelector('.stage'); if (!e || e.__endtap) return; e.__endtap = 1; e.addEventListener('pointerdown', (v) => { const M = F.cur(); if (!M || !M.s || !M.s.D || v.target.closest('button,a,input,[data-k],[role=button],.pad,#pad')) return; TAP.on = 1; TAP.hit = 1; }); for (const n of ['pointerup', 'pointercancel']) window.addEventListener(n, () => { TAP.on = 0; }); }
 
-  F.cast = { Pen, on, view, frame: (g) => { base = { g: g, m: g.getTransform() }; }, scene, ease, wrap, WHO, head, bust, human, kinan, kinHead, glitchy, small, rock, torch, tally, toque, same, owl, post, lampHead, lantern, mitten, walkie, card, board, sky, snow, dark, shade, glow, softDisc, eye, mouth, paw, reach, curve, keyTag, wob, EDGE, NAMES, SN, SK, HR, RED, GOLD, LIL, GP, CYN, PNK, NB, TB, SUIT, TOQUE, KNIT, VEST, FE };
+  F.cast = { Pen, on, view, house, frame: (g) => { base = { g: g, m: g.getTransform() }; }, scene, ease, wrap, WHO, head, bust, human, kinan, kinHead, glitchy, small, rock, torch, tally, toque, same, owl, post, lampHead, lantern, mitten, walkie, card, board, sky, snow, dark, shade, glow, softDisc, eye, mouth, paw, reach, curve, keyTag, wob, EDGE, NAMES, SN, SK, HR, RED, GOLD, LIL, GP, CYN, PNK, NB, TB, SUIT, TOQUE, KNIT, VEST, FE };
 })();
