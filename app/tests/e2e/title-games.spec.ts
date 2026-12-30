@@ -41,9 +41,9 @@ for (const [name, save] of [['a new game', NEW], ['a long game', OLD]] as [strin
   expect(errors).toEqual([]);
 });
 
-test('the public page: nothing on it tells about what is not out yet', async ({ page }) => {
+test('the public page: every game that is out has its card (the special too, since live build 136), and none of them is locked', async ({ page }) => {
   const errors = await open(page, OLD, HERE);
-  for (const id of await cards(page)) { const card = page.locator('#' + id); if (!(await card.evaluate((c) => c.classList.contains('on')))) await card.click(); await page.waitForTimeout(150); const text = await page.locator('body').innerText(), more = await page.evaluate(() => [...document.querySelectorAll('.homescr [aria-label], .homescr [title]')].map((e) => (e.getAttribute('aria-label') || '') + ' ' + (e.getAttribute('title') || '')).join(' ')); expect(text + more, id).not.toMatch(/new year|midnight|bedtime/i); await expect(page.locator('#kLap')).toHaveCount(id === 'titleKart' ? 1 : 0);   /* (the racing story is out: a button of its own, build 135) */ }
+  for (const id of await cards(page)) { const card = page.locator('#' + id); if (!(await card.evaluate((c) => c.classList.contains('on')))) await card.click(); await page.waitForTimeout(150); const text = await page.locator('body').innerText(), more = await page.evaluate(() => [...document.querySelectorAll('.homescr [aria-label], .homescr [title]')].map((e) => (e.getAttribute('aria-label') || '') + ' ' + (e.getAttribute('title') || '')).join(' ')); expect(text + more, id).toMatch(/bedtime/i); expect(text + more, id).not.toMatch(/new year|midnight|secret|passcode/i); await expect(page.locator('#kLap')).toHaveCount(id === 'titleKart' ? 1 : 0);   /* (the racing story is out: a button of its own, build 135) */ }
   expect(errors).toEqual([]);
 });
 
