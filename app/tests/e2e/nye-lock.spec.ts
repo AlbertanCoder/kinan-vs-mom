@@ -28,7 +28,7 @@ test('it stays open: a reload, Start over, damaged saves, and links that used to
   test.setTimeout(150_000); await seed(page, { 'kinan-remaster-v1': SAVE });
   await page.goto(URL); await openTitle(page); await page.reload(); await openTitle(page);
   await page.goto(`${URL}?nye=0`); await openTitle(page); expect(page.url()).not.toContain('nye'); await page.reload(); await openTitle(page);
-  await page.locator('#cardMom').click(); await page.locator('#homeMore').click(); await page.locator('#newBtn').click(); await page.locator('#startOverYes').click(); await page.goto(URL); await openTitle(page);
+  if (!(await page.locator('#cardMom').evaluate((c) => c.classList.contains('on')))) await page.locator('#cardMom').click(); await page.locator('#homeMore').click(); await page.locator('#newBtn').click(); await page.locator('#startOverYes').click(); await page.goto(URL); await openTitle(page);
   await page.evaluate(() => { for (const k of ['kinan-remaster-v1', 'kinan-remaster-v1-backup']) localStorage.setItem(k, '{broken'); }); await page.reload(); await openTitle(page);
   for (const q of ['?nye=1', '?nye=pizza']) { await page.goto(URL + q); await inside(page); }
 });

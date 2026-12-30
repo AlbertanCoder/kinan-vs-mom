@@ -55,8 +55,8 @@ function checkLayout(l: Awaited<ReturnType<typeof layout>>, side: 'beside' | 'un
   }
   const [prev, next, play] = btns.map((b) => b.box);
   expect(overlap(prev, next) || overlap(next, play) || overlap(prev, play), 'buttons apart').toBe(false);
-  if (side === 'beside') {   /* phone sideways: ◀ ▶ at the left edge, PLAY at the right */
-    expect(next.x + next.width).toBeLessThanOrEqual(vp.width * 0.15);
+  if (side === 'beside') {   /* phone sideways: ◀ ▶ side by side in the left corner, PLAY at the right */
+    expect(prev.x).toBeLessThanOrEqual(16); expect(next.x + next.width).toBeLessThanOrEqual(160); expect(Math.abs(next.y - prev.y)).toBeLessThan(2); expect(next.y + next.height).toBeGreaterThan(vp.height - 24);
     expect(play.x).toBeGreaterThanOrEqual(vp.width * 0.85 - 10);
   } else {                   /* upright phone / tablet: the buttons lie along the bottom */
     expect(Math.min(prev.y, next.y, play.y)).toBeGreaterThanOrEqual(vp.height * 0.85);

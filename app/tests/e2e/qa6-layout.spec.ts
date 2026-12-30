@@ -54,7 +54,7 @@ for (const vp of [{ width: 750, height: 342 }, { width: 844, height: 390 }]) {
         expect(Math.min(b.width, b.height), 'thumb-sized').toBeGreaterThanOrEqual(56);
         expect(overlap(b, kinan)).toBe(false);
       }
-      expect(next.x + next.width).toBeLessThanOrEqual(vp.width * 0.15);   /* ◀ ▶ at the left edge */
+      expect(prev.x).toBeLessThanOrEqual(16); expect(next.x + next.width).toBeLessThanOrEqual(160); expect(Math.abs(next.y - prev.y)).toBeLessThan(2); expect(next.y + next.height).toBeGreaterThan(vp.height - 24);   /* ◀ ▶ side by side in the left corner (the new menus, 2026-12-29) */
       expect(play.x).toBeGreaterThanOrEqual(vp.width * 0.85 - 10);   /* PLAY at the right edge */
       for (const t of tools) {
         expect(inside(t, vp.width, vp.height), 'the menu button is on screen').toBe(true);

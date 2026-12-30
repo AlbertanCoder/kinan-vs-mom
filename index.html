@@ -74,6 +74,7 @@ button{font:inherit;color:inherit;touch-action:manipulation}
 @media (max-height:500px){html.sideways .stage.bossmode.flyboss:not(.sumboss):not(.smashmode):not(.kartmode) .toast{top:auto!important;bottom:max(8px,env(safe-area-inset-bottom,0px));left:calc((100% + var(--lx,220px) - var(--rx,220px)) / 2);max-width:calc(100% - var(--lx,220px) - var(--rx,220px))!important}}
 /* the opening flies over the map: only the map, the words and SKIP (2026-12-25: PLAY and the arrows stood there, and SKIP lay on MENU) */
 body:has(.cut.onmap:not([hidden])) :is(.hud,#owHost .km-side){visibility:hidden}
+body:has(.nyfilm,.xe) .hud{visibility:hidden}   /* (in a scene of the special the Menu button lay over SKIP) */
 .stage.smashmode .toast{top:calc(12.5% + 4px)}   /* under the fighters' bar (30 of the picture's 240 rows) in Family Brawl */
 .iconbtn{width:34px;height:30px;display:grid;place-items:center;background:#11132b;border:2px solid var(--panel2);border-radius:5px;cursor:pointer;font-size:14px;padding:0}
 .iconbtn:hover{background:var(--panel2)}
@@ -3254,6 +3255,7 @@ html:not(.navon) :is(#pk_,.menu) #menuJump{padding-bottom:16px}
 /* --- the world map on a phone held sideways: the two arrows side by side in the corner, off the picture's middle --- */
 @media (orientation:landscape) and (max-height:499px){
   :root:root #owHost .km-side.km-l.km-l{top:auto;bottom:10px;height:auto;width:auto;display:flex;flex-direction:row;align-items:flex-end;gap:12px}
+  :root:root #owHost .km-side.km-r.km-r{align-items:flex-end}:root:root #owHost .km-side.km-r .km-jump.km-jump{min-width:60px;width:60px;padding-inline:2px}   /* (Levels and the present at the very edge, like PLAY: Kinan stands beside them, not under) */
 }
 /* --- help cards: the picture beside the title, the words below; so six fit on a page with tabs, too --- */
 @media (min-width:641px) and (min-height:501px){
@@ -3353,6 +3355,7 @@ body:has(#dialog:not([hidden])) #toast.toast:not([hidden]){top:36%;bottom:auto}
 @media (min-width:641px) and (orientation:portrait){#screen#screen#screen .arenarow.pics.pics{--most:360px}}
 @media (min-width:1500px) and (min-height:840px) and (orientation:landscape){:root:root:root #screen#screen .petgrid.petgrid{max-width:none}}
 @media (min-width:1600px) and (min-height:840px){#screen#screen#screen .scrc.fillscr:has(>.petgrid){max-width:none;width:100%}}
+@media (max-width:345px){#screen#screen#screen .shopgrid .shopcard{letter-spacing:-.6px;padding-inline:1px}#screen#screen#screen .shopgrid .shopcard>*{letter-spacing:-.6px}#screen#screen#screen#screen .shopgrid .shopcard.own>small{font-size:14px!important}}
 @media (max-width:345px){#screen#screen#screen .shopgrid .shopcard.locked>small{white-space:normal;letter-spacing:0;line-height:1.05;overflow:visible}}
 /* the two smallest phones: place, name and time; the ride is seen in the race */
 @media (max-width:345px) and (orientation:portrait),(max-height:345px) and (orientation:landscape){#screen#screen#screen .overwrap:has(#kLaps) .overlist.overlist li>span{display:none}}
@@ -47843,7 +47846,7 @@ function howToScreen(back, tab, xmas) {   /* back: where Back goes (the title by
   Music.play('title'); tab = tab || (xmas ? 'xmas' : 'moves'); const TABS = xmas ? HOW_XTABS : HOW_TABS;
   const own = (c) => '<img class="uipic" alt="" width="36" src="' + c.toDataURL() + '">', t = touchFirst(), P1 = {
     moves: () => howList([
-      ['shoe', 'Hold ' + (t ? '▶' : '→') + ' to run.', 'Kinan speeds up by himself. ' + (t ? 'Big gaps need a run-up. ' : '<span class="keysonly">Hold SHIFT or X to walk.</span> ') + '<button class="mitem mtoggle autorun" id="howAutoRun" type="button">Auto-run: ON</button>', '', 'run'],
+      ['shoe', 'Hold ' + (t ? '▶' : '→') + ' to run.', 'Kinan speeds up by himself. Big gaps need a run-up. ' + (t ? '' : '<span class="keysonly">Hold SHIFT or X to walk.</span> ') + '<button class="mitem mtoggle autorun" id="howAutoRun" type="button">Auto-run: ON</button>', '', 'run'],
       ['spring', t ? 'Tap to jump.' : 'SPACE to jump.', 'Hold it for a big jump.', '', 'jump'],
       ['star', 'Bonk monsters.', 'Jump on them. One more before you land: combo!', '', 'stomp'],
       ['belt', 'KICK' + (t ? '' : ' (X)'), 'Breaks boards, makes monsters dizzy. Never kick a boss.', '', 'kick'],

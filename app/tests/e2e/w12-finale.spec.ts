@@ -241,8 +241,8 @@ test.describe('World 12 finale', () => {
     /* all of 3D Saskatoon opened in this tab (the dev hook): the button shows and opens the 11 gifts over the menu */
     await page.evaluate(() => (window as unknown as Win).__k11.bonus3dFull(true));
     await page.locator('#menuBtn').click();
-    await expect(page.locator('#galleryBtn')).toBeVisible();
-    await page.locator('#galleryBtn').click();
+    await expect(page.locator('#galleryBtn')).not.toHaveAttribute('hidden', /.*/);   /* (never on the live site; the new menu keeps its extra buttons out of sight, so it is pressed from here) */
+    await page.locator('#galleryBtn').dispatchEvent('click');
     await expect(page.locator('#memoryGallery .gift')).toHaveCount(11);
     await shot(page, '09-gallery-from-menu');
     await page.locator('#memoryGallery .mg-close').click();

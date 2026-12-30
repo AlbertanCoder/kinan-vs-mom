@@ -17,7 +17,7 @@ const saved = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getIte
 test('no device asks for the magic words: with a save, with a device that was wrapped, and in the menu', async ({ page }) => {
   const errs = errorsOf(page);
   await open(page, '', { ...SAVE, xmas: { 'xmas-1': 1 } }, true);
-  await page.locator('#xmasBtn').click(); await expect(page.locator('.hline')).toContainText('1 of'); await expect(page.locator('body')).not.toContainText(/still wrapped/i);
+  await page.locator('#xmasBtn').click(); await expect(page.locator('.hline').first()).toContainText('1 of'); await expect(page.locator('body')).not.toContainText(/still wrapped/i);
   await page.locator('#xmasGo').click();
   await expect(page.locator('.km-r')).toBeVisible({ timeout: 20_000 }); await expect(page.locator('#giftForm')).toHaveCount(0);
   const s = await saved(page); expect(s.xmas, 'finished levels stay finished').toEqual({ 'xmas-1': 1 }); expect(s.levelsBeaten['1-1']).toBe(1); expect(s.wallet).toBe(20);

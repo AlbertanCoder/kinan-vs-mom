@@ -81,7 +81,7 @@ test.describe('legacy game regression (real game, no downgrade)', () => {
   const menus: { name: string; button: string; go?: string; heading: RegExp }[] = [
     { name: 'Family Brawl', button: '#titleBrawl', heading: /Family Brawl/ },
     { name: 'Family Kart', button: '#titleKart', heading: /Family Kart/ },
-    { name: 'Builder', button: '#titleBuild', go: '#buildGo', heading: /Builder/ },
+    { name: 'Builder', button: '#titleBuild', go: '#buildGo', heading: /What do you want to make/ },
     { name: 'Party Shop', button: '#navShop', heading: /Party Shop/ },
     { name: 'How to play', button: '#homeMore', go: '#homeHow', heading: /story and the moves/i },
   ];

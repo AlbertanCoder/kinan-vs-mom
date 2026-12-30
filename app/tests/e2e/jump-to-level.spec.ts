@@ -46,7 +46,7 @@ test('JUMP on the map lists only reached worlds and their open/beaten levels, an
   const worlds = page.locator('#jumpBody button[data-w]');
   await expect(worlds).toHaveCount(3);   /* Worlds 1, 2 and 3 (where he stands); World 4 is still locked */
   await expect(worlds.nth(0)).toContainText('World 1');
-  await expect(worlds.nth(2)).toContainText('here');
+  await expect(worlds.nth(2)).toHaveClass(/\bhere\b/); await expect(worlds.nth(2)).toHaveAttribute('aria-label', /you are here/);   /* (the light card, since the new menus) */
   /* World 3: only its first stop is open */
   await page.locator('#jumpBody button[data-w="3"]').click();
   await expect(page.locator('#jumpBody button[data-at]')).toHaveCount(1);
