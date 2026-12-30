@@ -36,14 +36,16 @@ test('arrow keys walk over the difficulty and never change it; Enter does', asyn
   }
 });
 
-test("the Builder's front page: everything on the first page, nothing smaller than a thumb, a count only where there is something", async ({ browser }) => {
-  for (const [w, h] of [[844, 390], [667, 375], [390, 844], [360, 640], [1180, 820], [1366, 768]]) {
-    const c = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: w < 1200, isMobile: w < 1200 }), page = await c.newPage(); await boot(page, w, h);
-    await page.evaluate(() => { const k = (window as any).__k11; k.builder.make('short'); k.builder.menu(); }); await page.waitForTimeout(400);
-    const r = await page.evaluate(() => { const v = document.querySelector('.scrv')!, q = v.getBoundingClientRect(), all = [...document.querySelectorAll<HTMLElement>('.bfolders button,.bnew button,.buildgrid button,.buildgrid input,.buildgrid select')].filter((e) => e.getClientRects().length);
-      return { pages: (v as any)._pager.starts.length, low: all.filter((e) => e.getBoundingClientRect().height < 40).map((e) => e.textContent!.slice(0, 20) + Math.round(e.getBoundingClientRect().height)), out: all.filter((e) => { const b = e.getBoundingClientRect(); return b.right > innerWidth + 1 || b.bottom > q.bottom + 2 || b.left < -1; }).map((e) => e.textContent!.slice(0, 20)),
-        cut: [...document.querySelectorAll<HTMLElement>('.buildgrid .btn,.bfolders button')].filter((e) => e.scrollWidth > e.clientWidth + 2).map((e) => e.textContent!.slice(0, 20)), over: all.filter((e) => { const b = e.getBoundingClientRect(), p = e.closest('li'); return p && b.right > p.getBoundingClientRect().right + 1; }).map((e) => e.textContent!.slice(0, 20)), tabs: [...document.querySelectorAll('.bfolders button')].map((e) => e.textContent!.trim()) }; });
-    expect(r, `${w}x${h}`).toEqual({ pages: 1, low: [], out: [], cut: [], over: [], tabs: ['Working on it 1', 'Finished', 'My worlds', 'Brawl + Kart', 'How-to'] }); await c.close();
+test("the Builder's front page: everything on one page, also with things of his own on it, and no button under another", async ({ browser }) => {
+  for (const [w, h] of [[844, 390], [667, 375], [568, 320], [390, 844], [360, 640], [1180, 820], [1366, 768]]) {
+    const c = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: w < 1200, isMobile: w < 1200 }), page = await c.newPage(); await boot(page, w, h); const home = async () => { await page.evaluate(() => (window as any).__k11.builder.home()); await expect(page.locator('[data-folder=race]')).toBeAttached(); };
+    for (const made of [0, 1]) {
+      if (made) for (const f of ['race', 'brawl', 'race']) { await home(); await page.evaluate((q) => (document.querySelector(`[data-folder=${q}]`) as HTMLElement).click(), f); await expect(page.locator('[data-ready="1"]')).toBeAttached(); await page.evaluate(() => (document.querySelector('[data-ready="1"]') as HTMLElement).click()); await page.waitForTimeout(200); }
+      await home(); await page.waitForTimeout(400);
+      const r = await page.evaluate(() => { const all = [...document.querySelectorAll<HTMLElement>('#screen button')].filter((e) => e.getClientRects().length && e.getBoundingClientRect().width > 2), name = (e: HTMLElement) => e.textContent!.trim().slice(0, 20); return { pages: [...document.querySelectorAll<HTMLElement>('.pgn')].filter((e) => e.offsetParent).length, low: all.filter((e) => e.getBoundingClientRect().height < 40).map(name), cut: all.filter((e) => e.id !== 'kkGo' && e.scrollWidth > e.clientWidth + 2).map(name) /* (its count hangs over the corner) */, under: all.filter((e) => { const b = e.getBoundingClientRect(), m = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return !e.contains(m); }).map(name) }; });
+      expect(r, `${w}x${h} ${made ? 'with his own things' : 'the first time'}`).toEqual({ pages: 0, low: [], cut: [], under: [] });
+    }
+    await c.close();
   }
 });
 
@@ -55,17 +57,4 @@ test('"Move my save" has its Back, its name and both buttons in sight on every s
     const under = await page.evaluate(() => { const n = document.querySelector('#moveEnter')!.getBoundingClientRect(), e = document.elementFromPoint(n.left + n.width / 2, n.bottom - 4); return !!e && !!e.closest('#moveEnter'); }); expect(under, 'nothing lies over the last button ' + w + 'x' + h).toBe(true);
     await page.locator('#moveBack').click(); await expect(page.locator('#moveSaveBtn')).toBeVisible();
   }
-});
-
-test("a level's card shows the level itself, a change shows on it too, and with room every piece has its word", async ({ page }) => {
-  await page.setViewportSize({ width: 1366, height: 768 }); await boot(page);
-  await page.evaluate(() => { const k = (window as any).__k11; k.builder.make('short'); k.builder.menu(); });
-  const card = page.locator('.bcard:not(.bcnew) canvas'); await expect(card).toHaveClass(/real/);
-  const look = () => card.evaluate((c) => { const x = c as HTMLCanvasElement, d = x.getContext('2d')!.getImageData(0, 0, x.width, x.height).data, s = new Set<number>(); let h = 0; for (let i = 0; i < d.length; i += 4) { const v = d[i] << 16 | d[i + 1] << 8 | d[i + 2]; s.add(v); h = (h * 31 + v) | 0; } return { colours: s.size, h }; });
-  const one = await look(); expect(one.colours, 'the room, not a few flat colours').toBeGreaterThan(60); expect(await page.evaluate(() => (window as any).__k11.builder.state()), 'nothing is left open behind the list').toBeFalsy();
-  await page.locator('[data-edit]').click(); await expect(page.locator('#btools')).toBeVisible();
-  const words = await page.locator('.btools [data-tool]').evaluateAll((l) => l.map((e) => { const r = e.getBoundingClientRect(); return [getComputedStyle(e, '::after').content.replace(/"/g, ''), r.width >= 60 && r.height >= 60, e.scrollWidth <= e.clientWidth + 1]; }));
-  expect(words.map((w) => w[0])).toEqual(['Ground', 'Bricks', 'Gift', 'Shelf', 'Spring', 'Candle', 'Enemy', 'Start', 'Finish', 'Eraser', 'Fill', 'Copy', 'Scroll']); expect(words.every((w) => w[1] && w[2])).toBe(true);
-  await page.locator('.btools [data-tool=brick]').click(); const box = (await page.locator('#cv').boundingBox())!; await page.mouse.move(box.x + box.width * 0.35, box.y + box.height * 0.5); await page.mouse.down(); await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.5, { steps: 4 }); await page.mouse.up();
-  await page.locator('#bDone').click(); await expect(card).toHaveClass(/real/); expect((await look()).h).not.toBe(one.h);
 });

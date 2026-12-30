@@ -21,7 +21,7 @@ const seen = (page: Page) => page.evaluate(() => document.body.innerText);
 
 test('a closed device: the title says Top Secret, nothing on the way gives the story away, and the lock stays shut', async ({ page }) => {
   const errs: string[] = []; page.on('pageerror', (e) => errs.push(String(e)));
-  await open(page); await expect(page.locator('#nyeBtn')).toHaveText('Top Secret'); expect(await seen(page)).not.toMatch(STORY);
+  await open(page); await expect(page.locator('#nyeBtn')).toHaveText('Secret'); expect(await seen(page)).not.toMatch(STORY);
   await page.evaluate(() => (window as unknown as { KINAN?: unknown }).KINAN); await page.locator('#nyeBtn').click(); await expect(page.locator('#nyeGo')).toHaveText('Passcode'); expect(await seen(page)).not.toMatch(STORY);   /* (its card, chosen, says no more) */
   await page.locator('#nyeGo').click(); await expect(page.locator('.nylock')).toBeVisible(); expect(await seen(page)).not.toMatch(STORY);
   await tapIn(page, 'PIZZAA'); await page.locator('#nlDel').click(); await expect(page.locator('#nlWord')).toHaveText('PIZZA_');
@@ -29,7 +29,7 @@ test('a closed device: the title says Top Secret, nothing on the way gives the s
   await page.locator('#nlPic').click(); await expect(page.locator('#nlSay')).toContainText('Top secret, bud');
   await page.waitForTimeout(6000);   /* (Laggy has finished: this WebKit freezes when a page is left in the middle of a voice) */
   for (const q of ['?nye=1', '?nye=pizza']) { await page.goto(URL + q); await expect(page.locator('.nylock')).toBeVisible(); expect(page.url()).not.toContain('nye'); }
-  await page.locator('#nlBack').click(); await expect(page.locator('#nyeBtn')).toHaveText('Top Secret');
+  await page.locator('#nlBack').click(); await expect(page.locator('#nyeBtn')).toHaveText('Secret');
   expect(errs).toEqual([]);
 });
 
@@ -55,7 +55,7 @@ test('the passcode, tapped: the door opens, and the device stays open through a 
   await page.goto(URL); await still(); await page.locator('#cardMom').click(); await page.locator('#homeMore').click(); await page.locator('#newBtn').click(); await page.locator('#startOverYes').click(); await page.goto(URL); await still();
   await page.evaluate(() => { for (const k of ['kinan-remaster-v1', 'kinan-remaster-v1-backup']) localStorage.setItem(k, '{broken'); }); await page.reload(); await still();
   await page.evaluate(() => localStorage.removeItem('kinan-nye-open-v1')); await page.goto(URL);
-  await page.goto(`${URL}?nye=0`); await expect(page.locator('#nyeBtn')).toHaveText('Top Secret'); await page.reload(); await expect(page.locator('#nyeBtn')).toHaveText('Top Secret');
+  await page.goto(`${URL}?nye=0`); await expect(page.locator('#nyeBtn')).toHaveText('Secret'); await page.reload(); await expect(page.locator('#nyeBtn')).toHaveText('Top Secret');
 });
 
 test('the passcode on a real keyboard: small letters, spaces and signs do not matter; pasted and in the address it works too', async ({ page, context }) => {

@@ -1,0 +1,44 @@
+/* THE WORLD BUILDER'S PAGES IN THIS FRAME (2026-12-30): their own look comes from builder/*.js; here is only what the picture behind them needs, solid grounds under words and air between keys */
+:root:root[data-game=build] .screen.screen{--sign:#0b3a2f;--signb:#120a24}
+:root:root .screen.screen :is(.bsub2,.bhmine) h2{color:#ffd23f;text-shadow:none;background:#0b3a2f;box-shadow:var(--edge4);padding:6px 12px 8px;width:max-content;max-width:100%;box-sizing:border-box}
+:root:root .screen.screen :is(.bhnew,.fmcard,.bempty,.bcard,.kkbox){border:0;border-radius:0;background:#0b3a2f;box-shadow:var(--edge4)}
+:root:root .screen.screen .bhfoot{gap:16px;padding:0 4px 6px}
+:root:root .screen.screen .bhnew{margin:0 4px}
+:root:root .screen.screen .fmgrid{gap:14px;padding:4px}
+:root:root .screen.screen .fmcard small{color:#d6efe3}
+:root:root .screen.screen .fmtabs{gap:12px;padding:0 4px}
+@media (orientation:landscape) and (max-height:500px){:root:root .screen.screen .fmgrid{gap:11px 14px}:root:root .screen.screen .fmtabs{gap:9px}:root:root .screen.screen .bhmine h2{width:74px;padding:5px 6px 7px}:root:root .screen.screen .bhfoot{gap:14px}}
+@media (max-width:640px) and (orientation:portrait){:root:root .screen.screen .bhfoot{gap:13px}:root:root .screen.screen .bhfoot .btn.btn{font-size:14px;letter-spacing:0;padding-inline:3px}}
+:root:root .screen.screen .kpbar{gap:12px 14px;padding:4px 6px 8px 4px}
+:root:root .screen.screen .kpbar .btn.btn{letter-spacing:0;min-width:0}
+:root:root .screen.screen .kkgrid{gap:16px;padding:4px}
+:root:root .screen.screen .btnrow{gap:14px}
+:root:root[data-game=build] .screen.screen .scrc :is(p.lede,p.tiny):not(:is(.kkbox,.fmcard,.bcard,.bempty) *):not(:empty){background:#0b3a2f;color:#e6f6ee;box-shadow:var(--edge4);padding:7px 12px 9px;box-sizing:border-box;width:fit-content;max-width:calc(100% - 8px)}
+@media (orientation:landscape) and (max-height:500px){:root:root .screen.screen .kpbar{gap:9px 10px}:root:root .screen.screen .kpbar .btn.btn{font-size:12.5px;padding-inline:1px}}
+@media (max-width:640px) and (orientation:portrait){:root:root .screen.screen .fmtabs{gap:9px 8px;padding:0 3px}:root:root .screen.screen .fmtabs .btn.btn{font-size:13.5px;padding-inline:3px;letter-spacing:0}:root:root .screen.screen .fmtabs .btn .uipic{width:16px;height:16px;margin:0 3px 0 0}:root:root .screen.screen .kpbar{gap:10px 11px}}
+:root:root .screen.screen .kpturn.kpturn{background:#0b3a2f;color:#e6f6ee;box-shadow:var(--edge4);padding:6px 12px 8px;width:fit-content;margin-inline:auto}
+@media (orientation:landscape) and (max-height:500px){:root:root .screen.screen .kpbar.kpbar{gap:9px 8px;padding-inline:3px}:root:root .screen.screen .kpbar .btn.btn{font-size:11.5px;padding-inline:0}}
+@media (min-height:501px) and (min-width:641px){:root:root .screen.screen .kpbar .btn.btn{padding-inline:6px;font-size:clamp(14px,1.12vw,20px)}}
+@media (orientation:landscape) and (max-height:500px){#screen#screen#screen .kpbar .btn.btn.btn{font-size:clamp(11px,1.42vw,13px)!important;padding-inline:0!important;white-space:nowrap}}
+@media (min-height:501px) and (min-width:641px){#screen#screen#screen .kpbar .btn.btn.btn{font-size:clamp(14px,1.18vw,22px)!important;padding-inline:5px!important}}
+@media (min-height:501px) and (min-width:641px){#screen#screen#screen .kpbar .btn.btn.btn{font-size:clamp(13px,1vw,18px)!important;padding-inline:3px!important;gap:5px}#screen#screen .kpbar .btn .uipic{margin-inline:0;flex:none}}
+@media (max-width:350px) and (orientation:portrait){#screen#screen#screen .kpbar .btn.btn.btn{font-size:12px!important;padding-inline:0!important}}
+@media (orientation:landscape) and (max-width:600px){#screen#screen#screen .fmgrid.fmgrid{grid-template-columns:minmax(0,1fr)}#screen#screen .fmgrid .fmcard{min-width:0}}
+@media (orientation:landscape) and (max-height:500px) and (max-width:700px){#screen#screen .fmtabs .btn :is(.uipic,.ep,img){display:none}#screen#screen#screen .fmtabs{gap:7px}#screen#screen#screen .fmtabs .btn.btn{padding-inline:2px!important;font-size:12.5px!important;min-width:0}#screen#screen .fmtabs .tiny i{display:none}}
+/* three keys beside each other on the Kart's card */
+@media (orientation:portrait){:root:root .homescr .hacts:has(>:nth-child(3)){gap:12px}:root:root .homescr .hacts:has(>:nth-child(3))>.hbtn{padding-inline:12px;white-space:nowrap}}
+@media (max-width:380px) and (orientation:portrait){:root:root .homescr .hacts:has(>:nth-child(3)){gap:10px}:root:root .homescr .hacts:has(>:nth-child(3))>.hplay.hplay{padding-inline:8px;font-size:19px}:root:root .homescr .hacts:has(>:nth-child(3))>.hbtn{padding-inline:8px;font-size:16px}}
+:root:root .homescr .hacts:has(>:nth-child(3))>.hbtn{white-space:nowrap;flex:none}
+@media (max-width:460px) and (orientation:portrait){:root:root .homescr .hacts:has(>:nth-child(3)){gap:11px;padding-inline:var(--p)}:root:root .homescr .hacts:has(>:nth-child(3))>.hplay.hplay{flex:1 1 0;width:auto;padding-inline:6px}:root:root .homescr .hacts:has(>:nth-child(3))>.hbtn{padding-inline:11px;font-size:18px}}
+@media (max-width:350px) and (orientation:portrait){:root:root .homescr .hacts:has(>:nth-child(3))>.hbtn{padding-inline:8px;font-size:16px}}
+/* the three tiles of the front door in the menu's own word sizes */
+#screen#screen#screen .bhpick .gtile b{font-size:var(--w1)!important}#screen#screen#screen .bhpick .gtile small{font-size:var(--w3)!important}
+@media (min-width:500px) and (min-height:500px){#screen#screen#screen .bhnew{font-size:var(--w3)!important}#screen#screen#screen .bhnew :is(b,small,span){font-size:inherit!important}}
+/* the Builder's inner pages in the menu's own three word sizes: nothing under 14 px on a phone, 17 on a bigger screen */
+#screen#screen#screen .bstart .gtile b,#screen#screen#screen .fmcard b,#screen#screen#screen .kkbox h3,#screen#screen#screen .bsub2 h2,#screen#screen#screen .bcopies button{font-size:var(--w2)!important}
+#screen#screen#screen :is(.bstart .gtile small,.fmcard small,.fmtabs .tiny,.fmtabs .tiny i,.kwscr p.tiny,.kkbox p,.kkbox p b,.bcopies button small){font-size:var(--w3)!important}
+#screen#screen#screen .fmcard small{line-height:1.2}#screen#screen#screen .bcopies button{line-height:1.1}
+@media (max-width:499px),(max-height:499px){#screen#screen#screen .fmtabs .btn.btn{font-size:14px!important}}
+@media (min-width:1600px) and (min-height:840px){#screen#screen#screen .gpick.bstart.four:not(.some){--gh:clamp(110px,calc((80vh - 400px)/2),380px)!important}}
+@media (min-width:500px) and (min-height:500px){:root:root:root .screen.screen.screen .sheets .pk.pkr:has(#smRules,.kopts){padding-top:6px!important}}
+@media (orientation:landscape) and (max-height:500px) and (max-width:760px) and (min-height:351px){#screen#screen#screen .gpick.bhpick{--gh:clamp(44px,calc(100vh - 318px),170px)}#screen#screen#screen .bhpick .gtile .gtx{padding-inline:0}#screen#screen#screen .bhpick .gtile small{white-space:nowrap;letter-spacing:-.015em}}

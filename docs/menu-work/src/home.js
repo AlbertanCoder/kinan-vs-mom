@@ -8,7 +8,7 @@ const HOME_AT = 'kinan-home-v1';   /* which game was chosen last on this device 
 let homeAt = '', homeTok = 0;
 /* a way in: [button id, its words, its picture, what it does] */
 function homeGames() {
-  const go = (f) => () => { AudioSys.init(); SFX.click(); f(); }, n = Object.keys(progress.levelsBeaten || {}).length, made = (progress.builds || []).length, wm = progress.wmap, begun = !!wm || n > 0;
+  const go = (f) => () => { AudioSys.init(); SFX.click(); f(); }, n = Object.keys(progress.levelsBeaten || {}).length, made = ['builds', 'myArenas', 'myTracks'].reduce((n, k) => n + (Array.isArray(progress[k]) ? progress[k].length : 0), 0), wm = progress.wmap, begun = !!wm || n > 0;
   const old = !!(progress.resume && LV[progress.resume.i]) || progress.beaten.length > 0 || progress.unlocked > 1, two = twoCan();
   const tough = ['homeTough', 'How tough? <em>' + toughWord() + '</em>', 'tough-' + (TOUGH[progress.tough] ? progress.tough : 'medium'), () => homePop('tough')], page = (q) => () => { menuFrom = 'title'; $(q).click(); };
   const list = [
@@ -17,10 +17,11 @@ function homeGames() {
     { id: 'xmas', card: 'xmasBtn', gift: 'A Christmas present from Shad', name: 'Christmas Special', word: 'Christmas', line: !xmasOpen() ? 'Still wrapped. No peeking!' : xmasDone() ? xmasDone() + ' of ' + xmasShown().length + ' levels solved' : '4 mysteries · 24 levels · 4 big climbs',
       play: ['xmasGo', xmasDone() ? 'Continue' : 'Play', go(xmasScreen)], more: [...(xmasOpen() ? [['homeBook', 'Christmas book', 'book', go(() => menuShow(true, 'book'))]] : []), tough, ['xmHow', 'How to play', 'how', go(howXmas)]] },
     { id: 'kart', card: 'titleKart', name: 'Family Kart', word: 'Kart', line: "Race the family's real rides", right: cupShelf(),
-      play: ['kRace', 'Race', go(kartPickScreen)], more: [['kOnline', 'Race online', 'globe', go(kartOnlineScreen)], ...(lapStory() ? [['kLap', 'The Last Lap', 'story', go(() => lapThen((M) => M.enter()))]] : []), ['kHow', 'How to play', 'how', go(() => gameHow('kHowBack', 'Family Kart', KART_HOW(), kartMenu))]] },
+      play: ['kRace', 'Race', go(kartPickScreen)], side: lapStory() ? ['kLap', 'The Last Lap', go(() => lapThen((M) => M.enter()))] : null,   /* the racing story is a whole game: a button of its own, not behind More */
+      more: [['kOnline', 'Race online', 'globe', go(kartOnlineScreen)], ['kHow', 'How to play', 'how', go(() => gameHow('kHowBack', 'Family Kart', KART_HOW(), kartMenu))]] },
     { id: 'brawl', card: 'titleBrawl', name: 'Family Brawl', word: 'Brawl', line: 'Bonk the family off the stage' + (two ? ' · 1 or 2 players' : ''),
       play: ['smCpu', 'Fight', go(() => smashPickScreen('cpu'))], more: [...(two ? [['smLocal', '2 players', 'glove', go(() => smashPickScreen('local'))]] : []), ['smOnline', 'Fight online', 'globe', go(smashOnlineScreen)], ['smPrac', 'Practice', 'spark', go(() => { picksLoad(); practiceStart(smashPicks.p1); })], ['smHow', 'How to play', 'how', go(() => gameHow('smHowBack', 'Family Brawl', BRAWL_HOW(), smashMenu))]] },
-    { id: 'build', card: 'titleBuild', name: 'World Builder', word: 'Builder', line: 'Make your own levels' + (made ? ' · ' + made + ' so far' : ''), play: ['buildGo', 'Build', go(builderMenu)], more: [] }
+    { id: 'build', card: 'titleBuild', name: 'World Builder', word: 'Builder', line: 'Your own levels, races and brawls' + (made ? ' · ' + made + ' so far' : ''), play: ['buildGo', 'Build', go(builderHome)], more: [] }
   ];
   if (nyeButton()) list.push(nyeOpen()
     ? { id: 'nye', card: 'nyeBtn', name: "Past Mom's Bedtime", word: 'Bedtime', line: nyeSub(), play: ['nyeGo', 'Play', go(nyeScreen)], more: [tough] }
@@ -40,7 +41,7 @@ function homeLogo(name) {
 /* the name as a sign of blocks (home/<game>-logo.webp, built by tools/keyart); a friend's own name, or a picture that will not load: the drawn letters */
 const homePic = (G) => (G.shut ? 'shut' : G.id), homeInfo = (G) => { const art = G.id !== 'mom' || G.name === 'Kinan vs. Mom', line = '<div class="hlines"><p class="hline"' + (G.id === 'mom' ? ' id="saveNote"' : '') + '>' + escAttr(G.line.replace(/ · /g, '\u00a0· ')) + (G.right || '') + '</p>' + (G.gift ? '<p class="hline hgift">' + G.gift + '</p>' : '') + '</div>'; return '<div class="hname"><h1 class="htitle' + (G.id === 'mom' && roomDone() ? ' gold' : '') + (G.name.length > 14 ? ' long' : '') + (art ? ' art' : '') + '">' + (art ? '<img src="home/' + homePic(G) + '-logo.webp" alt="" draggable="false">' : '') + homeLogo(G.name) + '</h1>' +
   '</div><div class="hdo"><div class="hacts"><button class="hplay go" id="' + G.play[0] + '" type="button">' + (G.play[3] ? uiImg(G.play[3]) : '<svg viewBox="0 0 7 8" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h2v1h2v1h2v1h1v2h-1v1h-2v1h-2v1h-2z"/></svg>') + '<span>' + G.play[1] + '</span></button>' +
-  (G.more.length ? homeBtn('homeMore', 'More', '') : '') + '</div>' + line + '</div>'; };
+  (G.side ? homeBtn(G.side[0], G.side[1], '') : '') + (G.more.length ? homeBtn('homeMore', 'More', '') : '') + '</div>' + line + '</div>'; };
 function homeScreen(want) {
   if (smash) endSmash();
   if (kart) endKart();
@@ -68,7 +69,7 @@ function homePick(id, first) {
   homeLay(first);
   const box = $('#homeInfo'); box.innerHTML = homeInfo(G); if (!first) { box.classList.remove('in'); void box.offsetWidth; box.classList.add('in'); }
   const art = $('.htitle img', box); if (art) art.addEventListener('error', () => $('.htitle', box).classList.remove('art'));
-  $('#' + G.play[0]).addEventListener('click', G.play[2]); if (G.more.length) $('#homeMore').addEventListener('click', () => { AudioSys.init(); homePop('more'); });
+  $('#' + G.play[0]).addEventListener('click', G.play[2]); if (G.side) $('#' + G.side[0]).addEventListener('click', G.side[2]); if (G.more.length) $('#homeMore').addEventListener('click', () => { AudioSys.init(); homePop('more'); });
 }
 /* the picture behind it all: one for a phone on its side, one for a tablet or a computer, one for a screen held upright */
 const homeShape = () => { const r = el.screen.clientWidth / Math.max(1, el.screen.clientHeight); return r > 1.9 ? 'wide' : r > 0.95 ? 'desk' : 'tall'; };

@@ -130,8 +130,8 @@ test('a lesson won: the ladder', async ({ page }) => {
 test('the locks: closed until he has met it in the story, with a hint; nothing of before is closed', async ({ page }) => {
   await open(page, { ...SAVE, levelsBeaten: { '1-1': 1 } });
   await page.evaluate(() => (window as unknown as Win).__k11.builder.make('short'));
-  await expect(page.locator('.btool[data-tool]')).toHaveCount(13);
-  await press(page, '#bMore');
+  await expect(page.locator('.btool[data-tool]')).toHaveCount(10);
+  await press(page, '#bMore'); await expect(page.locator('[data-basic]'), 'fill, copy and scroll: one step deeper').toHaveCount(3);
   await expect(page.locator('[data-piece=board]'), 'kick boards are in 1-1').not.toHaveClass(/locked/);
   /* 2026-12-27, the Inspector: "many pieces are locked, water only after 13-1". What every level needs is open from the start, the rest opens with the levels he finishes */
   for (const id of ['hill', 'crate', 'ladder', 'water', 'mover', 'door', 'flag', 'ice']) await expect(page.locator(`[data-piece=${id}]`), id).not.toHaveClass(/locked/);

@@ -91,8 +91,8 @@ function roadside(B, tr, path, near, hy, over, signs) {
      they hung as high as the camera, so on a phone a flag lay over your own ride). over: how high the camera can be over the road (paper.js); on a hill
      it looks over the road ahead, so there they hang that much higher, or a little further along where the road is flatter */
   const C = tr.theme === 'snow' ? [RED, CREAM, '#2f8f5a'] : tr.theme === 'cake' ? ['#ff6fae', CREAM, '#6fc8ff'] : [RED, GOLD, '#3f8fe8', '#5be37a'];
-  for (const f of [0.14, 0.29, 0.46, 0.6, 0.73, 0.9]) {
-    const w = half + 15; let best = null;
+  for (const f of tr.lap ? [0.29, 0.73] : [0.14, 0.29, 0.46, 0.6, 0.73, 0.9]) {   /* (the places of the story have enough to look at: two strings, and the posts further from the road) */
+    const w = half + (tr.lap ? 27 : 15); let best = null;
     for (const d of [0, 40, -40, 80, -80, 120, -120]) {
       const s = f * path.len + d, at = (q) => G.kartPointAt(path, s, q * w), ends = [-1, 1].map(at); if (ends.some((e) => near(e.x, e.y) < half + 10)) continue;
       let low = Infinity, top = 0; for (let k = -4; k <= 4; k++) { const e = at(k / 4); low = Math.min(low, hy(e.x, e.y)); } for (let k = -50; k <= 150; k += 10) for (const q of [-half, 0, half]) { const e = G.kartPointAt(path, s + k, q); top = Math.max(top, hy(e.x, e.y)); }

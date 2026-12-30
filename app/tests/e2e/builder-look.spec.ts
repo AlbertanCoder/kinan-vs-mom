@@ -17,7 +17,7 @@ async function open(page: Page): Promise<string[]> {
 const now = (page: Page) => page.evaluate(() => (window as unknown as Win).__k11.lookNow());
 const build = (page: Page) => page.evaluate(() => { const b = (window as unknown as Win).__k11.builder.build()!; return { look: b.look, x: b.x.look }; });
 const make = (page: Page) => page.evaluate(() => (window as unknown as Win).__k11.builder.make('short'));
-const panel = (page: Page) => page.evaluate(() => { const b = [...document.querySelectorAll<HTMLElement>('#btools button')].find((q) => /🎨/.test(q.textContent || '')); b!.click(); });
+const panel = (page: Page) => page.evaluate(() => document.querySelector<HTMLElement>('#bLook')!.click());
 
 test('a new level starts in the new look; one tap makes it the original, undo brings it back, and it is kept', async ({ page }) => {
   const errors = await open(page), i = await make(page); await expect.poll(() => now(page)).toBe('mine 1-1+1-1');

@@ -9,8 +9,8 @@ const SEED = { unlocked: 165, beaten: [0, 1, 2], stars: {}, introSeen: true, por
 const PAGES: Record<string, string> = {
   'more of Kinan vs. Mom': '#homeMore', 'how tough': '#homeMore #homeTough', 'start over': '#homeMore #newBtn', 'the moves': '#titleBrawl #titleBrawl #smMoves',
   'how to play: Kart': '#titleKart #homeMore #kHow', 'how to play: Brawl': '#titleBrawl #homeMore #smHow', 'a race online': '#titleKart #homeMore #kOnline', 'a fight online': '#titleBrawl #homeMore #smOnline',
-  'the Christmas book': '#xmasBtn #homeMore #homeBook', 'how to play: Christmas': '#xmasBtn #homeMore #xmHow', 'finished levels': '#titleBuild #titleBuild [data-folder=done]', 'my worlds': '#titleBuild #titleBuild [data-folder=worlds]',
-  'my stages and tracks': '#titleBuild #titleBuild [data-folder=party]', 'the films': '#titleBuild #titleBuild [data-folder=learn]', 'a code': '#titleBuild #titleBuild [data-folder=worlds] #kwCode', 'backup': '#titleBuild #titleBuild #kkGo',
+  'the Christmas book': '#xmasBtn #homeMore #homeBook', 'how to play: Christmas': '#xmasBtn #homeMore #xmHow', 'his levels': '#titleBuild #titleBuild [data-folder=work]', 'my worlds': '#titleBuild #titleBuild [data-folder=worlds]',
+  'his races': '#titleBuild #titleBuild [data-folder=race]', 'his brawls': '#titleBuild #titleBuild [data-folder=brawl]', 'the films': '#titleBuild #titleBuild [data-folder=learn]', 'a code': '#titleBuild #titleBuild #bhCode', 'backup': '#titleBuild #titleBuild #kkGo',
   'sound': '#navSet #setTabs>:nth-child(2)', 'screen': '#navSet #setTabs>:nth-child(3)', 'save': '#navSet #setTabs>:nth-child(4)'
 };
 for (const [w, h] of [[844, 390], [667, 375], [390, 844], [820, 1180], [1366, 768]] as const) test(`the pages one step deeper follow the same rules (${w}x${h})`, async ({ browser }) => {

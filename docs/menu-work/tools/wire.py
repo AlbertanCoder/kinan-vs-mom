@@ -1,6 +1,6 @@
 import re,sys
 S='/tmp/claude-0/s/510948832596/scratchpad/'; F=S+'bj/'+(sys.argv[2] if len(sys.argv)>2 else 'index.html'); s=open(F,encoding='utf8').read()
-js=open(S+'ui1/src/home.js',encoding='utf8').read().rstrip('\n'); css=open(S+'ui1/src/home.css',encoding='utf8').read().rstrip('\n').replace('/* ==== HOME CSS END ==== */',open(S+'ui1/src/skin.css',encoding='utf8').read()+open(S+'ui1/src/px.css',encoding='utf8').read()+'/* ==== HOME CSS END ==== */')
+js=open(S+'ui1/src/home.js',encoding='utf8').read().rstrip('\n'); css=open(S+'ui1/src/home.out.css',encoding='utf8').read().rstrip('\n').replace('/* ==== HOME CSS END ==== */',open(S+'ui1/src/skin.out.css',encoding='utf8').read()+open(S+'ui1/src/px.css',encoding='utf8').read()+'/* ==== HOME CSS END ==== */')
 def one(a,b):
     global s
     assert s.count(a)==1,(s.count(a),a[:90]); s=s.replace(a,b)

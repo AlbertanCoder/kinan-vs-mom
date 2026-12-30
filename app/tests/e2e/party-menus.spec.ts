@@ -25,7 +25,7 @@ test.beforeEach(async ({ page }) => {
 
 test('Family Brawl, Family Kart and Builder: one page with its big buttons, on every screen', async ({ page }) => {
   await page.goto(URL); await page.waitForFunction(() => (window as unknown as Win).__k11 && (window as unknown as Win).KinanLevels?.ready);
-  for (const [id, want] of [['#titleBrawl', ['#titleBrawl', '#smCpu', '#homeMore']], ['#titleKart', ['#titleKart', '#kRace', '#homeMore']], ['#titleBuild', ['#bBack', '[data-new="short"]', '[data-new="xlong"]', '#bCopyGo', '#bTourGo']]] as [string, string[]][]) {
+  for (const [id, want] of [['#titleBrawl', ['#titleBrawl', '#smCpu', '#homeMore']], ['#titleKart', ['#titleKart', '#kRace', '#homeMore']], ['#titleBuild', ['#bBack', '[data-folder="work"]', '[data-folder="race"]', '[data-folder="brawl"]', '[data-folder="worlds"]', '[data-folder="learn"]', '#bhCode', '#kkGo']]] as [string, string[]][]) {
     for (const [width, height] of SIZES) {
       await page.setViewportSize({ width, height }); await open(page, id);
       await expect.poll(() => look(page, want), { message: `${id} ${width}x${height}` }).toEqual({ pages: 1, out: [] });
@@ -38,7 +38,7 @@ test('their rules, the fighters and the rides open, and Back goes back', async (
   await page.setViewportSize({ width: 844, height: 390 });
   await page.goto(URL); await page.waitForFunction(() => (window as unknown as Win).__k11 && (window as unknown as Win).KinanLevels?.ready);
   for (const [id, how, back, home, pick, go, back2] of [['#titleBrawl', '#smHow', '#smHowBack', '#smCpu', '#smCpu', '#smGo', '#smBack'], ['#titleKart', '#kHow', '#kHowBack', '#kRace', '#kRace', '#kGo', '#kBack']]) {
-    await open(page, id); await page.locator('#homeMore').click(); await page.locator(how).click(); await expect(page.locator('.howto li')).toHaveCount(7);
+    await open(page, id); await page.locator('#homeMore').click(); await page.locator(how).click(); await expect(page.locator('.howto li')).toHaveCount(6);
     await page.locator(back).click(); await expect(page.locator(home)).toBeVisible();
     await page.locator(pick).click();
     await expect.poll(() => look(page, [go, '.pickgrid']).then((r) => r.out)).toEqual([]);   /* all five on the first page, and the button that starts */

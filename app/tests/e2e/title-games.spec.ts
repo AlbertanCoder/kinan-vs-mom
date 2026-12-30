@@ -43,7 +43,7 @@ for (const [name, save] of [['a new game', NEW], ['a long game', OLD]] as [strin
 
 test('the public page: nothing on it tells about what is not out yet', async ({ page }) => {
   const errors = await open(page, OLD, HERE);
-  for (const id of await cards(page)) { const card = page.locator('#' + id); if (!(await card.evaluate((c) => c.classList.contains('on')))) await card.click(); await page.waitForTimeout(150); const text = await page.locator('body').innerText(), more = await page.evaluate(() => [...document.querySelectorAll('.homescr [aria-label], .homescr [title]')].map((e) => (e.getAttribute('aria-label') || '') + ' ' + (e.getAttribute('title') || '')).join(' ')); expect(text + more, id).not.toMatch(/new year|last lap|midnight|bedtime/i); if (id === 'titleKart') { /* (a second tap would start it) */ await expect(page.locator('#kLap')).toHaveCount(0); } }
+  for (const id of await cards(page)) { const card = page.locator('#' + id); if (!(await card.evaluate((c) => c.classList.contains('on')))) await card.click(); await page.waitForTimeout(150); const text = await page.locator('body').innerText(), more = await page.evaluate(() => [...document.querySelectorAll('.homescr [aria-label], .homescr [title]')].map((e) => (e.getAttribute('aria-label') || '') + ' ' + (e.getAttribute('title') || '')).join(' ')); expect(text + more, id).not.toMatch(/new year|midnight|bedtime/i); await expect(page.locator('#kLap')).toHaveCount(id === 'titleKart' ? 1 : 0);   /* (the racing story is out: a button of its own, build 135) */ }
   expect(errors).toEqual([]);
 });
 
@@ -85,7 +85,7 @@ test('the shop: one shelf at a time, each on one page, and his candles are there
 test('with the arrow keys: along the shelf, up to the yellow button, Enter plays; the pictures move', async ({ page }) => {
   const errors = await open(page, OLD); await page.evaluate(() => { const k = (window as unknown as { __k11: { builder: { make: (s: string) => void } } }).__k11; k.builder.make('short'); }); await page.reload(); await page.waitForFunction(() => (window as unknown as Win).KinanLevels?.ready && document.querySelector('.hcard'));
   await page.locator('#cardMom').focus(); const seen: string[] = []; for (let i = 0; i < 4; i++) { await page.keyboard.press('ArrowRight'); await page.waitForTimeout(80); seen.push(await page.evaluate(() => (document.querySelector('.hcard.on') as HTMLElement).id)); }
-  expect(seen).toEqual(['xmasBtn', 'titleKart', 'titleBrawl', 'titleBuild']); await expect(page.locator('.hline')).toHaveText('Make your own levels\u00a0· 1 so far');
+  expect(seen).toEqual(['xmasBtn', 'titleKart', 'titleBrawl', 'titleBuild']); await expect(page.locator('.hline')).toHaveText('Your own levels, races and brawls\u00a0· 1 so far');
   const a = await page.evaluate(() => (document.querySelector('#titleCv') as HTMLCanvasElement).toDataURL()); await expect.poll(() => page.evaluate(() => (document.querySelector('#titleCv') as HTMLCanvasElement).toDataURL())).not.toBe(a);
   await page.keyboard.press('ArrowUp'); await expect.poll(() => page.evaluate(() => document.activeElement!.id)).toBe('buildGo'); await page.keyboard.press('Enter'); await expect(page.locator('#bBack')).toBeVisible(); expect(errors).toEqual([]);
 });

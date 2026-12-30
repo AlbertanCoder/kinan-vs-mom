@@ -17,7 +17,7 @@ test.afterEach(() => { expect(errors).toEqual([]); });
 
 const run = <R, A>(page: Page, f: (k: Any, a: A) => R | Promise<R>, a?: A): Promise<R> => page.evaluate(([src, arg]) => new Function('k', 'a', `return (${src})(k, a)`)((window as Any).__k11, arg), [f.toString(), a] as [string, A]) as Promise<R>;
 async function open(page: Page, look = '', more: Any = {}) {
-  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('pageerror', (e) => { /* (a notice, not a fault: a size changed while sizes were being told, and it is told in the next picture) */ if (e.message !== 'ResizeObserver loop completed with undelivered notifications.') errors.push(e.message); });
   await page.addInitScript(([save, fx, key]) => {
     if (localStorage.getItem('seeded')) return; localStorage.setItem('seeded', '1'); localStorage.setItem(key, save); localStorage.setItem('kinan-fx', JSON.stringify({ pick: fx || 'low' })); if (fx) localStorage.setItem('kinan-paper-test', '1');
   }, [JSON.stringify({ unlocked: 30, beaten: ALL, introSeen: true, portraitOk: true, levelsBeaten: { '1-1': 1 }, bTour: 1, myTracks: [MINE], ...more }), look, KEY]);

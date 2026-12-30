@@ -26,11 +26,12 @@ async function tap(page: Page, x: number, y: number, to?: number[]) {
   if (!to) { await page.mouse.click(p[0], p[1]); return; }
   const e = await at(to[0], to[1]); await page.mouse.move(p[0], p[1]); await page.mouse.down(); await page.mouse.move((p[0] + e[0]) / 2, (p[1] + e[1]) / 2, { steps: 4 }); await page.mouse.move(e[0], e[1], { steps: 4 }); await page.mouse.up();
 }
+const mode = async (page: Page) => { await press(page, '#bOpts'); await press(page, '#bMode'); };
 /* a small level in the Power view, with x (enemies, power-ups...) and more put in */
 async function make(page: Page, o: Any = {}) {
   await run(page, (k, q: Any) => { k.builder.make('short'); const b = k.builder.build(); Object.assign(b.x, q.x || {}); if (q.foes) b.foes = q.foes; if (q.candles) b.candles = q.candles; k.builder.view(0, 0); }, o);
-  await page.locator('#bMode').waitFor({ state: 'attached' });
-  if (!(await page.locator('#pwPoint').count())) await press(page, '#bMode');
+  await page.locator('#bOpts').waitFor();
+  if (!(await page.locator('#pwPoint').count())) await mode(page);
   await expect(page.locator('#pwPoint')).toBeVisible();
 }
 /* a level played by hand: gifts and gaps too */
@@ -41,12 +42,12 @@ const EVE = { id: 'e1', name: 'Eve', look: 'f:snowman', size: 1, speed: 1, move:
 
 test('Easy and Power are the same level: his tools stay, the switch loses nothing and is remembered', async ({ page }) => {
   await open(page); await run(page, (k) => k.builder.make('short'));
-  const tools = await page.locator('#btools [data-tool], .btools [data-tool]').count(); expect(tools).toBe(13);
+  const tools = await page.locator('#btools [data-tool], .btools [data-tool]').count(); expect(tools).toBe(10);
   const before = JSON.stringify(await run(page, (k) => k.builder.build()));
-  await press(page, '#bMode'); await expect(page.locator('#pwWorld')).toBeVisible(); expect(await page.locator('.btools [data-tool]').count()).toBe(0);
-  await press(page, '#bMode'); expect(await page.locator('.btools [data-tool]').count()).toBe(13);
+  await mode(page); await expect(page.locator('#pwWorld')).toBeVisible(); expect(await page.locator('.btools [data-tool]').count()).toBe(0);
+  await mode(page); expect(await page.locator('.btools [data-tool]').count()).toBe(10);
   expect(JSON.stringify(await run(page, (k) => k.builder.build()))).toBe(before);
-  await press(page, '#bMode'); expect((await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!).bPower, KEY))).toBe(1);
+  await mode(page); expect((await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!).bPower, KEY))).toBe(1);
 });
 
 test('at the start of the story: size, speed, the World panel and the enemy maker are open; the other makers show a lock and what opens them', async ({ page }) => {

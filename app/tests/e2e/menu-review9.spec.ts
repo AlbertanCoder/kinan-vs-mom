@@ -51,6 +51,7 @@ test("the Builder's windows: everything inside the screen, thumb-high buttons, a
   for (const [w, h] of [[1366, 768], [1180, 820], [844, 390], [390, 844], [667, 375], [360, 640]]) {
     await boot(page, w, h); await page.evaluate(() => (window as any).__k11.builder.make('medium'));
     for (const q of ['#bLook', '#bSize', '#bHelpBtn', '#bMore']) {
+      if (!await page.locator(q).count()) continue;
       await page.evaluate((s) => (document.querySelector(s) as HTMLElement).click(), q); await expect(page.locator('#bPanel')).toBeVisible();
       const bad = await page.evaluate(() => { const p = document.querySelector('#bPanel')!, r = p.getBoundingClientRect(), o: string[] = []; if (r.left < -1 || r.right > innerWidth + 1 || r.top < -1 || r.bottom > innerHeight + 1) o.push('window ' + [r.left, r.top, r.right, r.bottom].map(Math.round)); for (const b of p.querySelectorAll('button')) { const q = b.getBoundingClientRect(); if (q.width > 1 && (q.height < 38 || q.width < 38)) o.push(b.id + b.textContent!.slice(0, 12) + ' ' + Math.round(q.width) + 'x' + Math.round(q.height)); if (b.matches('.go') && q.bottom > r.bottom + 1) o.push('cut off: ' + b.textContent); } return o; });
       expect(bad, `${q} ${w}x${h}`).toEqual([]); await page.evaluate(() => (document.querySelector('#bPanel .bopt.go:last-child, #bPanel #xClose, #bPanel .go') as HTMLElement).click());

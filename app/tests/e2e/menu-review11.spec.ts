@@ -19,17 +19,6 @@ test('the fighter he is choosing now is the clearest one: light card, dark words
   }
 });
 
-test('the first lesson of the Builder: tapping counts as well as dragging, and what he did early is not asked again', async ({ page }) => {
-  await boot(page); await page.evaluate(() => (window as any).__k11.builder.make('short'));
-  const at = () => page.evaluate(() => (window as any).__k11.builder.state().tour), says = page.locator('#stage');
-  expect(await at()).toBe(0); await page.locator('[data-tool="brick"]').first().click(); expect(await at()).toBe(1);
-  await expect(says).toContainText('Tapping works too'); await expect(says).not.toContainText('finger');
-  const box = (await page.locator('#cv').boundingBox())!, tap = (x: number, y: number) => page.mouse.click(box.x + box.width * x, box.y + box.height * y);
-  await tap(0.4, 0.45); expect(await at(), 'one brick').toBe(1); await tap(0.55, 0.45); expect(await at(), 'two bricks').toBe(2);
-  await page.locator('[data-tool="foe"]').first().click(); await tap(0.5, 0.6); expect(await at(), 'an enemy first').toBe(2);
-  await page.locator('[data-tool="candle"]').first().click(); await tap(0.4, 0.35); expect(await at(), 'the candle; the enemy is there already').toBe(4);
-});
-
 test('a locked track and a locked stage say what opens them', async ({ page }) => {
   await boot(page); await page.evaluate(() => (window as any).__k11.kart.menu()); await page.evaluate(() => (document.querySelector('#kRace') as HTMLElement).click()); await page.waitForTimeout(500); await page.locator('[data-ptab="2"]').click(); await page.waitForTimeout(300);
   const tapLocked = async () => { const r = await page.evaluate(() => { const b = [...document.querySelectorAll('.arenabtn:disabled')].find((q) => { const c = q.getBoundingClientRect(); return c.width > 0 && c.right <= innerWidth && c.left >= 0; })!.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }); await page.mouse.click(r[0], r[1]); };

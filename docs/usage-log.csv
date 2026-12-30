@@ -1,0 +1,4 @@
+date,project,piece,size,effort,way,tries,judge score,new tokens (thousands),steps,saved-again tokens (thousands),weekly % before,weekly % after,note
+2026-12-29,Kinan vs Mom,Builder: fresh eyes and fixes,medium,,one helper,1,,130,78,,,,tokens as the helper's own report counts them
+2026-12-29,Kinan vs Mom,Racing faults: fresh eyes and fixes,medium,,one helper,1,,285,59,,,,tokens as the helper's own report counts them
+2026-12-30,Kinan vs. Mom,menus joined with World Builder and racing (build 135),medium,high,here,1,,,60,,,,own menu and map tests and those around the join; not the full run

@@ -33,3 +33,9 @@ Scores of the blind reviews so far: 8.1, 8.3, 8.1, 8.3, 7.8, 8.3, 8.3 (last: 022
 - `builder/*.js`: World Builder. `map/engine.js`, `looks/maps.js`: maps. `looks/worlds`, `looks/films`: pictures made by `tools/menu-pics`.
 - Tools (`tools/`): `everyall.cjs <port> <sizes> <folder> <pages>` photographs every page and lists cut, low, empty and doubled words; `skel.cjs` prints a page's boxes; `dom.cjs` its markup; `sh.py` puts pictures on one sheet; `menu.cjs` runs the menu in Safari's engine; `t1.sh` runs single test files.
 - Sizes: P 844x390, p 667x375, S 568x320, U 390x844, u 360x640, s 320x568, T 1180x820, t 820x1180, L 1366x768, H 1920x1080.
+
+## The join of 30 December (build 135)
+- Base: f6a80e5 (World Builder's front door, racing, New Year's). `builder/` and its tests are theirs, whole. The voice list is both lists together.
+- My styles for the Builder's pages are out: `tools/nobuild.py` takes every rule away that names something only `builder/*.js` makes. `src/bjoin.css` holds what their pages need in this frame (solid grounds under words, air between keys, words that fit).
+- Kept from theirs in the page: `gamePics` / `GAME_PICS`, the moving pictures of their front page.
+- The Last Lap has a button of its own on the Family Kart card.
