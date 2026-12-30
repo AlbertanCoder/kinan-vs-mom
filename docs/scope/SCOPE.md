@@ -7,7 +7,7 @@ Branch `claude/charming-davinci-nsjmwy`. Never push to main or another branch.
 | 1 | [Fresh eyes on the Builder](1-builder-fresh-eyes.md) | done, own grade 8 / 8 / 8 | `4d58104a` and the next one |
 | 2 | [Fresh eyes on the racing faults](2-racing-fresh-eyes.md) | done | `39212a49` |
 | 3 | [Safari's engine and Firefox, the changed parts](3-engines.md) | done, only old failures | `39212a49` |
-| 4 | [Join, one full test, report](4-join-and-report.md) | waits until New Year's is live | |
+| 4 | [Join and report](4-join-and-report.md) | joined on the New Year's version `a4982ce3`, build 134; last tests running. The menu joins next, then Worlds 16 to 20, then one full test | |
 | 5 | [Not in this round](5-later.md) | parked: Shad wants the game finished, no new ideas (2026-12-29) | |
 
 ## Where it stands (2026-12-29)
