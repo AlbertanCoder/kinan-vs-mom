@@ -108,7 +108,7 @@ V = {
     'PIM': ('en-US-AnaNeural', '+8%', '+24Hz', None), 'NUMBER 3': ('en-GB-MaisieNeural', '-10%', '+28Hz', None), 'NUMBER 6': ('en-US-AnaNeural', '-2%', '+44Hz', None),
     'NUMBER 12': ('en-GB-MaisieNeural', '-4%', '+52Hz', None), 'NUMBER 15': ('en-US-AnaNeural', '-8%', '+34Hz', None), 'NINETEEN SMALL VOICES': ('en-US-AnaNeural', '-4%', '+30Hz', 'many'),
     # the Moon
-    'SQUEAK': ('en-US-AnaNeural', '+14%', '+72Hz', None), 'MAILMAN': ('en-GB-MaisieNeural', '+10%', '+64Hz', None), 'STILT': ('en-GB-ThomasNeural', '-34%', '-38Hz', 'echo'),
+    'SQUEAK': ('en-US-AnaNeural', '+4%', '+56Hz', None), 'MAILMAN': ('en-GB-MaisieNeural', '+10%', '+64Hz', None), 'STILT': ('en-GB-ThomasNeural', '-34%', '-38Hz', 'echo'),
     'MR. LANDER': ('en-GB-RyanNeural', '-4%', '-12Hz', 'robot'), 'BIG CHEESE': ('en-AU-WilliamMultilingualNeural', '-8%', '-26Hz', None),
     # Mars. Same: one word, and he is proud of it (the ??? is him, too). Walter: a huge slow machine that reads labels aloud
     'SAME': ('en-US-EricNeural', '-6%', '+58Hz', 'robot'), '???': ('en-US-EricNeural', '-6%', '+58Hz', 'robot'), 'THE OTHER ONE': ('en-US-EricNeural', '-10%', '+34Hz', 'robot'),

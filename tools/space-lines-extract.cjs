@@ -26,6 +26,7 @@ const spokenOf = (who, t) => {
   for (const [re, to] of SOUNDS) x = x.replace(re, to);
   /* a word in CAPITALS is a word (never spelled out), but TV, DJ and OK are said letter by letter */
   x = x.replace(/\b[A-Z][A-Z']+\b/g, (w) => (/^(TV|DJ|OK)$/.test(w) ? w : w.toLowerCase())).replace(/(^|[.!?]\s+)([a-z])/g, (m, a, b) => a + b.toUpperCase());
+  x = x.replace(/([a-z,'"] )A(?= [a-z])/g, '$1a');   // a lone A in a shouted line is the word, not the letter
   return x.replace(/\b(t)oque(s?)\b/gi, (m, a, e) => a + 'uke' + e);   // said "tuke": the voices read "toque" as "toke"
 };
 
