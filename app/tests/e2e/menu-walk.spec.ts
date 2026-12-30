@@ -21,7 +21,7 @@ async function look(page: Page, root: string): Promise<Look> {
     const root = document.querySelector(rootSel) as HTMLElement;
     const shown = (e: Element) => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 1 && r.height > 1 && s.visibility !== 'hidden'; };
     const name = (e: Element) => (e.id ? '#' + e.id : e.className) + ' "' + (e.textContent || '').trim().slice(0, 24) + '"';
-    let list = Array.from(root.querySelectorAll('button,a[href],input,textarea')).filter(shown);
+    let list = Array.from(root.querySelectorAll('button:not(.rspot),a[href],input,textarea')).filter(shown);   /* (the things in the room have a finger's space round them and a check of their own: room-shop.spec.ts) */
     /* a paged screen: only what this page shows (the pager covers the rest) */
     const v = root.querySelector('.scrv') as HTMLElement | null, cur = root.querySelector('.scrcurtain') as HTMLElement | null;
     if (v) {
@@ -57,7 +57,7 @@ async function look(page: Page, root: string): Promise<Look> {
 const SEED = (worlds: number) => `(() => {
   const lb = {}; KinanLevels.list().filter((id) => Number(id.split('-')[0]) <= ${worlds} && !/^x/.test(id)).forEach((id) => { lb[id] = 1; });
   const esc = {}; for (let i = 1; i <= ${worlds}; i++) esc[i] = 1;
-  localStorage.setItem('kinan-remaster-v1', JSON.stringify({ unlocked: 1, beaten: [], introSeen: true, portraitOk: true, levelsBeaten: lb, escapes: esc, beltSeen: ${worlds},
+  localStorage.setItem('kinan-remaster-v1', JSON.stringify({ unlocked: 1, beaten: [], introSeen: true, portraitOk: true, levelsBeaten: lb, escapes: esc, beltSeen: ${worlds}, endingSeen: true, bonus3dMoved: true, bah12: true, s2JapanSeen: true, s2FinalSeen: true,
     wmap: { w: 1, at: 1 }, wallet: 146, totalCandles: 900, goldenCandles: { '1-1': 1 }, pets: { ids: ['cat1', 'dog1'], on: [] }, owned: ['outfit:dino'], outfit: 'classic' }));
 })()`;
 
@@ -72,12 +72,14 @@ for (const size of SIZES) {
     const check = async (what: string, root: string, least = 1) => {
       const r = await look(page, root); bad.push(...r.bad.map((b) => what + ': ' + b)); if (r.seen < least) bad.push(`${what}: only ${r.seen} buttons`);
     };
-    /* Back top left, ✕ top right: the same spot on every page of the menu */
-    let backAt = '', xAt = '';
+    /* Back top left, ✕ top right: the same spot on every full page of the menu (the small panel over the game and its More have their own, which is the same for the two) */
+    let backAt = '', xAt = '', kind = '';
+    const far = (a: string, b: string) => { const [p, q] = [a, b].map((t) => t.split(',').map(Number)); return !(Math.abs(p[0] - q[0]) <= 8 && Math.abs(p[1] - q[1]) <= 8); };
     const corners = async (what: string) => {
-      const at = await page.evaluate(() => { const c = (s: string) => { const e = Array.from(document.querySelectorAll(s)).find((q) => q.getBoundingClientRect().width > 1); const r = e && e.getBoundingClientRect(); return r ? Math.round(r.left / 6) + ',' + Math.round((r.top + r.height / 2) / 12) : ''; }; return { back: c('#menu .mback'), x: c('#menuX') }; });
-      if (!xAt) xAt = at.x; if (at.x !== xAt) bad.push(`${what}: ✕ moved from ${xAt} to ${at.x}`);
-      if (at.back) { if (!backAt) backAt = at.back; if (at.back !== backAt) bad.push(`${what}: Back moved from ${backAt} to ${at.back}`); }
+      const at = await page.evaluate(() => { const c = (s: string) => { const e = Array.from(document.querySelectorAll(s)).find((q) => q.getBoundingClientRect().width > 1); const r = e && e.getBoundingClientRect(); return r ? Math.round(r.left) + ',' + Math.round(r.top + r.height / 2) : ''; }; return { back: c('#menu .mback'), x: c('#menuX') }; });
+      const k = /^menu/.test(what) ? 'panel' : 'page'; if (k !== kind) { kind = k; backAt = xAt = ''; }
+      if (!xAt) xAt = at.x; if (far(at.x, xAt)) bad.push(`${what}: ✕ moved from ${xAt} to ${at.x}`);
+      if (at.back) { if (!backAt) backAt = at.back; if (far(at.back, backAt)) bad.push(`${what}: Back moved from ${backAt} to ${at.back}`); }
     };
     const pages = async (what: string) => {   /* every page of a paged screen */
       for (let i = 1; i < 40; i++) {
@@ -91,10 +93,14 @@ for (const size of SIZES) {
     /* a player with worlds behind him: everything is on the menu */
     await page.evaluate(SEED(15)); await open();
     await check('title', '#screen', 3);
-    await tap('#menuBtn'); await check('menu', '#menu', 10); await corners('menu');
+    await tap('#homeMore'); await check('more', '.hpop', 4); await tap('#homeTough'); await check('how tough', '.hpop', 4); await tap('.hpop .hx');
+    await check('the bar', '#navBar', 5);
+    /* the map has THE MENU with everything on it */
+    await tap('#startBtn'); await page.waitForFunction(() => { const s = (window as any).__k11.mapState(); return s.mounted && !s.busy; });
+    await tap('#menuBtn'); await check('menu', '#menu', 8); await corners('menu');
     await tap('#settingsBtn');
     const tabs = await page.locator('#setTabs .settab:visible').count();
-    if (tabs) for (const k of ['game', 'sound', 'picture', 'save']) { await tap(`.settab[data-tab="${k}"]`); await check('settings, ' + k, '#menu', 6); }
+    if (tabs) for (const k of ['game', 'sound', 'picture', 'save']) { await tap(`.settab[data-tab="${k}"]`); await check('settings, ' + k, '#menu', 3); }
     else await check('settings', '#menu', 16);
     await corners('settings');
     if (tabs) await tap('.settab[data-tab="save"]');
@@ -107,14 +113,14 @@ for (const size of SIZES) {
     const n = await page.locator('#jumpBody button[data-w]').count();
     for (let i = 0; i < n; i++) { await page.locator('#jumpBody button[data-w]').nth(i).click(); await check(`levels of world ${i + 1}`, '#menu', 3); if (!i) await corners('levels'); await tap('#jumpBack'); }
     await tap('#jumpBack');
-    await tap('#partyBtn'); await check('more games', '#menu', 5); await corners('more games'); await tap('#partyBack');
-    await tap('#petsBtnP'); await check('pets', '#screen', 7); await tap('#petsBack');
-    await tap('#menuBtn'); await tap('#shopBtn'); await pages('shop'); await tap('#petsBack');
-    await tap('#menuBtn'); await tap('#howBtn'); await pages('how to play'); await tap('#backBtn');
-    await tap('#newBtn'); await check('start over', '#screen', 2); await tap('#startOverNo');
+    await tap('#titleBtnP'); if (await page.locator('#menu').isVisible()) await tap('#titleBtnP'); await expect(page.locator('.homescr')).toHaveCount(1);
+    await tap('#navPets'); await check('pets', '#screen', 6); await tap('#navRoom'); await check('the room', '#screen', 1);
+    await tap('#navShop'); await pages('shop'); await tap('#navSet'); await check('settings from the bar', '#menu', 6); await tap('#navGames');
+    await tap('#homeMore'); await tap('#homeHow'); await pages('how to play'); await tap('#navGames');
+    await tap('#homeMore'); await tap('#newBtn'); await check('start over', '#screen', 2); await tap('#startOverNo');
     /* in a level: the pause is the same menu, with Restart level on it */
     await page.evaluate(() => (window as any).__k11.playLevel('1-2')); await page.waitForTimeout(600);
-    await tap('#menuBtn'); await check('pause', '#menu', 11); await expect(page.locator('#restartBtn')).toBeVisible();
+    await tap('#menuBtn'); await check('pause', '#menu', 8); await expect(page.locator('#restartBtn')).toBeVisible();
     await tap('#settingsBtn'); await check('pause, settings', '#menu', 6);
     expect([...errors.map((e) => 'page error: ' + e), ...bad]).toEqual([]);
     await ctx.close();
@@ -125,20 +131,21 @@ test('arrow keys walk the menu, Enter opens, Escape goes back, and the focus can
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto(URL_); await page.waitForFunction(() => (window as any).__k11 && (window as any).KinanLevels?.ready);
   await page.evaluate(SEED(4)); await page.goto(URL_); await page.waitForFunction(() => (window as any).__k11 && (window as any).KinanLevels?.ready);
-  await page.locator('#menuBtn').click();
+  await page.locator('#startBtn').click(); await page.waitForFunction(() => { const s = (window as any).__k11.mapState(); return s.mounted && !s.busy; }); await page.locator('#menuBtn').click();
   const at = () => page.evaluate(() => (document.activeElement as HTMLElement).id);
-  await page.locator('#resumeBtn').focus();
-  await page.keyboard.press('ArrowRight'); expect(await at()).toBe('mapBtnP');
+  /* (2026-12-28: Resume is as wide as the menu, three keys and three keys under it) */
+  await page.locator('#jumpBtnP').focus(); await page.keyboard.press('ArrowUp'); expect(await at()).toBe('resumeBtn'); await page.locator('#jumpBtnP').focus();
+  await page.keyboard.press('ArrowRight'); expect(await at()).toBe('shopBtn');
   await page.keyboard.press('ArrowRight'); expect(await at()).toBe('petsBtnP');
-  await page.keyboard.press('ArrowLeft'); await page.keyboard.press('ArrowLeft'); expect(await at()).toBe('resumeBtn');
-  await page.keyboard.press('ArrowDown'); expect(await at()).toBe('jumpBtnP');
-  await page.keyboard.press('ArrowRight'); expect(await at()).toBe('settingsBtn');
+  await page.keyboard.press('ArrowLeft'); await page.keyboard.press('ArrowLeft'); expect(await at()).toBe('jumpBtnP');
+  await page.keyboard.press('ArrowDown'); expect(await at()).toBe('settingsBtn');
+  await page.keyboard.press('ArrowRight'); expect(await at()).toBe('howBtn'); await page.keyboard.press('ArrowLeft'); expect(await at()).toBe('settingsBtn');
   expect(await page.evaluate(() => { const s = getComputedStyle(document.activeElement as Element); return s.outlineStyle === 'solid' && parseFloat(s.outlineWidth) >= 3; })).toBe(true);
-  await page.keyboard.press('Enter'); await expect(page.locator('#menuSettings')).toBeVisible();
+  await page.keyboard.press('Enter'); await expect(page.locator('#menuSettings')).toBeVisible();   /* (also while someone on the map is still talking: the key is the menu's) */
   /* on a slider ◀ ▶ change it; ▲ ▼ move on */
-  await page.locator('#volMusic').focus(); const v0 = await page.locator('#volMusic').inputValue();
+  await page.locator('.settab[data-tab="sound"]').click(); await page.locator('#volMusic').focus(); const v0 = await page.locator('#volMusic').inputValue();
   await page.keyboard.press('ArrowLeft'); expect(await page.locator('#volMusic').inputValue()).not.toBe(v0); expect(await at()).toBe('volMusic');
-  await page.keyboard.press('ArrowDown'); expect(await at()).toBe('volSfx');
+  await page.keyboard.press('ArrowDown'); expect(await at()).toBe('volSfx'); await page.keyboard.press('ArrowDown'); expect(await at()).toBe('volVo');   /* (three bars, one under the other) */
   await page.keyboard.press('Escape'); await page.waitForTimeout(100);
   await expect(page.locator('#menuSettings')).toBeHidden();
 });
@@ -155,10 +162,15 @@ test('a gamepad walks the menu: the cross moves, A opens, B goes back, Start ope
   const drawn = () => page.evaluate(() => new Promise((q) => { let n = 0; const f = () => (++n > 3 ? q(0) : requestAnimationFrame(f)); f(); }));   /* (the game reads the pad once a picture: a busy machine may draw none in 90 ms) */
   const press = async (n: number) => { await page.evaluate((k) => { (window as any).__pad.buttons[k].pressed = true; }, n); await page.waitForTimeout(90); await drawn(); await page.evaluate((k) => { (window as any).__pad.buttons[k].pressed = false; }, n); await page.waitForTimeout(90); await drawn(); };
   const at = () => page.evaluate(() => (document.activeElement as HTMLElement).id), A = 0, B = 1, START = 9, DOWN = 13, RIGHT = 15;
+  /* the front page: the cross goes along the games and up to the yellow button, Start opens the settings, B comes home */
+  await page.locator('#cardMom').focus(); await press(RIGHT); expect(await at()).toBe('xmasBtn'); await press(RIGHT); expect(await at()).toBe('titleKart'); await press(12); expect(await at()).toBe('kRace');
+  await press(START); await expect(page.locator('#menuSettings')).toBeVisible(); await press(B); await expect(page.locator('#menu')).toBeHidden(); await expect(page.locator('.homescr')).toHaveCount(1);
+  await page.locator('#navPets').click(); await expect(page.locator('.petcard').first()).toBeVisible(); await press(B); await expect(page.locator('.homescr')).toHaveCount(1);
+  await page.evaluate(() => (window as any).__k11.worldMap()); await page.waitForFunction(() => { const s = (window as any).__k11.mapState(); return s.mounted && !s.busy; });
   await press(START); await expect(page.locator('#menuMain')).toBeVisible();
-  await page.locator('#resumeBtn').focus();
-  await press(DOWN); expect(await at()).toBe('jumpBtnP');
-  await press(RIGHT); expect(await at()).toBe('settingsBtn');
+  await page.locator('#jumpBtnP').focus();
+  await press(RIGHT); expect(await at()).toBe('shopBtn'); await press(14); expect(await at()).toBe('jumpBtnP');
+  await press(DOWN); expect(await at()).toBe('settingsBtn');
   await press(A); await expect(page.locator('#menuSettings')).toBeVisible();
   await press(B); await expect(page.locator('#menuMain')).toBeVisible();
   await press(START); await expect(page.locator('#menu')).toBeHidden();

@@ -17,8 +17,8 @@ const saved = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getIte
 test('no device asks for the magic words: with a save, with a device that was wrapped, and in the menu', async ({ page }) => {
   const errs = errorsOf(page);
   await open(page, '', { ...SAVE, xmas: { 'xmas-1': 1 } }, true);
-  await expect(page.locator('#xmasBtn')).toContainText('1 of'); await expect(page.locator('body')).not.toContainText(/still wrapped/i);
-  await page.locator('#xmasBtn').click();
+  await page.locator('#xmasBtn').click(); await expect(page.locator('.hline')).toContainText('1 of'); await expect(page.locator('body')).not.toContainText(/still wrapped/i);
+  await page.locator('#xmasGo').click();
   await expect(page.locator('.km-r')).toBeVisible({ timeout: 20_000 }); await expect(page.locator('#giftForm')).toHaveCount(0);
   const s = await saved(page); expect(s.xmas, 'finished levels stay finished').toEqual({ 'xmas-1': 1 }); expect(s.levelsBeaten['1-1']).toBe(1); expect(s.wallet).toBe(20);
   expect(errs).toEqual([]);
@@ -40,9 +40,9 @@ for (const q of ['?gift=nonsense', '?gift=wrap']) test(`an old link (${q}) leads
 
 test('Start over, damaged saves and a browser that keeps nothing: still open', async ({ page, context }) => {
   await open(page);
-  await page.locator('#newBtn').click(); await page.locator('#startOverYes').click(); await expect(page.locator('body')).not.toContainText(/still wrapped/i);
+  await page.locator('#homeMore').click(); await page.locator('#newBtn').click(); await page.locator('#startOverYes').click(); await expect(page.locator('body')).not.toContainText(/still wrapped/i);
   await page.evaluate(() => { for (const k of ['kinan-remaster-v1', 'kinan-remaster-v1-backup']) localStorage.setItem(k, '{broken'); });
-  await page.reload(); await expect(page.locator('#titleMenuBtn, #startBtn').first()).toBeVisible(); await expect(page.locator('body')).not.toContainText(/still wrapped/i);
+  await page.reload(); await expect(page.locator('.homescr .hplay')).toBeVisible(); await expect(page.locator('body')).not.toContainText(/still wrapped/i);
   const p2 = await context.newPage(); await p2.addInitScript(() => { localStorage.clear(); Storage.prototype.setItem = () => { throw new Error('full'); }; });
   await p2.goto(`${URL}?xmas=1`); await expect(p2.locator('.km-r')).toBeVisible({ timeout: 20_000 }); await expect(p2.locator('#giftForm')).toHaveCount(0);
 });

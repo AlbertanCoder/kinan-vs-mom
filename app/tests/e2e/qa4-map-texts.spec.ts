@@ -92,8 +92,7 @@ test.describe('QA fix: the texts match the game', () => {
   test('How to play explains today\'s rules: candles and golden candles, no game over, auto-run (SHIFT/X walks), pets that work by themselves, bosses that get smarter', async ({ page }) => {
     const errors = watchErrors(page);
     await boot(page);
-    await page.locator('#menuBtn').click(); /* 2026-10-28: Pets / Shop / How to play are in THE MENU (c2-menu.spec.ts) */ 
-    await page.locator('#howBtn').click();
+    await page.locator('#homeMore').click(); await page.locator('#homeHow').click();
     let t = '';   /* (2026-12-23: five short pages) */
     for (const tab of ['moves', 'treasure', 'family', 'games', 'story']) { await page.locator('[data-how="' + tab + '"]').click(); t += ' ' + ((await page.locator('#screen').textContent()) || '').replace(/\s+/g, ' '); }
     for (const want of ['The story and the moves', 'to run. Kinan speeds up by himself', ...(await page.evaluate(() => matchMedia('(hover:hover) and (pointer:fine)').matches) ? ['SHIFT or X to walk'] : []), 'golden candle', 'No game over', 'checkpoint flag',
@@ -107,13 +106,13 @@ test.describe('QA fix: the texts match the game', () => {
   test('the title counts golden candles (no more "No stars yet") and keeps the name Kinan vs. Mom', async ({ page }) => {
     const errors = watchErrors(page);
     await boot(page);
-    await expect(page.locator('h1.title')).toContainText('Kinan vs. Mom');
+    await expect(page.locator('.htitle')).toHaveText('Kinan vs. Mom'); await page.locator('#homeMore').click();
     await expect(page.locator('#goldTip')).toHaveText('No golden candles yet. Every numbered level hides one!');
     await page.evaluate((key) => localStorage.setItem(key, JSON.stringify({ unlocked: 1, beaten: [], goldenCandles: { '1-1': 1, '1-5': 1, '2-3': 1 } })), CURRENT);
     await boot(page);
-    const total = await page.evaluate(() => { const K = (window as unknown as Win).KinanLevels; return K.list().filter((id) => /^\d+-\d+$/.test(id)).length; });
+    await page.locator('#homeMore').click(); const total = await page.evaluate(() => { const K = (window as unknown as Win).KinanLevels; return K.list().filter((id) => /^\d+-\d+$/.test(id)).length; });
     await expect(page.locator('#goldTip')).toHaveText(`3 of ${total} golden candles found. Every numbered level hides one!`);
-    expect(await page.locator('.titletip').innerText()).not.toMatch(/star/i);
+    expect(await page.locator('#screen').innerText()).not.toMatch(/\bstars?\b/i);   /* ("Start over" may be there) */
     expect(errors).toEqual([]);
   });
 
@@ -127,15 +126,15 @@ test.describe('QA fix: the texts match the game', () => {
     }, CURRENT);
     await boot(page);
     await expect(page.locator('#startBtn')).toContainText('Continue');
-    await page.locator('#newBtn').click();
+    await page.locator('#homeMore').click(); await page.locator('#newBtn').click();
     await expect(page.locator('#screen')).toContainText('Start a brand-new game?');
     await page.locator('#startOverNo').click();
     await expect(page.locator('#startBtn')).toContainText('Continue');
     let p = await page.evaluate(() => (window as unknown as Win).__k11.progress());
     expect(Object.keys(p.levelsBeaten)).toEqual(['1-1', '1-2']);
-    await page.locator('#newBtn').click();
+    await page.locator('#homeMore').click(); await page.locator('#newBtn').click();
     await page.locator('#startOverYes').click();
-    await expect(page.locator('#startBtn')).toContainText('1 birthday');
+    await expect(page.locator('#saveNote')).toContainText('1 birthday'); await page.locator('#homeMore').click(); await expect(page.locator('#newBtn')).toHaveCount(0);
     await expect(page.locator('#goldTip')).toContainText('No golden candles yet');
     p = await page.evaluate(() => (window as unknown as Win).__k11.progress());
     expect(p).toMatchObject({ levelsBeaten: {}, wmap: null, wallet: 0, goldenCandles: {}, unlockedLevels: [] });

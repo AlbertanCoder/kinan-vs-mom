@@ -26,7 +26,7 @@ async function seed(page: Page, o: { unlocked: number; beatenTo: number; wonWorl
 }
 async function openMap(page: Page): Promise<void> {
   await page.goto(PROD_URL);
-  await page.locator('#menuBtn').click(); await page.locator('#partyBtn').click(); await page.locator('#classicBtn').click();   /* 2026-10-28: Classic stages are in THE MENU's All games */
+  await page.locator('#cardOld').click(); await page.locator('#classicGo').click();   /* 2026-12-28: the 2026 Original has its own card on the front page */
   await expect(page.locator('.maptitle')).toBeVisible();
 }
 async function dismissStory(page: Page): Promise<void> {
@@ -71,11 +71,11 @@ test.describe('Map navigation — world cards, stage chips and the stage card', 
     await expect(page.locator('.lvchip[data-stop="4"]')).toHaveClass(/on/);
     await expect(page.locator('#wmInfo')).toContainText("Annie's Galactic Kitchen");
     await expect(page.locator('#wmInfo')).toContainText('Stage 5 of 5');
-    await expect(page.locator('#wmPlay')).toContainText('STAGE 5');
+    await expect(page.locator('#wmPlay')).toHaveText(/^\W*Play$/);   // the card over it says which stage
     await expect(page.locator('#wmPlay')).toBeEnabled();
     await page.keyboard.press('ArrowLeft');
     await expect(page.locator('#wmInfo')).toContainText('2D Trench Run');
-    await expect(page.locator('#wmPlay')).toContainText('STAGE 4');
+    await expect(page.locator('#wmInfo')).toContainText('Stage 4 of 5');
     expect(errors).toEqual([]);
   });
 

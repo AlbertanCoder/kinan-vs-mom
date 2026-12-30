@@ -78,7 +78,7 @@ test.describe('C1 · the opening cutscene', () => {
     await boot(page);
     /* 2x: every bedroom beat lasts long enough to be seen by polling, even on a slow browser frame (the shortest is 0.9 s) */
     await page.evaluate(() => (window as unknown as Win).__k11.cutSpeed(2));
-    await expect(page.locator('#startBtn')).toContainText('1 birthday');
+    await expect(page.locator('#saveNote')).toContainText('1 birthday');
     await page.locator('#startBtn').click({ force: true });   /* PLAY pulses (the "beat" animation) */
     await expect(page.locator('#cut')).toBeVisible();
     await expect(page.locator('#cutCv')).toBeVisible();
@@ -194,18 +194,18 @@ test.describe('C1 · the opening cutscene', () => {
     await expect.poll(async () => (await mapState(page)).fly?.kind ?? null, { timeout: 30_000, intervals: [100] }).toBe('intro');
     expect((await mapState(page)).world).toBe(1);
     await expect.poll(async () => (await cut(page)).on, { timeout: 40_000 }).toBe(false);
-    expect(await settle(page)).toMatchObject({ world: 2, at: 3 });   /* back on the map where he was */
+    await expect(page.locator('.homescr')).toHaveCount(1); await page.locator('#startBtn').click({ force: true });
+    expect(await settle(page)).toMatchObject({ world: 2, at: 3 });   /* on the map he is where he was */
     expect((await progress(page)).wmap).toEqual({ w: 2, at: 3 });
     expect((await cut(page)).lines).toEqual(STORY.cutscene);
     expect(errors).toEqual([]);
   });
 });
 
-/* Watch the intro: THE MENU's entry (c2-menu.spec.ts) */
+/* Watch the opening: under More on the front page (2026-12-28), here from the map */
 async function openReplay(page: Page): Promise<void> {
-  await page.locator('#menuBtn').click();
-  await expect(page.locator('#introBtn')).toBeVisible();
-  await page.locator('#introBtn').click();
+  await page.locator('#menuBtn').click(); await page.locator('#titleBtnP').click();
+  await page.locator('#homeMore').click(); await page.locator('#homeIntro').click();
 }
 
 test.describe('C1 · Glitchy escapes after a castle', () => {

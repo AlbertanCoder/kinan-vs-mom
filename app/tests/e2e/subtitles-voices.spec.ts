@@ -57,6 +57,7 @@ async function settings(page: Page): Promise<void> {
     const m = document.getElementById('menu') as HTMLElement;
     if (m.hidden) (document.getElementById('menuBtn') as HTMLButtonElement).click();
     (document.getElementById('settingsBtn') as HTMLButtonElement).click();
+    (document.querySelector('.settab[data-tab=sound]') as HTMLButtonElement).click();   /* (Settings has four tabs on every device since 2026-12-28) */
   });
 }
 const CASTLES_1_6 = Object.fromEntries([1, 2, 3, 4, 5, 6].map((n) => [`${n}-castle`, 1]));

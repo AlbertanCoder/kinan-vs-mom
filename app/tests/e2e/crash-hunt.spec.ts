@@ -37,7 +37,7 @@ test('LEVEL CLEAR is kept: the page closed, or the menu used, before the victory
     await page.evaluate(([k, s]) => { localStorage.setItem(k, s); localStorage.setItem(k + '-backup', s); }, [KEY, JSON.stringify(SAVE)]); await page.reload(); await ready(page);
     expect(await clear(page, id)).toEqual([true, false]);
     if (how === 'reload') { await page.reload(); await ready(page); } else { await press(page, '#menuBtn'); await press(page, how); }
-    if (how === '#restartBtn') { await press(page, '#menuBtn'); await press(page, '#mapBtnP'); }
+    if (how === '#restartBtn') { await press(page, '#menuBtn'); await press(page, '#mapBtnP'); await page.waitForTimeout(400); await press(page, '#mapBtnP'); }
     else if (how !== '#mapBtnP') await page.evaluate((x) => { const k = (window as unknown as Win).__k11; if (!x) { k.worldMap(); return; } (document.querySelector('#menuBtn') as HTMLElement).click(); (document.querySelector('#xmasMenuBtn') as HTMLElement).click(); }, id[0] === 'x');
     const s = await saved(page); expect([id, how, id[0] === 'x' ? s.xmas[id] : s.levelsBeaten[id]]).toEqual([id, how, 1]);
     expect(s.wallet).toBeGreaterThanOrEqual(20);
@@ -76,7 +76,7 @@ test('two tabs at once: the levels finished in one are never lost by a save in t
   await Promise.all([page, two].map((q) => q.evaluate(() => (window as unknown as Win).__k11.beatLevel('1-5')))); await page.waitForTimeout(1500);
   for (const q of [page, two]) expect(await q.evaluate(() => (window as unknown as { __n: number }).__n)).toBeLessThan(12);
   /* and a new game on purpose is still a new game */
-  await two.evaluate(() => (document.querySelector('#menuBtn') as HTMLElement).click()); await press(two, '#titleBtnP'); await press(two, '#newBtn'); await press(two, '#startOverYes');
+  await two.evaluate(() => (document.querySelector('#menuBtn') as HTMLElement).click()); await press(two, '#titleBtnP'); if (await two.locator('#cardMom:not(.on)').count()) await press(two, '#cardMom'); await press(two, '#homeMore'); await two.waitForTimeout(60); await press(two, '#newBtn'); await press(two, '#startOverYes');
   expect((await saved(two)).levelsBeaten).toEqual({}); await page.waitForTimeout(500); expect((await saved(two)).levelsBeaten, 'the other tab does not bring the old game back').toEqual({});
 });
 
@@ -96,11 +96,11 @@ test('the level list, or one level file, that does not arrive: a Try again butto
     dead.add(file); await page.goto(BASE); await page.waitForFunction(() => !!(window as unknown as Win).__k11); await map();
     await expect(page.locator('#owRetry'), file).toBeVisible({ timeout: 40_000 }); dead.clear(); await press(page, '#owRetry');
     if (file === 'registry.js') { await page.waitForURL(/fresh=/); await page.goto(BASE); await ready(page); await map(); }
-    await expect(page.locator('.km-play, .km-btn', { hasText: 'PLAY' }).first(), file).toBeVisible({ timeout: 20_000 }); await expect(page.locator('#owHost'), file).not.toContainText('coming soon');
+    await expect(page.locator('.km-play, .km-btn', { hasText: 'Play' }).first(), file).toBeVisible({ timeout: 20_000 }); await expect(page.locator('#owHost'), file).not.toContainText('coming soon');
   }
   dead.add('w01/l02.js'); await page.goto(BASE); await ready(page); await map();
-  await expect(page.locator('#owHost')).toContainText('PLAY', { timeout: 20_000 }); await page.waitForTimeout(600); dead.clear();
-  await page.locator('.km-btn', { hasText: 'PLAY' }).first().click();
+  await expect(page.locator('#owHost')).toContainText('Play', { timeout: 20_000 }); await page.waitForTimeout(600); dead.clear();
+  await page.locator('.km-btn', { hasText: 'Play' }).first().click();
   await page.waitForFunction(() => (window as unknown as Win).__k11.state().running, null, { timeout: 30_000 });
   expect(await page.evaluate(() => ((window as unknown as Win).__k11.petWorld().L as unknown as { levelId: string }).levelId)).toBe('1-2');
 });

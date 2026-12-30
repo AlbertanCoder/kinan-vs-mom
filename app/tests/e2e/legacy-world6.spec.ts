@@ -47,7 +47,7 @@ test.describe('World 6 — Vancouver and the Rain', () => {
     const errors = watchErrors(page);
     await seedWorld6(page);
     await page.goto(PROD_URL);
-    await page.locator('#menuBtn').click(); await page.locator('#partyBtn').click(); await page.locator('#classicBtn').click();   /* 2026-10-28: Classic stages are in THE MENU's All games */
+    await page.locator('#cardOld').click(); await page.locator('#classicGo').click();   /* 2026-12-28: the 2026 Original has its own card on the front page */
     await expect(page.locator('.worldtab[data-world="6"]')).toHaveClass(/on/);
     await expect(page.locator('.lvbtn')).toHaveCount(5);
     for (const name of ['Sea-to-Sky', 'Stanley Park', 'Granville Science World', 'SkyTrain', 'Rainbow Observatory']) {
@@ -62,7 +62,7 @@ test.describe('World 6 — Vancouver and the Rain', () => {
     page.on('request', (req) => requests.push(req.url()));
     await seedWorld6(page);
     await page.goto(PROD_URL);
-    await page.locator('#menuBtn').click(); await page.locator('#partyBtn').click(); await page.locator('#classicBtn').click();   /* 2026-10-28: Classic stages are in THE MENU's All games */
+    await page.locator('#cardOld').click(); await page.locator('#classicGo').click();   /* 2026-12-28: the 2026 Original has its own card on the front page */
     for (let i = 52; i <= 56; i++) {
       await page.locator('#stagesBtn').click();
       await page.locator(`[data-lv="${i}"]`).click();

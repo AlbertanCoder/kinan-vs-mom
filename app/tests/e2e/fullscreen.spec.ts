@@ -56,6 +56,7 @@ async function fullButton(page: Page): Promise<{ hidden: boolean; visible: boole
     const m = document.getElementById('menu') as HTMLElement;
     if (m.hidden) (document.getElementById('menuBtn') as HTMLButtonElement).click();
     (document.getElementById('settingsBtn') as HTMLButtonElement).click();
+    (document.querySelector('.settab[data-tab=picture]') as HTMLButtonElement).click();
   });
   const b = page.locator('#fullBtn');
   return { hidden: await b.evaluate((e) => (e as HTMLElement).hidden === true), visible: await b.isVisible(), text: (await b.textContent()) || '' };
@@ -230,6 +231,7 @@ test.describe('Full screen on a computer', () => {
     await page.locator('#menuBtn').click();
     expect((await st(page)).paused).toBe(true);
     await page.locator('#settingsBtn').click();
+    await page.locator('.settab[data-tab=picture]').click();
     await page.locator('#fullBtn').click();
     await waitFs(page, true);
     const now = await page.evaluate(() => ({

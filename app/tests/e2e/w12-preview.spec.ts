@@ -102,7 +102,7 @@ test.describe('World 12 sneak peek · the game', () => {
     await page.waitForFunction(() => !!(window as unknown as Win).KinanLevels?.ready);
     expect(await page.evaluate(() => (window as unknown as Win).__k11), 'the live page has no developer hooks').toBeUndefined();
     await expect(page.locator('#saveNote')).toContainText('15 worlds');
-    await page.locator('#titleMenuBtn').click();
+    await page.locator('#navSet').click();
     await expect(page.locator('#menu')).toBeVisible();
     await expect(page.locator('#galleryBtn')).toBeHidden();
     expect(errors).toEqual([]);

@@ -31,7 +31,7 @@ test('the map: the board in the picture has the name, the line under it only wha
   await page.setViewportSize({ width: 1366, height: 768 });
   await boot(page, { unlocked: 3, beaten: [0, 1], introSeen: true, portraitOk: true, tough: 'medium', toughSet: true, levelsBeaten: { '1-1': 1 }, wmap: { w: 1, at: 1 } });
   await page.evaluate(() => (window as unknown as Win).__k11.worldMap());
-  await expect(page.locator('#owJump')).toHaveText('LEVELS');
+  await expect(page.locator('#owJump')).toHaveText('Levels');
   const cap = page.locator('#owHost .km-cap');
   await expect(cap).toHaveClass(/same/); await expect(cap.locator('span')).toBeVisible();
   expect((await cap.locator('b').boundingBox())?.width || 0).toBeLessThan(2);   /* read aloud, not drawn */

@@ -418,8 +418,7 @@ test.describe('V1 · no robot voice', () => {
     expect(r.saved.narration).toBeUndefined();
     expect(r.kid).toEqual({ name: 'Daniel', lang: 'en-GB' });   /* "natural" matches the French voice first: skipped, it is not English */
     expect(r.mom).toEqual({ name: 'Daniel', lang: 'en-GB' });
-    await page.locator('#menuBtn').click();   /* 2026-10-28: the audio settings are THE MENU's Settings page */
-    await page.locator('#settingsBtn').click();
+    await page.locator('#navSet').click(); await page.locator('.settab[data-tab=sound]').click();
     await expect(page.locator('#volNarr')).toBeChecked();
     /* the player turns it off: that choice sticks (deviceVoiceSet), through a reload as well */
     await page.locator('#volNarr').uncheck();
@@ -449,7 +448,7 @@ test.describe('V1 · the classic stages speak with audio/vo2', () => {
     await spy(page);
     await seed(page, (d) => { d.won = false; d.wonWorlds = []; d.unlocked = 2; d.beaten = [0]; d.mapWorld = 0; d.mapSeen = {}; d.mapSel = {}; });   /* won = false: with the reward codes gone, a won World 1 opens World 2 (C2) */
     await page.goto(PROD_URL);
-    await page.locator('#menuBtn').click(); await page.locator('#partyBtn').click(); await page.locator('#classicBtn').click();   /* 2026-10-28: Classic stages are in THE MENU's All games */
+    await page.locator('#cardOld').click(); await page.locator('#classicGo').click();   /* 2026-12-28: the 2026 Original has its own card on the front page */
     await page.locator('.lvchip[data-stop="0"]').click();
     await page.locator('#wmPlay').click();
     await expect(page.locator('#dialog')).toBeVisible({ timeout: 5000 });

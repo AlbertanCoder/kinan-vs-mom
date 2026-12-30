@@ -92,7 +92,7 @@ test('every part makes the car better, and never worse at something else', async
 
 test('leaving a race from the pause menu goes back to the garage', async ({ page }) => {
   await garage(page, { seen: SEEN }); await page.locator('#lapGo').click(); await page.waitForFunction(() => (window as any).__k11.kart.state()); await page.evaluate(() => (window as any).__k11.kart.frameMs(300));
-  await page.locator('#menuBtn').click(); await expect(page.locator('#mapBtnP')).toContainText('Back to the garage'); await page.locator('#mapBtnP').click(); await page.waitForTimeout(500); await page.locator('#mapBtnP').click();   /* the menu asks: sure? */ await expect(page.locator('#lapBody')).toBeVisible(); expect(await page.evaluate(() => (window as any).__k11.kart.state())).toBeNull();
+  await page.locator('#menuBtn').click(); await expect(page.locator('#mapBtnP')).toContainText('Garage'); await page.locator('#mapBtnP').click(); await page.waitForTimeout(500); await page.locator('#mapBtnP').click();   /* the menu asks: sure? */ await expect(page.locator('#lapBody')).toBeVisible(); expect(await page.evaluate(() => (window as any).__k11.kart.state())).toBeNull();
 });
 
 for (const [w, h] of [[667, 375], [375, 667], [844, 390], [390, 844], [1024, 768], [1280, 720]]) test(`nothing runs off the garage at ${w}x${h}`, async ({ page }) => {
@@ -222,7 +222,9 @@ test('the name of a race is never under the faces', async ({ page }) => {
 });
 test('on Easy the rivals of the story wait for somebody who steers', async ({ page }) => {
   await garage(page, { ...CH3, race: { ...WON10 }, seen: { ...CH3.seen, four: 1 } }); await hush(page);
-  const soft = await page.evaluate(() => { const g = (window as any).__k11; g.freeze(true); (window as any).M.go(9); const K = g.kart.raw(); for (let k = 0; k < 90; k++) g.step(10, { left: k % 2 === 0, right: k % 2 === 1 }); const s = [g.kart.soft(), K.karts[K.me].place]; g.freeze(false); return s; });
+  const soft = await page.evaluate(() => { const g = (window as any).__k11; g.freeze(true); (window as any).__kartGas = true; (window as any).M.go(9); const K = g.kart.raw(); for (let k = 0; k < 90; k++) g.step(10, { left: k % 2 === 0, right: k % 2 === 1 });   /* gas: with a keyboard he stood at the start line all the while (only by touch the car goes by itself), and that passed for the wrong reason */
+    const s = [g.kart.soft(), K.karts[K.me].prog]; g.freeze(false); return s; });
+  expect(soft[1], 'he drives').toBeGreaterThan(900);
   expect(soft[0]).toBeGreaterThan(0.1);
 });
 
@@ -238,6 +240,45 @@ for (const level of ['easy', 'normal', 'hard']) test(`the breakdown (${level}): 
         const dv = K.karts.find((k: any) => k.who === 'lapdust'); for (const k of K.karts) if (k !== me) near = Math.min(near, Math.hypot(k.x - me.x, k.y - me.y)); if (Q.ph === 'push' || Q.ph === 'over') { const h = K.movers.find((m: any) => m.id === 'helm' && m.f && m.f.on); if (h) { hood++; off = Math.max(off, Math.hypot(h.x - dv.x, h.y - dv.y)); } } }
       return { near, off, hood, seen, skill }; } finally { Object.assign(C, kept); g.freeze(false); }
   });
-  expect(r.skill, 'the level he chose').toBeCloseTo(0.985 * ({ easy: 0.9, normal: 0.96, hard: 1.015 } as any)[level], 3);
+  expect(r.skill, 'the level he chose').toBeCloseTo(0.985 * ({ easy: 0.9, normal: 0.96, hard: 0.98 } as any)[level], 3);
   expect(r.seen).toEqual({ roll: 1, quiet: 1, dust: 1, helm: 1, push: 1, over: 1 }); expect(r.near).toBeGreaterThan(30); expect(r.hood).toBeGreaterThan(100); expect(r.off).toBeLessThan(24);
+});
+
+/* the Inspector's list, 2026-12-29 */
+test('the garage shows how hard it is beside RACE, and a tap changes it for the race too', async ({ page }) => {
+  await garage(page, { seen: SEEN, race: { 1: { place: 1, t: 4000, ok: 1 } } }); await page.evaluate(() => { (window as any).M.garage(); });
+  const b = page.locator('#lapLvl'), seen = new Set<string>(); for (let k = 0; k < 3; k++) { seen.add((await b.innerText()).split('\n').pop()!.trim()); await b.click(); } expect([...seen].sort()).toEqual(['Easy', 'Hard', 'Normal']);
+  while (!/Hard/.test(await b.innerText().then((t) => t.split('\n').pop()!))) await b.click(); expect(await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!).kartLevel, KEY)).toBe('hard');
+});
+
+test('a race survives a reload: Carry on goes on from the same place, Start over and leaving forget it, and a broken note is no trouble', async ({ page }) => {
+  await garage(page, { seen: SEEN, race: { 1: { place: 1, t: 4000, ok: 1 }, 2: { place: 1, t: 4000, ok: 1 } } });
+  const at = () => page.evaluate(() => { const K = (window as any).__k11.kart.raw(); return K && [K.raceT, ...K.karts.map((k: any) => Math.round(k.prog))]; }), again = async () => { await page.reload(); await page.waitForFunction(() => (window as any).__k11?.kart?.lap); await page.evaluate(async () => { const M = await (window as any).__k11.kart.lap(); (window as any).M = M; M.enter(); }); await expect(page.locator('#lapBody')).toBeVisible(); };
+  await page.evaluate(() => { const w = window as any, K = w.__k11; K.freeze(true); w.M.go(2); w.__kartAuto = true; for (let g = 0; g < 200; g++) K.step(10, {}); }); const was = (await at())!; expect(was[0]).toBeGreaterThan(1000);
+  await again(); await expect(page.locator('#lapOn')).toContainText('Lap'); await page.evaluate(() => { (window as any).__k11.freeze(true); }); await page.locator('#lapOn').click(); const now = (await at())!; now.forEach((v: number, i: number) => expect(Math.abs(v - was[i])).toBeLessThan(200));
+  await page.evaluate(() => { const w = window as any, K = w.__k11; w.__kartAuto = true; for (let g = 0; g < 2000 && K.kart.raw() && !K.kart.raw().karts[0].done; g++) K.step(10, {}); }); expect(await page.evaluate(() => { const K = (window as any).__k11.kart.raw(); return !K || K.karts[0].done; })).toBe(true);
+  await page.evaluate(() => { const w = window as any, K = w.__k11; K.kart.leave && K.kart.leave(); w.M.go(2); for (let g = 0; g < 80; g++) K.step(10, {}); }); await again(); await page.locator('#lapNew').click(); await expect(page.locator('#lapGo')).toBeVisible(); expect(await page.evaluate(() => localStorage.getItem('kinan-lap-mid'))).toBeNull();
+  for (const bad of ['{', '{"v":1,"n":99}', '{"v":1,"n":2,"at":9e15,"t":5,"laps":[],"fin":[],"k":[{}]}', 'null']) { await page.evaluate((x) => { localStorage.setItem('kinan-lap-mid', x); (window as any).M.garage(); }, bad); await expect(page.locator('#lapGo')).toBeVisible(); }
+});
+
+test('in the push nobody walks in past the camera, and a computer is always told SPACE, a tablet always TAP', async ({ page, hasTouch }) => {
+  await garage(page, { seen: { ...SEEN, lap4: 1 }, race: Object.fromEntries(Array.from({ length: 11 }, (_, k) => [k + 1, { place: 1, t: 4000, ok: 1 }])) });
+  const r = await page.evaluate(() => { const w = window as any, K = w.__k11, said = new Set<string>(); let close = 1e9; const f = CanvasRenderingContext2D.prototype.fillText; CanvasRenderingContext2D.prototype.fillText = function (t: any, ...a: any[]) { if (/(TAP|SPACE) TO PUSH!$/.test(t)) said.add(t); return (f as any).call(this, t, ...a); };
+    K.freeze(true); w.M.go(12); w.__kartAuto = true; for (let g = 0; g < 30000 && K.kart.raw(); g += 5) { K.step(5, {}); const R = K.kart.raw(); if (!R || !R.quit) continue; if (R.quit.ph === 'over') break; if (R.quit.ph === 'push' && R.quit.pt > 60) { const me = R.karts[0]; if (g % 50 === 0) K.kart.frameMs(16); if (R.shot) for (const q of R.quit.fig) if (q.on && q.wx != null) close = Math.min(close, Math.hypot(q.wx - R.shot.x, q.wy - R.shot.y)); void me; } }
+    return [[...said], close]; });
+  for (const t of r[0] as string[]) expect(t).toBe(hasTouch ? 'TAP TO PUSH!' : 'PRESS SPACE TO PUSH!'); expect(r[1] as number).toBeGreaterThan(38);
+});
+
+/* a second look at the Inspector's list, 2026-12-29 */
+test('a name on the road is whole or not there, and Dad climbs in from behind', async ({ page }) => {
+  await garage(page, { ...CH3, seen: { ...CH3.seen, four: 1 }, race: { ...WON10, 11: WON } }); await hush(page);
+  const r = await page.evaluate(() => {
+    const g = (window as any).__k11, C = CanvasRenderingContext2D.prototype as any, kept: any = {}; for (const k of ['drawImage', 'fill', 'stroke', 'fillRect', 'fillText', 'strokeText']) { kept[k] = C[k]; C[k] = () => {}; }
+    try { g.freeze(true); (window as any).M.go(12); (window as any).__kartAuto = true; g.step(260, {}); let K = g.kart.raw(); const len = K.path.len; let names = 0, cut = 0, late = 0;
+      for (let i = 0; i < 260; i++) { g.step(5, {}); g.kart.frameMs(1); K = g.kart.raw(); if (!K || K.quit) break; const tags = K.tagAt || []; if (K.raceT > 440) late = Math.max(late, tags.length); for (const q of tags) { names++; if (q[0] < 0 || (K.taken || []).some((t: number[]) => q[0] < t[2] && q[2] > t[0] && q[1] < t[3] && q[3] > t[1])) cut++; } }
+      const cards = K.taken?.length || 0; for (const k of K.karts) { k.lap = 3; k.prog += len * 2; }
+      let walk = 0, front = -1e9; for (let i = 0; i < 9000; i++) { g.step(1, {}); K = g.kart.raw(); if (!K) break; const d = K.quit?.fig?.find((f: any) => f?.on && f.id === 'dad'); if (d) { walk++; front = Math.max(front, d.al); } }
+      return { names, cut, late, cards, walk, front }; } finally { Object.assign(C, kept); g.freeze(false); }
+  });
+  expect(r.names).toBeGreaterThan(10); expect(r.cards).toBeGreaterThan(2); expect(r.cut).toBe(0); expect(r.late, 'only whoever is right ahead').toBeLessThan(2); expect(r.walk).toBeGreaterThan(30); expect(r.front, 'never between the camera and him').toBeLessThan(-3);
 });

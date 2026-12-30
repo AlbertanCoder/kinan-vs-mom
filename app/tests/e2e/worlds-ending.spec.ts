@@ -95,8 +95,8 @@ test.describe('the finale after World 15', () => {
     const parts = ['s2feast', 's2fly', 's2fin', 's2photo', 'credits', 's2glow'];
     expect(await skipThrough()).toEqual(parts);
     await page.waitForTimeout(500);
-    await page.locator('#menuBtn').click();
-    await page.locator('#finaleBtn').click();
+    await page.locator('#menuBtn').click(); await page.locator('#titleBtnP').click();
+    await page.locator('#homeMore').click(); await page.locator('#homeFin').click();   /* 2026-12-28: under More on the front page */
     await expect.poll(async () => (await page.evaluate(() => (window as unknown as Win).__k11.cut())).ending?.replay).toBe(true);
     expect(await skipThrough()).toEqual(parts);
     expect(errors).toEqual([]);

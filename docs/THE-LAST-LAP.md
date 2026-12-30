@@ -105,3 +105,11 @@ Code: `kart/lap4.js` (races 11 and 12, four rivals, road surprises, the breakdow
 The breakdown is played, not watched. It happens in the race itself: 420 steps before the line the engine quits (`quit()` in `kart/lap4.js`), `K.shot` places the camera (`kartCamera` in index.html, `kartDraw` in `fx/paper.js`), and the last bit goes by tapping. It ends the same whether he was first or last, and also when he never taps. The first time race 12 always counts as won. Played again it is shorter.
 
 Afterwards the calendar in the garage is crossed off, with the next job under it, and the list of rivals says Grandma. Until then nothing gives her away. In the stands her seat stays empty in every race of the story.
+
+## After the Inspector's 8.5 (2026-12-29, build 133)
+- **How hard it is, measured** with robots that never drift (`KART_EASE_LAP`, `KART_HELP_LAP` in index.html, only for the story): Normal, steering a third of a second late: last in 1 of 22 (was 22 of 22); Hard, steering well: last in 1 of 33 and first in 2 (was last in 22 of 22); Easy, hardly steering: last in 1 of 22 (was 11). The slowest rival (`K.tail`) waits until he is behind the player.
+- The garage has the level beside RACE; a tap changes it (`#lapLvl`).
+- **A race lives through a reload**: `mark`, `mid`, `putBack` in kart/lap.js, one note in `localStorage['kinan-lap-mid']`, a day old at most. The garage then offers Carry on or Start over.
+- Less on the road: two strings of flags instead of six, names only over whoever is right ahead, ITEM and the special are solid and bright when there is something to use.
+- The push of race 12: everybody comes in from the side away from the camera; a computer is always told SPACE.
+- Fresh eyes after that (section 2 of docs/scope): whoever waits does it in the bends (`kartSoftHere`), names keep clear of the cards (`K.taken`), Dad climbs in from behind, Grandpa's corner signs stand clear of the map.

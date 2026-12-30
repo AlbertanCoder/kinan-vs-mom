@@ -3,7 +3,8 @@ import { fileURLToPath } from 'node:url';
 import { expect, test, type ConsoleMessage, type Page } from '@playwright/test';
 
 /* C2 — one clean menu, no codes (2026-10-28, Shad; index.html block "THE MENU").
-   One ☰ MENU button in the top corner on every screen opens one panel: Resume · World map · Pets · Shop ·
+   2026-12-28 (the new front page): outside the map and the levels there is the bar instead (title-games.spec.ts).
+   One ☰ MENU button in the top corner of the map and of every level opens one panel: Resume · World map · Pets · Shop ·
    Settings (sound / music / voice, Auto-run, Install the app, credits) ·
    How to play · Watch the intro · All games · Title screen. In a level it is the pause. The old scattered
    buttons are gone (the header's pause / sound / audio / install buttons, the map's bottom row, the title's tool
@@ -52,7 +53,7 @@ async function openMenu(page: Page): Promise<void> {
   await expect(page.locator('#menuMain')).toBeVisible();
 }
 const SAVED = { introSeen: true, levelsBeaten: { '1-1': 1 }, wmap: { w: 1, at: 1 } };
-const ENTRIES = ['#resumeBtn', '#mapBtnP', '#petsBtnP', '#shopBtn', '#settingsBtn', '#howBtn', '#introBtn', '#partyBtn', '#titleBtnP'];
+const ENTRIES = ['#resumeBtn', '#petsBtnP', '#shopBtn', '#settingsBtn', '#howBtn', '#titleBtnP'];
 
 test.describe('C2 · one menu button, nothing scattered', () => {
   test('one ☰ MENU button in the top corner on the title, the map and in a level; the old pause / sound / audio / install buttons and bottom rows are gone; the touch controls stay', async ({ page }, info) => {
@@ -68,14 +69,12 @@ test.describe('C2 · one menu button, nothing scattered', () => {
     };
     const gone = ['#pauseBtn', '#vol', '#installBtn', '#installBtn2', '#audioBox', '#volX', '#mobileFoot', '#owTitle', '#owPets', '#owShop', '#owHow', '#codeBtn', '#petsBtnT'];
     const noneOf = async (where: string) => { for (const id of gone) await expect(page.locator(id), `${where}: ${id}`).toHaveCount(0); };
-    /* the title: the four games (2026-12-27, Shad), Start over and Menu, nothing else */
-    await expect(page.locator('#startBtn')).toContainText('Continue');
-    await expect(page.locator('#screen .gtile')).toHaveCount(4);
-    await expect(page.locator('#screen button:not(#xmasBtn):not(#nyeBtn):not(.toughb)')).toHaveCount(6);   /* (the Christmas button is there only in the season; New Year's Eve or its lock is a button of its own) */
-    await expect(page.locator('#newBtn')).toBeVisible();
-    await expect(page.locator('#titleMenuBtn')).toBeVisible();
+    /* the title: a card for each game, one yellow button, everything else of the game behind More, and the bar (2026-12-28, Shad) */
+    await expect(page.locator('#startBtn')).toHaveText('Continue');
+    expect(await page.locator('.hacts button').evaluateAll((l) => l.map((b) => b.id))).toEqual(['startBtn', 'homeMore']);
+    await expect(page.locator('#navBar .navin button')).toHaveCount(5); await expect(page.locator('#menuBtn')).toBeHidden();
     await expect(page.locator('#snd')).toBeHidden();   /* the sound switch lives in Settings now */
-    await corner('title'); await noneOf('title');
+    await noneOf('title');
     /* the map: the picture and its own walk / PLAY buttons only */
     await page.locator('#startBtn').click({ force: true });
     await mapUp(page);
@@ -92,17 +91,15 @@ test.describe('C2 · one menu button, nothing scattered', () => {
     expect(errors).toEqual([]);
   });
 
-  test('the title is simple: a new save shows the four games and Menu (no Start over yet); the menu opens from the title too', async ({ page }) => {
+  test('the title is simple: a new save has no Levels and no Start over yet; Settings opens from the bar, and Back closes it', async ({ page }) => {
     const errors = watchErrors(page);
     await boot(page);
-    await expect(page.locator('#startBtn')).toContainText('Kinan vs. Mom');
-    await expect(page.locator('#screen button:not(#xmasBtn):not(#nyeBtn):not(.toughb)')).toHaveCount(5);
-    await expect(page.locator('#newBtn')).toHaveCount(0);
-    await page.locator('#titleMenuBtn').click();
-    await expect(page.locator('#menu')).toBeVisible();
-    for (const id of ENTRIES) await expect(page.locator(id), id).toBeVisible();
-    await expect(page.locator('#restartBtn')).toBeHidden();   /* only while a game runs */
-    await page.locator('#resumeBtn').click();
+    await expect(page.locator('.htitle')).toHaveText('Kinan vs. Mom'); await expect(page.locator('#startBtn')).toHaveText('Play');
+    expect(await page.locator('.hacts button').evaluateAll((l) => l.map((b) => b.id))).toEqual(['startBtn', 'homeMore']);
+    await page.locator('#homeMore').click(); await expect(page.locator('#homeHow')).toBeVisible(); await expect(page.locator('#newBtn')).toHaveCount(0); await page.locator('.hpop .hx').click(); await expect(page.locator('.hpop')).toHaveCount(0);
+    await page.locator('#navSet').click();
+    await expect(page.locator('#menuSettings')).toBeVisible(); await expect(page.locator('#navSet')).toHaveClass(/\bon\b/);
+    await page.locator('#navGames').click();
     await expect(page.locator('#menu')).toBeHidden();
     await expect(page.locator('#startBtn')).toBeVisible();
     expect(errors).toEqual([]);
@@ -110,8 +107,9 @@ test.describe('C2 · one menu button, nothing scattered', () => {
 });
 
 test.describe('C2 · every menu entry works', () => {
-  test('from the map: Resume, World map, Pets, Shop, Settings, How to play, Watch the intro, All games and Title screen each do their job and come back to the map', async ({ page }) => {
+  test('from the map: Resume, World map, Pets, Shop, Settings, How to play and Title screen each do their job and come back to the map', async ({ page }) => {
     test.setTimeout(120_000);
+    page.setDefaultTimeout(15_000);   /* a step that hangs says so */
     const errors = watchErrors(page);
     await seed(page, SAVED);
     await boot(page);
@@ -130,50 +128,45 @@ test.describe('C2 · every menu entry works', () => {
     expect((await mapState(page)).at).toBe(1);
     await page.keyboard.press('Escape');
     await expect(page.locator('#menu')).toBeHidden();
-    /* World map: already there, it just closes */
-    await openMenu(page); await page.locator('#mapBtnP').click();
-    await expect(page.locator('#menu')).toBeHidden(); await mapUp(page);
+    /* on the map there is no "World map": Levels has its place (2026-12-28) */
+    await openMenu(page); await expect(page.locator('#mapBtnP')).toBeHidden(); await expect(page.locator('#jumpBtnP')).toBeVisible(); await page.locator('#resumeBtn').click(); await mapUp(page);
     /* Pets */
     await openMenu(page); await page.locator('#petsBtnP').click();
     await expect(page.locator('.petcard')).toHaveCount(6);
-    await page.locator('#petsBack').click(); await mapUp(page);
+    await page.locator('#petsBack').click(); await expect(page.locator('#resumeBtn')).toBeVisible(); await page.locator('#resumeBtn').click(); await mapUp(page);   /* back in the menu he came from (2026-12-28) */
     /* Shop */
     await openMenu(page); await page.locator('#shopBtn').click();
     await expect(page.locator('#walletN')).toBeVisible();
-    await page.locator('#petsBack').click(); await mapUp(page);
+    await page.locator('#petsBack').click(); await expect(page.locator('#resumeBtn')).toBeVisible(); await page.locator('#resumeBtn').click(); await mapUp(page);   /* back in the menu he came from (2026-12-28) */
     /* How to play */
     await openMenu(page); await page.locator('#howBtn').click();
     await expect(page.locator('#screen .howto')).toBeVisible();
-    await page.locator('#backBtn').click(); await mapUp(page);
+    await page.locator('#backBtn').click(); await expect(page.locator('#resumeBtn')).toBeVisible(); await page.locator('#resumeBtn').click(); await mapUp(page);
     /* Settings: the sound switch, the three volumes, Auto-run, Install the app, credits */
     await openMenu(page); await page.locator('#settingsBtn').click();
     await expect(page.locator('#menuSettings')).toBeVisible();
-    for (const id of ['#snd', '#volMusic', '#volSfx', '#volVo', '#autoRunBtn', '#installBtnP', '#creditsLine']) await expect(page.locator(id), id).toBeVisible();
+    /* (2026-12-28: four tabs on every device, each of them one page) */
+    const setTab = (k: string) => page.locator(`.settab[data-tab="${k}"]`).click();
+    for (const [k, l] of [['sound', ['#snd', '#volMusic', '#volSfx', '#volVo']], ['save', ['#installBtnP', '#creditsLine']], ['game', ['#autoRunBtn']]] as [string, string[]][]) { await setTab(k); for (const id of l) await expect(page.locator(id), id).toBeVisible(); }
     await expect(page.locator('#autoRunBtn')).toHaveText('Auto-run: ON');
     await page.locator('#autoRunBtn').click();
     await expect(page.locator('#autoRunBtn')).toHaveText('Auto-run: OFF');
     expect((await dev(page, (k) => k.progress())).autoRun).toBe(false);
     await page.locator('#autoRunBtn').click();
-    await page.locator('#volMusic').fill('30');
+    await setTab('sound'); await page.locator('#volMusic').fill('30');
     expect((await dev(page, (k) => k.progress())).vol).toMatchObject({ music: 30 });
     await page.locator('#menuBack').click();
     await expect(page.locator('#menuMain')).toBeVisible();
     await page.locator('#resumeBtn').click();
-    /* Watch the intro: plays it again, then back on the map at the same spot */
-    await openMenu(page); await page.locator('#introBtn').click();
+    /* the films and the other games are on the front page (2026-12-28): Watch the opening plays it again, then the front page is back, and Continue finds him at the same spot */
+    await openMenu(page); for (const id of ['#introBtn', '#partyBtn']) await expect(page.locator(id), id).toBeHidden(); await page.locator('#titleBtnP').click(); await expect(page.locator('.homescr')).toHaveCount(1);
+    await page.locator('#homeMore').click(); await page.locator('#homeIntro').click();
     await expect(page.locator('#cut')).toBeVisible();
     expect(await dev(page, (k) => k.cut())).toMatchObject({ on: true, mode: 'intro', replay: true });
     await page.locator('#cutSkip').click();
-    await expect(page.locator('#cut')).toBeHidden();
-    await mapUp(page);
+    await expect(page.locator('#cut')).toBeHidden(); await expect(page.locator('.homescr')).toHaveCount(1);
+    await page.locator('#startBtn').click(); await mapUp(page);
     expect(await mapState(page)).toMatchObject({ world: 1, at: 1 });
-    /* All games: Family Brawl, Family Kart and World Builder live here too */
-    await openMenu(page); await page.locator('#partyBtn').click();
-    await expect(page.locator('#menuParty')).toBeVisible();
-    for (const id of ['#smashBtn', '#kartBtn', '#buildBtn']) await expect(page.locator(id), id).toBeVisible();
-    await page.locator('#smashBtn').click();
-    await expect(page.locator('#menu')).toBeHidden();
-    await expect(page.locator('#screen')).toContainText(/Family Brawl/i);
     /* Title screen */
     await openMenu(page); await page.locator('#titleBtnP').click();
     await expect(page.locator('#menu')).toBeHidden();
@@ -223,7 +216,7 @@ test.describe('C2 · every menu entry works', () => {
     /* P opens the menu too; World map leaves the level for the map */
     await page.keyboard.press('KeyP');
     await expect(page.locator('#menu')).toBeVisible();
-    await page.locator('#mapBtnP').click();
+    await page.locator('#mapBtnP').click(); await page.waitForTimeout(400); await page.locator('#mapBtnP').click();   /* (no flag yet: it asks once) */
     await mapUp(page);
     await expect(page.locator('#stage')).toBeHidden();
     expect(errors).toEqual([]);
@@ -235,8 +228,7 @@ test.describe('C2 · no donation link', () => {
     const errors = watchErrors(page);
     expect(readFileSync(`${ROOT}index.html`, 'utf8')).not.toMatch(/ko-?fi|support future worlds/i);
     await boot(page);
-    await openMenu(page);
-    await page.locator('#settingsBtn').click();
+    await page.locator('#navSet').click();
     const save = page.locator('.settab[data-tab="save"]');   /* (a phone shows Settings one group at a time) */
     if (await save.isVisible()) await save.click();
     await expect(page.locator('#creditsLine')).toBeVisible();

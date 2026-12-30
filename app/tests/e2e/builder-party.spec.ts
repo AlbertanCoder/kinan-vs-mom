@@ -19,7 +19,7 @@ async function open(page: Page, more: Any = {}) {
   await page.goto(BASE); await ready(page);
 }
 const ready = async (page: Page) => { await page.waitForFunction(() => { const w = window as Any; return !!w.__k11 && w.KinanLevels?.ready; }); };
-const list = async (page: Page) => { await run(page, (k) => { k.builder.menu(); }); await page.waitForFunction(() => !!(window as Any).KV_PARTY); await press(page, '[data-folder=party]'); };
+const list = async (page: Page, what = 'brawl') => { await run(page, (k) => { k.builder.home(); }); await page.waitForFunction(() => !!(window as Any).KV_PARTY); await press(page, `[data-folder=${what}]`); };
 const press = async (page: Page, q: string) => { await page.locator(q).first().waitFor({ state: 'attached' }); await page.evaluate((s) => (document.querySelector(s) as HTMLElement).click(), q); };
 const saved = (page: Page): Promise<Any> => page.evaluate((k) => JSON.parse(localStorage.getItem(k)!), KEY);
 const box = async (page: Page) => (await page.locator('#kpCv').boundingBox())!;
@@ -51,20 +51,20 @@ test('a Brawl stage made with a finger: the lesson, both sides at once, undo, sa
 });
 
 test('a Kart track drawn with a finger: ramps, boosts, ice, the start, bending it, a race to the end, shared', async ({ page, browser }) => {
-  await open(page); await list(page); await press(page, '#kpTrack'); await expect(page.locator('[data-tool=ramp]')).toBeDisabled(); await loop(page); let t = (await saved(page)).myTracks[0]; expect(t.pts.length).toBeGreaterThan(6); await expect(page.locator('#kpTip')).toContainText('Ramp');
+  await open(page); await list(page, 'race'); await press(page, '#kpTrack'); await expect(page.locator('[data-tool=ramp]'), 'no road yet: only what he can use').toHaveCount(0); await expect(page.locator('#kpBar button')).toHaveCount(3); await loop(page); let t = (await saved(page)).myTracks[0]; expect(t.pts.length).toBeGreaterThan(6); await expect(page.locator('#kpTip')).toContainText('Ramp');
   for (const [tool, f] of [['ramp', 0.45], ['boost', 0.75], ['ice', 0.3]] as [string, number][]) { await press(page, `[data-tool=${tool}]`); await page.mouse.click(...(await road(page, f))); t = (await saved(page)).myTracks[0]; expect(t[tool].length, tool).toBe(1); }
   await press(page, '[data-tool=boost]'); await page.mouse.click(...(await road(page, 0.75))); expect((await saved(page)).myTracks[0].boost, 'the same spot again takes it off').toEqual([]); await press(page, '#kpUndo'); expect((await saved(page)).myTracks[0].boost.length).toBe(1);
-  await press(page, '#kpMov'); await press(page, '#kpTurn'); await press(page, '#kpWide'); t = (await saved(page)).myTracks[0]; expect(t.mov).toEqual(['roomba', 1]);
-  await press(page, '[data-tool=move]'); const p = await road(page, 0.5); await page.mouse.move(...p); await page.mouse.down(); await page.mouse.move(p[0] + 14, p[1] + 10, { steps: 4 }); await page.mouse.up(); expect((await saved(page)).myTracks[0].pts).not.toEqual(t.pts);
+  await press(page, '#kpOpts'); await press(page, '#kpMov'); await press(page, '#kpTurn'); await press(page, '#kpWide'); t = (await saved(page)).myTracks[0]; expect(t.mov).toEqual(['roomba', 1]);
+  await press(page, '#kpMoreX'); await press(page, '[data-tool=move]'); const p = await road(page, 0.5); await page.mouse.move(...p); await page.mouse.down(); await page.mouse.move(p[0] + 14, p[1] + 10, { steps: 4 }); await page.mouse.up(); expect((await saved(page)).myTracks[0].pts).not.toEqual(t.pts);
   await press(page, '#kpGo'); await page.waitForFunction(() => !!(window as Any).__k11.kart.state()); const s = await run(page, (k) => { const q = k.kart.state(); return { ramps: q.ramps.length, movers: q.movers.length, name: document.querySelector('.stagelbl, #stageLbl')?.textContent }; }); expect(s.ramps).toBe(1); expect(s.movers).toBe(1);
   await run(page, (k) => { k.kart.autopilot(true); for (let i = 0; i < 400 && k.kart.state() && k.kart.state().state !== 'done' && !k.kart.state().karts[0].done; i++) k.step(60, {}); k.kart.autopilot(false); }); await expect(page.locator('#kBuild')).toBeVisible({ timeout: 60000 });
-  await press(page, '#kBuild'); await press(page, '#kpShare'); await expect(page.locator('#kwTxt')).toHaveValue(/^KT[01]\./); const code = await page.locator('#kwTxt').inputValue(); t = (await saved(page)).myTracks[0];
+  await press(page, '#kBuild'); await press(page, '#kpOpts'); await press(page, '#kpShare'); await expect(page.locator('#kwTxt')).toHaveValue(/^KT[01]\./); const code = await page.locator('#kwTxt').inputValue(); t = (await saved(page)).myTracks[0];
   const ctx = await browser.newContext(), two = await ctx.newPage(); await open(two); await two.goto(BASE + '#k=' + code); await expect(two.locator('.kwmail')).toContainText('Family Kart track'); await press(two, '#kwKeep'); await two.waitForFunction(() => !!(window as Any).__k11.kart.state()); const u = (await saved(two)).myTracks[0]; for (const k of ['pts', 'ramp', 'boost', 'ice', 'mov', 'w', 'size']) expect(u[k], k).toEqual(t[k]);
   await run(two, (k) => { k.kart.menu(); }); await press(two, '#kRace'); await expect(two.locator('.arenabtn[data-track^=t]')).toHaveCount(1); await ctx.close();
 });
 
 test('any doodle: a track that can be driven, or a reason why not; the computer drivers get round strange ones', async ({ page }) => {
-  await open(page); await list(page);
+  await open(page); await list(page, 'race');
   const r = await run(page, (k) => {
     const P = k.builder.party(), T = 2 * Math.PI, out: Any[] = []; let s = 11; const rnd = () => (s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
     for (let n = 0; n < 24; n++) { const a = Array.from({ length: 6 }, rnd), raw = []; for (let i = 0; i < 80; i++) { const t = i / 80, q = 0.6 + 0.3 * a[0] * Math.sin(2 * t * T + a[1] * 6) + 0.35 * a[2] * Math.sin(3 * t * T + a[3] * 6) + 0.2 * a[4] * Math.sin(7 * t * T + a[5] * 6); raw.push([200 + 170 * q * Math.cos(t * T) + rnd() * 5, 150 + 110 * q * Math.sin(t * T) + rnd() * 5]); } const w = [92, 112, 136][n % 3], x = P.fixLoop(raw, w); out.push(x.bad || P.faults(x.pts, w) || 'ok'); }
@@ -93,7 +93,7 @@ test('broken things in a save or a code do no harm; looks open with the story; a
 });
 
 test('how it looks: the hour, the weather, the wall, the road, laps, things beside the road, a surprise; shared with all of it', async ({ page }) => {
-  await open(page, { unlocked: 12, beaten: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] }); await list(page); await press(page, '#kpTrack'); await loop(page); const look = async (p: string, v: string) => { await press(page, `[data-page=${p}]`); await press(page, `[data-look="${v}"]`); await expect(page.locator(`.btn[data-look="${v}"]`)).toHaveClass(/go/); }, trk = async () => (await saved(page)).myTracks[0];
+  await open(page, { unlocked: 12, beaten: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] }); await list(page, 'race'); await press(page, '#kpTrack'); await loop(page); const look = async (p: string, v: string) => { await press(page, `[data-page=${p}]`); await press(page, `[data-look="${v}"]`); await expect(page.locator(`.btn[data-look="${v}"]`)).toHaveClass(/go/); }, trk = async () => (await saved(page)).myTracks[0];
   await press(page, '#kpLook'); await look('time', '4'); await look('air', 'snow'); await look('wall', 'cake'); await look('road', '7'); await look('laps', '2'); await look('own', '1'); await look('cars', 'plow'); let t = await trk(); expect(t).toMatchObject({ sky: 4, air: 'snow', wl: 'cake', rc: 7, laps: 2, own: 1, mov: ['plow', 2] });
   await look('time', '0'); await look('laps', '3'); t = await trk(); expect('sky' in t || 'laps' in t, 'as it is: nothing is kept').toBe(false); await press(page, '#kpLooksX');
   await press(page, '[data-tool=thing]'); await expect(page.locator('#kpTip')).toContainText('Pick a thing'); await press(page, '[data-thing="21"]'); const c = await box(page), mid: [number, number] = [c.x + c.width / 2, c.y + c.height / 2]; const on = await road(page, 0.4);
@@ -117,7 +117,7 @@ test('a stage with moon gravity, other blocks and things on it: they stand on wh
 
 test('hills: he taps them on his road, three sizes and then gone; the start stays flat; the race drives over them', async ({ page }) => {
   const pts = Array.from({ length: 14 }, (_, i) => { const a = i / 14 * 6.2832; return [Math.round(768 + Math.cos(a) * 560), Math.round(768 + Math.sin(a) * 470)]; });
-  await open(page, { myTracks: [{ id: 'thill', name: 'Hilly', theme: 'playground', w: 1, size: 1536, pts, ramp: [], boost: [], ice: [], mov: null }] }); await list(page); await press(page, '[data-pedit=thill]'); await press(page, '[data-tool=up]');
+  await open(page, { myTracks: [{ id: 'thill', name: 'Hilly', theme: 'playground', w: 1, size: 1536, pts, ramp: [], boost: [], ice: [], mov: null }] }); await list(page, 'race'); await press(page, '[data-pedit=thill]'); await press(page, '[data-tool=up]');
   const tap = async (i: number) => { const r = await box(page), q = await page.evaluate((k) => { const w = (window as Any).KV_PARTY_AT; return w ? w(k) : null; }, i / 14); expect(q, 'where the road is on the screen').toBeTruthy(); await page.mouse.click(r.x + q[0], r.y + q[1]); };
   const up = async () => (await saved(page)).myTracks[0].up || [];
   await tap(6); expect((await up()).map((q: Any) => q[1])).toEqual([1]); await tap(6); await tap(6); expect((await up()).map((q: Any) => q[1])).toEqual([3]);

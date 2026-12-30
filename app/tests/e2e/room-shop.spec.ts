@@ -15,7 +15,7 @@ async function boot(page: Page, save: object, size = { width: 844, height: 390 }
   await page.goto(URL_); await page.waitForFunction(() => (window as any).__k11 && (window as any).KinanLevels?.ready);
   return errors;
 }
-const room = async (page: Page) => { await page.locator('#menuBtn').click(); if (await page.locator('#roomBtn').isVisible()) await page.locator('#roomBtn').click(); else { await page.locator('#shopBtn').click(); await page.locator('#roomSign').click(); } /* (on a small phone the button steps aside for the Shop's sign) */ await expect(page.locator('#roomGo')).toBeAttached(); };
+const room = async (page: Page) => { await page.locator('#navRoom').click(); /* (2026-12-28: in the bar on every page) */ await expect(page.locator('#roomGo')).toBeAttached(); };
 const saved = (page: Page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k)!), KEY);
 const spot = (page: Page, id: string) => page.locator(`.rspot[data-id=${id}]`);
 
@@ -38,8 +38,8 @@ test('the whole room costs 60 to 70 % of the candles that lie in Worlds 1 to 15,
 
 test('a thing is a shadow until its castle is beaten; the first tap shows it, the second buys it, and it is still there after a reload', async ({ page }) => {
   const errors = await boot(page, saveOf(2, 250, { owned: ['hat:cap'] })); await room(page);
-  await spot(page, 'scope').click(); await expect(page.locator('#rbLine')).toHaveText('Beat World 9 and it goes on sale.'); await expect(page.locator('#roomGo')).toBeHidden();
-  await expect(spot(page, 'moose').locator('i')).toHaveText('World 3');   /* the next world says which one it is */
+  await spot(page, 'scope').click(); await expect(page.locator('#rbLine')).toHaveText(/^Beat World 9 and it goes on sale\./); await expect(page.locator('#roomGo')).toHaveText(/Play$/);
+  await expect(page.locator('.rspot i').filter({ hasText: /^World 3$/ })).toHaveCount(1); await expect(page.locator('.rspot i').filter({ hasText: /^World/ })).toHaveCount(1);   /* the next world says which one it is */
   await spot(page, 'globe').click(); await expect(page.locator('#rbName')).toHaveText('Snow globe'); expect((await saved(page)).wallet).toBe(250);
   await page.waitForTimeout(300); await spot(page, 'globe').click();
   await expect(spot(page, 'globe')).toHaveClass(/own/); await expect(page.locator('#roomN')).toHaveText('1 of 30'); await expect(page.locator('#cnt b')).toHaveText('130');
@@ -48,14 +48,15 @@ test('a thing is a shadow until its castle is beaten; the first tap shows it, th
   await spot(page, 'shoes').click(); await expect(page.locator('#rbNeed')).toContainText('270 more'); await page.waitForTimeout(550); await page.locator('#roomGo').click(); await expect(page.locator('#roomGo')).toHaveText(/Saving for it/);
   await page.reload(); await page.waitForFunction(() => (window as any).__k11 && (window as any).KinanLevels?.ready);
   await expect(page.locator('#nextUp')).toHaveText('Light-up shoes: 270 more');
-  await page.locator('#nextUp').click(); await expect(spot(page, 'globe')).toHaveClass(/own/);
-  await page.locator('#roomBack').click(); await expect(page.locator('#startBtn')).toBeVisible();
+  /* (2026-12-28: the front page shows only his candles; what he saves for stands on the map, and leads to the room) */
+  await page.locator('#startBtn').click(); await expect(page.locator('#owHost .km-canvas')).toBeVisible(); await expect(page.locator('#nextUp')).toBeHidden(); /* (2026-12-29: a phone's map has the place, the candles and MENU only) */ await page.setViewportSize({ width: 1180, height: 820 }); await expect(page.locator('#nextUp')).toBeVisible(); await page.locator('#nextUp').click(); await expect(spot(page, 'globe')).toHaveClass(/own/);
   expect(errors).toEqual([]);
 });
 
 test('an old save with thousands of candles buys everything in one go; the family says something at half and at the end, and the title gets its golden frame', async ({ page }) => {
   const errors = await boot(page, saveOf(15, 20000));
-  const gold = () => page.evaluate(() => { const c = document.querySelector('#titleCv') as HTMLCanvasElement, d = c.getContext('2d')!.getImageData(0, Math.round(c.height / 2), 12, 1).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] === 255 && d[i + 1] === 201 && d[i + 2] === 58) n++; return n; });
+  /* (2026-12-28, the new front page: the name of the game and its card get a golden edge) */
+  const gold = () => page.evaluate(() => document.querySelectorAll('.htitle.gold, #cardMom.gold').length === 2 && [...document.querySelectorAll('.htitle.gold img, .htitle.gold span')].some((e) => /255, 210, 63/.test(getComputedStyle(e).filter + getComputedStyle(e).color)) ? 1 : 0);
   expect(await gold()).toBe(0);
   await room(page);
   const ids = await page.locator('.rspot').evaluateAll((l) => l.map((e) => (e as HTMLElement).dataset.id!));
@@ -67,7 +68,7 @@ test('an old save with thousands of candles buys everything in one go; the famil
   for (let i = 0; i < 4; i++) { await page.waitForTimeout(520); await page.locator('#roomGo').click(); }
   await expect(page.locator('#roomBar')).not.toHaveClass(/says/);
   const s = await saved(page); expect(s.owned.length).toBe(30); expect(s.wallet).toBe(20000 - 14690);
-  await page.locator('#roomBack').click(); await expect.poll(gold).toBeGreaterThan(0);
+  await page.locator('#navGames').click(); await expect.poll(gold).toBeGreaterThan(0);
   expect(errors).toEqual([]);
 });
 
@@ -114,7 +115,7 @@ test('keyboard and gamepad: from the menu into the room, along the things, buy o
   });
   const errors = await boot(page, saveOf(1, 200), { width: 1280, height: 720 });
   const at = () => page.evaluate(() => { const e = document.activeElement as HTMLElement; return e.dataset.id || e.id; });
-  await page.keyboard.press('Escape'); await page.locator('#shopBtn').focus(); await page.keyboard.press('ArrowDown'); expect(await at()).toBe('roomBtn'); await page.keyboard.press('Enter');
+  await page.locator('#navShop').focus(); await page.keyboard.press('ArrowRight'); expect(await at()).toBe('navRoom'); await page.keyboard.press('Enter');
   await spot(page, 'dino').focus(); await page.keyboard.press('ArrowRight'); expect(await at()).toBe('globe'); await expect(page.locator('#rbName')).toHaveText('Snow globe');
   await page.keyboard.press('Enter'); await page.waitForTimeout(300); expect((await saved(page)).owned).toEqual([]); await page.keyboard.press('Enter'); await expect(spot(page, 'globe')).toHaveClass(/own/);
   await page.evaluate(() => { (window as any).__padOn = true; window.dispatchEvent(new Event('gamepadconnected')); });
@@ -126,12 +127,14 @@ test('keyboard and gamepad: from the menu into the room, along the things, buy o
 
 test('the shop leads to the room and back; a price he can pay is marked; its own things and prices are as before', async ({ page }) => {
   const errors = await boot(page, saveOf(1, 65), { width: 1366, height: 768 });
-  await page.locator('#menuBtn').click(); await page.locator('#shopBtn').click();
+  await page.locator('#navShop').click();
   await expect(page.locator('.shopcard[data-item="outfit:hoodie"]')).toHaveClass(/can/); await expect(page.locator('.shopcard[data-item="outfit:dino"]')).toHaveClass(/save/);
-  expect(await page.locator('.shopcard small').evaluateAll((l) => l.reduce((s, e) => s + parseInt(e.textContent!, 10), 0))).toBe(2030);
-  await expect(page.locator('#roomSign')).toContainText('Brick dinosaur: 15 more');
-  await page.locator('#roomSign').click(); await expect(page.locator('#roomN')).toHaveText('0 of 30');
-  await page.locator('#roomBack').click(); await expect(page.locator('#roomSign')).toBeVisible(); await page.locator('#petsBack').click(); await expect(page.locator('#startBtn')).toBeVisible();
+  expect(await page.locator('.shopcard small').evaluateAll((l) => l.reduce((s, e) => s + (parseInt(e.textContent!, 10) || 0), 0))).toBe(2030);   /* (what he wears says so instead of a price) */
+  await page.locator('#navRoom').click(); await expect(page.locator('#roomN')).toHaveText('0 of 30'); await page.locator('#navShop').click(); await expect(page.locator('.shopcard').first()).toBeVisible();   /* (side by side in the bar) */
+  await page.locator('#navGames').click(); await expect(page.locator('#nextUp')).toHaveText('Brick dinosaur: 15 more');
+  /* from the map the sign in the shop leads to the room, and Back goes the same way home */
+  await page.locator('#startBtn').click(); await expect(page.locator('#owHost .km-canvas')).toBeVisible(); await page.locator('#menuBtn').click(); await page.locator('#shopBtn').click(); await page.locator('#roomSign').click(); await expect(page.locator('#roomN')).toBeVisible();
+  await page.locator('#roomBack').click(); await expect(page.locator('#roomSign')).toBeVisible(); await page.locator('#petsBack').click(); await expect(page.locator('#owHost .km-canvas')).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -155,7 +158,7 @@ test('a damaged save: the two new fields come back clean, and nothing he owns is
 
 for (const [width, height] of [[844, 390], [667, 375], [568, 320], [390, 844]] as const) {
   test(`"Start a brand-new game?" is one page at ${width}x${height}: the question with its Yes and No`, async ({ page }) => {
-    await boot(page, saveOf(3, 640), { width, height }); await page.locator('#newBtn').click();
+    await boot(page, saveOf(3, 640), { width, height }); await page.locator('#homeMore').click(); await page.locator('#newBtn').click();
     await expect(page.locator('#startOverNo')).toBeInViewport({ ratio: 1 }); await expect(page.locator('#startOverYes')).toBeInViewport({ ratio: 1 }); await expect(page.locator('.screen .pager')).toBeHidden();
     await page.locator('#startOverYes').click(); const s = await saved(page); expect(s.owned).toEqual([]); expect(s.wallet).toBe(0);
   });

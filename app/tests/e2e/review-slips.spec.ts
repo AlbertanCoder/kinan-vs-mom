@@ -10,23 +10,23 @@ async function open(page: any, more: object) {
   await page.goto(BASE); await page.waitForFunction(() => { const w = window as unknown as Any; return w.__k11 && w.KinanLevels && w.KinanLevels.ready; });
 }
 test('after a win: the sign opens the page with the thing it names, NEXT is still NEXT after the shop, and PLAY pressed on the way is kept', async ({ page }) => {
-  await page.setViewportSize({ width: 844, height: 390 }); await open(page, {});
+  await page.setViewportSize({ width: 1180, height: 820 }); await open(page, {});
   await page.evaluate(() => { const k = (window as unknown as Any).__k11; k.playLevel('1-1'); const w = k.petWorld(); w.P.x = w.L.goal.x - 40; for (let i = 0; i < 12 && !document.querySelector('#stage[hidden]'); i++) k.step(60, { right: true }); });
-  const play = page.locator('#owPlay'); await expect(play).toHaveText('NEXT', { timeout: 30000 });
+  const play = page.locator('#owPlay'); await expect(play).toHaveText('Next', { timeout: 30000 });
   await expect(page.locator('#nextUp')).toHaveText('Hard hat: you can buy it!'); await page.locator('#nextUp').click();
   await expect(page.locator('#screen h1.title')).toHaveText(/Party Shop/); const hat = page.locator('.shopcard[data-item="hat:hardhat"]');
   const seen = () => hat.evaluate((c: Element) => { const r = c.getBoundingClientRect(), t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return !!t && c.contains(t); });
   await expect.poll(seen).toBe(true); await hat.click(); await hat.click(); await expect(hat).toHaveClass(/own/); expect(await seen(), 'he still sees what he has bought').toBe(true);
-  await page.locator('#petsBack').click(); await expect(play).toHaveText('NEXT', { timeout: 30000 });
+  await page.locator('#petsBack').click(); await expect(play).toHaveText('Next', { timeout: 30000 });
   await page.waitForFunction(() => { const s = (window as unknown as Any).KINAN.state(); return s.mounted && !s.busy && !s.walking; });
   await page.locator('#owNext').click(); await page.waitForFunction(() => (window as unknown as Any).KINAN.state().walking); await play.click();
   await expect(page.locator('#stage')).toBeVisible({ timeout: 30000 }); expect(await page.evaluate(() => (window as unknown as Any).__k11.petWorld().L.levelId)).toBe('1-2');
-  await page.evaluate(() => (document.querySelector('#menuBtn') as HTMLElement).click()); await expect(page.locator('#mapBtnP')).toHaveAttribute('data-sub', /No flag yet/);
+  await page.evaluate(() => (document.querySelector('#menuBtn') as HTMLElement).click()); await expect(page.locator('#mapBtnP')).toHaveAttribute('data-sub', /This level starts over/);
 });
 test('hats: so many levels beaten unlock them, an old save keeps its stars; no friends nobody can get', async ({ page }) => {
   const ids = Array.from({ length: 9 }, (_, i) => (i < 8 ? `1-${i + 1}` : '1-castle'));
   await open(page, { levelsBeaten: Object.fromEntries(ids.map((i) => [i, 1])) });
-  await page.locator('#menuBtn').click(); await page.locator('#shopBtn').click();
+  await page.locator('#navShop').click();
   await expect(page.locator('[data-hat="ninja"]')).toBeEnabled(); await expect(page.locator('[data-hat="crown"]')).toBeDisabled(); await expect(page.locator('[data-hat="crown"]')).toContainText('18'); await expect(page.locator('.friendrow')).toHaveCount(0);
 });
 for (const [id, who] of [['13-castle', 'samurai'], ['15-castle', 'gargoyle']] as const) test(`${id}: the picture stays as it was in the fight until LEVEL CLEAR`, async ({ page }) => {

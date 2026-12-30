@@ -228,9 +228,8 @@ test.describe('pass A · pets: one simple power each, automatic', () => {
     const p = await page.evaluate(() => (window as unknown as { __k11: PetDev }).__k11.petInfo());
     expect(p.names.cat1).toBe('Ginger');
     expect(p.equippedCat).toBe('cat1');
-    await page.locator('#menuBtn').click(); /* 2026-10-28: Pets / Shop / How to play are in THE MENU (c2-menu.spec.ts) */ 
-    await page.locator('#petsBtnP').click();
-    await expect(page.locator('#screen h1.title')).toHaveText('Pets');
+    await page.locator('#navPets').click();
+    await expect(page.locator('#screen h1.title')).toHaveText(/^Pets/);
     await expect(page.locator('[data-equip="cat1"]')).toContainText('Ginger');
     await expect(page.locator('#screen')).not.toContainText('Garfield');
     await page.locator('[data-equip="dog1"]').click();          /* any save (here: leaving the dog home) */
@@ -243,8 +242,7 @@ test.describe('pass A · pets: one simple power each, automatic', () => {
   test('the Pets screen is simple: a picture, the name and one power line per pet; one cat + one dog', async ({ page }) => {
     const errors = watchErrors(page);
     await boot(page, withPets('cat1', 'dog1'));
-    await page.locator('#menuBtn').click(); /* 2026-10-28: Pets / Shop / How to play are in THE MENU (c2-menu.spec.ts) */ 
-    await page.locator('#petsBtnP').click();
+    await page.locator('#navPets').click();
     const cards = page.locator('.petcard');
     await expect(cards).toHaveCount(6);
     await expect(page.locator('[data-equip="cat1"]')).toContainText('Jumps higher');
@@ -690,12 +688,11 @@ test.describe('phones and tablets: a full-screen picture with big see-through bu
 test('the how-to says it plainly: hold the arrow to run (SHIFT too, on a keyboard) — the 4- and 5-tile gaps need it', async ({ page }, info) => {
   const errors = watchErrors(page);
   await boot(page);
-  await page.locator('#menuBtn').click(); /* 2026-10-28: Pets / Shop / How to play are in THE MENU (c2-menu.spec.ts) */ 
-  await page.locator('#howBtn').click();
+  await page.locator('#homeMore').click(); await page.locator('#homeHow').click();
   if (info.project.name.startsWith('touch')) { /* a touch player reads about the button on the screen, not about a key that isn't there */
     await expect(page.locator('#screen')).toContainText('Hold ▶ to run');
     await expect(page.locator('#screen')).not.toContainText('SHIFT');
-  } else await expect(page.locator('#screen')).toContainText('hold SHIFT to run');
-  await expect(page.locator('#screen')).toContainText('4 and 5 tiles wide');
+  } else await expect(page.locator('#screen')).toContainText('SHIFT or X to walk');
+  await expect(page.locator('#screen')).toContainText('Big gaps need a run-up');
   expect(errors).toEqual([]);
 });

@@ -61,26 +61,26 @@ async function settle(page: Page, timeout = 45_000): Promise<MapState> {
 const KINAN_SAVE = { unlocked: 1, beaten: [], introSeen: true, wallet: 37, totalCandles: 37, levelsBeaten: { '1-1': 1, '1-2': 1 }, wmap: { w: 1, at: 2 } };
 
 test.describe('D · the title counts the released worlds', () => {
-  test('a new save\'s PLAY button names the released worlds (OW_RELEASED), follows a release by itself, and keeps the rest of the line and the subtitle', async ({ page }) => {
+  const line = (n: string) => new RegExp('^' + n + '\\s· 1 birthday\\s· 4 cats\\s· 2 dogs$');
+  test('a new save\'s title names the released worlds (OW_RELEASED), follows a release by itself, and keeps the rest of the line and the subtitle', async ({ page }) => {
     const errors = watchErrors(page);
     await page.goto(DEV_URL);
     await ready(page);
     expect(RELEASED).toBe(15);   /* 2026-11-12: Season 2 (Worlds 12-15) is released (it was 11; 2026-10-30, v54: 11, it was 10) */
-    await expect(page.locator('#saveNote')).toHaveText(`${RELEASED} worlds · 1 birthday · 4 cats · 2 dogs`);
-    await expect(page.locator('#startBtn b')).toHaveText('Kinan vs. Mom');
-    await expect(page.locator('h1.title .t2')).toHaveText('Birthday Remaster');
-    await expect(page.locator('.titleeye')).toHaveText(/^(A birthday game from Shad · Saskatoon, Saskatchewan|A Christmas present from Shad)$/);
+    await expect(page.locator('#saveNote')).toHaveText(line(`${RELEASED} worlds`));
+    await expect(page.locator('.htitle')).toHaveText('Kinan vs. Mom');
+    await expect(page.locator('.hgift')).toHaveText('A birthday game from Shad');
     /* a release (a later build's OW_RELEASED, here a test's owRelease) changes it without a reload */
     expect(await page.evaluate(() => (window as unknown as Win).__k11.owRelease(13))).toBe(13);
-    await expect(page.locator('#saveNote')).toHaveText('13 worlds · 1 birthday · 4 cats · 2 dogs');
+    await expect(page.locator('#saveNote')).toHaveText(line('13 worlds'));
     expect(await page.evaluate(() => (window as unknown as Win).__k11.owRelease(1))).toBe(1);
-    await expect(page.locator('#saveNote')).toHaveText('1 world · 1 birthday · 4 cats · 2 dogs');
+    await expect(page.locator('#saveNote')).toHaveText(line('1 world'));
     expect(await page.evaluate((n) => (window as unknown as Win).__k11.owRelease(n), RELEASED)).toBe(RELEASED);
-    await expect(page.locator('#saveNote')).toHaveText(`${RELEASED} worlds · 1 birthday · 4 cats · 2 dogs`);
+    await expect(page.locator('#saveNote')).toHaveText(line(`${RELEASED} worlds`));
     /* the same after a reload, and no fixed number anywhere on the title */
     await page.reload();
     await ready(page);
-    await expect(page.locator('#saveNote')).toHaveText(`${RELEASED} worlds · 1 birthday · 4 cats · 2 dogs`);
+    await expect(page.locator('#saveNote')).toHaveText(line(`${RELEASED} worlds`));
     expect(await page.locator('#screen').innerText()).not.toContain('13 worlds');
     expect(errors).toEqual([]);
   });
@@ -90,8 +90,8 @@ test.describe('D · the title counts the released worlds', () => {
     await seedStore(page, { [MAIN]: KINAN_SAVE });
     await page.goto(DEV_URL);
     await ready(page);
-    await expect(page.locator('#saveNote')).toHaveText('Continue · World 1 · 2 levels cleared');
-    await expect(page.locator('#startBtn b')).toHaveText('Kinan vs. Mom');
+    await expect(page.locator('#saveNote')).toHaveText(/^World 1\s· 2 levels cleared$/);
+    await expect(page.locator('#startBtn')).toHaveText('Continue'); await expect(page.locator('.htitle')).toHaveText('Kinan vs. Mom');
     expect(errors).toEqual([]);
   });
 });
@@ -110,8 +110,8 @@ test.describe('A · Annie\'s link', () => {
     await page.goto(ANNIE_URL);
     await ready(page);
     /* her title: a new game that starts in World 9 */
-    await expect(page.locator('#startBtn b')).toHaveText('Kinan vs. Mom');
-    await expect(page.locator('#saveNote')).toHaveText('World 9 · Montreal');
+    await expect(page.locator('.htitle')).toHaveText('Kinan vs. Mom');
+    await expect(page.locator('#saveNote')).toHaveText(/^World 9\s· Montreal$/);
     expect(await page.locator('#screen').innerText()).not.toMatch(/annie/i);   /* a surprise: the screen never names her */
     await page.evaluate(() => (window as unknown as Win).__k11.cutSpeed(6));
     await page.locator('#startBtn').click({ force: true });
@@ -143,7 +143,7 @@ test.describe('A · Annie\'s link', () => {
     /* the opening is once: the link again goes straight to the map, still on World 9's first stop */
     await page.reload();
     await ready(page);
-    await expect(page.locator('#startBtn b')).toHaveText('Kinan vs. Mom');
+    await expect(page.locator('.htitle')).toHaveText('Kinan vs. Mom');
     await page.locator('#startBtn').click({ force: true });
     expect(await settle(page)).toMatchObject({ world: 9, at: 0 });
     expect(await page.evaluate(() => (window as unknown as Win).__k11.cut().lines.length)).toBe(0);
@@ -151,7 +151,7 @@ test.describe('A · Annie\'s link', () => {
     await page.goto(DEV_URL);
     await ready(page);
     expect(await progress(page)).toMatchObject({ wmap: { w: 1, at: 2 }, levelsBeaten: { '1-1': 1, '1-2': 1 } });
-    await expect(page.locator('#saveNote')).toHaveText('Continue · World 1 · 2 levels cleared');
+    await expect(page.locator('#saveNote')).toHaveText(/^World 1\s· 2 levels cleared$/);
     expect(await raw(page, MAIN)).toBe(mainBefore);
     expect(errors).toEqual([]);
   });
@@ -230,8 +230,8 @@ const RICH_SAVE = {
   wmap: { w: 3, at: 3 }
 };
 async function openMove(page: Page): Promise<void> {
-  await page.locator('#titleMenuBtn').click();
-  await page.locator('#settingsBtn').click();
+  await page.locator('#navSet').click();
+  const save = page.locator('.settab[data-tab="save"]'); if (await save.isVisible()) await save.click();
   await expect(page.locator('#moveSaveBtn')).toBeVisible();
   await page.locator('#moveSaveBtn').click();
   await expect(page.locator('#menuMove')).toBeVisible();
@@ -315,7 +315,7 @@ test.describe('C · Move my save', () => {
     expect(await after()).toEqual(saveA);   /* the round trip is exact: every field of the save */
     expect(JSON.parse((await raw(pageB, `${MAIN}-before-move`))!)).toEqual(saveB);   /* this device's old save, kept */
     expect(JSON.parse((await raw(pageB, `${MAIN}-backup`))!)).toEqual(JSON.parse(rawB!));   /* and the usual backup is the old one */
-    await expect(pageB.locator('#saveNote')).toHaveText('Continue · World 3 · 23 levels cleared');
+    await expect(pageB.locator('#saveNote')).toHaveText(/^World 3\s· 23 levels cleared$/);
     /* it stays after a reload */
     await pageB.reload();
     await ready(pageB);

@@ -101,22 +101,22 @@ test('on Low the arrow boards are there too', async ({ page }) => {
   }
 });
 
-test('MENU, How to play: the race\'s own help in a race, with all five specials, the fight\'s in a fight, and Back goes back to it', async ({ page }) => {
+test('MENU, How to play: the race\'s own help in a race, the fight\'s in a fight, and Back goes back to it', async ({ page }) => {
   await open(page);
   for (const [game, name, not] of [['kart', /Family Kart/, /monsters/i], ['smash', /Family Brawl/, /monsters|GAS/]] as [string, RegExp, RegExp][]) {
     if (game === 'kart') await race(page); else await run(page, (k) => { k.kart.menu(); k.smash.start({ arena: 0, players: [{ who: 'kinan' }, { who: 'dad', cpu: true }] }); k.step(200, {}); });
     await page.locator('#menuBtn').click(); await expect(page.locator('#menu')).toBeVisible(); const t = await run(page, (k, g: string) => k[g].state().t, game); await page.locator('#howBtn').click();
     await expect(page.locator('.scrhead h1.title')).toHaveText(name); const words = await page.locator('.howto').evaluate((e) => e.textContent || ''); expect(words).not.toMatch(not);
-    if (game === 'kart') { expect(words).toMatch(/GAS/); for (const n of NAMES) expect(words, 'the special of ' + n).toMatch(new RegExp(n + '\\s+\\S+.{12,}')); expect(await page.locator('.hsp>span').count()).toBe(5); }
+    if (game === 'kart') { expect(words).toMatch(/GAS/); expect(words).toMatch(/special/i); expect(await page.locator('.howto>li').count()).toBe(6); }
     await page.locator('.scrhead .mback').click(); await expect(page.locator('#menu')).toBeVisible(); expect(await run(page, (k, g: string) => k[g].state()?.t, game), 'the same one still waits').toBe(t);
     await page.locator('#menuX').click(); await expect.poll(() => run(page, (k, g: string) => k[g].state()?.t, game)).toBeGreaterThan(t + 40);
   }
 });
 
-test('Restart in a race asks once, and does not look like "Back on the road"', async ({ page }) => {
+test('Restart in a race asks once, and does not look like "Back on track"', async ({ page }) => {
   await open(page); await race(page); await page.locator('#menuBtn').click(); const t = await run(page, (k) => k.kart.state().t);
   const L = await page.evaluate(() => ['#restartBtn', '#resetKartBtn'].map((q) => { const e = document.querySelector(q) as HTMLElement, r = e.getBoundingClientRect(); return { ico: e.style.getPropertyValue('--ico'), text: e.textContent!.trim(), x: r.left, y: r.top }; }));
-  expect(L[0].ico).not.toBe(L[1].ico); expect(L[1].text).toBe('Back on the road'); expect(L[0].text).toMatch(/Restart/);
+  expect(L[0].ico).not.toBe(L[1].ico); expect(L[1].text).toBe('Back on track'); expect(L[0].text).toMatch(/Restart/);
   await page.locator('#restartBtn').click(); await expect(page.locator('#restartBtn')).toHaveText(/Sure\?/); await expect(page.locator('#menu')).toBeVisible(); expect(await run(page, (k) => k.kart.state().t), 'the race is still there').toBeGreaterThanOrEqual(t);
   const fits = await page.locator('#restartBtn').evaluate((e) => e.scrollWidth <= e.clientWidth + 1 && e.getBoundingClientRect().height > 34); expect(fits, 'the question can be read').toBe(true);
   await page.waitForTimeout(450); await page.locator('#restartBtn').click(); await expect(page.locator('#menu')).toBeHidden(); expect(await run(page, (k) => k.kart.state().t)).toBeLessThan(200);
@@ -178,7 +178,7 @@ test('the score card, the item\'s words and the words over his ride: inside thei
 
 test('the results show his laps and his best, New best! only when he beat it, and the track\'s card shows it; a save from before counts', async ({ page }) => {
   await open(page, '', { kartBest: { 0: { place: 2, t: 9000 }, 1: { place: 1, t: 7000 } } }); await run(page, (k) => { k.kart.menu(); }); await page.locator('#kRace').click();
-  await expect(page.locator('.arenabtn[data-track="1"] .pbest')).toHaveText('🥇 1:56.7'); await expect(page.locator('.arenabtn[data-track="2"] .pbest')).toHaveCount(0);
+  await expect(page.locator('.arenabtn[data-track="1"] .pbest')).toHaveText('1st 1:56.7'); await expect(page.locator('.arenabtn[data-track="2"] .pbest')).toHaveCount(0);
   const kt = (t: string) => { const [m, s] = t.split(':').map(Number); return m * 60 + s; }, drive = (track: Any) => run(page, async (k, a: Any) => {
     k.kart.start({ track: a.track, players: a.who.map((who: string, i: number) => ({ who, cpu: i > 0 })) }); k.kart.autopilot(true); const at: number[] = []; let lap = 1, end = 0;
     for (let i = 0; i < 30000 && k.kart.state(); i++) { k.step(1, {}); const s = k.kart.state(), me = s && s.karts[0]; if (!me) break; if (!me.done && me.lap > lap) { lap = me.lap; at.push(s.raceT); } if (me.done && !end) { end = me.finishT; at.push(end); } if (i % 400 === 0) await new Promise((r) => setTimeout(r, 0)); } return at;
@@ -200,7 +200,7 @@ const PTS = [10, 7, 5, 3, 1];
 test('the Family Cup: four races with points, the standing between them, the podium, a cup and candles', async ({ page }) => {
   await open(page, '', { wallet: 0 }); await run(page, (k) => { k.kart.menu(); }); await page.locator('#kRace').click();
   await expect(page.locator('[data-kmode="one"]')).toHaveClass(/on/); await page.locator('[data-kmode="cup"]').click(); await expect(page.locator('#kWhere')).toHaveText(/Family Cup.*4 races/); await expect(page.locator('.arenabtn.incup')).toHaveCount(4); await expect(page.locator('.arenabtn[data-track="tmine"]')).not.toHaveClass(/incup/);
-  for (const [width, height] of SIZES) { await page.setViewportSize({ width, height }); await expect.poll(async () => (await whole(page, ['#kWhere', '#kGo', '.pickbtn', '[data-kmode]'])).out, { message: `${width}x${height}` }).toEqual([]); }
+  for (const [width, height] of SIZES) { await page.setViewportSize({ width, height }); for (const [tab, q] of [['Ride', '.pickbtn'], ['Rules', '[data-kmode]']]) { const b = page.locator('.ptab', { hasText: tab }); await page.waitForTimeout(250); if (await b.count()) await b.click(); await expect.poll(async () => (await whole(page, ['#kWhere', '#kGo', q])).out, { message: `${width}x${height} ${tab}` }).toEqual([]); } }   /* (2026-12-28: on a phone the rules have a tab of their own) */
   await page.locator('.pickbtn[data-who="chenoa"]').click(); await page.locator('#kGo').click(); await page.setViewportSize({ width: 844, height: 390 });
   const orders = [['dad', 'chenoa', 'kinan', 'mom', 'shad'], ['chenoa', 'kinan', 'dad', 'shad', 'mom'], ['kinan', 'dad', 'chenoa', 'mom', 'shad'], ['chenoa', 'dad', 'shad', 'kinan', 'mom']], pts: Record<string, number> = {}, tracks: number[] = [], skills = new Set<string>(); let was: string[] = [];
   for (const [r, order] of orders.entries()) {
@@ -237,7 +237,7 @@ test('a new player: three tracks and the cup are open, coming home on a track op
   await run(page, (k) => { k.kart.menu(); }); await page.locator('#kRace').click(); await page.locator('[data-kmode="cup"]').click(); await expect(page.locator('#kWhere')).toHaveText(/3 races/); await page.locator('#kGo').click(); await expect.poll(() => run(page, (k) => k.kart.state()?.cup?.tracks)).toEqual([0, 1, 2]);
   await home(page, ['kinan', 'shad', 'mom', 'dad', 'chenoa']); await page.locator('#cupLeave').click(); await page.waitForTimeout(450); await page.locator('#cupLeave').click(); await expect(page.locator('#kRace')).toBeVisible();
   /* it is really over: the menu does not ask any more, and a single race is a single race */
-  await race(page); expect(await run(page, (k) => k.kart.state().cup)).toBeNull(); await run(page, (k) => { k.step(400, {}); }); await page.locator('#menuBtn').click(); await expect(page.locator('#mapBtnP')).toHaveText(/Leave the race/); await page.locator('#mapBtnP').click(); await expect(page.locator('#mapBtnP')).toHaveText(/Sure\?/); await page.waitForTimeout(450); await page.locator('#mapBtnP').click(); await expect(page.locator('#kRace')).toBeVisible(); expect((await saved(page)).kartCups).toBeUndefined();
+  await race(page); expect(await run(page, (k) => k.kart.state().cup)).toBeNull(); await run(page, (k) => { k.step(400, {}); }); await page.locator('#menuBtn').click(); await expect(page.locator('#mapBtnP')).toHaveText('Leave'); await page.locator('#mapBtnP').click(); await expect(page.locator('#mapBtnP')).toHaveText(/Sure\?/); await page.waitForTimeout(450); await page.locator('#mapBtnP').click(); await expect(page.locator('#kGo')).toBeVisible(); expect((await saved(page)).kartCups).toBeUndefined();
 });
 test('Best time: alone on the track without gift boxes, against his own best; it gives no place and no medal', async ({ page }) => {
   await open(page, '', { kartTime: { 0: { t: 20000, lap: 6000 } } }); await run(page, (k) => { k.kart.menu(); }); await page.locator('#kRace').click(); await page.locator('[data-kmode="alone"]').click(); await expect(page.locator('#kWhere')).toHaveText('Bedroom Speedway'); await page.locator('#kGo').click();
@@ -245,15 +245,15 @@ test('Best time: alone on the track without gift boxes, against his own best; it
   /* Restart keeps it what it is */
   await page.locator('#menuBtn').click(); await page.locator('#restartBtn').click(); await page.waitForTimeout(450); await page.locator('#restartBtn').click(); expect(await run(page, (k) => k.kart.state().karts.length)).toBe(1);
   await home(page, ['kinan']); await expect(page.locator('h1.title')).toHaveText('New best!'); await expect(page.locator('#kBestSay')).toHaveText(/New best! .* It was 5:33\.3/); const s = await saved(page); expect(s.kartTime[0].t).toBeLessThan(20000); expect(s.kartBest?.[0]).toBeUndefined();
-  await page.locator('#kAgain').click(); await expect.poll(() => run(page, (k) => k.kart.state()?.alone)).toBe(true); await page.locator('#menuBtn').click(); await page.locator('#mapBtnP').click(); await expect(page.locator('#kRace')).toBeVisible();
+  await page.locator('#kAgain').click(); await expect.poll(() => run(page, (k) => k.kart.state()?.alone)).toBe(true); await page.locator('#menuBtn').click(); await page.locator('#mapBtnP').click(); await expect(page.locator('#mapBtnP')).toHaveText(/Sure\?/); await page.waitForTimeout(450); await page.locator('#mapBtnP').click(); await expect(page.locator('#kGo')).toBeVisible();   /* (it asks from the countdown on) */
 });
 test('in an online room the host gets to every track and every stage: the pages come to an end and the heading is there', async ({ page }) => {
   await page.route((u) => u.hostname !== '127.0.0.1', () => { /* no answer: it stays at "Connecting" */ }); await open(page);
   for (const [game, online, make, card] of [['kart', '#kOnline', '#kMake', 'track'], ['smash', '#smOnline', '#smMake', 'arena']]) for (const [width, height] of [[844, 390], [740, 360], [390, 844]]) {
-    const at = `${game} ${width}x${height}`; await page.setViewportSize({ width, height }); await run(page, (k, g: Any) => { k[g].menu(); }, game); await page.locator(online).click(); await page.locator(make).click(); await expect(page.locator('#lobbyList')).toBeVisible(); await page.waitForTimeout(250);
-    const next = page.locator('[data-pg="1"]'), said: string[] = []; for (let i = 0; i < 9 && await next.isEnabled(); i++) { said.push(await page.locator('.pgn').innerText()); await next.click(); await page.waitForTimeout(120); }
-    expect(new Set(said).size, `${at}: every tap is another page`).toBe(said.length); await expect(next, `${at}: the last page`).toBeDisabled(); await expect(page.locator(`#lobby [data-${card}]`).last(), `${at}: the last card`).toBeInViewport({ ratio: 1 });
-    expect(await page.locator('#lobby .pgnew .phead > b').evaluate((e) => getComputedStyle(e).display), `${at}: its heading`).not.toBe('none');
+    const at = `${game} ${width}x${height}`; await page.setViewportSize({ width, height }); await run(page, (k, g: Any) => { k[g].menu(); }, game); await page.locator('#homeMore').click(); await page.locator(online).click(); await page.locator(make).click(); await expect(page.locator('#lobbyList')).toBeVisible(); await page.waitForTimeout(250);
+    const tabs = page.locator('[data-ptab]'); expect(await tabs.allInnerTexts(), at).toEqual(game === 'kart' ? ['Room', 'Ride', 'Track'] : ['Room', 'Fighter', 'Rules', 'Stage']); await tabs.last().click(); await page.waitForTimeout(120);
+    const next = page.locator('[data-pg="1"]'); for (let i = 0; i < 9 && await next.isVisible() && await next.isEnabled(); i++) { await next.click(); await page.waitForTimeout(120); }
+    await expect(page.locator(`.pgnew [data-${card}], .pgnew #partyShut`).last(), `${at}: the last card`).toBeInViewport({ ratio: 0.98 }); await expect(page.locator('.scrhead h1.title .t2'), `${at}: its name`).toHaveText(game === 'kart' ? 'Pick a track' : 'Pick a stage');
   }
 });
 test('a save from before loads as it was: nothing new is written into it until he plays', async ({ page }) => {
@@ -277,7 +277,6 @@ test('Mirror: a switch among the choices, remembered; the little maps turn round
   await open(page);
   await run(page, (k) => { k.kart.menu(); }); await page.locator('#kRace').click();
   const b = page.locator('[data-mirror]'); await expect(b).toHaveCount(1); await expect(b).toHaveText(/Mirror OFF/);
-  await expect(page.locator('.pgn')).toHaveText(/3$/);   /* three pages, with the twelve places of the rally */
   await b.click(); await expect(b).toHaveText(/Mirror ON/); await expect(page.locator('.pgnew.kmirrored')).toHaveCount(1);
   await page.locator('#kGo').click(); await expect(page.locator('#stage')).toBeVisible(); await expect(page.locator('#stageLbl')).toHaveText(/MIRROR/);
   await run(page, (k) => { k.kart.menu(); }); await page.locator('#kRace').click(); await expect(b).toHaveText(/Mirror ON/);

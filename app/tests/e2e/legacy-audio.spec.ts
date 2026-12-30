@@ -18,9 +18,9 @@ function watchErrors(page: Page): string[] {
 }
 /* 2026-10-28: the audio settings are THE MENU's Settings page now (c2-menu.spec.ts) */
 async function openAudioBox(page: Page): Promise<void> {
-  await page.locator('#menuBtn').click();
-  await page.locator('#settingsBtn').click();
+  await page.locator('#navSet').click();
   await expect(page.locator('#menuSettings')).toBeVisible();
+  await page.locator('.settab[data-tab=sound]').click();   /* (its own tab on every device since 2026-12-28) */
 }
 
 test.describe('Natural audio — channel controls, captions, clips-first voice', () => {
@@ -33,7 +33,7 @@ test.describe('Natural audio — channel controls, captions, clips-first voice',
     await expect(page.locator('#volVo')).toBeVisible();
     await expect(page.locator('#volNarr')).toBeChecked();   /* 2026-10-31 (Shad): the device voice is ON by default, so an unrecorded line is never a silent subtitle */
     await expect(page.locator('#volCaps')).not.toBeChecked();   /* 2026-11-03 (Shad, audit answer 12): sound captions start OFF */
-    await page.locator('#menuX').click();
+    await page.locator('#navGames').click();
     await expect(page.locator('#menu')).toBeHidden();
     expect(errors).toEqual([]);
   });
@@ -46,7 +46,7 @@ test.describe('Natural audio — channel controls, captions, clips-first voice',
     await page.locator('#volSfx').fill('60');
     await page.locator('#volVo').fill('20');
     await page.locator('#volNarr').uncheck();   /* 2026-10-31: ON by default, so the switch that must persist is turning it OFF */
-    await page.locator('#menuX').click();
+    await page.locator('#navGames').click();
     await page.reload();
     await openAudioBox(page);
     await expect(page.locator('#volMusic')).toHaveValue('40');
@@ -68,14 +68,14 @@ test.describe('Natural audio — channel controls, captions, clips-first voice',
     await openAudioBox(page);
     await expect(page.locator('#volCaps')).not.toBeChecked();
     await page.locator('#volCaps').check();
-    await page.locator('#menuX').click();
+    await page.locator('#navGames').click();
     expect(await page.evaluate(() => (window as unknown as { __k11: Dev }).__k11.audioCue('win'))).toMatchObject({ caption: '(victory jingle)' });
     await page.reload();
     await page.waitForFunction(() => typeof (window as unknown as { __k11?: Dev }).__k11 === 'object');
     expect(await page.evaluate(() => (window as unknown as { __k11: Dev }).__k11.audioCue('win')), 'the choice is kept').toMatchObject({ caption: '(victory jingle)' });
     await openAudioBox(page);
     await page.locator('#volCaps').uncheck();
-    await page.locator('#menuX').click();
+    await page.locator('#navGames').click();
     expect(await page.evaluate(() => (window as unknown as { __k11: Dev }).__k11.audioCue('win'))).toMatchObject({ caption: null });
     expect(errors).toEqual([]);
   });
@@ -97,11 +97,8 @@ test.describe('Natural audio — channel controls, captions, clips-first voice',
       localStorage.setItem(key, JSON.stringify(data));
     }, { key: CURRENT, raw: fixture('kinan-remaster-v1.sample.json') });
     await page.goto(PROD_URL);
-    /* 2026-10-28: the classic stages are in THE MENU's All games (c2-menu.spec.ts) */
-    await page.locator('#menuBtn').click();
-    await page.locator('#partyBtn').click();
-    await expect(page.locator('#classicBtn')).toBeVisible();
-    await page.locator('#classicBtn').click();
+    /* 2026-12-28: the classic stages have a card of their own on the front page, for a save that has some */
+    await page.locator('#cardOld').click(); await page.locator('#classicGo').click();
     await page.locator('.lvchip[data-stop="0"]').click();
     await page.locator('#wmPlay').click();
     await expect(page.locator('#stage')).toBeVisible();

@@ -107,7 +107,7 @@ test('a creature is a cut-out in the new look: a cream edge runs round it, and t
 
 test('the opening\'s flight over the map: only the map, the words and SKIP', async ({ browser }) => {
   const { page, done } = await device(browser, 844, 390);
-  await page.evaluate(() => { const w = window as Any; w.__k11.worldMap(); }); await page.waitForTimeout(1500);
+  await page.evaluate(() => { const w = window as Any; w.__k11.worldMap(); }); await expect(page.locator('#owPlay')).toBeVisible({ timeout: 20_000 }); await page.waitForTimeout(600);
   const seen = () => page.evaluate(() => ['#owPlay', '#owJump', '#menuBtn'].map((q) => { const e = document.querySelector(q); return !!e && getComputedStyle(e).visibility !== 'hidden' && e.getBoundingClientRect().width > 0; }));
   expect(await seen()).toEqual([true, true, true]);
   await page.evaluate(() => { const c = document.querySelector('.cut') as HTMLElement; c.classList.add('onmap'); c.hidden = false; }); expect(await seen()).toEqual([false, false, false]);

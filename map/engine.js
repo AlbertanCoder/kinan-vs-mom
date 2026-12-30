@@ -447,9 +447,9 @@ function pos(){const w=cur();if(cross)return along(cross.pts,Math.min(cross.d,cr
    past the end of the land if it must: edges() carries the land on there */
 let FILL=false,OB=[0,0,0,0],SF=[0,0];
 function camFor(w,p){if(!FILL)return [Math.max(0,Math.min(w.WW-VW,p[0]-VW/2)),Math.max(0,Math.min(w.WH-VH,p[1]-VH*0.55))];
-  let cx=Math.max(0,Math.min(w.WW-VW,p[0]-(OB[0]+VW-OB[2])/2)),cy=Math.max(0,Math.min(w.WH-VH,p[1]-OB[1]-(VH-OB[1]-OB[3])*0.55));
+  let cx=Math.max(0,Math.min(w.WW-VW,p[0]-(OB[0]+VW-OB[2])/2)),cy=Math.max(0,Math.min(w.WH-VH,p[1]-OB[1]-(VH-OB[1]-OB[3])*eye()));
   cx=Math.max(p[0]-(VW-OB[2]-26),Math.min(p[0]-OB[0]-26,cx));cy=Math.max(p[1]-(VH-OB[3]-40),Math.min(p[1]-OB[1]-58,cy));return [cx,cy];}
-const camCross=(p)=>[p[0]-VW/2,FILL?p[1]-OB[1]-(VH-OB[1]-OB[3])*0.55:p[1]-VH*0.55];
+const camCross=(p)=>[p[0]-VW/2,FILL?p[1]-OB[1]-(VH-OB[1]-OB[3])*eye():p[1]-VH*0.55];
 /* over the seam of two maps (the new look): the picture never shows what is beside them (a flat blue strip stood there). Near the seam it keeps to what
    both maps have, away from it to the map he is on; he himself always stays well inside */
 function camPair(p,w,o,off){const c=camCross(p);if(!w.lk||!o)return c;const S=[w.WW,w.WH],T=[o.WW,o.WH],V=[VW,VH],a=Math.abs(off[1])>Math.min(w.WH,o.WH)*0.8?1:0,b=1-a;   /* a: the way over the seam, b: across it */
@@ -578,10 +578,10 @@ let tapTo=null;
    A tap on the stop he stands on still plays that one again */
 let onward=false;
 function nextOn(){const w=cur();if(!onward||is3D(w)||w.travel)return -1;let i=at+1;while(i<w.stops.length&&(kindOf(w.stops[i])==='secret'||kindOf(w.stops[i])==='bonus'||w.stops[i].hide))i++;const s=w.stops[i];if(s&&kindOf(s)!=='travel')return s.state==='locked'||s.built===false?-1:i;return at===lastStop(w)&&worldDone(w)&&W[wi+1]&&canCross(1)?w.stops.length:-1;}
-function label1(){const b=root&&root.querySelector('#owPlay'),n=nextOn()>=0;if(b&&b.dataset.n!==String(n)){b.dataset.n=String(n);b.textContent=n?'NEXT':'PLAY';b.setAttribute('aria-label',n?'Go on to the next level':'Play this level');}}
+function label1(){const b=root&&root.querySelector('#owPlay'),n=nextOn()>=0;if(b&&b.dataset.n!==String(n)){b.dataset.n=String(n);b.textContent=n?'Next':'Play';b.setAttribute('aria-label',n?'Go on to the next level':'Play this level');}}
 function stay(){if(onward){onward=false;label1();}}
 function tapOn(){if(tapTo&&tapTo.w===cur()&&tapTo.i===at){const p=tapTo.play;tapTo=null;if(p)play();return;}if(!tapTo||tapTo.w!==cur()){tapTo=null;return;}const a=at;go(tapTo.i>at?1:-1);if(!walk||walk.from!==a)tapTo=null;}
-function tap(e){if(!mounted||busy||fly||cross||banner||is3D(cur())||cur().travel)return;const r=cv.getBoundingClientRect(),X=(e.clientX-r.left)*VW/r.width+camX,Y=(e.clientY-r.top)*VH/r.height+camY,w=cur();
+function tap(e){if(!mounted||busy||fly||cross||banner||is3D(cur())||cur().travel)return;const r=cv.getBoundingClientRect(),gb=goalBox,gx=(e.clientX-r.left)*VW/r.width,gy=(e.clientY-r.top)*VH/r.height;if(gb&&opts.onGoal&&gx>gb[0]-6&&gx<gb[0]+gb[2]+6&&gy>gb[1]-5&&gy<gb[1]+gb[3]+8){opts.onGoal();return;}const X=(e.clientX-r.left)*VW/r.width+camX,Y=(e.clientY-r.top)*VH/r.height+camY,w=cur();
   let b=-1,bd=Math.max(17,24*VW/r.width);w.stops.forEach((s,i)=>{if(skip(s))return;const d=Math.hypot(s.at[0]-X,s.at[1]-4-Y);if(d<bd){bd=d;b=i;}});
   if(b<0)return;stay();if(walk){tapTo={w,i:b};return;}if(b===at){tapTo=null;play();return;}tapTo={w,i:b};tapOn();}
 function play(){if(!mounted||busy)return;if(window.KINAN3D&&KINAN3D.active){KINAN3D.play();return;}if(banner||cross)return;
@@ -726,11 +726,12 @@ function fit(){if(!scr||!root)return;const w0=cur(),de=document.documentElement,
   const r=bw/bh,up=fill?r<1.2:bh>bw*.8&&!(w0&&(is3D(w0)||kindOf(w0.stops[at]||w0.stops[0])==='bonus'));let nw=432,nh=240;
   if(fill){if(up){nw=r<.62?300:360;nh=Math.min(720,Math.round(nw/r));}else if(r>1.8)nw=Math.min(680,2*Math.round(120*r));else nh=Math.round(432/r);}
   else if(up){nw=300;nh=Math.min(400,Math.floor(300*bh/bw));}
-  const same=nw===VW&&nh===VH;OB=[0,0,0,0];SF=[0,0];padBoxes=[];
+  const same=nw===VW&&nh===VH;OB=[0,0,0,0];SF=[0,0];padBoxes=[];SG=null;sgKey='';{const c=root.querySelector('.km-cap');if(c)c.style.translate='';}
   if(fill){const q=e=>e&&e.getBoundingClientRect(),S=q(box),k=nw/(S.width||1),H=q(document.querySelector('.hud')),btn=e=>q([...root.querySelectorAll(e+' button')].find(b=>!b.hidden)),l=btn('.km-l'),R=btn('.km-r'),R2=q(root.querySelector('.km-play')),c=root.querySelector('.km-cap'),C=c.classList.contains('on')&&q(c);
     const beside=l.top<S.top+S.height*.6,sb=parseFloat(getComputedStyle(root).paddingBottom)||0;
-    if(H&&H.width){OB[1]=Math.max(0,(H.bottom-S.top)*k);SF=[Math.max(0,(H.left-S.left)*k-6),Math.max(0,(S.right-H.right)*k-6)];}
+    if(H&&H.width){OB[1]=Math.max(0,(H.bottom-S.top)*k);HT=Math.max(0,(H.top-S.top)*k);{const m=[...document.querySelectorAll('.hud .hud-r>*')].map(q).filter(r=>r.width>1);if(m.length)OB[1]=Math.max(OB[1],(Math.max(...m.map(r=>r.bottom))-S.top)*k+1);HS=OB[1]-HT;HR=m.length?Math.max(0,(S.right-Math.min(...m.map(r=>r.left)))*k-SF[1]):0;}document.documentElement.classList.toggle('mapowncount',!!(opts.cane||opts.treat));document.documentElement.classList.toggle('mapbare',!!opts.bare);SF=[Math.max(0,(H.left-S.left)*k-6),Math.max(0,(S.right-H.right)*k-6)];}
     if(beside){OB[0]=(l.right-S.left)*k;OB[2]=(S.right-Math.min(R.left,R2.left))*k;if(R.top<S.top+OB[1]/k+26/k)SF[1]=Math.max(SF[1],OB[2]-4);if(l.top<S.top+OB[1]/k+26/k)SF[0]=Math.max(SF[0],OB[0]-4);OB[3]=Math.max(0,sb*(S.width/bw)*k-6);}else OB[3]=(S.bottom-Math.min(l.top,C&&C.height?C.top:l.top))*k;
+    if(!beside&&!(C&&C.height&&C.top<l.top-4)){const l2=q([...root.querySelectorAll('.km-l button')].filter(b=>!b.hidden).pop()),RL=Math.min(...[...root.querySelectorAll('.km-r button')].map(b=>!b.hidden&&q(b)).filter(b=>b&&b.width&&b.bottom>l.top+4).map(b=>b.left),S.right-SF[1]/k);SG=[(l2.right-S.left)*k+6,(RL-l2.right)*k-12,((l.top+l.bottom)/2-S.top)*k,1/k];}
     padBoxes=[...root.querySelectorAll('button')].map(b=>!b.hidden&&q(b)).concat(H).filter(b=>b&&b.width).map(b=>[(b.left-S.left)*k,(b.top-S.top)*k,b.width*k,b.height*k]);
     scr.style.setProperty('--kmb',Math.round((OB[3]+30)*bw/nw)+'px');scr.style.setProperty('--kmw',Math.round(bw-2*Math.max(OB[0],OB[2])*bw/nw)+'px');}
   if(!same){VW=nw;VH=nh;cv.width=VW*SC;cv.height=VH*SC;scr.style.aspectRatio=fill?'auto':VW+'/'+VH;}
@@ -747,7 +748,7 @@ function mount(host,o){unmount();opts=o||{};W=opts.set==='xmas'?XM:opts.set==='n
   root.innerHTML='<div class="km-side km-l"><button type="button" class="km-btn" id="owPrev" aria-label="Walk back to the last stop">◀</button><button type="button" class="km-btn" id="owNext" aria-label="Walk on to the next stop">▶</button></div>'+
     '<div class="km-stage"><div class="km-screen"></div></div>'+
     '<p class="km-cap" aria-live="polite"></p>'+
-    '<div class="km-side km-r"><button type="button" class="km-btn km-play" id="owPlay">PLAY</button></div>';
+    '<div class="km-side km-r"><button type="button" class="km-btn km-play" id="owPlay">Play</button></div>';
   scr=root.querySelector('.km-screen');scr.appendChild(cv);host.appendChild(root);
   root.querySelector('#owPrev').addEventListener('click',()=>{tapTo=null;stay();go(-1);});root.querySelector('#owNext').addEventListener('click',()=>{tapTo=null;stay();go(1);});cv.onclick=tap;tapTo=null;onward=!!opts.won;root.querySelector('#owPlay').addEventListener('click',()=>play());
   if(window.ResizeObserver){ro=new ResizeObserver(fit);ro.observe(scr.parentNode);ro.observe(root.querySelector('.km-cap'));ro.observe(root.querySelector('.km-r'));}
@@ -828,25 +829,53 @@ function drawWorldText(w){for(const [s0,X,Y,c,sz,b,m] of (w.texts||[])){G.save()
   for(const l of (w.labels||[])){let a=1;
     if(m)for(const b of hudBoxes){const lw=bfWidth(l[2],8)+8,X=l[0]-lw/2+m.e/m.a,Y=l[1]+8+m.f/m.d;a=Math.min(a,Math.max(b[0]-X-lw,X-b[0]-b[2],b[1]-Y-12,Y-b[1]-b[3])/6);}
     if(a<=0)continue;if(a<1)G.globalAlpha=a;(w.lk?w.lk.label:P.label)(...l);G.globalAlpha=1;}}
+/* THE WORDS OVER THE MAP IN THE MENUS' OWN HAND (2026-12-28, a blind reviewer: "after the opening screen the map looks like another product"): the same letters, gold and cream with an ink edge, words
+   as words and not all capitals, one title on the left; his candles and MENU are the page's, on the right */
+const SMALLW=/^(of|the|is|in|and|on|to|for|a|at|by|vs\.|from|with)$/,KEEPW=/^(tv|bc|3d|ufo|cn|usa|dj|bbq|ii|iii|iv|nyc)$/;
+function nice(s){return String(s).toLowerCase().split('  ').map(p=>{let f=true;return p.replace(/[^\s\-\/(]+/g,w=>{const first=f;f=/^\d+$/.test(w);if(KEEPW.test(w))return w.toUpperCase();if(!first&&SMALLW.test(w))return w;return w.replace(/[a-z\u00e0-\u00ff]/,c=>c.toUpperCase());});}).join('  ');}
+const KTC=new Map();let ktOk=false;const KF=sz=>'700 '+sz+"px 'Pixelify Sans', monospace";
+function ktW(s,sz){x.font=KF(sz);return x.measureText(s).width;}
+function kt(s,X,Y,c,sz,al,ol){   /* X, Y: where the line of letters stands; ol: an ink edge */
+  if(!ktOk)ktOk=!document.fonts||document.fonts.check(KF(12));const w=ktW(s,sz),X0=al==='r'?X-w:al==='c'?X-w/2:X,key=[s,c,sz,ol||0,ktOk,SC].join('|');let t=KTC.get(key);
+  if(!t){if(KTC.size>60)KTC.clear();t=document.createElement('canvas');t.width=Math.ceil((w+8)*SC);t.height=Math.ceil((sz*1.5+6)*SC);const q=t.getContext('2d');q.scale(SC,SC);q.font=KF(sz);q.textBaseline='alphabetic';const bx=4,by=sz+3;
+    if(ol){q.fillStyle='#120a24';for(const [a,b] of [[-1,0],[1,0],[0,-1],[-1,-1],[1,-1],[-1,1],[1,1],[0,1],[-1,2],[0,2],[1,2]])q.fillText(s,bx+a*ol,by+b*ol);}
+    q.fillStyle=c;q.fillText(s,bx,by);KTC.set(key,t);}
+  x.drawImage(t,X0-4,Y-sz-3,t.width/SC,t.height/SC);return w;}
+function kitBox(X,Y,w,h,f,hi,lo){const R=(c,a,b,d,e)=>{x.fillStyle=c;x.fillRect(a,b,d,e);};R('#120a24',X-1.5,Y,w+3,h);R('#120a24',X,Y-1.5,w,h+3);R(f,X,Y,w,h);R(hi,X,Y,w,1);R(lo,X,Y+h-2.5,w,2.5);}
 let hudBoxes=[],hudNext=[],padBoxes=[];   /* where hud() and plaque() drew their boxes last frame; and where the page's own buttons and top line lie over the picture (a place's name steps aside for them too) */
-function plaque(name){if(bfWidth(name,10)+34>VW)name=name.split('  -  ')[0];const sz=bfWidth(name,10)+34>VW?8:10,w=bfWidth(name,sz)+28,X=Math.round((VW-w)/2),Y=VH-28-Math.round(OB[3]);
-  hudNext.push([X-2,Y-2,w+4,24]);G=x;px('#1b1220',X-2,Y-2,w+4,24);px('#c9922f',X-1,Y-1,w+2,22);px('#ffe58a',X-1,Y-1,w+2,1);px('#141632',X+1,Y+1,w-2,18);bfDraw(x,name,X+14,Y+(sz===8?8:7),'#f6c445',sz);}
+function say(s){s=String(s);if(s!==s.toUpperCase())return s;return s.toLowerCase().replace(/(^|[.!?]\s+)([a-z\u00e0-\u00ff])/g,(m,a,b)=>a+b.toUpperCase()).replace(/\b(world|kinan|mom|dad|robin|shad|chenoa|annie|moon|space|play|enter|canada|christmas|santa|glitchy|hops|taz)\b/gi,w=>w[0].toUpperCase()+w.slice(1));}   /* a notice reads like a sentence */
+/* THE NAME SIGN stands in the row of the buttons where that row has room (2026-12-29, a blind reviewer: on a tablet it stood on the road and on the next stop).
+   SG: the free part of that row, in dots of the map [left, width, middle, dots to pixels]. The line with what kind of place it is stands beside the sign, or over it when both don't fit */
+/* where Kinan stands between the bar and the buttons: a little over the middle on a wide screen, so the road down to the next stop shows */
+const eye=()=>VW>VH?.44:.55;
+let signBox=null,SG=null,sgKey='',sgX=0;
+function signAt(name,w){const c=root&&root.querySelector('.km-cap'),fits=!!SG&&w+8<=SG[1],key=[name,c&&c.textContent,fits,SG].join();
+  if(key!==sgKey){sgKey=key;let X=fits?SG[0]+(SG[1]-w)/2:0;const k=scr.getBoundingClientRect().width/VW;if(c&&SG){c.style.translate='';const C=c.getBoundingClientRect(),cw=C.width/k;if(fits&&cw){const both=w+8+cw<=SG[1];if(both){X=SG[0]+(SG[1]-w-8-cw)/2;c.style.translate=Math.round((X+w+8)*k-(C.left-scr.getBoundingClientRect().left))+'px 0';}else c.style.translate='0 -'+Math.round(C.height+8)+'px';}}
+    sgX=Math.round(X);if(FILL)scr.style.setProperty('--kmb',Math.round(Math.max(OB[3]+(fits?5:30),fits?VH-Math.min(SG[2]-10.5,VH-23)+3:0)*k)+'px');}
+  return fits?[sgX,Math.round(Math.min(SG[2]-10.5,VH-23))]:null;}
+function plaque(name){name=nice(name);if(ktW(name,12)+30>VW)name=name.split('  -  ')[0];const sz=ktW(name,12)+30>VW?Math.max(8,Math.floor(12*(VW-30)/ktW(name,12))):12,w=Math.round(ktW(name,sz))+24,q=signAt(name,w),X=q?q[0]:Math.round((VW-w)/2),Y=q?q[1]:VH-29-Math.round(OB[3]);
+  signBox=[X,Y,w,21];hudNext.push([X-2,Y-2,w+4,25]);G=x;kitBox(X,Y,w,21,'#fff1cf','#ffffff','#dcb981');kt(name,X+w/2,Y+9.3+sz*.35,'#2b1a3d',sz,'c');}
 function crossLabel(o,d){return o.travel?o.hud:(d>0?'ON TO ':'BACK TO ')+wName(o)+'  '+o.hud;}
-function hud(){if(!FILL)return hudIn();const v=VW,n=hudNext.length;x.save();x.translate(SF[0],OB[1]);VW=v-SF[0]-SF[1];try{hudIn();}finally{VW=v;x.restore();}for(let i=n;i<hudNext.length;i++){hudNext[i][0]+=SF[0];hudNext[i][1]+=OB[1];}}
-function hudIn(){G=x;const hw=(cross&&cross.d>cross.len/2)?W[cross.other]:cur();const s=hw.travel?hw.hud:wName(hw)+(VW<432?'':'   '+hw.hud);const w=bfWidth(s,9)+14;hudNext.push([6,6,w,18]);px('rgba(17,19,43,.86)',6,6,w,18);px('#3a3f86',6,6,w,1);px('#3a3f86',6,23,w,1);txt(s,12,11,'#f6c445',9,1);
+let HT=0,HR=0,HS=0;   /* the page's own top line, in dots of the map: where it begins, how much of its right end is taken, and how tall it is */
+function hud(){if(!FILL)return hudIn();const v=VW,n=hudNext.length,top=opts.bare?OB[1]:HT;x.save();x.translate(SF[0],top);VW=v-SF[0]-SF[1];try{hudIn();}finally{VW=v;x.restore();}for(let i=n;i<hudNext.length;i++){hudNext[i][0]+=SF[0];hudNext[i][1]+=top;}}
+let goalBox=null;   /* where the sign of what he saves for is drawn: a tap on it opens the shop (2026-12-28) */
+function hudIn(){G=x;goalBox=null;const hw=(cross&&cross.d>cross.len/2)?W[cross.other]:cur(),top=FILL&&!opts.bare,room=VW-10-(top?HR:0),a=hw.travel?nice(hw.hud):nice(wName(hw)),b=hw.travel?'':nice(hw.hud);let y=16;
+  const wa=ktW(a,15),wb=b?ktW(b,15):0;
+  /* one plate under the place and the belt (2026-12-28, a blind reviewer: "White Belt is hard to read, the words crowd together over busy art") */
+  const B=!opts.bare&&opts.belt?opts.belt():null,row=b&&wa+wb+8<=room,sa=row?15:Math.min(15,15*room/Math.max(1,wa)),sb=row||!b?15:Math.min(12,12*room/Math.max(1,ktW(b,12)));
+  {const w=Math.round(Math.max(row?wa+7+wb:Math.max(ktW(a,sa),b?ktW(b,sb):0),B?22+ktW(nice(B.label),9.5):0))+14,h=(b&&!row?35:22)+(B?14:0);x.globalAlpha=.9;kitBox(2,1.5,w,h,'#1c1450','#4a3fb8','#120d3a');x.globalAlpha=1;hudNext.push([0,0,w+4,h+4]);}
+  if(row){kt(a,8,y,'#ffc53d',15,'',1.1);kt(b,8+wa+7,y,'#fff1cf',15,'',1.1);hudNext.push([6,2,wa+wb+12,20]);}
+  else{kt(a,8,y,'#ffc53d',sa,'',1.1);if(b){y+=13;kt(b,8,y,'#fff1cf',sb,'',1);}hudNext.push([6,2,Math.max(ktW(a,sa),b?ktW(b,sb):0)+6,y+4]);}
   if(opts.bare)return;   /* (the bar above says it already, and the drawn title is here) */
-  const cs=(opts.treat||(opts.cane?'CANDY CANES':'CANDLES'))+'  '+(opts.candles?opts.candles():0),cw=Math.max(82,bfWidth(cs,8)+16),cx0=VW-6-cw;hudNext.push([cx0,6,cw,18]);px('rgba(17,19,43,.86)',cx0,6,cw,18);px('#3a3f86',cx0,6,cw,1);px('#3a3f86',cx0,23,cw,1);txt(cs,cx0+8,11,'#eef0ff',8,0);
-  /* taekwondo (2026-10-28): Kinan's belt, a small belt icon + "BLUE BELT  2 STRIPES", left of the candles (under them when the world name is long) */
-  const b=opts.belt?opts.belt():null;let gy=26;const goal=()=>{   /* what he saves for (2026-12-25): the thing, how many candles more, a gold line that fills */
-    const g=opts.goal?opts.goal():null;if(!g)return;const gw=bfWidth(g.label,8)+16,gx=VW-6-gw;hudNext.push([gx,gy,gw,18]);px('rgba(17,19,43,.86)',gx,gy,gw,18);px('#3a3f86',gx,gy,gw,1);px('#3a3f86',gx,gy+16,gw,2);px('#f6c445',gx,gy+16,Math.round(gw*g.f),2);txt(g.label,gx+8,gy+5,g.f>=1?'#f6c445':'#eef0ff',8,0);};
-  if(!b){goal();return;}
-  const bs=b.label,bw=bfWidth(bs,8)+32,row1=cx0-4-bw>6+w+4,bx0=row1?cx0-4-bw:VW-6-bw,by=row1?6:26;
-  hudNext.push([bx0,by,bw,18]);px('rgba(17,19,43,.86)',bx0,by,bw,18);px('#3a3f86',bx0,by,bw,1);px('#3a3f86',bx0,by+17,bw,1);
-  const ix=bx0+6,iy=by+4,R=b.tip||b.color,dk=parseInt((b.color||'#ffffff').slice(1,3),16)<80&&parseInt(b.color.slice(3,5),16)<80&&parseInt(b.color.slice(5,7),16)<90,OL=dk?'#b9bfe6':'#1b1220';   /* (a black belt on the dark board: with a light edge) */
-  px(OL,ix-1,iy+1,18,5);px(b.color,ix,iy+2,8,3);px(R,ix+8,iy+2,8,3);
-  for(let k=0;k<b.stripes;k++)px('#ffffff',ix+11+k*2,iy+2,1,3);
-  px(OL,ix+5,iy,6,7);px(b.dark,ix+6,iy+1,4,5);px(OL,ix+4,iy+6,4,5);px(OL,ix+8,iy+6,4,5);px(b.color,ix+5,iy+6,2,4);px(R,ix+9,iy+6,2,4);
-  txt(bs,ix+24,by+5,'#eef0ff',8,0);gy=row1?26:46;goal();}
+  /* taekwondo (2026-10-28): Kinan's belt, a small belt icon and its name, under the title */
+  if(B){const ix=8,iy=y+6,R=B.tip||B.color,dk=parseInt((B.color||'#ffffff').slice(1,3),16)<80&&parseInt(B.color.slice(3,5),16)<80&&parseInt(B.color.slice(5,7),16)<90,OL=dk?'#b9bfe6':'#120a24';   /* (a black belt: with a light edge) */
+    px(OL,ix-1,iy+1,18,5);px(B.color,ix,iy+2,8,3);px(R,ix+8,iy+2,8,3);for(let k=0;k<B.stripes;k++)px('#ffffff',ix+11+k*2,iy+2,1,3);
+    px(OL,ix+5,iy,6,7);px(B.dark,ix+6,iy+1,4,5);px(OL,ix+4,iy+6,4,5);px(OL,ix+8,iy+6,4,5);px(B.color,ix+5,iy+6,2,4);px(R,ix+9,iy+6,2,4);
+    const w=kt(nice(B.label),ix+22,iy+8,'#fff1cf',9.5,'',.9);hudNext.push([6,iy-2,w+28,14]);}
+  /* on the right, under the page's line: the Christmas map's candy canes, and what he saves for on a phone held upright (the thing, how many candles more, a gold line that fills) */
+  let gy=(top?HS:0)+5;const chip=(t,f)=>{const w=Math.round(ktW(t,9.5))+14,X=VW-7-w;kitBox(X,gy,w,16,'#1c1450','#4a3fb8','#120d3a');if(f!=null){x.fillStyle='#ffc53d';x.fillRect(X,gy+13.5,Math.round(w*f),2.5);}kt(t,X+w/2,gy+10.6,f>=1?'#ffd25e':'#fff1cf',9.5,'c');hudNext.push([X-2,gy-2,w+4,20]);const r=[X,gy,w,16];gy+=21;return r;};
+  if(opts.cane||opts.treat)chip(nice(opts.treat||'CANDY CANES')+'  '+(opts.candles?opts.candles():0));
+  const g=opts.goal?opts.goal():null;if(g){const r=chip(nice(g.label),g.f);goalBox=[r[0]+(FILL?SF[0]:0),r[1]+(FILL?(opts.bare?OB[1]:HT):0),r[2],r[3]];}}
 function glitchLevel(){const w=cur();const n=Math.max(1,lastStop(w));let v=at;if(walk)v=walk.from+(walk.to-walk.from)*Math.min(1,walk.d/Math.max(1,walk.len));return Math.max(0,Math.min(1,v/n));}
 /* lvl 0..1: World 11 starts with light scanlines and ends torn, flickering and colour-split */
 function glitchFx(t,strong,lvl){lvl=lvl||0;const a=0.08+0.1*lvl;for(let y=0;y<VH;y+=3){x.fillStyle='rgba(0,0,0,'+a+')';x.fillRect(0,y,VW,1);}
@@ -920,7 +949,7 @@ function drawCelebrate(w,t,dt){if(!celebrate)return;const s=w.stops[celebrate.k]
 function overlays(dt){
   if(fade>0){x.fillStyle='rgba(0,0,0,'+fade+')';x.fillRect(0,0,VW,VH);fade=Math.max(0,fade-dt/400);}
   if(notice){notice.t+=dt;const a=Math.min(1,notice.t/150)*(notice.t>notice.dur-250?Math.max(0,(notice.dur-notice.t)/250):1);
-    if(notice.t>=notice.dur)notice=null;else{x.globalAlpha=a;const tw=bfWidth(notice.txt,8)+20,X=Math.round((VW-tw)/2);const Y=30+Math.round(OB[1]);px('#1b1220',X-1,Y-1,tw+2,18);px('#2b2f6a',X,Y,tw,16);px('#f6c445',X,Y,tw,1);txt(notice.txt,X+10,Y+5,'#ffffff',8,1);x.globalAlpha=1;}}
+    if(notice.t>=notice.dur)notice=null;else{x.globalAlpha=a;const nt=say(notice.txt),tw=Math.round(ktW(nt,11))+22,X=Math.round((VW-tw)/2),Y=Math.round(Math.max(OB[1]+(VW<432&&FILL?44:6),FILL&&!opts.bare?HT+42:30));kitBox(X,Y,tw,19,'#3b30a8','#6f63e8','#251c78');kt(nt,X+tw/2,Y+12.6,'#ffffff',11,'c',.8);x.globalAlpha=1;}}
   if(banner){banner.t+=dt;const D=banner.dur||2000,F=Math.min(300,D/4);const a=Math.min(1,banner.t/200)*(banner.t>D-F?Math.max(0,1-(banner.t-(D-F))/F):1);
     x.fillStyle='rgba(10,10,30,'+(0.55*a)+')';x.fillRect(0,0,VW,VH);x.globalAlpha=a;let bf=12;x.font="700 12px 'Pixelify Sans', monospace";while(bf>7&&x.measureText(banner.txt).width+34>VW){bf--;x.font='700 '+bf+"px 'Pixelify Sans', monospace";}const bw=x.measureText(banner.txt).width+30;
     const BY=FILL?Math.round(OB[1]+(VH-OB[1]-OB[3])*0.42):98;px('#1b1220',(VW-bw)/2-2,BY-2,bw+4,32);px(banner.glitch?'#5a2fa0':banner.soon?'#2a7fd0':banner.ok?'#e8364b':'#6b6f7a',(VW-bw)/2,BY,bw,28);x.fillStyle='#ffffff';x.textBaseline='middle';x.fillText(banner.txt,(VW-bw)/2+15,BY+14.5);
@@ -931,7 +960,7 @@ const api={
   mount,unmount,ready,go,play,refresh:()=>{if(mounted)refresh();},
   /* what the map shows right now (the game's tests read this) */
   state:()=>{const w=cur(),k3=window.KINAN3D,k3on=!!(k3&&k3.active),ks=k3on&&k3.state?k3.state():null;
-    return {mounted,busy,world:w?w.n:null,bonus:!!(w&&w.bonus),at:k3on&&ks?ks.at:at,walking:!!walk||!!(ks&&ks.walking),crossing:!!cross,three:k3on,threeReady:!!(ks&&ks.ready),
+    return {mounted,busy,sign:mounted&&signBox&&scr?(S=>signBox.map((v,i)=>v*S.width/VW+(i===0?S.left:i===1?S.top:0)))(scr.getBoundingClientRect()):null,world:w?w.n:null,bonus:!!(w&&w.bonus),at:k3on&&ks?ks.at:at,walking:!!walk||!!(ks&&ks.walking),crossing:!!cross,three:k3on,threeReady:!!(ks&&ks.ready),
       banner:banner?banner.txt:(ks&&ks.banner?'3D':null),notice:notice?notice.txt:null,celebrate:celebrate?celebrate.k:null,
       gate:(()=>{const g=mounted&&!fly?gateAhead():null;return g?g.n:null;})(),
       gatePeek:(()=>{const g=mounted&&!fly?gateAhead():null;return !!(g&&g.peek);})(),   /* the sign is World 12's SNEAK PEEK (the way on is open) */

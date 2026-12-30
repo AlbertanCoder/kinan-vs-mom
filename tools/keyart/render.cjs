@@ -1,0 +1,19 @@
+/* node tools/keyart/render.cjs <out folder> [scene,...] [wide,tall] : the cover pictures as PNG. Needs the game's folder served at http://127.0.0.1:5390 */
+const { chromium } = require('playwright'), fs = require('fs'), path = require('path'); const [, , out, only, shapes = 'wide,desk,tall,face,logo', scale = '1'] = process.argv, root = path.join(__dirname, '..', '..'), at = 'http://127.0.0.1:5390/';
+const SIZE = { wide: [1728, 800], desk: [1920, 1200], tall: [930, 1500], face: [720, 540], logo: [720, 540] }, NAMES = ['T', 'Bat', 'V3', 'lamb', 'flat', 'mixc', 'SETS', 'DARK', 'HOME1', 'NIGHT', 'BEDTIME', 'PARTY', 'partyHat', 'nightcap', 'pyjamas', 'balloon', 'sky', 'boxG'];
+(async () => {
+  const film = fs.readFileSync(path.join(root, 'film/ending.js'), 'utf8'), end = 'return { play, CSS };'; if (film.split(end).length !== 2) throw new Error('film/ending.js looks different now');
+  const src = film.replace(end, 'window.KIT = { ' + NAMES.join(', ') + ' }; ' + end); fs.mkdirSync(out, { recursive: true });
+  const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  for (const shape of shapes.split(',')) {
+    const [width, height] = SIZE[shape], p = await b.newPage({ viewport: { width, height }, deviceScaleFactor: +scale }); p.on('pageerror', (e) => console.log('ERR', e.message.slice(0, 300))); p.on('console', (m) => m.type() === 'warning' && !/GL Driver|GPU stall/.test(m.text()) && console.log(m.text().slice(0, 400)));
+    await p.goto(at + 'robots.txt'); await p.setContent('<!doctype html><base href="' + at + '"><style>.ke-vig,.ke-tap,.ke-top,.ke-dark,.ke-flash{display:none!important}</style><body style="margin:0;background:#000"><div id="h" style="position:fixed;inset:0"></div></body>'); await p.addScriptTag({ content: src }); await p.addScriptTag({ path: path.join(__dirname, 'scenes.js') }); await p.addScriptTag({ path: path.join(__dirname, 'logos.js') });
+    const need = [['s2home', 1000], ['s2party', 1000], ['s2glow', 1000]].map(([name, dur]) => ({ name, dur, lines: [[0, 'w01_kinan_02', 'KINAN', 'a', 500], [0, 'w01_kinan_02', 'KINAN', 'a', 500], [0, 'w01_kinan_02', 'KINAN', 'a', 500]] }));
+    await p.evaluate((beats) => { let s = 7; Math.random = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; window.FILM = KvmEnding.play({ beats, words: {}, friends: {}, gold: [], host: document.getElementById('h'), three: document.baseURI + 'map/worlds/vendor/three-0.160.0/build/three.module.js', sound: false, anyway: true, onReady: () => { window.UP = 1; }, onFail: () => { window.UP = 'fail'; } }); }, need);
+    await p.waitForFunction(() => window.UP, null, { timeout: 120000 }); if ((await p.evaluate(() => window.UP)) !== 1) throw new Error('the kit did not start');
+    for (const n of only && only !== 'all' ? only.split(',') : ['mom', 'xmas', 'kart', 'brawl', 'build', 'classic', 'nye', 'shut']) { if (shape === 'logo') { const u = await p.evaluate((n) => window.KEYLOGO(window.KIT, n, 1000), n); fs.writeFileSync(path.join(out, n + '-logo.png'), Buffer.from(u.split(',')[1], 'base64')); console.log(n, shape); continue; }
+      await p.evaluate(([n, up]) => { const box = [...document.querySelectorAll('#h *')].concat(document.getElementById('h')).find((e) => e.__ke), S = box.__ke.stage; window.ART = window.ART || window.KEYART(window.KIT); S.fresh(); S.w = innerWidth; S.h = innerHeight; const secs = window.ART[n](S, up), c = S.c; S.shot(window.ART.cam(n, up)); Object.assign(c, { pw: c.w, ph: c.h, px: c.x, py: c.y, pz: c.z, pyaw: c.yaw, ppitch: c.pitch }); for (let t = 0; t < secs; t += 1 / 30) S.step(1 / 30); S.draw(); }, [n, shape]); await p.screenshot({ path: path.join(out, n + '-' + shape + '.png') }); console.log(n, shape); }
+    await p.close();
+  }
+  await b.close();
+})().catch((e) => { console.error(e); process.exit(1); });

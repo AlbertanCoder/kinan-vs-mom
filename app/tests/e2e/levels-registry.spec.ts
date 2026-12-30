@@ -201,7 +201,7 @@ test.describe('M4b levels as files — every registered level builds and plays',
     await page.waitForFunction(() => !!(window as unknown as Win).KinanLevels && (window as unknown as Win).KinanLevels!.ready);
     await page.waitForTimeout(400);
     expect(await page.evaluate(() => typeof (window as unknown as { __k11?: unknown }).__k11)).toBe('undefined');
-    await expect(page.locator('#screen h1.title')).toBeVisible();
+    await expect(page.locator('#screen .htitle')).toBeVisible();
     await expect(page.locator('#stage')).toBeHidden();
     expect(errors).toEqual([]);
   });
